@@ -1,0 +1,396 @@
+/* ==========================================================================
+   iOS 27 · Liquid Glass Optical Layer
+   --------------------------------------------------------------------------
+   严格分层：液态玻璃仅用于导航与悬浮控件层（顶/底栏胶囊、搜索球、悬浮侧栏、
+   弹出菜单、下拉面板与按压态折射气泡）。内容卡片、正文与排盘画布保持实底。
+   ========================================================================== */
+@layer components {
+  /* 单层低分辨率 WebGL 液态环境背景画布（置于 .xy-shell 底层，所有内容卡零 backdrop-filter 透出环境光场） */
+  .xy-shell {
+    position: relative;
+    isolation: isolate;
+  }
+
+  .xy-shell > .xy-shell-main {
+    position: relative;
+    z-index: 1;
+  }
+
+  .xy-ios-ambient-canvas {
+    contain: strict;
+  }
+
+  .xy-ios-glass-defs {
+    position: fixed;
+    width: 0;
+    height: 0;
+    pointer-events: none;
+    overflow: hidden;
+  }
+
+  :root {
+    --xy-glass-frost: 0.32;
+    --xy-glass-blur: calc(8px + var(--xy-glass-frost) * 24px);
+    --xy-glass-fill-a: calc(0.42 + var(--xy-glass-frost) * 0.5);
+    --xy-glass-bright: 1.12;
+    --xy-glass-bg-rgb: 36 36 40;
+    --xy-glass-rim-top: rgb(255 255 255 / 0.34);
+    --xy-glass-rim-mid: rgb(255 255 255 / 0.1);
+    --xy-glass-rim-bot: rgb(255 255 255 / 0.22);
+    --xy-glass-inset-top: rgb(255 255 255 / 0.24);
+    --xy-glass-inset-bot: rgb(0 0 0 / 0.36);
+    --xy-glass-shadow: 0 12px 34px rgb(0 0 0 / 0.5), 0 2px 8px rgb(0 0 0 / 0.3);
+    /* iOS 26/27 悬浮抽屉与侧栏高通透液态玻璃令牌（深色） */
+    --xy-glass-sheet-bg: rgb(26 26 30 / 0.84);
+    --xy-glass-sheet-blur: 36px;
+    --xy-glass-sheet-rim: rgb(255 255 255 / 0.16);
+    --xy-glass-sheet-rim-top: rgb(255 255 255 / 0.26);
+    --xy-glass-sheet-shadow: 0 24px 60px rgb(0 0 0 / 0.56), 0 4px 16px rgb(0 0 0 / 0.34);
+    --xy-glass-inset-group: rgb(255 255 255 / 0.06);
+    --xy-glass-inset-hover: rgb(255 255 255 / 0.11);
+    --xy-glass-search-well: rgb(255 255 255 / 0.085);
+    --xy-glass-seg-track: rgb(255 255 255 / 0.085);
+    --xy-glass-seg-thumb: rgb(255 255 255 / 0.18);
+    --xy-glass-seg-shadow: 0 2px 8px rgb(0 0 0 / 0.34), inset 0 0.5px 0 rgb(255 255 255 / 0.24);
+    --xy-glass-orb-bg: rgb(255 255 255 / 0.09);
+    --xy-glass-orb-press: rgb(255 255 255 / 0.17);
+    /* 液态玻璃交互卡片光学令牌（深色：零笨重外阴影，纯内缘菲涅尔折射 + 整卡通透提亮） */
+    --xy-gcard-bg: color-mix(in srgb, var(--xy-surface-raised) 64%, transparent);
+    --xy-gcard-bg-hover: color-mix(in srgb, var(--xy-surface-raised) 82%, rgb(255 255 255 / 11%));
+    --xy-gcard-bg-press: color-mix(in srgb, var(--xy-surface-raised) 88%, rgb(255 255 255 / 18%));
+    --xy-gcard-border: color-mix(in srgb, var(--xy-border) 72%, rgb(255 255 255 / 8%));
+    --xy-gcard-border-hover: color-mix(in srgb, var(--xy-accent) 30%, rgb(255 255 255 / 26%));
+    --xy-gcard-border-press: color-mix(in srgb, var(--xy-accent) 52%, rgb(255 255 255 / 44%));
+    --xy-gcard-bright: 1.05;
+    --xy-gcard-bright-hover: 1.12;
+    --xy-gcard-rim-top: rgb(255 255 255 / 0.24);
+    --xy-gcard-rim-mid: rgb(255 255 255 / 0.06);
+    --xy-gcard-rim-bot: rgb(255 255 255 / 0.14);
+    --xy-gcard-rim-hover-top: rgb(255 255 255 / 0.48);
+    --xy-gcard-rim-hover-mid: rgb(255 255 255 / 0.14);
+    --xy-gcard-rim-hover-bot: rgb(255 255 255 / 0.3);
+    --xy-gcard-rim-press-top: rgb(255 255 255 / 0.78);
+    --xy-gcard-rim-press-mid: color-mix(in srgb, var(--xy-accent) 44%, rgb(255 255 255 / 0.34));
+    --xy-gcard-rim-press-bot: rgb(255 255 255 / 0.56);
+    --xy-gcard-sheen: linear-gradient(148deg, rgb(255 255 255 / 0.12) 0%, rgb(255 255 255 / 0.03) 38%, transparent 72%);
+    --xy-gcard-sheen-press: linear-gradient(148deg, rgb(255 255 255 / 0.22) 0%, color-mix(in srgb, var(--xy-accent) 16%, rgb(255 255 255 / 0.06)) 46%, rgb(255 255 255 / 0.08) 100%);
+    --xy-gcard-inset: inset 0 1px 0 rgb(255 255 255 / 0.12);
+    --xy-gcard-inset-hover: inset 0 1px 0 rgb(255 255 255 / 0.24);
+    --xy-gcard-inset-press: inset 0 1px 0 rgb(255 255 255 / 0.42), inset 0 -0.5px 0 rgb(255 255 255 / 0.14);
+  }
+
+  :root[data-theme="paper"] {
+    --xy-glass-fill-a: calc(0.56 + var(--xy-glass-frost) * 0.36);
+    --xy-glass-bright: 1.04;
+    --xy-glass-bg-rgb: 252 252 254;
+    --xy-glass-rim-top: rgb(255 255 255 / 0.92);
+    --xy-glass-rim-mid: rgb(255 255 255 / 0.28);
+    --xy-glass-rim-bot: rgb(0 0 0 / 0.08);
+    --xy-glass-inset-top: rgb(255 255 255 / 0.9);
+    --xy-glass-inset-bot: rgb(0 0 0 / 0.06);
+    --xy-glass-shadow: 0 10px 28px rgb(0 0 0 / 0.09), 0 2px 6px rgb(0 0 0 / 0.05);
+    /* iOS 26/27 悬浮抽屉与侧栏高通透液态玻璃令牌（浅色：高明度凝脂磨砂，告别灰蒙割裂） */
+    --xy-glass-sheet-bg: rgb(250 250 253 / 0.88);
+    --xy-glass-sheet-blur: 38px;
+    --xy-glass-sheet-rim: rgb(0 0 0 / 0.07);
+    --xy-glass-sheet-rim-top: rgb(255 255 255 / 0.96);
+    --xy-glass-sheet-shadow: 0 22px 54px rgb(15 18 24 / 0.14), 0 4px 14px rgb(15 18 24 / 0.06);
+    --xy-glass-inset-group: rgb(255 255 255 / 0.64);
+    --xy-glass-inset-hover: rgb(255 255 255 / 0.9);
+    --xy-glass-search-well: rgb(118 118 128 / 0.11);
+    --xy-glass-seg-track: rgb(118 118 128 / 0.12);
+    --xy-glass-seg-thumb: rgb(255 255 255 / 0.96);
+    --xy-glass-seg-shadow: 0 2px 7px rgb(0 0 0 / 0.09), 0 0.5px 1px rgb(0 0 0 / 0.05), inset 0 1px 0 rgb(255 255 255 / 1);
+    --xy-glass-orb-bg: rgb(118 118 128 / 0.1);
+    --xy-glass-orb-press: rgb(118 118 128 / 0.18);
+    /* 液态玻璃交互卡片光学令牌（浅色：高通透宣纸/素白玻璃 + 主题色折射边缘） */
+    --xy-gcard-bg: color-mix(in srgb, var(--xy-surface-raised) 76%, transparent);
+    --xy-gcard-bg-hover: color-mix(in srgb, var(--xy-surface-raised) 92%, rgb(255 255 255 / 38%));
+    --xy-gcard-bg-press: color-mix(in srgb, var(--xy-surface-raised) 94%, var(--xy-accent-soft));
+    --xy-gcard-border: color-mix(in srgb, var(--xy-border) 82%, transparent);
+    --xy-gcard-border-hover: color-mix(in srgb, var(--xy-accent) 34%, var(--xy-border-strong));
+    --xy-gcard-border-press: color-mix(in srgb, var(--xy-accent) 56%, var(--xy-border-strong));
+    --xy-gcard-bright: 1.02;
+    --xy-gcard-bright-hover: 1.06;
+    --xy-gcard-rim-top: rgb(255 255 255 / 0.94);
+    --xy-gcard-rim-mid: color-mix(in srgb, var(--xy-border-strong) 34%, rgb(255 255 255 / 0.35));
+    --xy-gcard-rim-bot: rgb(255 255 255 / 0.72);
+    --xy-gcard-rim-hover-top: rgb(255 255 255 / 1);
+    --xy-gcard-rim-hover-mid: color-mix(in srgb, var(--xy-accent) 34%, rgb(255 255 255 / 0.6));
+    --xy-gcard-rim-hover-bot: rgb(255 255 255 / 0.94);
+    --xy-gcard-rim-press-top: rgb(255 255 255 / 1);
+    --xy-gcard-rim-press-mid: color-mix(in srgb, var(--xy-accent) 62%, rgb(255 255 255 / 0.7));
+    --xy-gcard-rim-press-bot: color-mix(in srgb, var(--xy-accent) 44%, rgb(255 255 255 / 0.92));
+    --xy-gcard-sheen: linear-gradient(148deg, rgb(255 255 255 / 0.66) 0%, rgb(255 255 255 / 0.16) 40%, transparent 74%);
+    --xy-gcard-sheen-press: linear-gradient(148deg, rgb(255 255 255 / 0.9) 0%, color-mix(in srgb, var(--xy-accent-soft) 58%, rgb(255 255 255 / 0.3)) 52%, rgb(255 255 255 / 0.35) 100%);
+    --xy-gcard-inset: inset 0 1px 0 rgb(255 255 255 / 0.9);
+    --xy-gcard-inset-hover: inset 0 1px 0 rgb(255 255 255 / 1), inset 0 0 0 0.5px color-mix(in srgb, var(--xy-accent) 22%, transparent);
+    --xy-gcard-inset-press: inset 0 1px 0 rgb(255 255 255 / 1), inset 0 0 0 1px color-mix(in srgb, var(--xy-accent) 38%, transparent);
+  }
+
+  /* 瞬切主题时关闭过渡，消除明暗切换瞬间的反色闪烁 */
+  :root[data-theme-switching="true"] *,
+  :root[data-theme-switching="true"] *::before,
+  :root[data-theme-switching="true"] *::after {
+    transition-duration: 0ms;
+  }
+
+  .xy-ios-glass-pill,
+  .xy-ios-glass-orb,
+  .xy-ios-glass-panel {
+    position: relative;
+    background-color: var(--xy-surface-raised);
+    color: var(--xy-text);
+    box-shadow:
+      var(--xy-glass-shadow),
+      inset 0 1px 0.5px var(--xy-glass-inset-top),
+      inset 0 -0.5px 1px var(--xy-glass-inset-bot);
+  }
+
+  .xy-ios-glass-pill {
+    border-radius: var(--xy-radius-full, 999px);
+  }
+
+  .xy-ios-glass-orb {
+    border-radius: var(--xy-radius-full, 999px);
+  }
+
+  .xy-ios-glass-panel {
+    border-radius: var(--xy-radius-panel, 24px);
+  }
+
+  @supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
+    .xy-ios-glass-pill,
+    .xy-ios-glass-orb,
+    .xy-ios-glass-panel {
+      background-color: rgb(var(--xy-glass-bg-rgb) / var(--xy-glass-fill-a));
+      -webkit-backdrop-filter: blur(var(--xy-glass-blur)) saturate(1.85) brightness(var(--xy-glass-bright));
+      backdrop-filter: blur(var(--xy-glass-blur)) saturate(1.85) brightness(var(--xy-glass-bright));
+    }
+
+    /* 同步既有浮层菜单（Popover / Dropdown / Select / Toast）响应雾度滑块 */
+    :is(
+      [data-slot="popover-content"][data-solid-glass="pane"],
+      [data-slot="dropdown-menu-content"],
+      [data-slot="select-content"],
+      .xy-toast
+    ) {
+      background-color: rgb(var(--xy-glass-bg-rgb) / calc(var(--xy-glass-fill-a) + 0.14));
+      -webkit-backdrop-filter: blur(var(--xy-glass-blur)) saturate(1.85);
+      backdrop-filter: blur(var(--xy-glass-blur)) saturate(1.85);
+      border-radius: var(--xy-radius-lg, 20px);
+      box-shadow:
+        var(--xy-glass-shadow),
+        inset 0 1px 0.5px var(--xy-glass-inset-top);
+    }
+  }
+
+  /* 菲涅尔对角高光细边（仅用于非固定定位的胶囊/球/面板，不拦截点击） */
+  .xy-ios-glass-pill::before,
+  .xy-ios-glass-orb::before,
+  .xy-ios-glass-panel::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    padding: 1px;
+    background: linear-gradient(
+      148deg,
+      var(--xy-glass-rim-top) 0%,
+      var(--xy-glass-rim-mid) 40%,
+      rgb(255 255 255 / 0.04) 58%,
+      var(--xy-glass-rim-bot) 100%
+    );
+    -webkit-mask: linear-gradient(rgb(255 255 255) 0 0) content-box, linear-gradient(rgb(255 255 255) 0 0);
+    -webkit-mask-composite: xor;
+    mask: linear-gradient(rgb(255 255 255) 0 0) content-box, linear-gradient(rgb(255 255 255) 0 0);
+    mask-composite: exclude;
+    pointer-events: none;
+    z-index: 2;
+  }
+
+  /* 顶部与底部渐进模糊 ScrollEdgeEffect */
+  .xy-ios-edge-top,
+  .xy-ios-edge-bottom {
+    position: fixed;
+    inset-inline: 0;
+    pointer-events: none;
+    z-index: calc(var(--xy-z-navigation, 30) - 1);
+  }
+
+  .xy-ios-edge-top {
+    top: 0;
+    height: calc(var(--xy-mobile-header-h, 54px) + var(--xy-safe-top, 0px) + 22px);
+    background: linear-gradient(
+      to bottom,
+      color-mix(in srgb, var(--xy-bg) 96%, transparent) 0%,
+      color-mix(in srgb, var(--xy-bg) 78%, transparent) 58%,
+      transparent 100%
+    );
+    -webkit-backdrop-filter: blur(18px) saturate(1.35);
+    backdrop-filter: blur(18px) saturate(1.35);
+    -webkit-mask-image: linear-gradient(to bottom, rgb(0 0 0) 0%, rgb(0 0 0) 60%, transparent 100%);
+    mask-image: linear-gradient(to bottom, rgb(0 0 0) 0%, rgb(0 0 0) 60%, transparent 100%);
+  }
+
+  .xy-ios-edge-bottom {
+    bottom: 0;
+    height: calc(var(--xy-tabbar-h, 64px) + var(--xy-safe-bottom, 0px) + 34px);
+    background: linear-gradient(
+      to top,
+      color-mix(in srgb, var(--xy-bg) 82%, transparent) 0%,
+      color-mix(in srgb, var(--xy-bg) 28%, transparent) 56%,
+      transparent 100%
+    );
+    -webkit-backdrop-filter: blur(10px);
+    backdrop-filter: blur(10px);
+    -webkit-mask-image: linear-gradient(to top, rgb(0 0 0) 0%, rgb(0 0 0) 42%, transparent 100%);
+    mask-image: linear-gradient(to top, rgb(0 0 0) 0%, rgb(0 0 0) 42%, transparent 100%);
+  }
+
+  /* iOS 27 开关按压态折射气泡 */
+  [data-slot="switch-thumb"][data-pressed="true"] {
+    background-color: rgb(255 255 255 / 0.52);
+    -webkit-backdrop-filter: blur(4px) saturate(2);
+    backdrop-filter: blur(4px) saturate(2);
+    box-shadow:
+      inset 0 0 0 1.2px rgb(255 255 255 / 0.94),
+      0 4px 12px rgb(0 0 0 / 0.22);
+  }
+
+  /* 古籍移动端阅读工具栏悬浮液态玻璃胶囊 */
+  .xy-dianji-mobile-dock.xy-ios-glass-pill {
+    border: 0;
+    border-top: 0;
+    border-radius: var(--xy-radius-full, 999px);
+    padding: 6px 10px;
+  }
+
+  /* ==========================================================================
+     全站统一 · iOS 26/27 高性能通透交互卡片（.xy-ios-glass-card）
+     - 严格零卡片级 backdrop-filter、零 mask-composite、零 :has(:active)；
+     - 统一透出底层单张 WebGL 液态环境画布，叠加轻量顶部菲涅尔高光线与 GPU 弹簧形变。
+     ========================================================================== */
+  .xy-ios-glass-card,
+  .xy-ios-glass-surface {
+    position: relative;
+    contain: layout style;
+    background-color: var(--xy-gcard-bg);
+    background-image: var(--xy-gcard-sheen);
+    border: 1px solid var(--xy-gcard-border);
+    box-shadow: var(--xy-gcard-inset);
+  }
+
+  :root[data-theme="paper"] .xy-ios-glass-card,
+  :root[data-theme="paper"] .xy-ios-glass-surface {
+    background-color: color-mix(in srgb, var(--xy-surface-raised) 88%, transparent);
+  }
+
+  .xy-ios-glass-card:is(.is-active, .is-selected, .is-current, [data-active="true"], [data-active=""]) {
+    border-color: color-mix(in srgb, var(--xy-accent) 56%, transparent);
+    background-color: color-mix(in srgb, var(--xy-accent-soft) 28%, var(--xy-gcard-bg));
+    box-shadow: var(--xy-gcard-inset-hover);
+  }
+
+  /* 卡片内透明热区按钮：禁止命中旧版按钮暗底悬停规则，保证整张玻璃卡片一体化 */
+  [data-slot="card-trigger"],
+  [data-slot="card-trigger"]:active {
+    background: transparent;
+    border: 0;
+    border-color: transparent;
+    box-shadow: none;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    [data-slot="card-trigger"]:hover {
+      background: transparent;
+      border-color: transparent;
+      box-shadow: none;
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .xy-ios-glass-card {
+      transition:
+        transform 280ms var(--xy-spring-button, cubic-bezier(0.22, 1.08, 0.36, 1)),
+        background-color 180ms var(--xy-ios-ease-snappy, ease),
+        border-color 180ms var(--xy-ios-ease-snappy, ease),
+        box-shadow 180ms var(--xy-ios-ease-snappy, ease);
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      .xy-ios-glass-card:hover {
+        transform: translate3d(0, -1.5px, 0) scale(1.003);
+        background-color: var(--xy-gcard-bg-hover);
+        border-color: var(--xy-gcard-border-hover);
+        box-shadow: var(--xy-gcard-inset-hover);
+      }
+
+      .xy-ios-glass-card:is(.is-active, .is-selected, .is-current, [data-active="true"], [data-active=""]):hover {
+        background-color: color-mix(in srgb, var(--xy-accent-soft) 34%, var(--xy-gcard-bg-hover));
+        border-color: color-mix(in srgb, var(--xy-accent) 72%, transparent);
+      }
+    }
+
+    .xy-ios-glass-card:active {
+      transform: translate3d(0, 0.5px, 0) scale(0.982);
+      background-color: var(--xy-gcard-bg-press);
+      background-image: var(--xy-gcard-sheen-press);
+      border-color: var(--xy-gcard-border-press);
+      box-shadow: var(--xy-gcard-inset-press);
+      transition-duration: 75ms, 75ms, 75ms, 75ms;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .xy-ios-glass-card {
+      transition: none;
+    }
+
+    .xy-ios-glass-card:active {
+      transform: none;
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      .xy-ios-glass-card:hover {
+        transform: none;
+      }
+    }
+  }
+
+  /* 无障碍降级：减弱透明度 / 高对比 / 强制颜色 */
+  @media (prefers-reduced-transparency: reduce), (prefers-contrast: more), (forced-colors: active) {
+    .xy-ios-glass-pill,
+    .xy-ios-glass-orb,
+    .xy-ios-glass-panel,
+    .xy-ios-glass-card,
+    .xy-ios-glass-surface,
+    :is(
+      [data-slot="popover-content"][data-solid-glass="pane"],
+      [data-slot="dropdown-menu-content"],
+      [data-slot="select-content"],
+      .xy-toast
+    ) {
+      background-color: var(--xy-surface-raised);
+      -webkit-backdrop-filter: none;
+      backdrop-filter: none;
+      box-shadow: 0 0 0 1px var(--xy-border-strong);
+    }
+
+    .xy-ios-glass-pill::before,
+    .xy-ios-glass-orb::before,
+    .xy-ios-glass-panel::before,
+    .xy-ios-glass-card::before,
+    .xy-ios-glass-card::after,
+    .xy-ios-glass-surface::before,
+    .xy-ios-glass-surface::after {
+      display: none;
+    }
+
+    .xy-ios-edge-top,
+    .xy-ios-edge-bottom {
+      -webkit-backdrop-filter: none;
+      backdrop-filter: none;
+    }
+  }
+}

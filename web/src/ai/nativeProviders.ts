@@ -49,6 +49,20 @@ function hasHeaderCaseInsensitive(headers: Record<string, string>, target: strin
   return Object.keys(headers).some((key) => key.toLowerCase() === lower);
 }
 
+function defaultAnthropicFallbackMaxTokens(model: string): number {
+  const lower = model.trim().toLowerCase();
+  if (lower.includes("claude-3-5") || lower.includes("claude-3.5")) return 8192;
+  if (
+    lower.includes("claude-3-opus") ||
+    lower.includes("claude-3-sonnet") ||
+    lower.includes("claude-3-haiku") ||
+    lower.includes("claude-2")
+  ) {
+    return 4096;
+  }
+  return 16384;
+}
+
 /** Build requests from explicit text messages; no native tool is enabled by this adapter. */
 export function buildNativeRequest(
   config: CustomApiConfig,
@@ -84,7 +98,8 @@ export function buildNativeRequest(
 
   const body = { ...extra.body };
   const stop = sampling?.stopSequences;
-  const maxTokens = stream ? config.maxTokens : Math.min(config.maxTokens, 64);
+  const explicitMaxTokens = config.maxTokens > 0 ? config.maxTokens : 0;
+  const probeMaxTokens = explicitMaxTokens > 0 ? Math.min(explicitMaxTokens, 64) : 64;
 
   if (provider === "openai-responses") {
     const reasoning = isOpenAIReasoningModel(model);
@@ -112,7 +127,11 @@ export function buildNativeRequest(
       model,
       input: conversation,
       ...(system ? { instructions: system } : {}),
-      max_output_tokens: stream ? config.maxTokens || 4096 : Math.max(16, Math.min(config.maxTokens || 64, 64)),
+      ...(stream
+        ? explicitMaxTokens > 0
+          ? { max_output_tokens: explicitMaxTokens }
+          : {}
+        : { max_output_tokens: Math.max(16, probeMaxTokens) }),
       stream,
       ...(!reasoning
         ? {
@@ -170,10 +189,15 @@ export function buildNativeRequest(
     const anthropicThinkingOff = stream && clampedAnthropic === "off" && anthropicSupport.supportsOff;
     const anthropicReasoning =
       stream && clampedAnthropic !== "default" && clampedAnthropic !== "off" && anthropicSupport.supported;
+    const anthropicMaxTokens = stream
+      ? explicitMaxTokens > 0
+        ? explicitMaxTokens
+        : defaultAnthropicFallbackMaxTokens(model)
+      : probeMaxTokens;
     const anthropicThinkingBudget = anthropicReasoning
       ? Math.min(
           clampedAnthropic === "low" ? 2048 : clampedAnthropic === "medium" ? 6144 : clampedAnthropic === "high" ? 12288 : 20480,
-          Math.max(1024, maxTokens - 512),
+          Math.max(1024, anthropicMaxTokens - 512),
         )
       : null;
     return {
@@ -184,12 +208,12 @@ export function buildNativeRequest(
         model,
         messages: conversation,
         ...(system ? { system } : {}),
-        max_tokens: maxTokens,
+        max_tokens: anthropicMaxTokens,
         stream,
         ...(stop?.length ? { stop_sequences: stop } : {}),
         ...(anthropicThinkingOff && !body.thinking
           ? { thinking: { type: "disabled" } }
-          : anthropicThinkingBudget && maxTokens >= 1536 && !body.thinking
+          : anthropicThinkingBudget && anthropicMaxTokens >= 1536 && !body.thinking
             ? { thinking: { type: "enabled", budget_tokens: anthropicThinkingBudget } }
             : {}),
       },
@@ -221,7 +245,11 @@ export function buildNativeRequest(
   }
   const generation: Record<string, unknown> = {
     ...(previousGeneration as Record<string, unknown> | undefined),
-    maxOutputTokens: maxTokens,
+    ...(stream
+      ? explicitMaxTokens > 0
+        ? { maxOutputTokens: explicitMaxTokens }
+        : {}
+      : { maxOutputTokens: probeMaxTokens }),
     temperature: sampling?.temperature ?? config.temperature,
   };
   if (sampling?.topP != null) generation.topP = sampling.topP;

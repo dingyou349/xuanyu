@@ -3,7 +3,7 @@ import { fireEvent, render, screen, waitFor, within } from "@testing-library/rea
 import App from "../src/App";
 import { COMPLETE_MODULE_DIRECTORY } from "../src/components/module-form/completeModuleDirectory";
 import { DEFAULT_PROFILES, getActiveProfileId, saveStoredProfiles, setActiveProfileId } from "../src/profile/profileManager";
-import { readRoute } from "../src/routes/appRoute";
+import { readRouteFromWindow } from "../src/routes/appRoute";
 import { chooseSelectOption } from "./helpers/select";
 
 vi.mock("../src/ResultPanel", () => ({
@@ -40,7 +40,7 @@ describe("合盘工作台子页保留同一对资料", () => {
       }
       return Response.json([]);
     });
-    window.location.hash = "#chart/input/relativechart/TimeSpace";
+    window.history.replaceState(null, "", "/chart/input/relativechart/TimeSpace");
     render(<App />);
     const trigger = await screen.findByRole("button", { name: "选择星盘B" });
     fireEvent.click(trigger);
@@ -83,7 +83,7 @@ describe("合盘工作台子页保留同一对资料", () => {
       }
       return Response.json([]);
     });
-    window.location.hash = "#chart/input/relativechart/Comp";
+    window.history.replaceState(null, "", "/chart/input/relativechart/Comp");
     render(<App />);
     for (const [label, value] of [
       ["第二人出生日期", "1987-03-15"],
@@ -104,7 +104,7 @@ describe("合盘工作台子页保留同一对资料", () => {
     const firstView = window.history.state.xuanyu.viewId;
     expect(firstView).toBeTruthy();
     fireEvent.click(within(tabs).getByRole("tab", { name: "关系量化" }));
-    expect(readRoute()).toMatchObject({ step: "result", menu: "relativechart", subtab: "Score" });
+    expect(readRouteFromWindow()).toMatchObject({ step: "result", menu: "relativechart", subtab: "Score" });
     expect(window.history.state.xuanyu.viewId).toBe(firstView);
     expect(screen.getByTestId("calculated-pair")).toHaveTextContent("1987-03-15 · scoring");
     expect(calls).toBe(1);
@@ -125,7 +125,7 @@ describe("合盘工作台子页保留同一对资料", () => {
       }
       return Response.json([]);
     });
-    window.location.hash = "#chart/input/relativechart/Comp";
+    window.history.replaceState(null, "", "/chart/input/relativechart/Comp");
     render(<App />);
     for (const [label, value] of [["第二人出生日期", "1987-03-15"], ["第二人出生时间", "12:00"], ["第二人时区", "+08:00"],
       ["第二人纬度", "26"], ["第二人经度", "119"]])
@@ -136,7 +136,7 @@ describe("合盘工作台子页保留同一对资料", () => {
     fireEvent.click(within(screen.getByTestId("technique-subtabs")).getByRole("tab", { name: "时空中点盘" }));
     fireEvent.click(screen.getByRole("button", { name: "选择双方并排盘" }));
     await waitFor(() => expect(screen.getByTestId("calculated-pair")).toHaveTextContent("1980-04-05 · midpoint · 新乙"));
-    expect(readRoute()).toMatchObject({ menu: "relativechart", subtab: "TimeSpace", step: "result" });
+    expect(readRouteFromWindow()).toMatchObject({ menu: "relativechart", subtab: "TimeSpace", step: "result" });
     expect(requests.at(-1).params).toMatchObject({ date: "1975-01-02", latitude: -33.5, options: { secondDate: "1980-04-05" } });
     expect(requests.at(-1).params.options).not.toHaveProperty("secondName");
   });

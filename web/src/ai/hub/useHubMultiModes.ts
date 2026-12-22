@@ -88,7 +88,7 @@ export function useHubMultiModes(params: {
         : routing.state.routes[slot];
       return streamChatCompletion({
         mode: runtime.aiMode === "custom" ? "custom" : "server",
-        serverModel: runtime.catalog.activeServerModel || undefined,
+        serverModel: modelOverride || runtime.catalog.activeServerModel || undefined,
         customConfig: runtime.aiMode === "custom" ? (modelOverride ? { ...runtime.customConfig, model: modelOverride } : runtime.customConfig) : undefined,
         task: slot,
         routeOverride: route,

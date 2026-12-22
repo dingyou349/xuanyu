@@ -88,7 +88,7 @@ export function TaiyiZeriPanel(props: ZeriPanelProps & { compact?: boolean; init
       { label: "落宫", pick: (row: ZeriScanRow) => String(row.taiyiText || "—") },
     ],
     schemeStore: taiyiZeriSchemeStore, schemeFileLabel: "太乙择日方案",
-    onLoadScheme: (rec: ZeriScanSchemeRecord) => setOptions((o) => ({ ...o, ...(rec?.config?.options || {}) })),
+    onLoadScheme: (rec: ZeriScanSchemeRecord) => setOptions(() => ({ ...TAIYI_DEFAULT_OPTIONS, ...(rec?.config?.options || {}) })),
     onTreeChange: (next: ZeriUiNode) => setTree(next),
     snapshotBuilder: (f: ZeriSnapshotBuilderInput) => TYSNAP.buildTaiyiZeriSnapshotExtra({
       cfg: f.cfg, geo: f.geo, tree: f.uiTree,

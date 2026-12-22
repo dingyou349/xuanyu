@@ -1,29 +1,45 @@
+import { resolveAppAssetUrl, resolveAppRootUrl } from "./platform/appBaseUrl.ts";
 import { calculationCacheName } from "./platform/browserCalculationAssets.ts";
 import { WEB_RELEASE_QUERY, webReleaseStamp } from "./platform/webRelease.ts";
 
-/** Exact same-origin shell/asset allowlist: no API or arbitrary response caching. */
+/** Exact same-origin shell/asset allowlist plus Browser History SPA navigation fallback. */
 export function isShellRequest(
   rawUrl: string,
   method: string,
   root: string,
   assets: string[],
   release?: { key: string; version: string },
+  mode?: string,
 ): boolean {
   const url = new URL(rawUrl);
   url.hash = "";
   const scope = new URL(root);
   const shell = new URL("index.html", root).href;
   if (method !== "GET" || url.origin !== scope.origin || url.pathname.startsWith("/api/")) return false;
+  const scopePath = scope.pathname.endsWith("/") ? scope.pathname : `${scope.pathname}/`;
+  const isRootOrShell = `${url.origin}${url.pathname}` === root || `${url.origin}${url.pathname}` === shell;
+  const relativePath = url.pathname.startsWith(scopePath) ? url.pathname.slice(scopePath.length) : null;
+  const isSpaNavigation =
+    mode === "navigate" &&
+    relativePath !== null &&
+    !relativePath.startsWith("api/") &&
+    !relativePath.startsWith("assets/") &&
+    !relativePath.startsWith("engine/") &&
+    !relativePath.startsWith("astrodata/") &&
+    !relativePath.startsWith("dianji/") &&
+    !relativePath.includes(".") &&
+    !url.searchParams.has("native_shell");
   if (url.search) {
-    if (!release) return false;
-    const requested = url.searchParams.getAll(release.key);
-    if (requested.length !== 1 || requested[0] !== release.version) return false;
-    url.search = "";
-    return url.href === root || url.href === shell;
+    if (release) {
+      const requested = url.searchParams.getAll(release.key);
+      if (requested.length === 1 && requested[0] === release.version) {
+        return isRootOrShell || isSpaNavigation;
+      }
+      if (requested.length > 0) return false;
+    }
+    return isSpaNavigation;
   }
-  return (
-    url.href === root || url.href === shell || assets.includes(url.href)
-  );
+  return isRootOrShell || isSpaNavigation || assets.includes(url.href);
 }
 /** Build-time source, shared with executable policy tests; identity includes actual built content. */
 export function shellWorkerSource(id: string, assets: string[], legacyEngineFiles: string[] = [], publicRelease = false): string {
@@ -33,7 +49,6 @@ const files = ${JSON.stringify(assets)}.map(path => new URL(path, root).href);
 const legacyEngineFiles = ${JSON.stringify(legacyEngineFiles)}.map(path => new URL(path, root).href);
 const shell = new URL("index.html", root).href;
 const prefix = "xuanyu-shell-" + encodeURIComponent(new URL(root).pathname) + "-";
-const legacyPrefix = "horosa-shell-" + encodeURIComponent(new URL(root).pathname) + "-";
 const cacheName = prefix + ${JSON.stringify(id)};
 const engineCacheName = (${calculationCacheName.toString()})(root);
 const eligible = ${isShellRequest.toString()};
@@ -79,7 +94,7 @@ self.addEventListener("activate", event => {
     const previous = (await caches.keys()).filter(name => {
       if (name === cacheName) return false;
       const base = name.slice(0, name.lastIndexOf("-") + 1);
-      return base === prefix || base === legacyPrefix;
+      return base === prefix;
     });
     if (!previous.length) return;
     const retire = () => retirePreviousShells(previous);
@@ -115,13 +130,13 @@ self.addEventListener("message", event => {
 });
 self.addEventListener("fetch", event => {
   const request = event.request;
-  if (!eligible(request.url, request.method, root, files, request.mode === "navigate" ? release : undefined)) return;
+  if (!eligible(request.url, request.method, root, files, request.mode === "navigate" ? release : undefined, request.mode)) return;
   event.respondWith((async () => {
     const cache = await caches.open(cacheName);
     const normalized = new URL(request.url);
     normalized.hash = "";
     normalized.search = "";
-    const isDocument = normalized.href === root || normalized.href === shell;
+    const isDocument = request.mode === "navigate" || normalized.href === root || normalized.href === shell;
     const key = isDocument ? shell : normalized.href;
     // An installed shell and its hashed assets form one version. Never replace its HTML
     // with a later deployment's HTML before that deployment's entire shell is installed.
@@ -150,8 +165,8 @@ export async function registerOfflineShell(
       // A production preview can leave this worker on the development origin;
       // old native builds could install it too. Remove only our registration.
       // Local storage, IndexedDB and cached data are untouched.
-      const root = new URL(".", document.baseURI).href;
-      const expectedScript = new URL("sw.js", root).href;
+      const root = resolveAppRootUrl();
+      const expectedScript = resolveAppAssetUrl("sw.js");
       const registration = await worker.getRegistration(root);
       const scripts = [registration?.active, registration?.waiting, registration?.installing]
         .filter((entry): entry is ServiceWorker => Boolean(entry));
@@ -174,9 +189,7 @@ export async function registerOfflineShell(
   )
     return;
   try {
-    await worker.register(
-      new URL("sw.js", document.baseURI).href,
-    );
+    await worker.register(resolveAppAssetUrl("sw.js"), { scope: resolveAppRootUrl() });
     const scripts = Array.from(document.querySelectorAll<HTMLScriptElement>('script[type="module"][src]'));
     const links = Array.from(document.querySelectorAll<HTMLLinkElement>('link[rel~="stylesheet"][href], link[rel~="modulepreload"][href]'));
     if (!scripts.length || worker.controller) return;

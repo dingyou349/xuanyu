@@ -303,6 +303,19 @@ fn xingming_palace(month: Pillar, time: Pillar, shen: bool) -> Pillar {
     Pillar::from_indices(stem, branch).unwrap()
 }
 
+/// v3.17.0 `FourColumns.setupShengFengYou`（星命式·逢酉安身）：
+/// 子上起正月顺数至生月，生月上加生时逆数至酉（index 9）；天干按月干推至该支当月。
+fn fengyou_shen_palace(month: Pillar, time: Pillar) -> Pillar {
+    let m = month_number(month.branch) as i32;
+    let mzi_idx = (m - 1) % 12;
+    let t = time.branch as i32;
+    let n = (t - 9).rem_euclid(12);
+    let branch = (mzi_idx - n).rem_euclid(12) as usize;
+    let delta = month_number(branch) as i32 - m;
+    let stem = (month.stem as i32 + delta).rem_euclid(10) as usize;
+    Pillar::from_indices(stem, branch).unwrap()
+}
+
 fn relation_rule(kind: usize, index: usize) -> Option<(&'static str, &'static str)> {
     const GAN_HE: [(&str, &str); 10] = [
         ("己", "土"),
@@ -551,16 +564,19 @@ pub fn compute_four_columns(calendar: &Value, params: &Value) -> Result<Value, S
     let tai = Pillar::from_indices((month.stem + 1) % 10, (month.branch + 3) % 12)?;
     // setupMing/setupSheng read solar sign but never use sunMonth/mdelta.
     // Their observable palace result therefore needs only month and hour.
-    let (ming, shen) = if method == "xingming" {
-        (
+    let (ming, shen) = match method {
+        "xingming" => (
             xingming_palace(month, time, false),
             xingming_palace(month, time, true),
-        )
-    } else {
-        (
+        ),
+        "fengyou" => (
+            xingming_palace(month, time, false),
+            fengyou_shen_palace(month, time),
+        ),
+        _ => (
             shufa_palace(year, month, time, 26),
             shufa_palace(year, month, time, 32),
-        )
+        ),
     };
     // gong12.json indexes 寅..丑 with 1-based positions, unlike BranchIndex.
     let midx = month_number(month.branch);

@@ -17,7 +17,7 @@ beforeEach(() => { localStorage.clear(); __resetAiSnapshots(); __resetTechniqueS
 describe('AI 档案列表与切换', () => {
   it('解除主体挂载后进入通用问答，不能悄悄回退到当前排盘', async () => {
     const view = render(<AIPanel currentChart={current} />);
-    const d1 = await openAiTechniqueDetails(false);
+    const d1 = await openAiTechniqueDetails(false, "source");
     await within(within(d1).getByLabelText('本人命盘')).findByRole('option', { name: /当前盘/ });
     fireEvent.change(within(d1).getByLabelText('本人命盘'), { target: { value: '' } });
     expect(within(d1).getByLabelText('本人命盘')).toHaveValue('');
@@ -29,12 +29,12 @@ describe('AI 档案列表与切换', () => {
     expect(preview).not.toHaveTextContent('当前盘');
     expect(preview).not.toHaveTextContent('公历生辰');
     view.rerender(<AIPanel currentChart={{ ...current, params: { ...current.params } }} />);
-    const d2 = await openAiTechniqueDetails(false);
+    const d2 = await openAiTechniqueDetails(false, "source");
     expect(within(d2).getByLabelText('本人命盘')).toHaveValue('');
   });
   it('加载已保存事盘，主动刷新后显示新存档', async () => {
     render(<AIPanel currentChart={current} />);
-    const d1 = await openAiTechniqueDetails(false);
+    const d1 = await openAiTechniqueDetails(false, "source");
     await within(within(d1).getByLabelText('本人命盘')).findByRole('option', { name: /事盘.*合成事盘/ });
     expect(listLocal).toHaveBeenCalledWith();
     listLocal.mockResolvedValue([caseRecord, chartRecord]);
@@ -44,8 +44,8 @@ describe('AI 档案列表与切换', () => {
 
   it('父组件传入同一当前盘的新对象时，不覆盖用户选择的档案', async () => {
     const view = render(<AIPanel currentChart={current} />);
-    expect(screen.getByRole('group', { name: '六大多维命理服务入口' })).toBeVisible();
-    const d1 = await openAiTechniqueDetails(false);
+    expect(screen.getByRole('group', { name: '快捷问策入口' })).toBeVisible();
+    const d1 = await openAiTechniqueDetails(false, "source");
     await within(within(d1).getByLabelText('本人命盘')).findByRole('option', { name: /合成事盘/ });
     fireEvent.change(within(d1).getByLabelText('本人命盘'), { target: { value: 'local:case-id' } });
     await waitFor(() => expect(within(d1).getByLabelText('本人命盘')).toHaveValue('local:case-id'));
@@ -63,7 +63,7 @@ describe('AI 档案列表与切换', () => {
     render(<AIPanel currentChart={current} />);
     const input = screen.getByRole('textbox', { name: '输入研判问题' });
     const sendBtn = screen.getByRole('button', { name: '发送消息' });
-    const d1 = await openAiTechniqueDetails(false);
+    const d1 = await openAiTechniqueDetails(false, "source");
     await within(within(d1).getByLabelText('本人命盘')).findByRole('option', { name: /合成事盘/ });
     fireEvent.change(input, { target: { value: '分析所选盘' } });
     fireEvent.change(within(d1).getByLabelText('本人命盘'), { target: { value: 'local:case-id' } });
@@ -79,7 +79,7 @@ describe('AI 档案列表与切换', () => {
     const view = render(<AIPanel currentChart={current} />);
     const input = screen.getByRole('textbox', { name: '输入研判问题' });
     const sendBtn = screen.getByRole('button', { name: '发送消息' });
-    const d1 = await openAiTechniqueDetails(false);
+    const d1 = await openAiTechniqueDetails(false, "source");
     await within(within(d1).getByLabelText('本人命盘')).findByRole('option', { name: /合成事盘/ });
     fireEvent.change(input, { target: { value: '分析所选盘' } });
     fireEvent.change(within(d1).getByLabelText('本人命盘'), { target: { value: 'local:case-id' } });
@@ -91,7 +91,7 @@ describe('AI 档案列表与切换', () => {
     view.rerender(<AIPanel currentChart={current} />);
     expect(screen.getByRole('textbox', { name: '输入研判问题' })).toHaveValue('分析所选盘');
     expect(screen.getByRole('button', { name: '发送消息' })).not.toHaveAttribute('title', '正在读取所选档案…');
-    const d2 = await openAiTechniqueDetails(false);
+    const d2 = await openAiTechniqueDetails(false, "source");
     const source = within(d2).getByLabelText('本人命盘');
     expect(source).toHaveValue('current');
     fireEvent.change(source, { target: { value: 'local:case-id' } });
@@ -100,7 +100,7 @@ describe('AI 档案列表与切换', () => {
 
   it('从排盘重新打开问策时使用明确传入的命盘，并保留草稿', async () => {
     const view = render(<AIPanel currentChart={current} sourceLaunchId={1} />);
-    const d1 = await openAiTechniqueDetails(false);
+    const d1 = await openAiTechniqueDetails(false, "source");
     await within(within(d1).getByLabelText('本人命盘')).findByRole('option', { name: /合成事盘/ });
     fireEvent.change(within(d1).getByLabelText('本人命盘'), { target: { value: 'local:case-id' } });
     await waitFor(() => expect(within(d1).getByLabelText('本人命盘')).toHaveValue('local:case-id'));
@@ -109,7 +109,7 @@ describe('AI 档案列表与切换', () => {
 
     view.rerender(<AIPanel currentChart={current} sourceLaunchId={2} />);
     expect(screen.getByRole('textbox', { name: '输入研判问题' })).toHaveValue('保留这条草稿');
-    const d2 = await openAiTechniqueDetails(false);
+    const d2 = await openAiTechniqueDetails(false, "source");
     expect(within(d2).getByLabelText('本人命盘')).toHaveValue('current');
   });
 
@@ -118,7 +118,7 @@ describe('AI 档案列表与切换', () => {
     registerAiSnapshot('india.chart', () => ({ id: 'india.chart', title: '旧印度面板', text: '上一盘的面板快照' }));
     listLocal.mockResolvedValue([chartRecord]); getLocal.mockResolvedValue(chartRecord);
     render(<AIPanel currentChart={current} />);
-    const d1 = await openAiTechniqueDetails(false);
+    const d1 = await openAiTechniqueDetails(false, "source");
     await within(within(d1).getByLabelText('本人命盘')).findByRole('option', { name: /新增命盘/ });
     fireEvent.change(within(d1).getByLabelText('本人命盘'), { target: { value: 'local:chart-id' } });
     await waitFor(() => expect(within(d1).getByLabelText('本人命盘')).toHaveValue('local:chart-id'));
@@ -131,7 +131,7 @@ describe('AI 档案列表与切换', () => {
 
   it('切换到事盘时选择对应技法，缺少已存口径的卦象不能作为完整结果', async () => {
     render(<AIPanel currentChart={current} />);
-    const d1 = await openAiTechniqueDetails(false);
+    const d1 = await openAiTechniqueDetails(false, "source");
     await within(within(d1).getByLabelText('本人命盘')).findByRole('option', { name: /合成事盘/ });
     fireEvent.change(within(d1).getByLabelText('本人命盘'), { target: { value: 'local:case-id' } });
     await waitFor(() => expect(within(d1).getByLabelText('本人命盘')).toHaveValue('local:case-id'));
@@ -141,9 +141,9 @@ describe('AI 档案列表与切换', () => {
     await waitFor(() => expect(preview).toHaveTextContent('六爻事盘没有可确认的已存流派设置'));
     expect(preview).not.toHaveTextContent('测试卦');
     expect(preview).not.toHaveTextContent('东方四柱八字与十神藏干');
-    const d2 = await openAiTechniqueDetails(false);
+    const d2 = await openAiTechniqueDetails(false, "source");
     fireEvent.change(within(d2).getByLabelText('本人命盘'), { target: { value: 'current' } });
-    await waitFor(() => expect(within(d2).getByText(/已勾选 4 门/)).toBeVisible());
+    await waitFor(() => expect(within(d2).getByText("5 门")).toBeVisible());
   });
 
   it('同为量化盘格式的卜卦与择日事盘切换时，按档案模块选择技法', async () => {
@@ -155,7 +155,7 @@ describe('AI 档案列表与切换', () => {
     listLocal.mockResolvedValue([horary, election]);
     getLocal.mockImplementation(async (id: string) => id === 'horary' ? horary : election);
     render(<AIPanel currentChart={current} />);
-    const d1 = await openAiTechniqueDetails(false);
+    const d1 = await openAiTechniqueDetails(false, "source");
     await within(within(d1).getByLabelText('本人命盘')).findByRole('option', { name: /卜卦事盘/ });
     fireEvent.change(within(d1).getByLabelText('本人命盘'), { target: { value: 'local:horary' } });
     await waitFor(() => expect(within(d1).getAllByRole('button', { name: '移除技法 卜卦盘' }).length).toBeGreaterThan(0));

@@ -137,9 +137,9 @@
   .planetary-ages-bands { margin: 0; }
   .planetary-ages-bands li { color: var(--ages-text); border-color: var(--ages-border); background: var(--ages-surface); }
   .planetary-ages-bands li.is-active {
-    border-color: color-mix(in srgb, var(--xy-seal) 48%, transparent);
-    background: color-mix(in srgb, var(--xy-seal) 9%, var(--ages-surface));
-    box-shadow: inset 3px 0 0 var(--xy-seal);
+    border-color: color-mix(in srgb, var(--xy-accent) 48%, transparent);
+    background: color-mix(in srgb, var(--xy-accent) 9%, var(--ages-surface));
+    box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--xy-accent) 52%, transparent);
   }
   .planetary-age-position { color: var(--ages-muted); }
   .planetary-year-options {

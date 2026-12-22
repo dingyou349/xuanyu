@@ -50,8 +50,10 @@ fn build_small_direction(args: &Value, core: &Value, four: &Value) -> Result<Val
         .and_then(Value::as_str)
         .unwrap_or("甲")
         .to_string();
+    let jieqi_by_clock = args.get("jieqiFrame").and_then(Value::as_str) == Some("absolute");
     let birth_year = calendar
-        .get("clockTime")
+        .get(if jieqi_by_clock { "clockTime" } else { "basisTime" })
+        .or_else(|| calendar.get("clockTime"))
         .and_then(Value::as_str)
         .and_then(|t| t.split(' ').next())
         .and_then(|date| date.rsplit_once('-').map(|(ym,_)|ym))
@@ -303,7 +305,7 @@ mod tests {
             if let Some((g, days)) = seg.as_object().unwrap().iter().next() {
                 picked = g.clone();
                 cnt += days.as_i64().unwrap();
-                if 25 <= cnt {
+                if 25 < cnt {
                     break;
                 }
             }

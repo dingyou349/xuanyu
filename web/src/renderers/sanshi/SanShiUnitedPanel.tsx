@@ -33,6 +33,7 @@ import {
   type SanshiPromotedKey,
 } from "./sanshiTypes";
 import "./sanshi-united-panel.css";
+import "@/styles/modules/metaphysics/metaphysics-ios27.css";
 
 export {
   SANSHI_DEEP_TABS,

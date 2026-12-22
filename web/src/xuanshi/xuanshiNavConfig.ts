@@ -103,9 +103,9 @@ export function loadXuanshiBoot(): { subpage: SubpageKey; ui: XuanShiUiState } {
   }
   const savedSubpage = typeof saved.subpage === "string" ? saved.subpage : "";
   let subpage: SubpageKey = SUBPAGE_KEYS.has(savedSubpage) ? (savedSubpage as SubpageKey) : "overview";
-  // 可分享深链 #xuanshi/<subpage>（App 只认 #xuanshi；此处补子页段，不改 App 路由）。
+  // 可分享深链 /xuanshi/<subpage>
   try {
-    const m = /^#xuanshi\/([a-z]+)/.exec(typeof location !== "undefined" ? location.hash : "");
+    const m = /\/xuanshi\/([a-z]+)/.exec(typeof location !== "undefined" ? location.pathname : "");
     if (m && SUBPAGE_KEYS.has(m[1])) subpage = m[1] as SubpageKey;
   } catch {
     /* noop */
@@ -113,6 +113,26 @@ export function loadXuanshiBoot(): { subpage: SubpageKey; ui: XuanShiUiState } {
   const rest: Record<string, unknown> = { ...saved };
   delete rest.subpage;
   return { subpage, ui: rest as XuanShiUiState };
+}
+
+export const XUANSHI_SIDEBAR_COLLAPSED_KEY = "horosa.xuanshi.sidebar.collapsed.v1";
+
+export function loadXuanshiSideCollapsed(): boolean {
+  try {
+    return typeof localStorage !== "undefined" && localStorage.getItem(XUANSHI_SIDEBAR_COLLAPSED_KEY) === "1";
+  } catch {
+    return false;
+  }
+}
+
+export function saveXuanshiSideCollapsed(collapsed: boolean): void {
+  try {
+    if (typeof localStorage !== "undefined") {
+      localStorage.setItem(XUANSHI_SIDEBAR_COLLAPSED_KEY, collapsed ? "1" : "0");
+    }
+  } catch {
+    /* noop */
+  }
 }
 
 export function buildInitialSearchSelection(ui: XuanShiUiState): FacetSelection {

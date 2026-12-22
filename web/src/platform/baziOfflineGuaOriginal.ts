@@ -29,8 +29,18 @@ function guaFromYao(yao:number[]){
   const name=up.name+down.name;
   return {name,abrname:name,desc:"",url:"",yao};
 }
-export function baziOriginalPillarGua(gan:string,zhi:string) {
-  const up=GAN_GUA[gan]||TRIGRAMS.乾;
+const GAN_GUA_FANGWEI:Record<string,Trigram>={
+  "甲":TRIGRAMS.震,"乙":TRIGRAMS.震,"丙":TRIGRAMS.离,"丁":TRIGRAMS.离,
+  "庚":TRIGRAMS.兑,"辛":TRIGRAMS.兑,"壬":TRIGRAMS.坎,"癸":TRIGRAMS.坎,
+};
+const SPRING_SUMMER_ZHI=new Set(["寅","卯","辰","巳","午","未"]);
+export function fangweiStemTrigram(gan:string,seasonZhi?:string):Trigram|null {
+  if(gan==="戊") return SPRING_SUMMER_ZHI.has(seasonZhi||"")?TRIGRAMS.巽:TRIGRAMS.乾;
+  if(gan==="己") return SPRING_SUMMER_ZHI.has(seasonZhi||"")?TRIGRAMS.坤:TRIGRAMS.艮;
+  return GAN_GUA_FANGWEI[gan]||null;
+}
+export function baziOriginalPillarGua(gan:string,zhi:string,guaScheme?:"najia"|"fangwei",seasonZhi?:string) {
+  const up=(guaScheme==="fangwei"?fangweiStemTrigram(gan,seasonZhi):null)||GAN_GUA[gan]||TRIGRAMS.乾;
   const down=ZHI_GUA[zhi]||TRIGRAMS.坤;
   const yao=[...down.yao,...up.yao];
   return {

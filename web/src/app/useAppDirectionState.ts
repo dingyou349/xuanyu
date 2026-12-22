@@ -68,13 +68,22 @@ export function useAppDirectionState({
   const [directionTechnique, setDirectionTechnique] = useState<DirectionChunkSnapshot | null>(null);
 
   const [directionTab, setDirectionTab] = useState(() => {
+    const isPhone =
+      typeof window !== "undefined" && typeof window.matchMedia === "function"
+        ? window.matchMedia("(max-width: 767px)").matches
+        : false;
     try {
       const saved = sessionStorage.getItem("xuanyu.direction.currentTab");
-      if (saved && DIRECTION_TECHNIQUES.some((item) => item.key === saved)) return saved;
+      if (
+        saved &&
+        ((saved === "overview" && isPhone) || DIRECTION_TECHNIQUES.some((item) => item.key === saved))
+      ) {
+        return saved;
+      }
     } catch {
       /* session storage is optional */
     }
-    return "primarydirect";
+    return isPhone ? "overview" : "primarydirect";
   });
 
   useEffect(() => {

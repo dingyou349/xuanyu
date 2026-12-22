@@ -9,7 +9,6 @@ import type { Route } from "../routes/appRoute";
 import { saveWorkbenchDraft, workbenchDraftIdentity } from "../routes/workbenchSession";
 import type { ThemeId } from "../theme";
 import type { Kind, ModuleDefinition, ResultProvenance, SavedCalculation, Session } from "../types";
-import { RetainedPage } from "./RetainedPage";
 
 const ProfileCenter = lazy(() =>
   import("../profile/ProfileCenter").then((m) => ({ default: m.ProfileCenter })),
@@ -30,6 +29,7 @@ export interface AppProfileAndLidianPagesProps {
   modules: ModuleDefinition[];
   setKind: (next: Kind) => void;
   lidianSubtab?: string;
+  profileTab?: string;
   setFormDraft: (draft: Record<string, string>) => void;
   setMoreOpen: (open: boolean) => void;
   setProfileEditorEntry: (entry: ProfileEditorEntry | undefined) => void;
@@ -66,6 +66,7 @@ export function AppProfileAndLidianPages({
   modules,
   setKind,
   lidianSubtab,
+  profileTab,
   setFormDraft,
   setMoreOpen,
   setProfileEditorEntry,
@@ -80,18 +81,20 @@ export function AppProfileAndLidianPages({
   applyProfileToForm,
   autoStartTechnique,
 }: AppProfileAndLidianPagesProps) {
+  const isLidianKnowledge =
+    lidianSubtab === "astrodata" || lidianSubtab === "planetarium" || lidianSubtab === "verify";
+
   return (
     <>
-      {(["profile", "history"] as const).map((profilePage) => (
-        <RetainedPage key={profilePage} active={page === profilePage}>
-          <div>
-            <WorkspaceChunk label="个人中心" skeleton={{ page: profilePage }}>
-              <ProfileCenter
-                onOpenMore={isDesktopLayout ? undefined : () => setMoreOpen(true)}
-                onOpenMember={() => navigate("member")}
-                session={session}
-                generation={generation}
-                defaultTab={profilePage === "history" ? "charts" : "profiles"}
+      {page === "profile" && (
+        <div>
+          <WorkspaceChunk label="个人中心" skeleton={{ page: profileTab === "charts" ? "history" : "profile" }}>
+            <ProfileCenter
+              key={profileTab ?? "profiles"}
+              onOpenMember={() => navigate("member")}
+              session={session}
+              generation={generation}
+              defaultTab={profileTab === "charts" ? "charts" : "profiles"}
                 onLogin={openAuth}
                 onLogout={async () => {
                   const pending = logout();
@@ -155,20 +158,19 @@ export function AppProfileAndLidianPages({
                 }}
                 notice={setNotice}
                 busy={false}
-                theme={resolvedTheme}
-                onThemeChange={setTheme}
-              />
-            </WorkspaceChunk>
-          </div>
-        </RetainedPage>
-      ))}
+              theme={resolvedTheme}
+              onThemeChange={setTheme}
+            />
+          </WorkspaceChunk>
+        </div>
+      )}
 
-      <RetainedPage active={page === "lidian"}>
+      {page === "lidian" && !isLidianKnowledge && (
         <div
           className="xy-lidian-host"
           style={{
             position: "relative",
-            zIndex: page === "lidian" ? 3 : 0,
+            zIndex: 3,
             isolation: "isolate",
             minHeight: "100%",
           }}
@@ -178,11 +180,11 @@ export function AppProfileAndLidianPages({
               activeTab={normalizeLidianTab(lidianSubtab)}
               onSelectTab={(tab) => push({ page: "lidian", step: "input", subtab: tab })}
               onOpenTongshu={() => autoStartTechnique("calendar", "calendar", "tongshu")}
-              onOpenXuanshi={() => navigate("xuanshi")}
-              onOpenAstrodata={() => navigate("astrodata")}
-              onOpenPlanetarium={() => navigate("planetarium")}
-              onOpenDianji={() => navigate("dianji")}
-              onOpenVerify={() => navigate("verify")}
+              onOpenXuanshi={() => navigate("/xuanshi")}
+              onOpenAstrodata={() => navigate("/lidian/astrodata")}
+              onOpenPlanetarium={() => navigate("/lidian/planetarium")}
+              onOpenDianji={() => navigate("/dianji")}
+              onOpenVerify={() => navigate("/lidian/verify")}
               onOpenAlmanacDate={(date, hour = 12, view = "huangli") => {
                 const hh = String(Math.max(0, Math.min(23, Math.floor(hour)))).padStart(2, "0");
                 autoStartTechnique("calendar", "calendar", view, {
@@ -232,7 +234,7 @@ export function AppProfileAndLidianPages({
             />
           </WorkspaceChunk>
         </div>
-      </RetainedPage>
+      )}
     </>
   );
 }

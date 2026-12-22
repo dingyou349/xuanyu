@@ -197,7 +197,14 @@
   font-weight: 700;
   paint-order: stroke;
   stroke: var(--qizheng-chart-paper);
-  stroke-width: 2.4;
+  stroke-width: 3.2;
+  stroke-linejoin: round;
+}
+
+.qizheng-wheel-viewport :is(.moira-stellar-layer, .moira-static-twelve) text {
+  paint-order: stroke;
+  stroke: var(--qizheng-chart-paper);
+  stroke-width: 2.6;
   stroke-linejoin: round;
 }
 

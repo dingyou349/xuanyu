@@ -161,6 +161,10 @@ export function DianjiFigures({ children }: { children: ReactNode }) {
   );
 }
 
+export function useDianjiFigurePack() {
+  return useContext(FigureContext);
+}
+
 export function DianjiFigurePackButton() {
   const { available, open } = useContext(FigureContext);
   return available ? <Button size="xs" variant="ghost" onClick={open}>原书图版</Button> : null;

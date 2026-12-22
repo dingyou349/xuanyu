@@ -1,0 +1,376 @@
+@layer components {
+  /* ==========================================================================
+     典籍书架 · 单栏控制甲板、快捷门类条、案头续读缩略与经典必读典藏书廊
+     ========================================================================== */
+
+  .xy-dianji-shelf-layout.xy-dj-shelf-single-col {
+    display: block;
+  }
+
+  .xy-dj-shelf-control-deck {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .xy-dj-shelf-control-deck .xy-dianji-shelf-toolbar {
+    padding-bottom: 8px;
+    border-bottom: 0.5px solid var(--xy-hairline);
+  }
+
+  .xy-dianji-shelf-controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
+
+  /* 书房集合分段胶囊：全部 / 在读 / 我的藏书 */
+  .xy-dj-scope-pills {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    padding: 3px;
+    border-radius: var(--xy-radius-full, 999px);
+    border: 0.5px solid var(--xy-hairline);
+    background: var(--xy-glass-seg-track, var(--xy-surface-sunken));
+  }
+
+  .xy-dj-scope-pill {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    min-height: 28px;
+    padding: 0 11px;
+    border: 0;
+    border-radius: var(--xy-radius-full, 999px);
+    background: transparent;
+    color: var(--xy-text-secondary);
+    font-size: 12px;
+    font-weight: 500;
+    white-space: nowrap;
+    cursor: pointer;
+    touch-action: manipulation;
+    transition: color 150ms ease 40ms;
+  }
+
+  .xy-dj-scope-pill.is-active {
+    color: var(--xy-accent);
+    font-weight: 600;
+  }
+
+  .xy-dj-scope-pill-num {
+    font-size: 10.5px;
+    opacity: 0.72;
+  }
+
+  .xy-dj-scope-pill-bg {
+    z-index: -1;
+    border-radius: var(--xy-radius-full, 999px);
+    background: var(--xy-glass-seg-thumb, var(--xy-surface-raised));
+    box-shadow: var(--xy-glass-seg-shadow, var(--xy-shadow-instrument));
+  }
+
+  /* ── 单栏轻盈门类轻轨 + MotionCollapse 展开托盘 ── */
+  .xy-dj-cat-deck {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+  }
+
+  .xy-dj-cat-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .xy-dj-cat-pill,
+  .xy-dj-cat-more-btn {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    min-height: 30px;
+    padding: 0 11px;
+    border-radius: var(--xy-radius-full, 999px);
+    border: 0.5px solid var(--xy-hairline);
+    background: var(--xy-surface);
+    color: var(--xy-text-secondary);
+    font-family: var(--xy-font-ui);
+    font-size: 12.5px;
+    font-weight: 500;
+    white-space: nowrap;
+    cursor: pointer;
+    touch-action: manipulation;
+    transition: color 150ms ease 40ms, border-color 140ms ease, background-color 140ms ease;
+  }
+
+  .xy-dj-cat-pill.is-active,
+  .xy-dj-cat-more-btn.is-active {
+    border-color: transparent;
+    background: transparent;
+    color: var(--xy-accent);
+    font-weight: 600;
+  }
+
+  .xy-dj-cat-more-btn {
+    background: var(--xy-surface-sunken);
+    color: var(--xy-text-muted);
+  }
+
+  .xy-dj-cat-more-chev {
+    transition: transform 220ms var(--xy-ios-ease-liquid, ease);
+  }
+
+  .xy-dj-cat-more-btn.is-open .xy-dj-cat-more-chev {
+    transform: rotate(180deg);
+  }
+
+  .xy-dj-cat-pill-count {
+    font-size: 11px;
+    opacity: 0.68;
+  }
+
+  .xy-dj-cat-pill-bg {
+    z-index: -1;
+    border-radius: var(--xy-radius-full, 999px);
+    border: 0.5px solid color-mix(in srgb, var(--xy-accent) 34%, transparent);
+    background: color-mix(in srgb, var(--xy-accent) 12%, var(--xy-surface-raised));
+    box-shadow: inset 0 0.5px 0 var(--xy-specular-top);
+  }
+
+  .xy-dj-cat-overflow-tray {
+    display: flex;
+    flex-wrap: wrap;
+    flex-wrap: balance;
+    align-items: center;
+    gap: 6px;
+    margin-top: 8px;
+    padding-top: 8px;
+    border-top: 0.5px dashed var(--xy-hairline);
+  }
+
+  @container dianji-shelf (inline-size < 820px) {
+    .xy-dj-cat-row {
+      gap: 5px;
+    }
+
+    .xy-dj-cat-pill,
+    .xy-dj-cat-more-btn {
+      min-height: 28px;
+      padding: 0 8px;
+      gap: 4px;
+      font-size: 11.5px;
+    }
+
+    .xy-dj-cat-pill-count {
+      font-size: 10.5px;
+    }
+  }
+
+  /* ── 精炼筛选 + 排序单行玻璃细条 ── */
+  .xy-dj-filters-bar.xy-dj-filters-compact {
+    padding: 7px 11px;
+    border-radius: 16px;
+    gap: 8px 12px;
+    background: color-mix(in srgb, var(--xy-surface) 88%, transparent);
+    box-shadow: inset 0 0.5px 0 var(--xy-specular-top);
+  }
+
+  @container dianji-shelf (inline-size < 980px) {
+    .xy-dj-filters-bar.xy-dj-filters-compact .xy-dj-fselects {
+      margin-left: 0;
+    }
+  }
+
+  .xy-dj-fdd-sort {
+    padding-left: 9px;
+    gap: 4px;
+  }
+
+  /* ── 案头续读 & 经典必读（统一藏经阁微缩实体书封） ── */
+  .xy-dianji-continue-grid {
+    grid-template-columns: repeat(auto-fill, minmax(290px, 370px));
+  }
+
+  .xy-dj-continue-hero {
+    flex-direction: row;
+    align-items: center;
+    gap: 13px;
+    padding: 12px 14px;
+  }
+
+  .xy-dj-continue-content {
+    flex: 1 1 0%;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 6px;
+  }
+
+  .xy-dj-curated-head-right {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    flex: none;
+  }
+
+  .xy-dj-curated-arrows {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .xy-dj-curated-arrow-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    min-width: 28px;
+    min-height: 28px;
+    padding: 0;
+    line-height: 1;
+    border-radius: var(--xy-radius-full, 999px);
+    border: 0.5px solid var(--xy-hairline);
+    background: var(--xy-surface-raised);
+    color: var(--xy-text);
+    box-shadow: inset 0 0.5px 0 var(--xy-specular-top);
+    cursor: pointer;
+    touch-action: manipulation;
+    transition: transform 150ms var(--xy-ios-ease-liquid, ease), color 140ms ease, opacity 140ms ease;
+  }
+
+  .xy-dj-curated-arrow-btn > svg {
+    flex: none;
+    width: 15px;
+    height: 15px;
+    display: block;
+  }
+
+  .xy-dj-curated-arrow-btn:disabled {
+    opacity: 0.34;
+    cursor: default;
+  }
+
+  .xy-dj-curated-arrow-btn:active:not(:disabled) {
+    transform: scale(0.9);
+  }
+
+  .xy-dianji-curated-track.xy-dj-curated-ribbon {
+    scroll-snap-type: x proximity;
+    scroll-padding-inline: 12px;
+    overscroll-behavior-x: contain;
+    touch-action: manipulation;
+    padding: 4px 4px 10px;
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .xy-dianji-curated-track.xy-dj-curated-ribbon {
+      scroll-behavior: smooth;
+    }
+  }
+
+  .xy-dj-curated-ribbon[data-fade-start="false"][data-fade-end="true"] {
+    -webkit-mask-image: linear-gradient(to right, black 0%, black 92%, transparent 100%);
+    mask-image: linear-gradient(to right, black 0%, black 92%, transparent 100%);
+  }
+
+  .xy-dj-curated-ribbon[data-fade-start="true"][data-fade-end="false"] {
+    -webkit-mask-image: linear-gradient(to right, transparent 0%, black 8%, black 100%);
+    mask-image: linear-gradient(to right, transparent 0%, black 8%, black 100%);
+  }
+
+  .xy-dj-curated-ribbon[data-fade-start="true"][data-fade-end="true"] {
+    -webkit-mask-image: linear-gradient(to right, transparent 0%, black 7%, black 93%, transparent 100%);
+    mask-image: linear-gradient(to right, transparent 0%, black 7%, black 93%, transparent 100%);
+  }
+
+  .xy-dj-curated-hardcover {
+    scroll-snap-align: start;
+    flex: 0 0 304px;
+  }
+
+  .xy-dj-curated-hardcover .xy-dianji-curated-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+  }
+
+  .xy-dj-curated-hardcover .xy-dianji-curated-title {
+    font-size: 15.5px;
+    line-height: 1.28;
+  }
+
+  .xy-dj-curated-hardcover .xy-dianji-curated-foot {
+    padding-top: 6px;
+  }
+
+  .xy-dj-curated-head-meta {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .xy-dj-curated-head-meta .xy-dj-fav-btn {
+    border-color: var(--xy-hairline);
+    background: var(--xy-surface-sunken);
+    color: var(--xy-text-muted);
+  }
+
+  .xy-dj-curated-head-meta .xy-dj-fav-btn.is-fav {
+    border-color: color-mix(in srgb, var(--xy-gold) 55%, transparent);
+    background: color-mix(in srgb, var(--xy-gold) 16%, var(--xy-surface-raised));
+    color: var(--xy-gold);
+  }
+
+  .xy-dj-curated-trigger {
+    border: 0;
+    padding: 0;
+    background: transparent;
+    text-align: left;
+    cursor: pointer;
+  }
+
+  @media (pointer: coarse) {
+    .xy-dj-curated-arrows {
+      display: none;
+    }
+  }
+
+  @media (max-width: 767px) {
+    .xy-dj-curated-hardcover {
+      flex: 0 0 272px;
+    }
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .xy-dj-scope-pill:hover:not(.is-active),
+    .xy-dj-cat-pill:hover:not(.is-active),
+    .xy-dj-cat-more-btn:hover:not(.is-active) {
+      color: var(--xy-text);
+      border-color: var(--xy-border-strong);
+    }
+
+    .xy-dj-curated-arrow-btn:hover:not(:disabled) {
+      color: var(--xy-text);
+      border-color: var(--xy-border-strong);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .xy-dj-scope-pill,
+    .xy-dj-cat-pill,
+    .xy-dj-cat-more-btn,
+    .xy-dj-cat-more-chev,
+    .xy-dj-curated-arrow-btn {
+      transition: none;
+    }
+  }
+}

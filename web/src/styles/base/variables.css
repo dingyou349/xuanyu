@@ -22,8 +22,8 @@
   /* Borders & Hairlines */
   --border-subtle: var(--xy-border);
   --border-hairline: var(--xy-border-strong);
-  --border-gold: rgba(213, 184, 134, 0.36);
-  --border-gold-glow: rgba(213, 184, 134, 0.62);
+  --border-gold: var(--xy-border-strong);
+  --border-gold-glow: var(--xy-accent);
 
   /* Accent & Gold */
   --gold-primary: var(--xy-accent);
@@ -31,7 +31,7 @@
   --gold-deep: var(--xy-accent-fill);
   --gold-glow: var(--xy-accent-soft);
   --gold-gradient: linear-gradient(135deg, var(--xy-accent-ink), var(--xy-accent), var(--xy-accent-fill));
-  --horosa-astro-gold-hover: #E8D4AE;
+  --horosa-astro-gold-hover: var(--xy-accent);
 
   /* Starlight & Planetary Hues（低饱和观象色） */
   --starlight-cyan: #8facbf;
@@ -52,10 +52,10 @@
   --shadow-gold-button: none;
 
   /* Glass surface legacy aliases */
-  --glass-specular-border: rgba(234, 224, 206, 0.15);
+  --glass-specular-border: var(--xy-border);
   --glass-surface-bg: var(--xy-surface);
   --glass-sheen: none;
-  --glass-rim-color: rgba(213, 184, 134, 0.28);
+  --glass-rim-color: var(--xy-specular-top);
 
   /* Geometry & Radii */
   --radius-xs: 4px;

@@ -1,17 +1,15 @@
-import { AtSign, CheckCircle2, CircleAlert, GitMerge, KeyRound, Laptop, Mail, ShieldCheck } from "lucide-react";
+import { AtSign, CheckCircle2, CircleAlert, GitMerge, KeyRound, Laptop, Mail, ShieldCheck, Smartphone } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
-import {
-  getSession,
-  getSessionPersistenceMode,
-  type EmailAuthStatus,
-} from "../api";
+import type { EmailAuthStatus } from "../api";
 import "./auth-surface.css";
 import { Button } from "../components/ui/button";
 import { PasswordSecurityDialog, UsernameDialog } from "./AccountCredentialDialogs";
 import { AccountMergeControl } from "./AccountMergeControl";
 import { ChangeEmailDialog } from "./ChangeEmailDialog";
+import { ChangePhoneDialog } from "./ChangePhoneDialog";
 import { DeviceSessionsDialog } from "./DeviceSessionsDialog";
 import { EmailAccountVerification } from "./EmailAccountVerification";
+import { useAuthSession } from "./useAuthSession";
 import { useEmailAuthStatus } from "./useEmailAuth";
 
 export interface SharedEmailAuthStatus {
@@ -25,10 +23,11 @@ interface AccountSecurityControlsProps {
   userId: string;
   email: string;
   username: string;
+  phone?: string;
   role: string;
   disabled: boolean;
   sharedStatus?: SharedEmailAuthStatus;
-  openDialogRequest?: { kind: "email"; nonce: number } | null;
+  openDialogRequest?: { kind: "email" | "phone"; nonce: number } | null;
   onNotice?: (message: string) => void;
 }
 
@@ -36,17 +35,19 @@ export function AccountSecurityControls({
   userId,
   email,
   username,
+  phone = "",
   role,
   disabled,
   sharedStatus,
   openDialogRequest,
   onNotice,
 }: AccountSecurityControlsProps) {
-  const currentAccount = getSession()?.user.id === userId;
+  const { userId: activeUserId, persistenceMode } = useAuthSession();
+  const currentAccount = activeUserId === userId;
   const fallbackStatus = useEmailAuthStatus(true, !sharedStatus && currentAccount && role !== "ADMIN");
   const { generation, status, loaded, refresh } = sharedStatus ?? fallbackStatus;
   const [localNotice, setLocalNotice] = useState("");
-  const [activeDialog, setActiveDialog] = useState<"username" | "password" | "email" | "devices" | null>(null);
+  const [activeDialog, setActiveDialog] = useState<"username" | "password" | "email" | "phone" | "devices" | null>(null);
   const [sessionCountOverride, setSessionCountOverride] = useState<number | null>(null);
   const lastRequestNonce = useRef(0);
 
@@ -66,12 +67,14 @@ export function AccountSecurityControls({
   const canManageUsername = !isAdmin && status?.canManageUsername === true;
   const canChangePassword = hasPasswordKnown && (hasPassword || status?.canChangePassword === true);
   const canChangeEmail = !isAdmin && status?.enabled === true && status?.canChangeEmail === true;
+  const boundPhone = phone || status?.phone || "";
+  const canChangePhone = !isAdmin && status?.smsEnabled === true && status?.canChangePhone === true;
+  const showPhoneRow = Boolean(boundPhone) || canChangePhone;
   const showEmailRow = Boolean(email) || canChangeEmail;
   const showUsernameRow = canManageUsername || Boolean(username);
   const showMergeRow = !isAdmin && status?.accountMergeAvailable === true;
   const liveSessionCount = sessionCountOverride ?? status?.activeSessionCount ?? null;
   const emailVerified = status?.emailVerified === true;
-  const persistenceMode = getSessionPersistenceMode();
   const showSecurityOverview = !isAdmin && loaded && status !== null;
   const missingSecurityHints: string[] = [];
   if (status?.enabled && email && status.emailVerified === false) missingSecurityHints.push("完成邮箱验证");
@@ -105,6 +108,12 @@ export function AccountSecurityControls({
             </span>
           </div>
           <div className="xy-security-pills">
+            {boundPhone && (
+              <span className="xy-security-pill is-done">
+                <CheckCircle2 className="size-3.5" aria-hidden="true" />
+                手机已绑定
+              </span>
+            )}
             {email && status?.emailVerified !== undefined && (
               <span className={`xy-security-pill ${emailVerified ? "is-done" : ""}`.trim()}>
                 {emailVerified
@@ -131,6 +140,35 @@ export function AccountSecurityControls({
         </div>
       )}
       <div className="xy-settings-rows">
+        {showPhoneRow && (
+          <div className="xy-settings-row">
+            <div className="xy-settings-row-main">
+              <span className="xy-settings-row-icon" aria-hidden="true">
+                <Smartphone className="size-4" />
+              </span>
+              <div className="xy-settings-row-copy">
+                <strong className="xy-settings-row-label">绑定手机</strong>
+                <span className="xy-settings-row-desc tabular-nums">
+                  {boundPhone || "未绑定手机号，绑定后支持短信验证码快捷登录"}
+                </span>
+              </div>
+            </div>
+            {canChangePhone && (
+              <div className="xy-settings-row-actions">
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  disabled={disabled}
+                  onClick={() => { emitNotice(""); setActiveDialog("phone"); }}
+                >
+                  {boundPhone ? "更换手机" : "绑定手机"}
+                </Button>
+              </div>
+            )}
+          </div>
+        )}
+
         {showEmailRow && (
           <div className="xy-settings-row">
             <div className="xy-settings-row-main">
@@ -206,7 +244,7 @@ export function AccountSecurityControls({
               <div className="xy-settings-row-copy">
                 <strong className="xy-settings-row-label">登录密码</strong>
                 <span className="xy-settings-row-desc">
-                  {hasPassword ? "已设置账号密码，可配合邮箱登录" : "未设置密码，当前通过第三方或邮箱验证码登录"}
+                  {hasPassword ? "已设置账号密码，可配合邮箱登录" : "未设置密码，当前通过短信、第三方或邮箱验证码登录"}
                 </span>
               </div>
             </div>
@@ -315,6 +353,21 @@ export function AccountSecurityControls({
           key={`mail:${generation}:${email}`}
           generation={generation}
           currentEmail={email}
+          hasPassword={hasPassword}
+          disabled={disabled}
+          onClose={() => setActiveDialog(null)}
+          onCompleted={(message) => {
+            setActiveDialog(null);
+            refresh?.();
+            emitNotice(message);
+          }}
+        />
+      )}
+      {activeDialog === "phone" && (
+        <ChangePhoneDialog
+          key={`phone:${generation}:${boundPhone}`}
+          generation={generation}
+          currentPhone={boundPhone}
           hasPassword={hasPassword}
           disabled={disabled}
           onClose={() => setActiveDialog(null)}

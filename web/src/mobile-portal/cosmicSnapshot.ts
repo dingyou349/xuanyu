@@ -1,3 +1,4 @@
+import { navigateAppPath } from "../routes/router";
 import { NOVICE_MASTER_PROMPT } from "../ai/AiChatStreamView";
 import { buildHuangliDay } from "../platform/calendar/huangliDay.js";
 import { triggerHaptic } from "../platform/tauriBridge";
@@ -124,7 +125,7 @@ export function launchNoviceAiMentor(onNavigateToAi?: () => void) {
     /* ignore storage errors */
   }
   if (onNavigateToAi) onNavigateToAi();
-  else window.location.hash = "#ai";
+  else navigateAppPath("/ai");
 }
 
 // Map short display names for mobile icon tiles

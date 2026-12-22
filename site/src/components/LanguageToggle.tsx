@@ -1,6 +1,7 @@
 import type { Locale, SiteCopy } from "../content/types";
 import { alternatePath } from "../routes";
 import { GlobeIcon } from "./Icons";
+import { SiteLink } from "./SiteLink";
 
 interface Props {
   copy: SiteCopy;
@@ -13,7 +14,7 @@ export function LanguageToggle({ copy, locale, pathname, variant = "compact" }: 
   const target: Locale = locale === "zh" ? "en" : "zh";
   const targetLabel = target === "en" ? "EN" : "中文";
   return (
-    <a
+    <SiteLink
       className={`language-toggle language-toggle--${variant}`}
       href={alternatePath(pathname, target)}
       hrefLang={target === "en" ? "en" : "zh-CN"}
@@ -23,6 +24,6 @@ export function LanguageToggle({ copy, locale, pathname, variant = "compact" }: 
     >
       <GlobeIcon />
       <span>{targetLabel}</span>
-    </a>
+    </SiteLink>
   );
 }

@@ -1452,11 +1452,14 @@ const DIGNITY_SCORES_EXT: [(&str, i64); 7] = [
 ];
 
 /// `_dig_scores_at`：某恒星化黄经处的必然尊贵积分表。
-fn dig_scores_at(ctx: &Rc<ElectionContext>, lon_sid: f64) -> Vec<(&'static str, i64)> {
+fn dig_scores_at(ctx: &Rc<ElectionContext>, lon_sid: f64, skip: &[&str]) -> Vec<(&'static str, i64)> {
     let sign_idx = ((norm360(lon_sid) / 30.0).floor() as i64).rem_euclid(12) as usize;
     let dig = ctx.dignities.info(SIGNS[sign_idx], norm360(lon_sid) % 30.0);
     let mut out: Vec<(&'static str, i64)> = Vec::new();
     for (key, sc) in DIGNITY_SCORES_EXT {
+        if skip.contains(&key) {
+            continue;
+        }
         let oid = dig.get(key).and_then(Value::as_str).unwrap_or("");
         let Some(pid) = SEVEN.iter().find(|p| **p == oid).copied() else { continue };
         if let Some(entry) = out.iter_mut().find(|(k, _)| *k == pid) {
@@ -1479,8 +1482,17 @@ fn almuten_winner(ctx: &Rc<ElectionContext>, m: &Moment) -> EResult<(String, Vec
         m.lot_lon("fortuna")? - off,
         m.syzygy_lon()? - off,
     ];
+    let skip: &[&str] = if ctx.eff.almuten_trip_mode == "sectRulerOnly" {
+        if m.is_diurnal(&ctx.eff.sect_buffer)? {
+            &["nightTrip", "partTrip"]
+        } else {
+            &["dayTrip", "partTrip"]
+        }
+    } else {
+        &[]
+    };
     for lon in points {
-        for (pid, sc) in dig_scores_at(ctx, lon) {
+        for (pid, sc) in dig_scores_at(ctx, lon, skip) {
             if let Some(entry) = totals.iter_mut().find(|(k, _)| *k == pid) {
                 entry.1 += sc;
             }
@@ -1530,7 +1542,7 @@ fn eval_almuten_is(ctx: &Rc<ElectionContext>, params: &Value, domain: Interval) 
         let off = ctx.ayanamsa_deg(jd);
         let (cusps, _angles) = m.houses()?;
         let cusp = cusps[(house - 1) as usize];
-        let scores = dig_scores_at(ctx, cusp - off);
+        let scores = dig_scores_at(ctx, cusp - off, &[]);
         if scores.is_empty() {
             return Ok(false);
         }
@@ -2199,8 +2211,8 @@ fn eminence_total(ctx: &Rc<ElectionContext>, m: &Moment) -> EResult<f64> {
     } else {
         1.0
     };
-    // s4 盘主有力（上升座庙主）
-    let asc_lord = ruler_of_sign_idx(ctx, sign_idx(m.asc()?));
+    // s4 盘主有力（五要点 almuten 胜者）
+    let asc_lord = almuten_winner(ctx, m)?.0;
     let mut s4 = 0.0f64;
     if ANGULAR_HOUSES.contains(&house_of_lon(m.lon(&asc_lord)?)) {
         s4 += 1.0;
@@ -3328,7 +3340,7 @@ fn leaf_actual_inner(ctx: &Rc<ElectionContext>, m: &Moment, leaf: &Value) -> ERe
                 let (cusps, _angles) = m.houses()?;
                 let house = p.get("house").and_then(num_of).unwrap_or(1.0) as i64;
                 let cusp = cusps[(house - 1).clamp(0, 11) as usize];
-                let scores = dig_scores_at(ctx, cusp - off);
+                let scores = dig_scores_at(ctx, cusp - off, &[]);
                 let mut winner: Option<&str> = None;
                 let mut best = i64::MIN;
                 for pid in SEVEN {

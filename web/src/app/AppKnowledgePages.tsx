@@ -5,7 +5,8 @@ import type { useTechniqueCalculation } from "../hooks/useTechniqueCalculation";
 import { syncProfileToFormInputs } from "../hooks/useTimeStepper";
 import { directionProfileKey as profileKey } from "../profile/profileIdentity";
 import { setActiveProfileId, type UserProfile } from "../profile/profileManager";
-import type { Route } from "../routes/appRoute";
+import { normalizeXuanShiSubtab, type Route } from "../routes/appRoute";
+import type { PushStackFallbackPage } from "../routes/workbenchNavigationHistory";
 import type { PaperTone } from "../shell/appearance";
 import type { ThemeId } from "../theme";
 import type { Kind, Session } from "../types";
@@ -16,11 +17,11 @@ const PlanetariumPage = lazy(() =>
 const AstrodataView = lazy(() =>
   import("../database/AstrodataView").then((m) => ({ default: m.AstrodataView })),
 );
-const XuanShiView = lazy(() =>
-  import("../xuanshi/XuanShiView").then((m) => ({ default: m.XuanShiView })),
-);
 const DianJiWorkspace = lazy(() =>
   import("../dianji/DianJiWorkspace").then((m) => ({ default: m.DianJiWorkspace })),
+);
+const XuanShiView = lazy(() =>
+  import("../xuanshi/XuanShiView").then((m) => ({ default: m.XuanShiView })),
 );
 const VerifyWorkspace = lazy(() =>
   import("../verify/VerifyWorkspace").then((m) => ({ default: m.VerifyWorkspace })),
@@ -28,6 +29,8 @@ const VerifyWorkspace = lazy(() =>
 
 export interface AppKnowledgePagesProps {
   page: string;
+  lidianSubtab?: string;
+  xuanshiSubtab?: string;
   resolvedTheme: ThemeId;
   paperTone: PaperTone;
   activeProfile: UserProfile;
@@ -44,13 +47,16 @@ export interface AppKnowledgePagesProps {
   push: (next: Route) => void;
   show: (view: null) => void;
   navigate: (next: string) => void;
-  navigatePushStackBack: (fallback: "lidian" | "techniques") => void;
+  navigatePushStackBack: (fallback: PushStackFallbackPage) => void;
   openAuth: () => void;
+  onLaunchTechnique?: (kind: string) => void;
   triggerTechnique: ReturnType<typeof useTechniqueCalculation>["triggerTechnique"];
 }
 
 export function AppKnowledgePages({
   page,
+  lidianSubtab,
+  xuanshiSubtab,
   resolvedTheme,
   paperTone,
   activeProfile,
@@ -69,11 +75,16 @@ export function AppKnowledgePages({
   navigate,
   navigatePushStackBack,
   openAuth,
+  onLaunchTechnique,
   triggerTechnique,
 }: AppKnowledgePagesProps) {
+  const isPlanetarium = page === "lidian" && lidianSubtab === "planetarium";
+  const isAstrodata = page === "lidian" && lidianSubtab === "astrodata";
+  const isVerify = page === "lidian" && lidianSubtab === "verify";
+
   return (
     <>
-      {page === "planetarium" && (
+      {isPlanetarium && (
         <div className="xy-planetarium-transition">
           <WorkspaceChunk label="星象馆" skeleton={{ page: "planetarium" }}>
             <PlanetariumPage
@@ -85,7 +96,7 @@ export function AppKnowledgePages({
         </div>
       )}
 
-      {page === "astrodata" && (
+      {isAstrodata && (
         <div ref={astrodataHostRef} className="xy-astrodata-host">
           <WorkspaceChunk label="名人资料库" skeleton={{ page: "astrodata" }}>
             <AstrodataView
@@ -127,13 +138,48 @@ export function AppKnowledgePages({
         </div>
       )}
 
+      {page === "dianji" && (
+        <WorkspaceChunk label="典籍书房" skeleton={{ page: "dianji" }}>
+          <DianJiWorkspace
+            session={session}
+            onLogin={openAuth}
+            onOpenMemberPage={() => navigate("member")}
+            onOpenVerifyPage={() => navigate("/lidian/verify")}
+            onAskAiQuote={({ bookTitle, chapterTitle, quote, paraNo }) => {
+              const loc = [chapterTitle, paraNo > 0 ? `第 ${paraNo} 段` : ""]
+                .filter(Boolean)
+                .join(" · ");
+              navigate("ai");
+              dispatchOracleAsk({
+                label: `典籍释读 · 《${bookTitle}》`,
+                prompt: `请为我逐层白话释读以下古籍原文，拆解其中核心术数义理、适用前提与今人实务参考（如已挂载命盘请顺带对照分析）：\n\n【出处】《${bookTitle}》${loc ? `（${loc}）` : ""}\n「${quote}」`,
+              });
+              setNotice(`已携《${bookTitle}》原句进入灵枢问策`);
+            }}
+            onAskAiTopic={(label, prompt) => {
+              navigate("ai");
+              dispatchOracleAsk({ label, prompt });
+              setNotice(`已携「${label}」进入灵枢问策`);
+            }}
+            notice={setNotice}
+          />
+        </WorkspaceChunk>
+      )}
+
       {page === "xuanshi" && (
         <div className="xy-xuanshi-transition">
-          <WorkspaceChunk label="玄史" skeleton={{ page: "xuanshi" }}>
+          <WorkspaceChunk label="中国玄学史" skeleton={{ page: "xuanshi" }}>
             <XuanShiView
               theme={resolvedTheme}
               embedded
-              onNavigateBack={() => navigatePushStackBack("lidian")}
+              session={session}
+              initialSubtab={normalizeXuanShiSubtab(xuanshiSubtab)}
+              onLogin={openAuth}
+              onAskAiTopic={(label, prompt) => {
+                navigate("ai");
+                dispatchOracleAsk({ label, prompt });
+                setNotice(`已携「${label}」进入灵枢问策`);
+              }}
               onProfileImported={(profile, target) => {
                 setActiveProfile(profile);
                 applyingProfile.current = true;
@@ -147,7 +193,7 @@ export function AppKnowledgePages({
                 if (target === "planetarium") {
                   calculateEpoch.current++;
                   setCalculating(false);
-                  push({ page: "planetarium", step: "result" });
+                  push({ page: "lidian", step: "input", subtab: "planetarium" });
                   return;
                 }
                 const targetKind =
@@ -181,34 +227,11 @@ export function AppKnowledgePages({
         </div>
       )}
 
-      {page === "dianji" && (
-        <WorkspaceChunk label="典籍" skeleton={{ page: "dianji" }}>
-          <DianJiWorkspace
-            session={session}
-            onBackToLidian={() => navigatePushStackBack("lidian")}
-            onLogin={openAuth}
-            onOpenMemberPage={() => navigate("member")}
-            onOpenVerifyPage={() => navigate("verify")}
-            onAskAiQuote={({ bookTitle, chapterTitle, quote, paraNo }) => {
-              const loc = [chapterTitle, paraNo > 0 ? `第 ${paraNo} 段` : ""]
-                .filter(Boolean)
-                .join(" · ");
-              navigate("ai");
-              dispatchOracleAsk({
-                label: `典籍释读 · 《${bookTitle}》`,
-                prompt: `请为我逐层白话释读以下古籍原文，拆解其中核心术数义理、适用前提与今人实务参考（如已挂载命盘请顺带对照分析）：\n\n【出处】《${bookTitle}》${loc ? `（${loc}）` : ""}\n「${quote}」`,
-              });
-              setNotice(`已携《${bookTitle}》原句进入灵枢问策`);
-            }}
-          />
-        </WorkspaceChunk>
-      )}
-
-      {page === "verify" && (
+      {isVerify && (
         <WorkspaceChunk label="验证" skeleton={{ page: "verify" }}>
           <VerifyWorkspace
             onBackToLidian={() => navigatePushStackBack("lidian")}
-            onOpenDianjiPage={() => navigate("dianji")}
+            onOpenDianjiPage={() => navigate("/dianji")}
           />
         </WorkspaceChunk>
       )}

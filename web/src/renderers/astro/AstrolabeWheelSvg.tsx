@@ -104,14 +104,14 @@ export function AstrolabeWheelSvg({
 
   const rBezelOut = mobileClean ? 397 : R_BEZEL_OUT;
   const rZodiacOut = mobileClean ? 396 : R_ZODIAC_OUT;
-  const rZodiacMid = mobileClean ? 369 : R_ZODIAC_MID;
-  const rZodiacIn = mobileClean ? 342 : R_ZODIAC_IN;
-  const rHouseNum = mobileClean ? 326 : R_HOUSE_NUM;
+  const rZodiacMid = mobileClean ? 368 : R_ZODIAC_MID;
+  const rZodiacIn = mobileClean ? 340 : R_ZODIAC_IN;
+  const rHouseNum = mobileClean ? 322 : R_HOUSE_NUM;
   const rPlanetRing = R_PLANET_RING;
-  const rAspect = mobileClean ? 236 : R_ASPECT;
+  const rAspect = mobileClean ? 228 : R_ASPECT;
 
   const placedPlanets = useMemo(
-    () => layoutAstrolabePlanets(sortedPlanets, mobileClean ? 7.5 : compact ? 10.5 : 8.8),
+    () => layoutAstrolabePlanets(sortedPlanets, mobileClean ? 10.0 : compact ? 12.2 : 11.5),
     [sortedPlanets, compact, mobileClean],
   );
 
@@ -181,7 +181,7 @@ export function AstrolabeWheelSvg({
 
   return (
     <svg
-      viewBox="0 0 800 800"
+      viewBox={mobileClean ? "-38 -38 876 876" : "-46 -46 892 892"}
       className={`pc-astro-svg astrolabe-wheel-svg${compact ? " is-compact" : ""}${mobileClean ? " is-mobile-clean" : ""}`}
       data-astrolabe-wheel="true"
       data-astrolabe-palette={palette.id}

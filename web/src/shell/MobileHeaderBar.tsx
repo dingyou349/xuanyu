@@ -1,7 +1,12 @@
-import { Compass, PanelLeft, Search, SquarePen } from "lucide-react";
+import { ChevronDown, Compass, MessageCirclePlus, PanelLeft, Search, User } from "lucide-react";
 import { Button as ShadcnButton } from "@/components/ui/button";
+import { armSharedMorphOrigin } from "../design/sharedElementMorph";
 import { haptic } from "../mobile/mobileHaptics";
-import { openMobileArtifactSheet } from "../mobile/mobileHomeBridge";
+import {
+  openMobileArtifactSheet,
+  requestOpenMobileModelSheet,
+} from "../mobile/mobileHomeBridge";
+import { useMobileScrollProgress } from "./useMobileScrollProgress";
 import "./mobile-header-bar.css";
 
 export interface MobileHeaderBarProps {
@@ -9,10 +14,13 @@ export interface MobileHeaderBarProps {
   mobileRootTitle?: string;
   drawerOpen: boolean;
   hasLiveChart: boolean;
+  activeModelLabel?: string;
   profileName?: string;
   sampleProfile: boolean;
+  hideSearchAction?: boolean;
   onOpenDrawer: () => void;
   onOpenPalette?: () => void;
+  onOpenArchive?: () => void;
   onNewChat: () => void;
 }
 
@@ -25,19 +33,26 @@ export function MobileHeaderBar({
   mobileRootTitle,
   drawerOpen,
   hasLiveChart,
+  activeModelLabel,
   profileName,
   sampleProfile,
+  hideSearchAction = false,
   onOpenDrawer,
   onOpenPalette,
+  onOpenArchive,
   onNewChat,
 }: MobileHeaderBarProps) {
   const openChartSheet = () => {
     haptic("selection");
     openMobileArtifactSheet({
       mode: hasLiveChart ? "chart" : "plain",
-      snap: hasLiveChart ? "full" : "half",
+      snap: "half",
     });
   };
+
+  useMobileScrollProgress(page);
+
+  const compactModelName = (activeModelLabel || "").replace(/^[^/]+\//, "").trim();
 
   return (
     <div className="xy-mobile-bar xy-mobile-bar-minimal" role="banner">
@@ -46,7 +61,7 @@ export function MobileHeaderBar({
           variant="ghost"
           size="icon-lg"
           type="button"
-          className="xy-mobile-drawer-trigger size-11 rounded-full"
+          className="xy-mobile-drawer-trigger xy-ios-glass-orb size-10 rounded-full"
           aria-label="打开导航侧栏"
           aria-expanded={drawerOpen}
           aria-controls="xy-mobile-study-drawer"
@@ -62,11 +77,30 @@ export function MobileHeaderBar({
       <div className="xy-mobile-bar-center">
         {mobileRootTitle ? (
           <div className="xy-mobile-root-title">{mobileRootTitle}</div>
+        ) : page === "home" ? (
+          <ShadcnButton
+            variant="ghost"
+            type="button"
+            className="xy-mobile-center-pill xy-ios-glass-pill min-h-10"
+            aria-label={compactModelName ? `切换模型与命主，当前模型 ${compactModelName}` : "切换模型与命主"}
+            onClick={() => {
+              haptic("selection");
+              requestOpenMobileModelSheet();
+            }}
+          >
+            <span className="xy-mobile-model-pill-text">
+              <span className="xy-mobile-model-name">{compactModelName || "玄语"}</span>
+              {!sampleProfile && profileName ? (
+                <span className="xy-mobile-center-sub">{profileName}</span>
+              ) : null}
+            </span>
+            <ChevronDown className="size-3.5 shrink-0 text-xy-text-muted" aria-hidden="true" />
+          </ShadcnButton>
         ) : (
           <ShadcnButton
             variant="ghost"
             type="button"
-            className="xy-mobile-center-pill min-h-11"
+            className="xy-mobile-center-pill xy-ios-glass-pill min-h-10"
             aria-label="查看当前命盘与原盘速览"
             onClick={openChartSheet}
           >
@@ -84,10 +118,10 @@ export function MobileHeaderBar({
             <ShadcnButton
               variant="ghost"
               type="button"
-              className={`xy-mobile-artifact-pill h-9 min-h-9 rounded-full border px-3${
+              className={`xy-mobile-artifact-pill xy-ios-glass-pill h-9 min-h-9 rounded-full border-0 px-3${
                 hasLiveChart
-                  ? " has-live border-xy-accent/35 bg-xy-accent-soft text-xy-accent"
-                  : " border-xy-hairline bg-xy-surface text-xy-text-secondary"
+                  ? " has-live text-xy-accent"
+                  : " text-xy-text-secondary"
               }`}
               aria-label="查看我的原盘"
               onClick={openChartSheet}
@@ -100,39 +134,58 @@ export function MobileHeaderBar({
               variant="ghost"
               size="icon-lg"
               type="button"
-              className="xy-mobile-new-chat size-11 rounded-full"
+              className="xy-mobile-new-chat xy-ios-glass-orb size-10 rounded-full"
               aria-label="开始新问策"
+              title="开始新问策"
               onClick={onNewChat}
             >
-              <SquarePen className="size-[19px]" aria-hidden="true" />
+              <MessageCirclePlus className="size-[19px]" aria-hidden="true" />
             </ShadcnButton>
           </>
         ) : (
           <>
-            {onOpenPalette ? (
+            {onOpenPalette && !hideSearchAction ? (
               <ShadcnButton
                 variant="ghost"
                 size="icon-lg"
                 type="button"
-                className="xy-mobile-picker size-11 rounded-full"
+                className="xy-mobile-picker xy-ios-glass-orb size-10 rounded-full"
                 aria-label="打开灵枢指令盘：搜索技法与档案"
-                onClick={() => {
+                onClick={(event) => {
                   haptic("selection");
+                  armSharedMorphOrigin(event.currentTarget, ".xy-cmd-dialog");
                   onOpenPalette();
                 }}
               >
                 <Search className="size-[18px]" aria-hidden="true" />
               </ShadcnButton>
             ) : null}
+            {onOpenArchive && hideSearchAction && page !== "profile" ? (
+              <ShadcnButton
+                variant="ghost"
+                size="icon-lg"
+                type="button"
+                className="xy-mobile-archive-orb xy-ios-glass-orb size-10 rounded-full"
+                aria-label="打开档案与命盘存档"
+                title="档案"
+                onClick={() => {
+                  haptic("selection");
+                  onOpenArchive();
+                }}
+              >
+                <User className="size-[18px]" aria-hidden="true" />
+              </ShadcnButton>
+            ) : null}
             <ShadcnButton
               variant="ghost"
               size="icon-lg"
               type="button"
-              className="xy-mobile-new-chat size-11 rounded-full"
+              className="xy-mobile-new-chat xy-ios-glass-orb size-10 rounded-full"
               aria-label="开始新问策"
+              title="开始新问策"
               onClick={onNewChat}
             >
-              <SquarePen className="size-[19px]" aria-hidden="true" />
+              <MessageCirclePlus className="size-[19px]" aria-hidden="true" />
             </ShadcnButton>
           </>
         )}

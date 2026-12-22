@@ -106,7 +106,7 @@ export function buildPlanetaryAgesSnapshotText(chartObj: unknown): string {
 	lines.push('[行星年龄（Ages of Man）]');
 	lines.push('托勒密人生七阶：各年龄带由一颗古典行星主管，当前年龄所落之带为主运行星。');
 	if (curAge !== null) {
-		lines.push(`当前年龄：约 ${Math.floor(curAge)} 岁`);
+		lines.push(`当前年龄：约 ${Math.trunc(curAge)} 岁`);
 	}
 	lines.push('');
 	lines.push('| 年龄带 | 主管 | 本命落座 | 当前 |');

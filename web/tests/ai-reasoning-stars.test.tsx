@@ -125,17 +125,16 @@ it('手机问策「深度思考」chip 打开推理等级浮层并可调档', as
     config: { ...getDefaultCustomConfig(), providerPreset: 'openai', model: 'o3' } }],
     selection: { providerId: 'test', modelId: 'o3' } }, read.snapshot);
   const view = render(<AIPanel currentChart={null} />);
-  const chip = await screen.findByRole('button', { name: /深度思考/ });
+  const chip = await screen.findByRole('button', { name: /思考深度/ });
   fireEvent.click(chip);
-  const slider = await screen.findByRole('slider', { name: '推理等级' });
-  expect(slider).toHaveAttribute('aria-valuetext', '默认档，共 4 档');
-  fireEvent.keyDown(slider, { key: 'ArrowRight' });
-  expect(slider).toHaveAttribute('aria-valuetext', '低档，共 4 档');
-  fireEvent.keyDown(slider, { key: 'ArrowRight' });
-  fireEvent.keyDown(slider, { key: 'ArrowRight' });
-  expect(slider).toHaveAttribute('aria-valuetext', '高档，共 4 档');
+  const menu = await screen.findByRole('radiogroup', { name: '选择思考深度' });
+  expect(menu).toBeInTheDocument();
+  fireEvent.click(screen.getByRole('radio', { name: /^低/ }));
+  await waitFor(() => expect(readModelRouting().state.routes.final?.thinkingLevel).toBe('low'));
+  fireEvent.click(screen.getByRole('button', { name: /思考深度/ }));
+  fireEvent.click(screen.getByRole('radio', { name: /^高/ }));
   await waitFor(() => expect(readModelRouting().state.routes.final?.thinkingLevel).toBe('high'));
   // chip 上同步显示当前档位名
-  expect(screen.getByRole('button', { name: /深度思考/ })).toHaveTextContent('高');
+  expect(screen.getByRole('button', { name: /思考深度/ })).toHaveTextContent('思考 · 高');
   view.unmount();
 });

@@ -1,15 +1,19 @@
 import React, { useMemo } from "react";
-import { X } from "lucide-react";
+import { ArrowUpDown, X } from "lucide-react";
+import { MotionSharedPill } from "../../components/motion/MotionPrimitives";
 import { NativeSelect } from "../../components/ui/native-select";
 import { rareSafeText } from "../../platform/rareChars";
 import type { DianjiUiState } from "../dianjiState";
-import type { DianjiBookSummary } from "../dianjiTypes";
+import type { DianjiBookSummary, DianjiShelfSort, DianjiShelfSortDir } from "../dianjiTypes";
 import {
   COMPLETENESS_LABELS,
   PROVIDER_LABELS,
+  SHELF_SORT_OPTIONS,
   computeShelfFilterCounts,
   type ShelfFilterState,
 } from "./shelfModel";
+
+export type DianjiShelfScope = "all" | "reading" | "favorites";
 
 export interface DianjiShelfFiltersProps {
   pool: readonly DianjiBookSummary[];
@@ -17,7 +21,12 @@ export interface DianjiShelfFiltersProps {
   matchedCount: number;
   filt: ShelfFilterState;
   query: string;
+  sortKey: DianjiShelfSort;
+  sortDir: DianjiShelfSortDir;
+  shelfScope?: DianjiShelfScope;
+  onSelectSort: (key: DianjiShelfSort, dir: DianjiShelfSortDir) => void;
   onPatchState: (patch: Partial<DianjiUiState>) => void;
+  onResetScope?: () => void;
   onClearQuery?: () => void;
   onClearAll: () => void;
 }
@@ -28,7 +37,12 @@ export function DianjiShelfFilters({
   matchedCount,
   filt,
   query,
+  sortKey,
+  sortDir,
+  shelfScope = "all",
+  onSelectSort,
   onPatchState,
+  onResetScope,
   onClearQuery,
   onClearAll,
 }: DianjiShelfFiltersProps) {
@@ -43,6 +57,29 @@ export function DianjiShelfFilters({
   const provLabel = filt.provider ? PROVIDER_LABELS[filt.provider] || filt.provider : "";
 
   const tokens: Array<{ key: string; body: React.ReactNode; off: () => void; ariaLabel: string }> = [];
+  if (shelfScope === "reading") {
+    tokens.push({
+      key: "scope",
+      body: (
+        <>
+          书房：<b>在读典籍</b>
+        </>
+      ),
+      off: () => onResetScope?.(),
+      ariaLabel: "切换回全部典籍",
+    });
+  } else if (shelfScope === "favorites") {
+    tokens.push({
+      key: "scope",
+      body: (
+        <>
+          书房：<b>我的藏书</b>
+        </>
+      ),
+      off: () => onResetScope?.(),
+      ariaLabel: "切换回全部典籍",
+    });
+  }
   if (trimmedQ) {
     tokens.push({
       key: "q",
@@ -93,13 +130,13 @@ export function DianjiShelfFilters({
     });
   }
 
+  const sortSelectValue = `${sortKey}`;
+  const isCustomSort = sortKey !== "cat" || sortDir === "desc";
+
   return (
     <div className="xy-dj-filter-stack">
-      <div className="xy-dj-filters-bar" role="group" aria-label="书目筛选">
+      <div className="xy-dj-filters-bar xy-dj-filters-compact" role="group" aria-label="书目筛选与排序">
         <div className="xy-dj-ftags" role="group" aria-label="按完整程度筛选">
-          <span className="xy-dj-flab" aria-hidden="true">
-            完整程度
-          </span>
           {counts.completenessOrder.map((opt) => {
             const on = (filt.completeness || "") === opt.value;
             const n = opt.value ? counts.completeness[opt.value] || 0 : counts.completenessAll;
@@ -107,11 +144,18 @@ export function DianjiShelfFilters({
               <button
                 key={opt.value || "all"}
                 type="button"
-                className={`xy-dj-ftag${on ? " is-on" : ""}`}
+                className={`xy-dj-ftag relative isolate${on ? " is-on" : ""}`}
                 aria-pressed={on}
                 aria-label={`${opt.label}，${n} 种`}
                 onClick={() => onPatchState({ filterCompleteness: on && opt.value ? "" : opt.value })}
               >
+                {on && (
+                  <MotionSharedPill
+                    layoutId="dianji-shelf-comp-pill"
+                    layoutDependency={filt.completeness || "all"}
+                    className="xy-dj-ftag-pill"
+                  />
+                )}
                 <span>{opt.label}</span>
                 <i className="xy-telemetry-num" aria-hidden="true">
                   {n}
@@ -120,8 +164,6 @@ export function DianjiShelfFilters({
             );
           })}
         </div>
-
-        <span className="xy-dj-fsep" aria-hidden="true" />
 
         <div className="xy-dj-fselects">
           <label className={`xy-dj-fdd${filt.era ? " is-on" : ""}`}>
@@ -153,6 +195,25 @@ export function DianjiShelfFilters({
               {counts.providerOrder.map((prov) => (
                 <option key={prov.value} value={prov.value}>
                   {prov.label} ({counts.provider[prov.value] || 0})
+                </option>
+              ))}
+            </NativeSelect>
+          </label>
+
+          <label className={`xy-dj-fdd xy-dj-fdd-sort${isCustomSort ? " is-on" : ""}`}>
+            <ArrowUpDown className="size-3 shrink-0 text-xy-text-muted" aria-hidden="true" />
+            <NativeSelect
+              size="sm"
+              aria-label="书架排序方式"
+              value={sortSelectValue}
+              onChange={(e) => {
+                const picked = SHELF_SORT_OPTIONS.find((opt) => opt.key === e.target.value);
+                if (picked) onSelectSort(picked.key, picked.dir);
+              }}
+            >
+              {SHELF_SORT_OPTIONS.map((opt) => (
+                <option key={opt.key} value={opt.key}>
+                  {opt.label}
                 </option>
               ))}
             </NativeSelect>

@@ -35,6 +35,7 @@ import { useFenZhiData } from "./useFenZhiData";
 import { FenZhiStageView } from "./FenZhiStageView";
 import { FenZhiDeckBody, FenZhiDesktopCommandBar, FenZhiMobileOverlays } from "./FenZhiChrome";
 import "@/styles/modules/fenzhi/fenzhi-studio.css";
+import "@/styles/modules/fenzhi/fenzhi-ios27.css";
 
 export function FenZhiJieQiBoard({ result, source }: { result?: unknown; source?: Chart["params"] }) {
   const phone = useCompactViewport(RESPONSIVE_QUERIES.workbenchPhone);

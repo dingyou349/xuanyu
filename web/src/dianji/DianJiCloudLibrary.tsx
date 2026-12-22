@@ -1,6 +1,6 @@
-import React, { useCallback, useEffect, useRef, useState } from "react";
+import React, { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { useQueryClient } from "@tanstack/react-query";
-import { Crown, HardDrive, LogIn, RefreshCw } from "lucide-react";
+import { CheckCircle2, Crown, HardDrive, LogIn, RefreshCw, WifiOff } from "lucide-react";
 import { formatStorageQuota } from "../../../shared/ai/subscription-presets.mjs";
 import { ApiError } from "../api";
 import { Badge } from "../components/ui/badge";
@@ -17,6 +17,14 @@ import {
   type CloudDianjiFile,
   type CloudDriveQuota,
 } from "./cloudDianjiClient";
+import {
+  cacheCloudBookOnDemand,
+  getCloudDianjiOfflineSnapshot,
+  removeCloudBookOfflineCache,
+  scheduleCloudDianjiBackgroundSync,
+  subscribeCloudDianjiOffline,
+  syncCloudDianjiBooksNow,
+} from "./cloudDianjiOfflineManager";
 import { DianJiCloudDialogs, DianJiCloudFileList, DianJiCloudUploadBox } from "./DianJiCloudSections";
 
 export interface DianJiCloudLibraryProps {
@@ -50,9 +58,17 @@ export function DianJiCloudLibrary({
 
   const [quota, setQuota] = useState<CloudDriveQuota | null>(null);
   const [files, setFiles] = useState<CloudDianjiFile[]>([]);
+  const [fromOfflineCache, setFromOfflineCache] = useState(false);
   const [loading, setLoading] = useState(false);
   const [loadError, setLoadError] = useState("");
   const [feedback, setFeedback] = useState<{ tone: "ok" | "error"; text: string } | null>(null);
+  const [cachingBookId, setCachingBookId] = useState<string | null>(null);
+
+  const cloudOffline = useSyncExternalStore(
+    subscribeCloudDianjiOffline,
+    getCloudDianjiOfflineSnapshot,
+    getCloudDianjiOfflineSnapshot,
+  );
 
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const [uploadTitle, setUploadTitle] = useState("");
@@ -86,6 +102,14 @@ export function DianJiCloudLibrary({
       const res = await fetchCloudDianjiFiles();
       setQuota(res.quota);
       setFiles(res.files);
+      setFromOfflineCache(Boolean(res.fromOfflineCache));
+      if (!res.fromOfflineCache && res.files.length > 0 && session?.user.id) {
+        scheduleCloudDianjiBackgroundSync({
+          userId: session.user.id,
+          files: res.files,
+          priority: "foreground",
+        });
+      }
     } catch (err) {
       setLoadError(errorMessage(err, "云盘典籍列表加载失败，请稍后重试"));
     } finally {
@@ -126,7 +150,13 @@ export function DianJiCloudLibrary({
         category: uploadCategory.trim() || undefined,
       });
       setQuota(res.quota);
-      setFiles((prev) => [res.file, ...prev.filter((item) => item.id !== res.file.id)]);
+      setFiles((prev) => {
+        const next = [res.file, ...prev.filter((item) => item.id !== res.file.id)];
+        if (session?.user.id) {
+          scheduleCloudDianjiBackgroundSync({ userId: session.user.id, files: next, priority: "foreground" });
+        }
+        return next;
+      });
       setSelectedFile(null);
       setUploadTitle("");
       setUploadAuthor("");
@@ -154,7 +184,7 @@ export function DianJiCloudLibrary({
     setPdfBusyId(file.id);
     setFeedback(null);
     try {
-      const { url } = await fetchCloudDianjiBlobUrl(file.id, false);
+      const { url } = await fetchCloudDianjiBlobUrl(file.id, false, undefined, file.updatedAt);
       setPdfPreview((prev) => {
         if (prev?.url) URL.revokeObjectURL(prev.url);
         return { title: file.title, filename: file.originalFilename, url };
@@ -172,7 +202,7 @@ export function DianJiCloudLibrary({
   const handleDownload = async (file: CloudDianjiFile) => {
     setDownloadingId(file.id);
     try {
-      const { url } = await fetchCloudDianjiBlobUrl(file.id, true);
+      const { url } = await fetchCloudDianjiBlobUrl(file.id, true, undefined, file.updatedAt);
       const a = document.createElement("a");
       a.href = url;
       a.download = file.originalFilename || `${file.title}.${file.format}`;
@@ -190,6 +220,28 @@ export function DianJiCloudLibrary({
     }
   };
 
+  const handleCacheSingleBook = async (file: CloudDianjiFile) => {
+    if (cachingBookId) return;
+    setCachingBookId(file.id);
+    setFeedback(null);
+    try {
+      await cacheCloudBookOnDemand(file);
+      setFeedback({ tone: "ok", text: `《${file.title}》已离线缓存在本机，断网亦可随时打开。` });
+    } catch (err) {
+      setFeedback({
+        tone: "error",
+        text: errorMessage(err, `《${file.title}》离线缓存失败，请稍后重试`),
+      });
+    } finally {
+      setCachingBookId(null);
+    }
+  };
+
+  const handleRemoveSingleBookCache = async (file: CloudDianjiFile) => {
+    await removeCloudBookOfflineCache(file.id);
+    setFeedback({ tone: "ok", text: `已移除《${file.title}》的本机离线副本（云端文件保留）。` });
+  };
+
   const handleSaveMeta = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!editing || editBusy) return;
@@ -205,7 +257,13 @@ export function DianJiCloudLibrary({
         author: editAuthor.trim(),
         category: editCategory.trim() || "自藏典籍",
       });
-      setFiles((prev) => prev.map((item) => (item.id === updated.id ? updated : item)));
+      setFiles((prev) => {
+        const next = prev.map((item) => (item.id === updated.id ? updated : item));
+        if (session?.user.id) {
+          scheduleCloudDianjiBackgroundSync({ userId: session.user.id, files: next, priority: "foreground" });
+        }
+        return next;
+      });
       void queryClient.invalidateQueries({ queryKey: queryKeys.dianji.book(toCloudBookId(updated.id)) });
       setEditing(null);
       setFeedback({ tone: "ok", text: `已更新《${updated.title}》书目信息。` });
@@ -287,6 +345,20 @@ export function DianJiCloudLibrary({
           )}
         </div>
         <div className="xy-dianji-cloud-quota-actions">
+          {files.length > 0 && (
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              disabled={cloudOffline.syncing || fromOfflineCache}
+              onClick={() => void syncCloudDianjiBooksNow({ userId: session.user.id, files, manual: true })}
+            >
+              <CheckCircle2 className={`size-3.5 ${cloudOffline.syncing ? "animate-pulse text-xy-accent" : "text-xy-success"}`} />
+              {cloudOffline.syncing
+                ? `同步中 ${cloudOffline.doneBooks}/${cloudOffline.totalBooks || files.length}`
+                : `已离线 ${cloudOffline.summary.completeBookCount}/${files.length}`}
+            </Button>
+          )}
           <Button type="button" variant="ghost" size="sm" disabled={loading} onClick={() => void loadFiles()}>
             <RefreshCw className={`size-3.5 ${loading ? "animate-spin" : ""}`} />
             刷新列表
@@ -299,6 +371,15 @@ export function DianJiCloudLibrary({
           )}
         </div>
       </div>
+
+      {fromOfflineCache && (
+        <div className="xy-dianji-cloud-notice" role="status">
+          <p className="inline-flex items-center gap-1.5">
+            <WifiOff className="size-3.5 shrink-0" aria-hidden="true" />
+            <span>当前处于离线状态，正在浏览本机已缓存的云典书单；标有「已离线」的典籍可直接打开阅读。</span>
+          </p>
+        </div>
+      )}
 
       {freeNoQuota && (
         <div className="xy-dianji-cloud-notice" role="status">
@@ -355,11 +436,16 @@ export function DianJiCloudLibrary({
       <DianJiCloudFileList
         loading={loading}
         files={files}
+        offlineBooksById={cloudOffline.summary.booksById}
+        activeSyncFileId={cloudOffline.activeFileId}
+        cachingBookId={cachingBookId}
         confirmDeleteId={confirmDeleteId}
         deletingId={deletingId}
         downloadingId={downloadingId}
         pdfBusyId={pdfBusyId}
         onOpenFile={(file) => void handleOpenFile(file)}
+        onCacheOffline={(file) => void handleCacheSingleBook(file)}
+        onRemoveOffline={(file) => void handleRemoveSingleBookCache(file)}
         onBeginEdit={(file) => {
           setEditing(file);
           setEditTitle(file.title);

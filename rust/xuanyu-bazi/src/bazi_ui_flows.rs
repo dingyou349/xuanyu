@@ -1,14 +1,16 @@
 //! Original UI flows and directions, calculated from source calendar primitives.
 use super::{array, core, integer, merge, metadata, tables, text};
-use core::{ganzi, pillar, Lunar, Solar};
+use core::{ganzi, pillar, Lunar, LunarYear, Solar};
 use serde_json::{json, Value};
 use std::cell::RefCell;
-use std::collections::VecDeque;
+use std::collections::{HashMap, VecDeque};
 
 thread_local! {
-    // Flow consumers revisit the same pure calendar dates across option
-    // changes. Cache computed calendar primitives, never chart answers.
+    // Flow consumers revisit the same pure calendar dates and solar years across
+    // directions/flow_months/option changes. Caching LunarYear avoids recomputing
+    // 26 VSOP87 solar terms + 16 new moons 24x per year during bazi_workbench.
     static LUNAR_CACHE: RefCell<VecDeque<(Solar,Lunar)>> = RefCell::new(VecDeque::new());
+    static LUNAR_YEAR_CACHE: RefCell<HashMap<i32, LunarYear>> = RefCell::new(HashMap::new());
 }
 fn lunar_at(solar: Solar) -> Result<Lunar, String> {
     if let Some(value) = LUNAR_CACHE.with(|cache| {
@@ -20,7 +22,14 @@ fn lunar_at(solar: Solar) -> Result<Lunar, String> {
     }) {
         return Ok(value);
     }
-    let value = Lunar::new(solar)?;
+    let value = LUNAR_YEAR_CACHE.with(|years| {
+        let mut map = years.borrow_mut();
+        if map.len() >= 192 && !map.contains_key(&solar.year) {
+            map.clear();
+        }
+        let ly = map.entry(solar.year).or_insert_with(|| LunarYear::new(solar.year));
+        Lunar::with_year(solar, ly)
+    })?;
     LUNAR_CACHE.with(|cache| {
         let mut cache = cache.borrow_mut();
         if cache.len() >= 512 {

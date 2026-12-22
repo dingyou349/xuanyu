@@ -2,7 +2,12 @@ import { useCallback, useEffect, useRef, useState, type Dispatch, type RefObject
 import type { DianjiUiState } from "../dianjiState";
 import type { DianjiBookDetail } from "../dianjiTypes";
 import type { EditingParaDraft } from "../DianjiParagraphRow";
-import { AUTO_SCROLL_SPEEDS, isEditableEventTarget, type SelectionBarState } from "./dianjiReaderUtils";
+import {
+  AUTO_SCROLL_SPEEDS,
+  isEditableEventTarget,
+  resolveDianjiScrollContainer,
+  type SelectionBarState,
+} from "./dianjiReaderUtils";
 
 export interface UseDianjiReaderControlsArgs {
   book: DianjiBookDetail | null;
@@ -72,8 +77,7 @@ export function useDianjiReaderControls({
   // Delta-time sub-pixel constant-speed auto-scroll engine (auto-pauses cleanly on manual wheel/touch)
   useEffect(() => {
     if (!autoScrollOn || !canAutoScroll) return;
-    const stageEl = stageRef.current;
-    const useStageScroll = !isCompactViewport && Boolean(stageEl);
+    const scrollEl = resolveDianjiScrollContainer(stageRef.current, isCompactViewport);
     const pxPerSec = AUTO_SCROLL_SPEEDS[autoScrollSpeedIdx]?.pxPerSec ?? 42;
     let raf = 0;
     let lastTs = 0;
@@ -92,15 +96,15 @@ export function useDianjiReaderControls({
       const step = Math.trunc(carry);
       if (step >= 1) {
         carry -= step;
-        if (useStageScroll && stageEl) {
-          const maxScroll = Math.max(0, stageEl.scrollHeight - stageEl.clientHeight);
-          if (stageEl.scrollTop + step >= maxScroll - 1) {
-            stageEl.scrollTop = maxScroll;
+        if (scrollEl) {
+          const maxScroll = Math.max(0, scrollEl.scrollHeight - scrollEl.clientHeight);
+          if (scrollEl.scrollTop + step >= maxScroll - 1) {
+            scrollEl.scrollTop = maxScroll;
             setAutoScrollOn(false);
             showToast("已读至本卷末尾");
             return;
           }
-          stageEl.scrollTop += step;
+          scrollEl.scrollTop += step;
         } else {
           const doc = document.documentElement;
           const maxScroll = Math.max(0, doc.scrollHeight - window.innerHeight);
@@ -118,7 +122,7 @@ export function useDianjiReaderControls({
     };
 
     raf = window.requestAnimationFrame(tick);
-    const target: EventTarget = useStageScroll && stageEl ? stageEl : window;
+    const target: EventTarget = scrollEl ?? window;
     target.addEventListener("wheel", pauseByUser, { passive: true });
     target.addEventListener("touchstart", pauseByUser, { passive: true });
     return () => {
@@ -196,8 +200,8 @@ export function useDianjiReaderControls({
         stepPaged(1);
       } else if (!isPagedMode && state.writingMode === "horizontal" && (e.key === " " || e.key === "PageDown" || e.key === "PageUp")) {
         e.preventDefault();
-        const stageEl = stageRef.current;
-        const viewportH = !isCompactViewport && stageEl ? stageEl.clientHeight : window.innerHeight;
+        const scrollEl = resolveDianjiScrollContainer(stageRef.current, isCompactViewport);
+        const viewportH = scrollEl ? scrollEl.clientHeight : window.innerHeight;
         const step = Math.max(220, Math.round(viewportH * 0.82));
         const up = e.key === "PageUp" || (e.key === " " && e.shiftKey);
         scrollReadingBy(up ? -step : step);

@@ -210,6 +210,7 @@ pub fn compute_bazi_ui_at_year(params: &Value, current_year: i32) -> Result<Valu
             "daysAfterJie":calendar["daysAfterJie"],
             "cangVersion":if params["cangVersion"]=="fenye"{"fenye"}else{"common"},
             "fenyeVersion":if params["fenyeVersion"]=="fajue"{"fajue"}else{"common"},
+            "luRenGe":if params["luRenGe"]=="benqi"{"benqi"}else{"luren"},
         }),
     )?;
     let day_gan = text(&four["day"]["stem"]["cell"]);

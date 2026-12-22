@@ -375,9 +375,11 @@ function TarotNativeBoardInner(props: TarotBoardProps) {
         settingsTriggerRef={settingsTriggerRef}
         detailsOpen={detailsOpen}
         onDetailsOpenChange={setDetailsOpen}
-        peekSummary={`${state.spread?.label || state.sourceSpread} · ${state.drawsList.length || state.spread?.count || 0}张${
-          selectedCardName ? ` · ${selectedCardName}` : ""
-        }`}
+        peekSummary={
+          selectedCardName
+            ? `${selectedCardName} · ${state.drawsList.length || state.spread?.count || 0}张`
+            : `${state.spread?.label || state.sourceSpread} · ${state.drawsList.length || state.spread?.count || 0}张`
+        }
         commandBar={commandBar}
         feedback={feedback}
         settingsPanel={settingsPanel}

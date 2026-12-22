@@ -146,6 +146,33 @@
     flex: none;
   }
 
+  .xy-artifact-tech-strip {
+    display: flex;
+    align-items: center;
+    overflow-x: auto;
+    padding: 8px 2px 2px;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .xy-artifact-tech-strip::-webkit-scrollbar {
+    display: none;
+  }
+
+  .xy-artifact-tech-list {
+    --xy-tab-mobile-target: 32px;
+    flex-wrap: nowrap;
+    gap: 6px;
+    width: max-content;
+  }
+
+  .xy-artifact-tech-pill {
+    flex: none;
+    gap: 4px;
+    font-size: 12px;
+    white-space: nowrap;
+  }
+
   .xy-artifact-sheet-body {
     flex: 1 1 0%;
     min-height: 0;

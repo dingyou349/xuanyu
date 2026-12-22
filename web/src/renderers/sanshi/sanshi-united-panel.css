@@ -123,7 +123,17 @@
     background: var(--xy-surface-raised);
     padding: 8px;
     font-family: var(--xy-font-display);
-    animation: sanshi-layer-enter 220ms var(--xy-ease-spring);
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+    transition:
+      opacity 180ms var(--xy-ios-ease-smooth, ease),
+      transform 220ms var(--xy-ios-ease-snappy, var(--xy-ease-spring));
+  }
+  @starting-style {
+    .sanshi-focus-panel {
+      opacity: 0;
+      transform: translate3d(0, 4px, 0);
+    }
   }
   .sanshi-focus-empty { font-size: 11px; color: var(--xy-text-muted); }
   .sanshi-focus-taiyi-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
@@ -227,12 +237,8 @@
   .sanshi-pillar { min-height: 54px; }
   .sanshi-pillar strong { font-size: 16px; }
 }
-@keyframes sanshi-layer-enter {
-  from { opacity: 0; transform: translateY(4px); }
-  to { opacity: 1; transform: translateY(0); }
-}
 @media (prefers-reduced-motion: reduce) {
-  .sanshi-focus-panel { animation: none; }
+  .sanshi-focus-panel { transition: none; }
 }
 
 @media (min-width: 768px) and (max-width: 1023px) {

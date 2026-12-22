@@ -1,3 +1,4 @@
+import { navigateAppPath } from "../../routes/router";
 import { Button as ShadcnButton } from "@/components/ui/button";
 import { TrigramIcon } from "@/components/shared/HexagramIcon";
 import React from "react";
@@ -60,7 +61,7 @@ export function LuoPanBottomDock({
         type="button"
         className="dock-pill highlight"
         onClick={() => {
-          window.location.hash = "#ai";
+          navigateAppPath("/ai");
         }}
       >
         灵枢问策

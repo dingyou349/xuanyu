@@ -678,12 +678,41 @@
   gap: 0.4rem;
   overflow-wrap: anywhere;
 }
-.ai-comparison-candidate pre {
+.ai-comparison-candidate pre,
+.ai-comparison-body {
   max-height: 19rem;
   overflow: auto;
-  white-space: pre-wrap;
   overflow-wrap: anywhere;
   font: inherit;
+}
+.ai-comparison-candidate pre {
+  white-space: pre-wrap;
+}
+.ai-comparison-body {
+  margin: 0.5rem 0;
+  font-size: 0.9rem;
+  line-height: 1.72;
+}
+.ai-comparison-body h1,
+.ai-comparison-body h2,
+.ai-comparison-body h3,
+.ai-comparison-body h4 {
+  margin: 0.65rem 0 0.35rem;
+  font-size: 0.95rem;
+  font-weight: 600;
+  line-height: 1.4;
+}
+.ai-comparison-body p {
+  margin: 0 0 0.5rem;
+  font-size: 0.9rem;
+}
+.ai-comparison-body p:last-child {
+  margin-bottom: 0;
+}
+.ai-comparison-body ul,
+.ai-comparison-body ol {
+  margin: 0.35rem 0 0.5rem;
+  padding-inline-start: 1.25rem;
 }
 .ai-comparison-candidate p { font-size: 0.8rem; overflow-wrap: anywhere; }
 .ai-orchestration { display: grid; gap: 0.65rem; min-width: 0; }

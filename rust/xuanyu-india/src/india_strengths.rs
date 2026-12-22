@@ -1217,10 +1217,10 @@ impl BirthTime {
     }
     fn day_window(&self) -> Result<(bool, f64, f64, f64, f64), String> {
         let session = EphemerisSession::new(None)?;
-        let sunrise = self.transit(&session, self.jd - 1.0, true)?;
+        let sunrise = crate::india_kernel::last_sun_event_with_session(&session, self.jd, self.lat, self.lon, true)?;
         let sunset = self.transit(&session, sunrise, false)?;
         let next_sunrise = self.transit(&session, sunset, true)?;
-        let previous_sunset = self.transit(&session, sunrise - 1.0, false)?;
+        let previous_sunset = crate::india_kernel::last_sun_event_with_session(&session, sunrise, self.lat, self.lon, false)?;
         if !(previous_sunset < sunrise && sunrise < sunset && sunset < next_sunrise) {
             return Err("Bad Vedic day window".into());
         }
@@ -1271,7 +1271,7 @@ impl BirthTime {
     }
     fn sayanadi_ghati(&self) -> Result<i64, String> {
         let session = EphemerisSession::new(None)?;
-        let sunrise = self.transit(&session, self.jd - 1.0, true)?;
+        let sunrise = crate::india_kernel::last_sun_event_with_session(&session, self.jd, self.lat, self.lon, true)?;
         let elapsed = (self.jd - sunrise) * 1440.0;
         Ok(primitive::floor_div(elapsed, 24.0) as i64 + 1)
     }
@@ -1366,11 +1366,16 @@ fn historical_shadbala(display: &Value) -> Result<Value, String> {
     )
 }
 fn chart_shadbala_bphs(display: &Value, params: &Value, d1: &Value) -> Result<Value, String> {
-    let sun = object(d1, "Sun")
+    let ta_chart = if primitive::panel_basis(params) == "display" {
+        display
+    } else {
+        d1
+    };
+    let sun = object(ta_chart, "Sun")
         .map(|o| number(&o["lon"]))
         .transpose()?
         .unwrap_or(0.0);
-    let moon = object(d1, "Moon")
+    let moon = object(ta_chart, "Moon")
         .map(|o| number(&o["lon"]))
         .transpose()?
         .unwrap_or(0.0);
@@ -1413,12 +1418,12 @@ fn chart_shadbala_bphs(display: &Value, params: &Value, d1: &Value) -> Result<Va
                 object(display, p).map(|obj| json!([p, obj.get("lon").unwrap_or(&json!(0.0))]))
             })
             .collect::<Vec<_>>();
-        let d1_obj = object(d1, planet).unwrap_or(obj);
+        let ta_obj = object(ta_chart, planet).unwrap_or(obj);
         let entered_previous = entered_prev_sign(d1, params, planet).unwrap_or(false);
         contexts.insert((*planet).into(),json!({"lon":lon,"signlon":obj["signlon"],"houseFromLagna":house_number(obj),"angles":angles,
             "d1Lon":d1lon,"d1Signlon":d1lon.rem_euclid(30.0),"planetSigns":signs,"vargaVariants":variants,
             "sunLon":sun,"moonLon":moon,"isDay":day,"tribhagaIndex":segment,"fractionFromMidnight":midnight,
-            "weekdayLord":vara,"horaLord":hora,"yearLord":year,"monthLord":month,"declination":d1_obj["decl"],
+            "weekdayLord":vara,"horaLord":hora,"yearLord":year,"monthLord":month,"declination":ta_obj["decl"],
             "retrograde":obj["movedir"].as_str()==Some("Retrograde"),"stationary":obj["movedir"].as_str()==Some("Stationary"),
             "speed":nget(obj,"lonspeed",0.0)?.abs(),"meanSpeed":MEAN_SPEED[index],"enteredPrevSign":entered_previous,"aspecting":aspects}));
     }
@@ -1481,7 +1486,12 @@ fn planetary_strengths(display: &Value, params: &Value, d1: &Value) -> Result<Va
             .position(|s| *s == sign)
             .ok_or_else(|| format!("Unknown source planetary sign: {sign}"))
     };
-    let sun = object(d1, "Sun")
+    let pa_chart = if primitive::panel_basis(params) == "d1" {
+        d1
+    } else {
+        display
+    };
+    let sun = object(pa_chart, "Sun")
         .map(|o| optional_number(&o["lon"]))
         .transpose()?
         .flatten();
@@ -1494,7 +1504,7 @@ fn planetary_strengths(display: &Value, params: &Value, d1: &Value) -> Result<Va
         .map(|o| sign(o).and_then(|s| source_sign_index(s).map(|index| index as i64 + 1)))
         .transpose()?;
     let signs = planet_signs(display, &primitive::JYOTISH_PLANETS)?;
-    let d1_signs = planet_signs(d1, &primitive::JYOTISH_PLANETS)?;
+    let pa_signs = planet_signs(pa_chart, &primitive::JYOTISH_PLANETS)?;
     let dasha_variants = crate::india_dasha::normalize_dasha_variants(&params["dashaVariants"]);
     let nakshatras = basics::compute_india_basic_method("nakshatras", display, params, Some(d1))?;
     let mut malefic_aspected = [false; 12];
@@ -1524,9 +1534,9 @@ fn planetary_strengths(display: &Value, params: &Value, d1: &Value) -> Result<Va
         let dignity = basics::dignity(planet, sign, degree);
         let retro = obj["movedir"].as_str() == Some("Retrograde");
         let combust = sun
-            .zip(object(d1, planet))
-            .map(|(sun, d1_obj)| {
-                number(&d1_obj["lon"]).map(|dlon| primitive::is_combust(planet, dlon, sun, retro))
+            .zip(object(pa_chart, planet))
+            .map(|(sun, pa_obj)| {
+                number(&pa_obj["lon"]).map(|plon| primitive::is_combust(planet, plon, sun, retro))
             })
             .transpose()?
             .unwrap_or(false);
@@ -1548,7 +1558,7 @@ fn planetary_strengths(display: &Value, params: &Value, d1: &Value) -> Result<Va
         let compound = if lord == planet || seven_index(planet).is_none() {
             None
         } else {
-            primitive::compound_relation(planet, lord, &d1_signs)
+            primitive::compound_relation(planet, lord, &pa_signs)
         };
         let relation = match compound {
             Some("adhimitra" | "mitra") => Some("friend"),

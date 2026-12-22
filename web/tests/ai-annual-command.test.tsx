@@ -50,7 +50,7 @@ describe('/流年 单次上下文', () => {
   });
   it('只为这一轮挂载指定年份的八字和紫微，保留会话技法与已挂对方', async () => {
     render(<AIPanel session={null} currentChart={self as any} />);
-    const d1 = await openAiTechniqueDetails(false);
+    const d1 = await openAiTechniqueDetails(false, "source");
     await within(within(d1).getByLabelText('合盘对方')).findByRole('option', { name: /李四/ });
     fireEvent.change(within(d1).getByLabelText('合盘对方'), { target: { value: 'local:partner' } });
     await closeAiTechniqueDetails();
@@ -63,9 +63,9 @@ describe('/流年 单次上下文', () => {
     expect(payload).toContain('真实八字与紫微目标年 2027 独立结果');
     expect(payload).not.toContain('本人「张三」与对方「李四」');
     expect(await screen.findByText('本轮关联：本人 张三')).toBeVisible();
-    const d2 = await openAiTechniqueDetails(false);
+    const d2 = await openAiTechniqueDetails(false, "source");
     expect(within(d2).getByLabelText('合盘对方')).toHaveValue('local:partner');
-    expect(within(d2).getByText(/已勾选 4 门/)).toBeVisible();
+    expect(within(d2).getByText("5 门")).toBeVisible();
   });
 
   it('年份不合法或目标年没有任何真实结果时不发送', async () => {
@@ -93,7 +93,7 @@ describe('/流年 单次上下文', () => {
 
   it('引用完整存档作为本人后，用该命盘计算并发送指定年份', async () => {
     render(<AIPanel session={null} currentChart={self as any} />);
-    const d1 = await openAiTechniqueDetails(false);
+    const d1 = await openAiTechniqueDetails(false, "source");
     await within(within(d1).getByLabelText('本人命盘')).findByRole('option', { name: /李四/ });
     await closeAiTechniqueDetails();
     send('/流年 @[命盘:李四#local:partner] 2027');
@@ -104,19 +104,19 @@ describe('/流年 单次上下文', () => {
     const payload = JSON.stringify(vi.mocked(streamChatCompletion).mock.calls[0][0].messages);
     expect(payload).toContain('李四');
     expect(payload).toContain('2027');
-    const d2 = await openAiTechniqueDetails(false);
+    const d2 = await openAiTechniqueDetails(false, "source");
     expect(within(d2).getByLabelText('本人命盘')).toHaveValue('local:partner');
   });
 
   it('引用已挂载的对方时切换本人并解除重复的对方挂载', async () => {
     render(<AIPanel session={null} currentChart={self as any} />);
-    const d1 = await openAiTechniqueDetails(false);
+    const d1 = await openAiTechniqueDetails(false, "source");
     await within(within(d1).getByLabelText('合盘对方')).findByRole('option', { name: /李四/ });
     fireEvent.change(within(d1).getByLabelText('合盘对方'), { target: { value: 'local:partner' } });
     await closeAiTechniqueDetails();
     send('/流年 2027 @[命盘:李四#local:partner]');
     await waitFor(() => expect(streamChatCompletion).toHaveBeenCalledTimes(1));
-    const d2 = await openAiTechniqueDetails(false);
+    const d2 = await openAiTechniqueDetails(false, "source");
     expect(within(d2).getByLabelText('本人命盘')).toHaveValue('local:partner');
     expect(within(d2).getByLabelText('合盘对方')).toHaveValue('');
   });
@@ -127,7 +127,7 @@ describe('/流年 单次上下文', () => {
       { id: 'partner-2', name: '李四', recordType: 'chart', chart: { kind: 'astrology', params: partner.params } },
     ]);
     render(<AIPanel session={null} currentChart={null} />);
-    const d1 = await openAiTechniqueDetails(false);
+    const d1 = await openAiTechniqueDetails(false, "source");
     await within(within(d1).getByLabelText('本人命盘')).findAllByRole('option', { name: /李四/ });
     await closeAiTechniqueDetails();
     send('/流年 @[命盘:李四] 2027');
@@ -146,7 +146,7 @@ describe('/流年 单次上下文', () => {
     let resolve!: (value: any) => void;
     getLocal.mockReturnValue(new Promise(r => { resolve = r; }));
     render(<AIPanel session={null} currentChart={self as any} />);
-    const d1 = await openAiTechniqueDetails(false);
+    const d1 = await openAiTechniqueDetails(false, "source");
     await within(within(d1).getByLabelText('本人命盘')).findByRole('option', { name: /李四/ });
     await closeAiTechniqueDetails();
     send('/流年 @[命盘:李四#local:partner] 2027');
@@ -156,14 +156,14 @@ describe('/流年 单次上下文', () => {
     expect(input()).toHaveValue('另一个问题');
     expect(prepareAnnual).not.toHaveBeenCalled();
     expect(streamChatCompletion).not.toHaveBeenCalled();
-    const d2 = await openAiTechniqueDetails(false);
+    const d2 = await openAiTechniqueDetails(false, "source");
     expect(within(d2).getByLabelText('本人命盘')).toHaveValue('current');
   });
 
   it('存档读取失败或引用多个命盘时保留本人和输入', async () => {
     getLocal.mockRejectedValueOnce(new Error('存档暂不可用'));
     render(<AIPanel session={null} currentChart={self as any} />);
-    const d1 = await openAiTechniqueDetails(false);
+    const d1 = await openAiTechniqueDetails(false, "source");
     await within(within(d1).getByLabelText('本人命盘')).findByRole('option', { name: /李四/ });
     await closeAiTechniqueDetails();
     send('/流年 @[命盘:李四#local:partner] 2027');
@@ -172,13 +172,13 @@ describe('/流年 单次上下文', () => {
     send('/流年 @[命盘:李四#local:partner] @[命盘:张三] 2027');
     await screen.findByText(/只能引用一张/);
     expect(streamChatCompletion).not.toHaveBeenCalled();
-    const d2 = await openAiTechniqueDetails(false);
+    const d2 = await openAiTechniqueDetails(false, "source");
     expect(within(d2).getByLabelText('本人命盘')).toHaveValue('current');
   });
 
   it('星运盘锁定时不通过引用切换本人', async () => {
     render(<AIPanel session={null} currentChart={self as any} requiredSourceSignature="locked" />);
-    const d1 = await openAiTechniqueDetails(false);
+    const d1 = await openAiTechniqueDetails(false, "source");
     await within(within(d1).getByLabelText('本人命盘')).findByRole('option', { name: /李四/ });
     await closeAiTechniqueDetails();
     send('/流年 @[命盘:李四#local:partner] 2027');

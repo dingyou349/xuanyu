@@ -10,7 +10,7 @@ import { isElectionCase } from "../platform/election/electionCase";
 import { isHoraryCase } from "../platform/horary/horaryCase";
 import { isMundaneCase } from "../platform/mundane/mundaneCase";
 import { zeriCaseSubtab } from "../platform/zeri/zeriCase";
-import { routeHash, type Route } from "../routes/appRoute";
+import { routeToRouterPath, stripAppBasepath, withAppBasepath, type Route } from "../routes/appRoute";
 import { saveWorkbenchView, type WorkbenchView } from "../routes/workbenchSession";
 import type { Chart, ResultProvenance, SavedCalculation } from "../types";
 
@@ -116,14 +116,16 @@ export function executeOpenResult(
   if (replaceSource) {
     const { localId: _archiveId, ...existingRoute } = currentRoute;
     const next = { ...existingRoute, viewId };
-    const nextHash = routeHash(next);
+    const nextPath = routeToRouterPath(next);
     deps.route.current = next;
+    const currentPath =
+      typeof window !== "undefined" ? `${stripAppBasepath(window.location.pathname)}${window.location.search}` : "";
     if (
       Boolean(currentRoute.localId) ||
       currentRoute.viewId !== viewId ||
-      (typeof window !== "undefined" && window.location.hash !== nextHash)
+      currentPath !== nextPath
     ) {
-      history.replaceState({ ...history.state, xuanyu: next }, "", nextHash);
+      history.replaceState({ ...history.state, xuanyu: next }, "", withAppBasepath(nextPath));
     }
     if (!sessionSaved) deps.setNotice("本次结果无法保留到刷新后；可先保存到本地档案。");
     return;

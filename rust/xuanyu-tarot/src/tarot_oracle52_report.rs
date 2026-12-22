@@ -15,12 +15,12 @@ use crate::tarot_oracle36_report::birth_lines;
 
 fn decks()->&'static Value{
  static DATA:OnceLock<Value>=OnceLock::new();
- DATA.get_or_init(||serde_json::from_str(include_str!("tarot_oracle52_source.json"))
+ DATA.get_or_init(||serde_json::from_str(xuanyu_ephe::pack_str!("tarot", "tarot_oracle52_source.json", "tarot_oracle52_source.json"))
      .expect("原版 Sibilla 与 Cartomancy 静态牌表"))
 }
 fn labels()->&'static Value{
  static DATA:OnceLock<Value>=OnceLock::new();
- DATA.get_or_init(||serde_json::from_str(include_str!("tarot_report_verdict_rules_original.json"))
+ DATA.get_or_init(||serde_json::from_str(xuanyu_ephe::pack_str!("tarot", "tarot_report_verdict_rules_original.json", "tarot_report_verdict_rules_original.json"))
    .expect("星阙定局和计时静态标签"))
 }
 fn name(c:&Value)->String{

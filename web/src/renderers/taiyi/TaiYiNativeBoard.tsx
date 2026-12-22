@@ -160,6 +160,10 @@ export function TaiYiNativeBoard({
               onShowBoardMarkChange={ws.setShowBoardMark}
               tn={ws.tn}
               onTnChange={ws.setTn}
+              yearBound={ws.yearBound}
+              onYearBoundChange={ws.setYearBound}
+              dayConst={ws.dayConst}
+              onDayConstChange={ws.setDayConst}
               school={ws.school}
               onSchoolAxisChange={ws.setSchoolAxis}
               canSaveCase={ws.canSaveCase}
@@ -258,6 +262,8 @@ export function TaiYiNativeBoard({
                 phone={phone}
                 pan={pan}
                 style={ws.style}
+                yearBound={ws.yearBound}
+                dayConst={ws.dayConst}
                 isLifeStyle={isLifeStyle}
                 timeBasis={ws.timeBasis}
                 after23={ws.after23}

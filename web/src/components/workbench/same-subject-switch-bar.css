@@ -1,0 +1,61 @@
+@layer components {
+.xy-natal-switch-bar {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 2px;
+  border-radius: var(--xy-radius-full);
+  border: 1px solid var(--xy-hairline);
+  background: var(--xy-surface-subtle);
+  flex-shrink: 0;
+}
+
+.xy-natal-switch-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 24px;
+  padding: 0 9px;
+  border: 0;
+  border-radius: var(--xy-radius-full);
+  background: transparent;
+  color: var(--xy-text-secondary);
+  font-size: var(--xy-text-xs);
+  font-weight: 500;
+  line-height: 1;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 140ms ease, color 140ms ease;
+}
+
+.xy-natal-switch-pill.is-active {
+  background: var(--xy-surface-raised);
+  color: var(--xy-text);
+  font-weight: 600;
+  box-shadow: var(--xy-shadow-instrument);
+}
+
+.xy-natal-switch-pill:focus-visible {
+  outline: 2px solid var(--xy-focus);
+  outline-offset: 1px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .xy-natal-switch-pill:not(.is-active):hover {
+    background: var(--xy-accent-soft);
+    color: var(--xy-text);
+  }
+}
+
+@media (max-width: 1180px) {
+  .xy-natal-switch-bar {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .xy-natal-switch-pill {
+    transition: none;
+  }
+}
+}

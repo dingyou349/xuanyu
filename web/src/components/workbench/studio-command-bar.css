@@ -1,9 +1,6 @@
 @layer components {
 /* ==========================================================================
- * 公共工作台 42px 单行精密指挥轨（三态主题统一由 --xy-* 光学令牌驱动）
- * 宣纸：黛绿实底 #0E4D40 / 米白字 #FDFBF6
- * 雪白：黛青实底 #0F564E / 纯白字 #FFFFFF
- * 墨夜：哑金实底 #D5B886 / 墨黑字 #14100A
+ * 公共工作台单行精密指挥轨（浅/深双态统一由 --xy-* iOS 27 令牌驱动）
  * ========================================================================== */
 
 .xy-studio-bar {
@@ -222,6 +219,74 @@
 .xy-studio-meta-pill strong {
   color: var(--xy-text);
   font-weight: 600;
+}
+
+/* 窄工作区容器（< 920px，如分屏或展开参数栏）：收敛顶栏避免 3 行拥挤与右侧按钮裁切 */
+@container xy-studio (max-width: 919px) {
+  .xy-studio-bar {
+    gap: 5px 8px;
+    padding: 5px 10px;
+  }
+
+  .xy-studio-bar-left {
+    flex: 1 1 auto;
+    min-width: 0;
+    gap: 5px;
+    overflow: hidden;
+  }
+
+  .xy-studio-bar-center {
+    flex: 0 1 auto;
+    min-width: 0;
+    max-width: 100%;
+    gap: 5px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .xy-studio-bar-right {
+    flex: 1 1 auto;
+    flex-wrap: wrap;
+    min-width: 0;
+    max-width: 100%;
+    gap: 5px 8px;
+    justify-content: flex-end;
+    overflow: visible;
+  }
+
+  .xy-studio-bar-right .xy-studio-quick-slot {
+    flex: 0 1 auto;
+    max-width: 100%;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .xy-studio-bar-right .xy-studio-bar-actions {
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    max-width: 100%;
+  }
+
+  @supports not (scrollbar-width: none) {
+    .xy-studio-bar-center::-webkit-scrollbar,
+    .xy-studio-bar-right .xy-studio-quick-slot::-webkit-scrollbar {
+      display: none;
+    }
+  }
+
+  .xy-studio-bar-actions,
+  .xy-studio-toggle-group {
+    gap: 5px;
+  }
+
+  .xy-studio-bar .xy-studio-action-btn,
+  .xy-studio-bar .xy-studio-toggle-chip {
+    padding-inline: 8px;
+  }
+
+  .xy-studio-meta-pill {
+    max-width: 180px;
+  }
 }
 
 @media (max-width: 1023px) {

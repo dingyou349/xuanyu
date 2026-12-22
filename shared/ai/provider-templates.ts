@@ -140,7 +140,15 @@ export type ProviderIcon =
   | 'xai'
   | 'groq'
   | 'mistral'
-  | 'together';
+  | 'together'
+  | 'deepinfra-color'
+  | 'fireworks-color'
+  | 'cerebras-color'
+  | 'nvidia-color'
+  | 'perplexity-color'
+  | 'github'
+  | 'cloudflare-color'
+  | 'newapi-color';
 export type CompatibleProviderPreset = ConnectionFields & {
   icon?: ProviderIcon;
   category: ProviderCategory;

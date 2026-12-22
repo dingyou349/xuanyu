@@ -11,7 +11,7 @@ const chart = {
     options: { castMode: "coins", coinFaces: "000,100,110,100,100,111" } }, result: {},
 };
 saveWorkbenchView("liuyao-layout-test", { chart, provenance: { origin: "anonymous" } });
-history.replaceState({ horosa: { page: "chart", step: "result", viewId: "liuyao-layout-test", menu: "cnyibu", subtab: "guazhan" } }, "", "/#chart/result/cnyibu/guazhan");
+history.replaceState({ horosa: { page: "chart", step: "result", viewId: "liuyao-layout-test", menu: "cnyibu", subtab: "guazhan" } }, "", "/chart/result/cnyibu/guazhan");
 createRoot(document.getElementById("root")!).render(<App />);
 
 const output = document.getElementById("result")!;

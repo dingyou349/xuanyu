@@ -3,6 +3,7 @@ import { RESPONSIVE_QUERIES } from "@/design/breakpoints";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Button as ShadcnButton } from "@/components/ui/button";
 import React, { useLayoutEffect, useRef, useState } from "react";
+import { readVisualViewportBounds, subscribeVisualViewport } from "@/components/shared/floatingPosition";
 import { FieldSelect } from "../../components/shared";
 import { PdResponsiveDialog } from "./PdResponsiveDialog";
 import { pdSolarArcRegressiveApplies } from "../../ai/original/astro/primaryDirectionSync";
@@ -98,18 +99,19 @@ export function PdExtensionModal({
         setPosition(null);
         return;
       }
-      const width = 720;
+      const vp = readVisualViewportBounds();
+      const width = Math.min(720, Math.max(280, vp.width - 16));
       const workspace = trigger?.closest(".xuanyu-pd-workspace")?.getBoundingClientRect();
-      const minLeft = workspace && workspace.width >= width ? Math.max(8, workspace.left) : 8;
+      const minLeft = workspace && workspace.width >= width ? Math.max(vp.left + 8, workspace.left) : vp.left + 8;
       const maxRight =
         workspace && workspace.width >= width
-          ? Math.min(window.innerWidth - 8, workspace.right)
-          : window.innerWidth - 8;
+          ? Math.min(vp.right - 8, workspace.right)
+          : vp.right - 8;
       const left = Math.max(minLeft, Math.min(maxRight - width, (rect.left + rect.right) / 2 - width / 2));
       const below = rect.bottom + 19;
-      const height = Math.min(panelRef.current?.getBoundingClientRect().height || 400, window.innerHeight - 16);
-      const above = below + height > window.innerHeight - 8 && rect.top - 19 - height >= 8;
-      const top = above ? rect.top - 19 - height : Math.max(8, Math.min(below, window.innerHeight - height - 8));
+      const height = Math.min(panelRef.current?.getBoundingClientRect().height || 400, vp.height - 16);
+      const above = below + height > vp.bottom - 8 && rect.top - 19 - height >= vp.top + 8;
+      const top = above ? rect.top - 19 - height : Math.max(vp.top + 8, Math.min(below, vp.bottom - height - 8));
       const arrow = Math.max(12, Math.min(width - 12, (rect.left + rect.right) / 2 - left));
       setPosition((old) =>
         old?.left === left && old.top === top && old.above === above && old.arrow === arrow
@@ -118,15 +120,7 @@ export function PdExtensionModal({
       );
     };
     update();
-    window.addEventListener("resize", update);
-    window.addEventListener("scroll", update, true);
-    const observer = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(update);
-    if (panelRef.current) observer?.observe(panelRef.current);
-    return () => {
-      observer?.disconnect();
-      window.removeEventListener("resize", update);
-      window.removeEventListener("scroll", update, true);
-    };
+    return subscribeVisualViewport(update, [panelRef.current]);
   }, [isOpen, mobile]);
 
   if (!isOpen) return null;

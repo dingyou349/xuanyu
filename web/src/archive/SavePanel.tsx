@@ -1,3 +1,4 @@
+import { navigateAppPath } from "../routes/router";
 import { Button as ShadcnButton } from "@/components/ui/button";
 import { Input as ShadcnInput } from "@/components/ui/input";
 import { NativeSelect as ShadcnNativeSelect } from "@/components/ui/native-select";
@@ -346,7 +347,7 @@ export function SavePanel({
                   onViewArchive();
                 } else {
                   onClose();
-                  if (typeof window !== "undefined") window.location.hash = "#history";
+                  navigateAppPath("/profile?tab=charts");
                 }
               }}
             >

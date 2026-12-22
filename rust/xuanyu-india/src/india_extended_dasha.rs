@@ -762,10 +762,10 @@ pub(crate) fn source_day_birth(d1: &Value) -> Result<bool, String> {
         let lon = source_float(&chart(d1)["geo"]["lon"])?;
         let session = xuanyu_ephe::EphemerisSession::new(None)?;
         let geo = [lon, lat, 0.0];
-        let sunrise = session.rise_set_transit(jd - 1.0, 0, 1, geo)?;
+        let sunrise = crate::india_kernel::last_sun_event_with_session(&session, jd, lat, lon, true)?;
         let sunset = session.rise_set_transit(sunrise, 0, 2, geo)?;
         let next_sunrise = session.rise_set_transit(sunset, 0, 1, geo)?;
-        let previous_sunset = session.rise_set_transit(sunrise - 1.0, 0, 2, geo)?;
+        let previous_sunset = crate::india_kernel::last_sun_event_with_session(&session, sunrise, lat, lon, false)?;
         if !(previous_sunset < sunrise && sunrise < sunset && sunset < next_sunrise) {
             return Err("Bad Vedic day window".into());
         }

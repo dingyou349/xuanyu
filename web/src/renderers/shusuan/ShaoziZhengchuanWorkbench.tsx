@@ -1,4 +1,3 @@
-import { KeyValueRow as SharedKeyValueRow } from "@/components/shared/KeyValueRow";
 import { Card as SharedCard } from "@/components/ui/card";
 import { INFO_CARD } from "@/components/shared/surfaces";
 import { SectionHeader as SharedSectionHeader } from "@/components/shared/SectionHeader";
@@ -6,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { ShuSuanInspectorPane } from "./ShuSuanInspectorPane";
 import { ShuSuanDerivationChain } from "./ShuSuanDerivationChain";
 import { ShuSuanCorpusNote, ShuSuanVerseCard } from "./ShuSuanVerseCard";
+import { ShuSuanEditorialMasthead } from "./ShuSuanEditorialMasthead";
 import type { ShuSuanLivePlainSummary } from "./shusuanPlainInsights";
 import { useEffect, useMemo, useState } from "react";
 import { buildZhengChuanSnapshotText } from "../../ai/original/shusuan/adapters-b";
@@ -253,10 +253,28 @@ export function ShaoziZhengchuanWorkbench({
   return (
     <>
       <main className="xuanyu-kinastro-board nanji-board zhengchuan-board" aria-label="神数正传盘面">
-        <header className="nanji-board-heading">
-          <h2>神数正传 · 邵子正传</h2>
-          <span>{gender === "male" ? "乾造" : "坤造"}</span>
-        </header>
+        <ShuSuanEditorialMasthead
+          title="神数正传 · 邵子正传"
+          badge={gender === "male" ? "乾造" : "坤造"}
+          pillars={
+            current
+              ? (["年柱", "月柱", "日柱", "时柱"] as const).map((label, index) => ({
+                  label,
+                  value: (record(reading.input).pillars as string[])[index],
+                }))
+              : undefined
+          }
+          metrics={
+            current
+              ? [
+                  { label: "先天命卦", value: shown(record(xt.gua).name), accent: true },
+                  { label: "后天命卦", value: `${shown(record(ht.gua).name)}（${shown(ht.dongYao)}爻动）` },
+                  { label: "变卦", value: shown(record(ht.bianGua).name) },
+                  { label: "三命数", value: `天 ${shown(tian.num)} · 地 ${shown(di.num)} · 人 ${shown(ren.num)}` },
+                ]
+              : undefined
+          }
+        />
         {!requestKey ? (
           <p role="status" className="nanji-empty">
             暂无数据：{calendar.error || (!calendar.complete ? "缺少完整四柱" : !calendar.lunar ? "缺少农历月日" : optionError)}
@@ -274,25 +292,6 @@ export function ShaoziZhengchuanWorkbench({
           </p>
         ) : (
           <>
-            <div className="nanji-pillars" aria-label="四柱">
-              {(["年", "月", "日", "时"] as const).map((label, index) => (
-                <div key={label}>
-                  <span>{label}柱</span>
-                  <strong>{(record(reading.input).pillars as string[])[index]}</strong>
-                </div>
-              ))}
-            </div>
-            <p className="nanji-note">{gender === "male" ? "乾造" : "坤造"}</p>
-            <dl className="nanji-meta-grid">
-              {[
-                ["先天命卦", shown(record(xt.gua).name)],
-                ["后天命卦", `${shown(record(ht.gua).name)}（${shown(ht.dongYao)}爻动）`],
-                ["变卦", shown(record(ht.bianGua).name)],
-                ["三命数", `天 ${shown(tian.num)} · 地 ${shown(di.num)} · 人 ${shown(ren.num)}`],
-              ].map(([label, value]) => (
-                <SharedKeyValueRow as="div" key={String(label)} label={<>{label}</>} value={<>{value}</>} />
-              ))}
-            </dl>
             <ShuSuanDerivationChain
               title="先天命卦 · 三命数 · 后天演卦"
               omitInlineIndex

@@ -67,7 +67,7 @@
 
 .xy-obs-mode-switch-wrap {
   display: inline-flex;
-  flex: 0 1 auto;
+  flex: 1 1 0%;
   min-width: 0;
   max-width: 100%;
 }
@@ -297,6 +297,7 @@
 }
 
 .xy-obs-focus-btn {
+  position: relative;
   height: 28px;
   padding: 0 11px;
   border: 1px solid transparent;
@@ -322,6 +323,16 @@
   background: var(--xy-surface-raised);
   color: var(--xy-text);
   font-weight: 600;
+  box-shadow: var(--xy-control-shadow-raised, var(--xy-shadow-instrument));
+}
+.xy-obs-focus-btn.is-active.has-motion-pill {
+  border-color: transparent;
+  background: transparent;
+  box-shadow: none;
+}
+.xy-obs-focus-pill-bg {
+  border: 1px solid var(--xy-hairline-strong);
+  background: var(--xy-surface-raised);
   box-shadow: var(--xy-control-shadow-raised, var(--xy-shadow-instrument));
 }
 .xy-obs-focus-btn:active { transform: scale(0.97); }
@@ -360,14 +371,10 @@
 
 .xy-obs-focus-compact { display: none; }
 .xy-obs-focus-icon-btn {
-  width: 28px;
-  height: 28px;
-  min-width: 28px;
-  min-height: 28px;
-  padding: 0;
   border-radius: var(--xy-radius-full);
   color: var(--xy-text-secondary);
 }
+.xy-obs-collapse-btn { font-size: 11.5px; font-weight: 500; }
 /* 中窄右核容器（如 1440px 默认 690px 分屏）用极简双图标切换专注/全屏，确保 4 个视图标签与 3D 穹顶 100% 不裁切 */
 @container obs-stage (max-width: 860px) {
   .xy-obs-stage-bar {
@@ -419,7 +426,9 @@
   }
 }
 @container obs-stage (max-width: 540px) {
-  .xy-obs-focus-compact { display: none; }
+  .xy-obs-stage-bar { padding-inline: 8px; gap: 4px; }
+  .xy-obs-collapse-label { display: none; }
+  .xy-obs-studio-link { height: 32px; padding: 0 7px; font-size: 11px; }
 }
 
 /* ── 主画布区 ── */
@@ -434,11 +443,6 @@
   background-color: transparent;
 }
 
-@keyframes xy-obs-stage-fade-in {
-  from { opacity: 0; }
-  to { opacity: 1; }
-}
-
 .xy-obs-dial-scroll {
   flex: 1 1 auto;
   min-width: 0;
@@ -449,7 +453,8 @@
   display: flex;
   flex-direction: column;
   justify-content: safe center;
-  animation: xy-obs-stage-fade-in 180ms var(--xy-ease-spring, ease-out);
+  opacity: 1;
+  transition: opacity 180ms var(--xy-ios-ease-smooth, ease-out);
 }
 
 .xy-obs-dome-host {
@@ -461,7 +466,8 @@
   min-height: 0;
   overflow: hidden;
   background: var(--xy-bg-deep);
-  animation: xy-obs-stage-fade-in 160ms var(--xy-ease-snap, ease-out);
+  opacity: 1;
+  transition: opacity 160ms var(--xy-ios-ease-smooth, ease-out);
 }
 .xy-obs-dome-host .xy-planetarium-page {
   width: 100%;
@@ -492,8 +498,10 @@
   overscroll-behavior-x: none;
   padding: 6px 12px 14px;
   background: var(--xy-bg);
-  animation: xy-obs-stage-fade-in 160ms var(--xy-ease-snap, ease-out);
+  opacity: 1;
+  transition: opacity 160ms var(--xy-ios-ease-smooth, ease-out);
 }
+@starting-style { .xy-obs-dial-scroll, .xy-obs-dome-host, .xy-obs-chart-host { opacity: 0; } }
 .xy-obs-overview-host {
   position: relative;
   display: flex;
@@ -509,18 +517,34 @@
 .xy-obs-oracle-restore {
   position: absolute;
   top: 10px;
-  right: 24px;
+  right: 18px;
   z-index: var(--xy-z-sticky, 20);
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
   height: 32px;
   min-height: 32px;
-  padding: 0 14px;
-  border-radius: var(--xy-radius-full);
-  border-color: var(--xy-border-strong);
-  background: var(--xy-surface-raised);
-  color: var(--xy-text);
+  max-width: 152px;
+  padding: 0 11px;
+  border: 1px solid var(--xy-hairline);
+  border-radius: 9px;
+  background: transparent;
+  color: var(--xy-text-secondary);
   font-size: 13px;
   font-weight: 500;
+  white-space: nowrap;
   box-shadow: none;
+  transition:
+    background-color 140ms var(--xy-ease),
+    border-color 140ms var(--xy-ease),
+    color 140ms var(--xy-ease);
+}
+@media (hover: hover) and (pointer: fine) {
+  .xy-obs-oracle-restore:hover {
+    background: color-mix(in oklab, var(--xy-text) 6%, transparent);
+    border-color: var(--xy-hairline-strong);
+    color: var(--xy-text);
+  }
 }
 
 .xy-obs-chart-frame { flex: 1 1 auto; min-width: 0; max-width: 100%; overflow-x: clip; }
@@ -1182,8 +1206,8 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .xy-obs-mobile-track, .xy-obs-shell:not(.is-resizing) .xy-obs-oracle-pane, .xy-armillary-needle, .xy-obs-mode-tab, .xy-obs-focus-btn, .xy-obs-studio-link, .xy-obs-divider-line, .xy-obs-divider-pill, .xy-armillary-term-sector, .xy-armillary-term-label, .xy-armillary-cardinal-hit, .xy-armillary-launch-btn, .xy-armillary-launch-glyph, .xy-armillary-profile-chip, .xy-armillary-recent-pill { transition: none; }
-  .xy-obs-dial-scroll, .xy-obs-dome-host, .xy-obs-chart-host, .xy-obs-live-dot.is-pulsing { animation: none; }
+  .xy-obs-mobile-track, .xy-obs-shell:not(.is-resizing) .xy-obs-oracle-pane, .xy-obs-dial-scroll, .xy-obs-dome-host, .xy-obs-chart-host, .xy-armillary-needle, .xy-obs-mode-tab, .xy-obs-focus-btn, .xy-obs-studio-link, .xy-obs-divider-line, .xy-obs-divider-pill, .xy-armillary-term-sector, .xy-armillary-term-label, .xy-armillary-cardinal-hit, .xy-armillary-launch-btn, .xy-armillary-launch-glyph, .xy-armillary-profile-chip, .xy-armillary-recent-pill { transition: none; }
+  .xy-obs-live-dot.is-pulsing { animation: none; }
   .xy-obs-mode-tab:active, .xy-obs-focus-btn:active, .xy-obs-studio-link:active, .xy-obs-empty-cta:active, .xy-armillary-launch-btn:active, .xy-armillary-profile-chip:active, .xy-armillary-recent-pill:active { transform: none; }
 }
 @media (prefers-contrast: more), (forced-colors: active) {

@@ -109,14 +109,14 @@ it('关闭后重新打开显示完整目录，不保留上次搜索', async () =
 
 it('高级设置和主栏使用同一份目录与挂载状态', async () => {
   render(<AIPanel currentChart={chart} />);
-  const advanced = await openAiTechniqueDetails(false);
+  const advanced = await openAiTechniqueDetails(false, "source");
   open(within(advanced).getByRole('combobox', { name: '选择命盘技法' }));
   expect(screen.getByRole('option', { name: '星盘' })).toHaveAttribute('aria-selected', 'true');
   expect(screen.getByRole('option', { name: '星运-演进推运' })).not.toHaveAttribute('aria-disabled', 'true');
   fireEvent.click(screen.getByRole('option', { name: '星运-星历' }));
   fireEvent.keyDown(document, { key: 'Escape' });
   await closeAiTechniqueDetails();
-  const reopened = await openAiTechniqueDetails(false);
+  const reopened = await openAiTechniqueDetails(false, "source");
   open(within(reopened).getByRole('combobox', { name: '选择命盘技法' }));
   await waitFor(() => expect(screen.getByRole('option', { name: '星运-星历' })).toHaveAttribute('aria-selected', 'true'));
 });
@@ -140,7 +140,7 @@ it('技法详情使用参考端名称，细分扩展保留所属技法和可区�
   expect(within(list).getByRole('checkbox', { name: '星运-法达星限' })).toBeChecked();
   fireEvent.click(within(advanced).getByRole('button', { name: '选择技法详情与扩展选项' }));
   await closeAiTechniqueDetails();
-  const reopened = await openAiTechniqueDetails(false);
+  const reopened = await openAiTechniqueDetails(false, "source");
   open(within(reopened).getByRole('combobox', { name: '选择命盘技法' }));
   await waitFor(() => expect(screen.getByRole('option', { name: '星运-法达星限' })).toHaveAttribute('aria-selected', 'true'));
 });

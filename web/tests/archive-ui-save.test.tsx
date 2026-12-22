@@ -51,7 +51,7 @@ it("local save commits, survives logout and reopens offline after component relo
   vi.stubGlobal("fetch", async () => {
     throw Error("offline");
   });
-  window.history.replaceState(null, "", "/#history");
+  window.history.replaceState(null, "", "/profile?tab=charts");
   render(<App />);
   fireEvent.click(await screen.findByRole("button", { name: "查看命盘" }));
   await waitFor(() => expect(document.querySelector(".deck-provenance-tag")).toHaveTextContent(/本地档案/));

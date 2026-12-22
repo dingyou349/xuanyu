@@ -19,7 +19,7 @@ const TRIGRAMS: &[(&str, &str)] = &[
     ("110", include_str!("../resources/bazi/meihuayi/110.json")),
     ("111", include_str!("../resources/bazi/meihuayi/111.json")),
 ];
-const HEXAGRAMS: &[(&str, &str)] = &[
+pub const HEXAGRAMS: &[(&str, &str)] = &[
     (
         "000000",
         include_str!("../resources/bazi/gua64/000000.json"),
@@ -288,6 +288,7 @@ struct SourceData {
     season: Value,
     tiaohou: Value,
     ganzi_gua: Value,
+    ganzi_gua_fangwei: Value,
     trigrams: BTreeMap<String, Value>,
     hexagrams: BTreeMap<String, Value>,
 }
@@ -411,6 +412,9 @@ fn source() -> Result<&'static SourceData, String> {
                 tiaohou: parse_resource(include_str!("../resources/bazi/tiaohou.json"), "tiaohou")?,
                 ganzi_gua: parse_resource(include_str!("../resources/bazi/gua.json"), "gua")?
                     ["干支"]
+                    .clone(),
+                ganzi_gua_fangwei: parse_resource(include_str!("../resources/bazi/gua.json"), "gua")?
+                    ["干支方位"]
                     .clone(),
                 trigrams: load_gua(TRIGRAMS, false)?,
                 hexagrams: load_gua(HEXAGRAMS, true)?,
@@ -761,12 +765,32 @@ fn yao(value: &Value, i: usize) -> Result<i64, String> {
         .as_i64()
         .ok_or_else(|| format!("Invalid embedded gua yao {i}"))
 }
-fn setup_gua(out: &mut Value, pillars: &[Pillar], data: &SourceData) -> Result<(), String> {
+fn setup_gua(
+    out: &mut Value,
+    pillars: &[Pillar],
+    data: &SourceData,
+    gua_scheme: &str,
+) -> Result<(), String> {
+    let fangwei = gua_scheme == "fangwei";
+    let month_branch = &pillars[1].branch;
     for (i, pillar) in pillars.iter().enumerate() {
-        // v3.16.0: 天干按纳甲(《钦定协纪辨方书》卷一〈纳甲〉)、地支按二十四方位配卦，与 gua.json 单源一致。
-        let up_name = data.ganzi_gua[&pillar.stem]
-            .as_str()
-            .ok_or("Missing source stem gua")?;
+        // v3.17.0: 缺省天干按纳甲(gua.json「干支」)；guaScheme="fangwei" 时天干按方位(gua.json「干支方位」)，
+        // 戊己按月令寄四维（胎元 i == 4 看胎元自身地支）；地支两法同表。
+        let up_name = if fangwei {
+            let key = if pillar.stem == "戊" || pillar.stem == "己" {
+                let season_branch = if i == 4 { &pillar.branch } else { month_branch };
+                format!("{}{}", pillar.stem, season_branch)
+            } else {
+                pillar.stem.clone()
+            };
+            data.ganzi_gua_fangwei[&key]
+                .as_str()
+                .ok_or("Missing source fangwei stem gua")?
+        } else {
+            data.ganzi_gua[&pillar.stem]
+                .as_str()
+                .ok_or("Missing source stem gua")?
+        };
         let down_name = data.ganzi_gua[&pillar.branch]
             .as_str()
             .ok_or("Missing source branch gua")?;
@@ -859,7 +883,12 @@ pub fn enrich_four_columns(columns: &Value, params: &Value) -> Result<Value, Str
         }
     }
     out["guolaoGods"] = guolao(&pillars, data)?;
-    setup_gua(&mut out, &pillars, data)?;
+    let gua_scheme = params
+        .get("guaScheme")
+        .and_then(Value::as_str)
+        .filter(|s| *s == "fangwei")
+        .unwrap_or("najia");
+    setup_gua(&mut out, &pillars, data, gua_scheme)?;
     Ok(out)
 }
 

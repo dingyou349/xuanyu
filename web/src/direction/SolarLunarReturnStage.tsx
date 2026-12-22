@@ -5,6 +5,7 @@ import { ReturnMobilePositions } from "./ReturnMobilePositions";
 import { predictiveComparisonOuter } from "./astroReturnOriginalData";
 import { writeWheelArt } from "../renderers/astroSettings/wheelArtStore";
 import { DISPLAY_ASPECTS, updateChartDisplay } from "../renderers/astroSettings/chartDisplayStore";
+import { DirectionMobileQuickTimeBar, type DirectionMobileQuickTimeBarProps } from "./DirectionMobileQuickTimeBar";
 import type {
   buildAstroWheelSettings,
   buildComparisonWheelSettings,
@@ -29,6 +30,7 @@ export interface SolarLunarReturnStageProps {
   display: DirectionDisplaySettings;
   chartSettings: ReturnType<typeof buildAstroWheelSettings>;
   compareSettings: ReturnType<typeof buildComparisonWheelSettings>;
+  quickTime?: DirectionMobileQuickTimeBarProps;
 }
 
 export function SolarLunarReturnStage({
@@ -48,6 +50,7 @@ export function SolarLunarReturnStage({
   display,
   chartSettings,
   compareSettings,
+  quickTime,
 }: SolarLunarReturnStageProps) {
   return (
     <div className="direction-return-result">
@@ -114,6 +117,7 @@ export function SolarLunarReturnStage({
               />
             </div>
           )}
+          {phone && quickTime && <DirectionMobileQuickTimeBar {...quickTime} />}
           <p className="direction-return-moment xy-telemetry-num">
             <strong>精确返照：</strong>
             {moment.dirParams?.date || String(moment.date).split(/[ T]/)[0]}{" "}

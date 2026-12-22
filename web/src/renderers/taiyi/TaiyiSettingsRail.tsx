@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { DIRECT_TRUE_TIME_OPTIONS, NUMERIC_GENDER_OPTIONS } from "../../components/time/civilTimeOptions";
 import { Button as ShadcnButton } from "@/components/ui/button";
-import { TAIYI_ACCUM_OPTIONS, TAIYI_SCHOOL_OPTIONS, TAIYI_STYLE_OPTIONS } from "../../platform/taiyi/compute";
+import { TAIYI_ACCUM_OPTIONS, TAIYI_DAY_CONST_OPTIONS, TAIYI_SCHOOL_OPTIONS, TAIYI_STYLE_OPTIONS, TAIYI_YEAR_BOUND_OPTIONS } from "../../platform/taiyi/compute";
 import { TAIYI_PAGE_SETTINGS } from "../../platform/taiyi/pageSettings";
 import { AppModal, FieldSelect, SidebarSection, TextAreaField, TextInput } from "../../components/shared";
 import { TimePlaceControls, type TimePlaceValue } from "../../components/time/TimePlaceControls";
@@ -31,6 +31,10 @@ export interface TaiyiSettingsRailProps {
   onShowBoardMarkChange: (value: boolean) => void;
   tn: number;
   onTnChange: (value: number) => void;
+  yearBound: "pillar" | "lunar";
+  onYearBoundChange: (value: "pillar" | "lunar") => void;
+  dayConst: "sync" | "literal";
+  onDayConstChange: (value: "sync" | "literal") => void;
   school: Record<string, string>;
   onSchoolAxisChange: (axisKey: string, value: string) => void;
   canSaveCase: boolean;
@@ -62,6 +66,10 @@ export function TaiyiSettingsRail({
   onShowBoardMarkChange,
   tn,
   onTnChange,
+  yearBound,
+  onYearBoundChange,
+  dayConst,
+  onDayConstChange,
   school,
   onSchoolAxisChange,
   canSaveCase,
@@ -75,6 +83,14 @@ export function TaiyiSettingsRail({
   const accumOptions = (TAIYI_ACCUM_OPTIONS as readonly TaiyiOptionItem[]).map((o) => ({
     value: Number(o.value),
     label: String(o.label).replace("統", "统").replace("鏡", "镜"),
+  }));
+  const yearBoundOptions = (TAIYI_YEAR_BOUND_OPTIONS as readonly { value: "pillar" | "lunar"; label: string }[]).map((o) => ({
+    value: o.value,
+    label: o.label,
+  }));
+  const dayConstOptions = (TAIYI_DAY_CONST_OPTIONS as readonly { value: "sync" | "literal"; label: string }[]).map((o) => ({
+    value: o.value,
+    label: o.label,
   }));
   const schoolOptionMap = TAIYI_SCHOOL_OPTIONS as Record<string, Array<{ value: string; label: string }> | undefined>;
 
@@ -211,6 +227,28 @@ export function TaiyiSettingsRail({
                 options={accumOptions}
               />
             </div>
+            <FieldSelect
+              label="年月计交界"
+              density="compact"
+              ariaLabel="太乙年月计交界"
+              value={yearBound}
+              onChange={(value) => {
+                onYearBoundChange(value);
+                TAIYI_PAGE_SETTINGS.save({ yearBound: value });
+              }}
+              options={yearBoundOptions}
+            />
+            <FieldSelect
+              label="日计积日"
+              density="compact"
+              ariaLabel="太乙日计积日"
+              value={dayConst}
+              onChange={(value) => {
+                onDayConstChange(value);
+                TAIYI_PAGE_SETTINGS.save({ dayConst: value });
+              }}
+              options={dayConstOptions}
+            />
             {SCHOOL_AXES.map((axis) => {
               const opts = schoolOptionMap[axis.key] || [];
               return (

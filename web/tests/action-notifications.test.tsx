@@ -54,7 +54,7 @@ it("uses floating feedback when the user signs out", async () => {
     removeListener: vi.fn(),
     dispatchEvent: () => true,
   }));
-  window.location.hash = "#home";
+  window.history.replaceState(null, "", "/home");
   const { container } = render(<App />);
   fireEvent.click(screen.getByRole("button", { name: "档案" }));
   fireEvent.click(await screen.findByRole("tab", { name: "设置" }));
@@ -67,7 +67,7 @@ it("uses floating feedback when the user signs out", async () => {
 });
 
 it("uses floating feedback after selecting a profile", async () => {
-  window.location.hash = "#chart/input/astrochart";
+  window.history.replaceState(null, "", "/chart/input/astrochart");
   vi.stubGlobal("fetch", async () => Response.json([]));
   const { container } = render(<App />);
   fireEvent.click(within(screen.getByTestId("topbar-actions")).getByRole("button", { name: "切换档案" }));

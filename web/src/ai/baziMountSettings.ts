@@ -29,13 +29,12 @@ export function natalMountDayBoundaryParams(...layers: Data[]): Data {
 
 /** Match the reference's per-record values first, then its live global day rules. */
 export function baziMountParams(params: Data): Data {
+  const adj = params.adjustJieqi === true || Number(params.adjustJieqi) === 1 ? 1 : 0;
   return { ...params, timeAlg: params.timeAlg ?? 0,
     after23NewDay: params.after23NewDay ?? defaultAfter23NewDay(),
     lateZiHourUseNextDay: params.lateZiHourUseNextDay ?? defaultLateZiHourUseNextDay(),
     phaseType: params.phaseType ?? 0,
-    // The local engine does not implement latitude-adjusted solar terms.
-    // Match the reference mount, which always sends 0 even for old records.
-    adjustJieqi: 0 };
+    adjustJieqi: adj };
 }
 
 export function usesBaziMountDayBoundary(keys: string[]): boolean {

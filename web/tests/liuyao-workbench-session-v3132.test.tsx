@@ -30,7 +30,7 @@ beforeEach(() => {
 
 it("同一源盘的连续更新以最后时刻为准", async () => {
   saveWorkbenchView("liuyao-view", {chart:chart(), provenance:{origin:"anonymous"}});
-  history.replaceState({xuanyu:{page:"chart", step:"result", viewId:"liuyao-view", menu:"guazhan"}}, "", "/#chart/result/guazhan");
+  history.replaceState({xuanyu:{page:"chart", step:"result", viewId:"liuyao-view", menu:"guazhan"}}, "", "/chart/result/guazhan");
   render(<App />);
   expect(await screen.findByTestId("liuyao-result")).toHaveTextContent("22:59:00");
   fireEvent.click(screen.getByRole("button", {name:"连续变更时刻"}));
@@ -43,7 +43,7 @@ it("切换并返回后丢弃旧源盘的迟到更新", async () => {
   const other = {...chart(), name:"另一张盘"};
   saveWorkbenchView("liuyao-b", {chart:other, provenance:{origin:"anonymous"}});
   const route = (viewId: string) => ({page:"chart", step:"result", viewId, menu:"guazhan"});
-  history.replaceState({xuanyu:route("liuyao-a")}, "", "/#chart/result/guazhan");
+  history.replaceState({xuanyu:route("liuyao-a")}, "", "/chart/result/guazhan");
   render(<App />);
   expect(await screen.findByTestId("liuyao-result")).toHaveTextContent("22:59:00");
   fireEvent.click(screen.getByRole("button", {name:"记录旧回调"}));
@@ -60,7 +60,7 @@ afterEach(() => { setSession(null); vi.unstubAllGlobals(); vi.restoreAllMocks();
 
 it("匿名盘的工作台时刻写回当前会话，刷新恢复且不增加历史记录", async () => {
   saveWorkbenchView("liuyao-view", {chart:chart(), provenance:{origin:"anonymous"}});
-  history.replaceState({xuanyu:{page:"chart", step:"result", viewId:"liuyao-view", menu:"guazhan"}}, "", "/#chart/result/guazhan");
+  history.replaceState({xuanyu:{page:"chart", step:"result", viewId:"liuyao-view", menu:"guazhan"}}, "", "/chart/result/guazhan");
   const first = render(<App />);
   expect(await screen.findByTestId("liuyao-result")).toHaveTextContent("22:59:00");
   const length = history.length;
@@ -77,7 +77,7 @@ it("打开的本地档案编辑后作为独立会话恢复，不改写档案原�
   const original = chart();
   const get = vi.spyOn(archiveRepository, "getLocal").mockResolvedValue({id:"local-case", name:original.name, chart:original} as any);
   const save = vi.spyOn(archiveRepository, "saveLocal");
-  history.replaceState({xuanyu:{page:"chart", step:"result", localId:"local-case", menu:"guazhan"}}, "", "/#chart/local/local-case");
+  history.replaceState({xuanyu:{page:"chart", step:"result", localId:"local-case", menu:"guazhan"}}, "", "/chart/local/local-case");
   const first = render(<App />);
   expect(await screen.findByTestId("liuyao-result")).toHaveTextContent("22:59:00");
   fireEvent.click(screen.getByRole("button", {name:"变更时刻"}));
@@ -101,7 +101,7 @@ it("云端盘修改后的会话仍只属于原账号，换账号后立即清除"
   });
   setSession(account("A"));
   saveWorkbenchView("cloud-liuyao", {chart:chart(), provenance:{origin:"cloud", id:"cloud-case", userId:"A", generation:getSessionGeneration()}});
-  history.replaceState({xuanyu:{page:"chart", step:"result", viewId:"cloud-liuyao", menu:"guazhan"}}, "", "/#chart/result/guazhan");
+  history.replaceState({xuanyu:{page:"chart", step:"result", viewId:"cloud-liuyao", menu:"guazhan"}}, "", "/chart/result/guazhan");
   const first = render(<App />);
   expect(await screen.findByTestId("liuyao-result")).toHaveTextContent("22:59:00");
   fireEvent.click(screen.getByRole("button", {name:"变更时刻"}));

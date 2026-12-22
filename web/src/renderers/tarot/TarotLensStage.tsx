@@ -218,7 +218,7 @@ export function TarotLensStage({
         <TabsList
           ref={tabsListRef}
           unstyled
-          fill
+          fill={false}
           variant="line"
           fadeStart={tabFadeStart}
           fadeEnd={tabFadeEnd}
@@ -277,7 +277,7 @@ export function TarotLensStage({
       {visibleTabs.map((item) => (
         <TabsContent unstyled key={item.key} value={item.key} keepMounted className="tarot-lens-content">
           {item.key === tab && (
-            <>
+            <div key={tab} className="tarot-pane-swap">
               <TarotLensNativeTabBody
                 tab={tab}
                 reading={reading}
@@ -314,7 +314,7 @@ export function TarotLensStage({
               ) : native.result ? (
                 <p className="tarot-native-empty">此牌阵没有完整报告。</p>
               ) : null}
-            </>
+            </div>
           )}
         </TabsContent>
       ))}

@@ -368,7 +368,6 @@ textarea.xy-input { min-height: 84px; padding: var(--xy-space-2) var(--xy-space-
   position: absolute;
   inset-inline: 0;
   top: var(--xy-scrim-top, 0px);
-  height: 100vh;
   height: 100dvh;
   z-index: var(--xy-z-modal);
   background: color-mix(in srgb, var(--xy-bg-deep) 78%, rgba(0, 0, 0, 0.55));
@@ -384,7 +383,6 @@ textarea.xy-input { min-height: 84px; padding: var(--xy-space-2) var(--xy-space-
   pointer-events: auto;
   @apply flex flex-col w-full;
   max-width: 640px;
-  max-height: 88vh;
   max-height: 88dvh;
   border: 1px solid var(--xy-hairline-strong, var(--xy-border-strong));
   border-bottom: none;
@@ -401,7 +399,6 @@ textarea.xy-input { min-height: 84px; padding: var(--xy-space-2) var(--xy-space-
   display: flex;
   flex-direction: column;
   width: min(100%, 480px);
-  max-height: 86vh;
   max-height: 86dvh;
   border: 1px solid var(--xy-hairline-strong, var(--xy-border-strong));
   border-radius: var(--xy-r-dialog, 16px);
@@ -487,7 +484,6 @@ textarea.xy-input { min-height: 84px; padding: var(--xy-space-2) var(--xy-space-
   .xy-dialog {
     width: 100%;
     max-width: none;
-    max-height: 90vh;
     max-height: 90dvh;
     border-bottom: none;
     border-radius: var(--xy-r-sheet, 20px) var(--xy-r-sheet, 20px) 0 0;
@@ -589,12 +585,10 @@ textarea.xy-input { min-height: 84px; padding: var(--xy-space-2) var(--xy-space-
   .xy-section-head { align-items: flex-start; gap: var(--xy-space-2); }
   .xy-section-head > button { min-height: var(--xy-touch, 44px); padding-inline: 12px; }
 }
-:root[data-surface-mood="seasonal"] .xy-shell-main {
-  background-image: linear-gradient( 180deg, var(--xy-term-wash-hero) 0px, var(--xy-term-wash) 110px, transparent 260px );
-  background-repeat: no-repeat;
+:root[data-surface-mood="seasonal"] .xy-shell-main,
+:root[data-surface-mood="seasonal"]:where([data-theme="paper"]) .xy-shell-main,
+:root[data-surface-mood="studio"] .xy-shell-main,
+:root[data-term-mode="quiet"] .xy-shell-main {
+  background-image: none;
 }
-:root[data-surface-mood="seasonal"]:where([data-theme="paper"]) .xy-shell-main {
-  background-image: radial-gradient(ellipse 90% 240px at 72% 0%, var(--xy-term-wash), transparent), linear-gradient(180deg, color-mix(in srgb, var(--xy-term-wash-hero) 40%, transparent), transparent 220px);
-}
-:root[data-surface-mood="studio"] .xy-shell-main, :root[data-term-mode="quiet"] .xy-shell-main { background-image: none; }
 }

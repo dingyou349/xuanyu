@@ -7,6 +7,7 @@ import {
   type GlobalSettings,
 } from "../../shell/globalSettings";
 import { getDoctrine, loadDoctrine } from "../../platform/liuyao/data/liuyaoDoctrineCache.js";
+import { scheduleDeferredSideEffect } from "../../platform/deferredIdleWork";
 import { pulseAnchorElement, useChartAnchorFocus } from "../../components/workbench/useChartAnchorFocus";
 import { LIUYAO_YAO_ANCHOR_POS } from "./liuyaoBoardHelpers";
 import { isRecord, type LiuYaoAnalysis, type LiuYaoDoctrineMap } from "./liuyaoTypes";
@@ -46,15 +47,19 @@ export function useDoctrineCache(): LiuYaoDoctrineMap | null {
     return isRecord(cached) ? (cached as LiuYaoDoctrineMap) : null;
   });
   useEffect(() => {
+    if (doctrine) return;
     let alive = true;
-    if (!doctrine) {
+    const cancel = scheduleDeferredSideEffect(() => {
       loadDoctrine()
         .then((loaded: unknown) => {
           if (alive && isRecord(loaded)) setDoctrineState(loaded as LiuYaoDoctrineMap);
         })
         .catch(() => { /* 载入失败时暂不展示断语库内容 */ });
-    }
-    return () => { alive = false; };
+    }, 800);
+    return () => {
+      alive = false;
+      cancel();
+    };
   }, [doctrine]);
   return doctrine;
 }

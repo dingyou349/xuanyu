@@ -14,6 +14,19 @@ const zi = (z)=>DIZHI.indexOf(z);
 function flyStar(center) { const pan = {}; const f = (n)=>(n - 5 + 9) % 9; for (let g = 1; g <= 9; g++) { pan[g] = (center - 1 + f(g)) % 9 + 1; } return pan; }
 
 // ── 年家凶煞方位（9.1）：太岁/岁破/三煞/年五黄/十二岁君神 → 忌动方。──
+export function liChunYearOf(y, lunar) {
+	const yr = Math.trunc(Number(y));
+	try {
+		const gz = lunar.getYearInGanZhiByLiChun();
+		if (gz && yearGanZhi(yr) !== gz && yearGanZhi(yr - 1) === gz) { return yr - 1; }
+	} catch (e) { /* 取不到立春年柱时按公历年号 */ }
+	return yr;
+}
+
+export function liChunYearOfDate(y, m, d) {
+	try { return liChunYearOf(y, Solar.fromYmd(Number(y), Number(m), Number(d)).getLunar()); } catch (e) { return Math.trunc(Number(y)); }
+}
+
 export function yearGods(year) {
 	const yz = yearZhiOf(year);
 	const taisuiGong = ZHI_TO_GONG[yz];
@@ -37,7 +50,7 @@ export function yearGods(year) {
 		wuHuang: { gong: wuHuangGong, dir: wuHuangGong ? POS_NAME[wuHuangGong] : null, note: '流年五黄飞临·忌动土兴修(最毒)' },
 		twelveGods: twelve,
 		jiDongGongs: Array.from(jiDong),
-		jiDongDirs: Array.from(jiDong).map((g)=>POS_NAME[g]),
+		jiDongDirs: Array.from(jiDong).map((g)=>POS_NAME[g] || '中宫'),
 	};
 }
 
@@ -101,11 +114,11 @@ export function zaoMing({ zuoShan = '子', y, m, d, laiLong, zhuMing,
 	chongFuStar = 0, chongFuGong = 0, dongCombo = '', yun = 9 } = {}) {
 	if (y == null) { return { available: false }; }
 	const lunar = Solar.fromYmd(y, m, d).getLunar();
-	const pillars = [lunar.getYearInGanZhi(), lunar.getMonthInGanZhi(), lunar.getDayInGanZhi()];
+	const pillars = [lunar.getYearInGanZhiByLiChun(), lunar.getMonthInGanZhi(), lunar.getDayInGanZhi()];
 	const zhis = pillars.map((p)=>p.slice(-1));
 	const labs = ['年', '月', '日'];
 	const zss = zuoShanZhiSet(zuoShan);
-	const year = lunar.getSolar().getYear();
+	const year = liChunYearOf(y, lunar);
 	const yg = yearGods(year);
 	const items = [];
 	let score = 0;

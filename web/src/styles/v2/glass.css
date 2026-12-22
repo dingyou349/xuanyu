@@ -2,7 +2,7 @@
 @media (forced-colors: none) {
   :root[data-theme="ink"] {
     --xy-ink-control-edge: var(--xy-control-border, rgba(255, 255, 255, 0.15));
-    --xy-ink-control-edge-hover: var(--xy-control-border-hover, rgba(227, 193, 122, 0.46));
+    --xy-ink-control-edge-hover: var(--xy-control-border-hover, color-mix(in srgb, var(--xy-accent) 48%, transparent));
   }
   :root[data-theme="ink"] :is( button[data-solid-glass="button"]:is([data-variant="outline"], [data-variant="solid-glass"]), button.xy-btn-secondary:where(:not([data-solid-glass])), .xy-select-trigger, [data-native-dropdown], textarea[data-solid-glass="field"], input[data-solid-glass="field"]:where(:not([type="hidden" i], [type="checkbox" i], [type="radio" i], [type="range" i], [type="color" i], [type="file" i])), div[data-solid-glass="field"]:has(> input:where(:not([type="hidden" i], [hidden], [aria-hidden="true"]))) ):where(:not([hidden], [aria-hidden="true"], :disabled, [data-disabled], [aria-disabled="true"], [aria-busy="true"], [aria-invalid="true"], [data-invalid], :has(> input:is(:disabled, [aria-disabled="true"], [aria-invalid="true"], [data-invalid])))) {
     border-color: var(--xy-ink-control-edge);
@@ -312,7 +312,7 @@ button.xy-btn-solid-glass:where([aria-expanded="true"], [aria-pressed="true"], [
     -webkit-backdrop-filter: var(--xy-canvas-glass-filter, blur(20px) saturate(180%));
     backdrop-filter: var(--xy-canvas-glass-filter, blur(20px) saturate(180%));
   }
-  :is(.xy-mobile-bar, .xy-mobile-topbar) {
+  :is(.xy-mobile-bar:not(.xy-mobile-bar-minimal), .xy-mobile-topbar) {
     background-color: color-mix(in oklab, var(--xy-bg) var(--xy-liquid-glass-rail-tint, 78%), transparent);
     -webkit-backdrop-filter: var(--xy-liquid-glass-rail-filter);
     backdrop-filter: var(--xy-liquid-glass-rail-filter);

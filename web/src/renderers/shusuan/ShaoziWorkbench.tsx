@@ -1,18 +1,17 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { Card } from "../../components/ui/card";
 import { SectionHeader } from "../../components/shared/SectionHeader";
-import { KeyValueRow } from "../../components/shared/KeyValueRow";
 import { saveShusuanSnapshot, shusuanShowValue } from "../../ai/original/shusuan/index";
 import { invalidateTechniqueSnapshot } from "../../ai/techniqueSnapshots";
 import { registerAiSnapshot } from "../../ai/snapshotRegistry";
 import { asRecord, TECHNIQUE_CONFIG, type ShuSuanBoardProps, type ShuSuanInfoTab } from "./shusuanConstants";
 import "./nanji-workbench.css";
 import { shusuanReferenceTabs } from "./shusuanReferenceTabs";
-import { ShuSuanResultGroup } from "./ShuSuanResultGroup";
 import { ShuSuanInspectorPane, ShuSuanSectionCard } from "./ShuSuanInspectorPane";
 import { ShuSuanCorpusNote, ShuSuanVerseCard } from "./ShuSuanVerseCard";
 import { ShuSuanKeCalibrationBar } from "./ShuSuanKeCalibrationBar";
 import { ShuSuanVerseToolbar } from "./ShuSuanVerseToolbar";
+import { ShuSuanEditorialMasthead } from "./ShuSuanEditorialMasthead";
 import { makeShuSuanBookmarkId, useShuSuanBookmarks } from "./shusuanBookmarks";
 import { asObjectList, computeNominalAge } from "./shusuanDisplayHelpers";
 
@@ -129,16 +128,35 @@ export function MainNumerologyWorkbench({
   const tiebanDetails = sections.filter((section) => !["起盘", "四柱", "条文库"].includes(section.title));
   const rawMainVerseCode = kind === "shaozi" ? pan.tiaowenId : suanpan ? sectionValue("条文", "条文编号") : sectionValue("神数号码", "坤集条文号") ?? sectionValue("神数号码", "铁板号码");
   const mainVerseCode = typeof rawMainVerseCode === "string" || typeof rawMainVerseCode === "number" ? rawMainVerseCode : undefined;
+  const mastheadPillars = available
+    ? list(result.pillars).map((p) => ({ label: show(p.label), value: show(p.ganzhi) }))
+    : undefined;
+  const mastheadBadge = available
+    ? kind === "shaozi"
+      ? [pan.collection ? show(pan.collection) : "", pan.guaName ? `${show(pan.guaName)}卦` : ""].filter(Boolean).join(" · ") || undefined
+      : pan.methodLabel
+        ? show(pan.methodLabel)
+        : undefined
+    : undefined;
 
   return (
     <>
       <main className="xuanyu-kinastro-board nanji-board main-numerology-board" aria-label={cfg.techniqueLabel + "盘面"}>
-        <header className="nanji-board-heading">
-          <h2>{cfg.techniqueLabel}</h2>
-          <span>
-            {show(result.dateStr)} {show(result.timeStr)}
-          </span>
-        </header>
+        <ShuSuanEditorialMasthead
+          title={cfg.techniqueLabel}
+          badge={mastheadBadge}
+          timestamp={`${show(result.dateStr)} ${show(result.timeStr)}`}
+          pillars={mastheadPillars}
+          metrics={
+            available
+              ? meta.map(([label, value], idx) => ({
+                  label,
+                  value: show(value),
+                  accent: idx === 0,
+                }))
+              : undefined
+          }
+        />
 
         {!available ? (
           <p role="status" className="nanji-empty">
@@ -154,40 +172,27 @@ export function MainNumerologyWorkbench({
                   : "铁板神数同辰异刻条文各异，可在此逐刻切盘对照十二宫与六亲定刻。"
               }
             />
-            <dl className="nanji-meta-grid">
-              {meta.map(([label, value]) => (
-                <KeyValueRow as="div" key={label} label={label} value={show(value)} />
-              ))}
-            </dl>
-
-            <div className="nanji-pillars" aria-label="四柱">
-              {list(result.pillars).map((p, i) => (
-                <div key={i}>
-                  <span>{show(p.label)}</span>
-                  <strong>{show(p.ganzhi)}</strong>
-                </div>
-              ))}
-            </div>
 
             {kind === "shaozi" ? (
               <>
-                <div className="shusuan-summary-grid">
-                  <Card as="section" size="sm" className="nanji-info-card">
+                {Boolean(shaoziVerse) && (
+                  <ShuSuanVerseCard
+                    variant="featured"
+                    schoolLabel="邵子神数"
+                    title="本命条文"
+                    code={mainVerseCode}
+                    meta={pan.guaName ? `${show(pan.guaName)}卦` : undefined}
+                    verse={show(shaoziVerse)}
+                  />
+                )}
+                <div className="shusuan-companion-grid">
+                  <Card as="section" size="sm" className="nanji-info-card shusuan-formula-card">
                     <SectionHeader title="四位起数" titleAs="h3" />
-                    <strong className="shusuan-summary-value">
+                    <strong className="shusuan-summary-value xy-telemetry-num">
                       {[pan.yearDigit, pan.monthDigit, pan.dayDigit, pan.hourDigit].map(show).join(" / ")}
                     </strong>
                     {Boolean(pan.note) && <p className="fendjing-verse">{show(pan.note)}</p>}
                   </Card>
-                  {Boolean(shaoziVerse) && (
-                    <ShuSuanVerseCard
-                      schoolLabel="邵子神数"
-                      title="本命条文"
-                      code={mainVerseCode}
-                      meta={pan.guaName ? `${show(pan.guaName)}卦` : undefined}
-                      verse={show(shaoziVerse)}
-                    />
-                  )}
                   {Boolean(keyMeaning || keyNote) && (
                     <ShuSuanVerseCard
                       schoolLabel="邵子神数"
@@ -201,34 +206,35 @@ export function MainNumerologyWorkbench({
               </>
             ) : (
               <>
-                <div className="shusuan-summary-grid">
-                  {core.length > 0 && (
-                    <Card as="section" size="sm" className="nanji-info-card">
+                {Boolean(verse) && (
+                  <ShuSuanVerseCard
+                    variant="featured"
+                    schoolLabel="铁板神数"
+                    title={suanpan ? "算盘主条文" : "本命主条文"}
+                    code={mainVerseCode}
+                    meta={show(pan.methodLabel)}
+                    verse={show(verse)}
+                  />
+                )}
+                {core.length > 0 && (
+                  <Card as="section" size="sm" className="nanji-info-card shusuan-formula-strip">
+                    <div className="shusuan-formula-strip-row">
                       <SectionHeader title={suanpan ? "算盘结构" : coreTitle} titleAs="h3" />
-                      <strong className="shusuan-summary-value">
+                      <strong className="shusuan-summary-value xy-telemetry-num">
                         {(suanpan ? ["天干合计", "地支合计", "岁君加数"] : ["命宫", "身宫", "五行局"])
                           .map((label) => show(coreValue(label)))
                           .join(suanpan ? " + " : " / ")}
                       </strong>
-                      {suanpan ? (
-                        <p className="fendjing-verse">{show(sectionValue("条文", "备注"))}</p>
-                      ) : (
-                        <p className="fendjing-verse">
-                          河洛数 {show(coreValue("河洛数"))} · 扣入 {show(sectionValue("神数号码", "扣入天干"))}
-                        </p>
-                      )}
-                    </Card>
-                  )}
-                  {Boolean(verse) && (
-                    <ShuSuanVerseCard
-                      schoolLabel="铁板神数"
-                      title={suanpan ? "算盘主条文" : "本命主条文"}
-                      code={mainVerseCode}
-                      meta={show(pan.methodLabel)}
-                      verse={show(verse)}
-                    />
-                  )}
-                </div>
+                    </div>
+                    {suanpan ? (
+                      <p className="fendjing-verse">{show(sectionValue("条文", "备注"))}</p>
+                    ) : (
+                      <p className="fendjing-verse">
+                        河洛数 {show(coreValue("河洛数"))} · 扣入 {show(sectionValue("神数号码", "扣入天干"))}
+                      </p>
+                    )}
+                  </Card>
+                )}
 
                 {allPalaces.length > 0 && (
                   <section className="shusuan-result-group" aria-label="宫位条文" role="region">

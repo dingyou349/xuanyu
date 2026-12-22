@@ -54,6 +54,7 @@ async fn forwards_json_and_stream_without_changing_the_upstream_payload() {
     let response = local_app().oneshot(request("/api/v1/model-transport", Some("http://127.0.0.1:5173"), "127.0.0.1:8090", data.clone())).await.unwrap();
     assert_eq!(response.status(), StatusCode::OK);
     assert_eq!(response.headers().get(header::CONTENT_TYPE).unwrap(), "text/event-stream");
+    assert_eq!(response.headers().get(header::X_CONTENT_TYPE_OPTIONS).unwrap(), "nosniff");
     let bytes = to_bytes(response.into_body(), 1024).await.unwrap();
     assert!(String::from_utf8_lossy(&bytes).contains("data: [DONE]"));
     let (headers, received) = rx.recv().await.unwrap();
@@ -186,4 +187,54 @@ fn public_destination_classification_rejects_private_special_and_tunneled_addres
         assert!(!is_public_address(ip.parse().unwrap()), "{ip}");
     }
     assert!(is_public_address(IpAddr::V6(Ipv6Addr::new(0x2606, 0x4700, 0x4700, 0, 0, 0, 0, 0x1111))));
+}
+
+#[tokio::test]
+async fn p1_rejects_public_cleartext_http_self_port_and_loopback_billing_paths() {
+    // 1. Public cleartext http:// must be rejected (R-M2)
+    for url in [
+        "http://1.1.1.1/v1/chat/completions",
+        "http://[2606:4700:4700::1111]/v1/chat/completions",
+    ] {
+        let response = local_app()
+            .oneshot(request("/api/v1/model-transport", Some("http://127.0.0.1:5173"), "127.0.0.1:8090", payload(url.to_string())))
+            .await
+            .unwrap();
+        assert_eq!(response.status(), StatusCode::BAD_REQUEST, "{url}");
+        assert_eq!(response.headers().get("x-xuanyu-transport-not-sent").unwrap(), "1");
+    }
+
+    // 2. Self listening port (8090) and blocked internal ports (8091, 5173, 5199, 5432, 6379, 8766) must be rejected (R-M1)
+    for port in [8090u16, 8091, 5173, 5199, 5432, 6379, 8766] {
+        let url = format!("http://127.0.0.1:{port}/v1/chat/completions");
+        let response = local_app()
+            .oneshot(request("/api/v1/model-transport", Some("http://127.0.0.1:5173"), "127.0.0.1:8090", payload(url.clone())))
+            .await
+            .unwrap();
+        assert_eq!(response.status(), StatusCode::BAD_REQUEST, "{url}");
+        assert_eq!(response.headers().get("x-xuanyu-transport-not-sent").unwrap(), "1");
+    }
+
+    // 3. Cloud billing/account paths must never be forwarded to loopback (R-M1)
+    for path in ["/api/v1/key", "/api/v1/users/me", "/user/balance", "/api/profile/balance", "/v1/dashboard/billing/subscription"] {
+        let data = json!({"url": format!("http://127.0.0.1:11434{path}"), "method": "GET", "headers": {}});
+        let response = local_app()
+            .oneshot(request("/api/v1/model-transport", Some("http://127.0.0.1:5173"), "127.0.0.1:8090", data))
+            .await
+            .unwrap();
+        assert_eq!(response.status(), StatusCode::BAD_REQUEST, "{path}");
+        assert_eq!(response.headers().get("x-xuanyu-transport-not-sent").unwrap(), "1");
+    }
+
+    // 4. Encoded path traversal must be rejected before connecting
+    for url in [
+        "http://127.0.0.1:11434/v1/%2e%2e/admin/chat/completions",
+        "http://127.0.0.1:11434/v1/../admin/chat/completions",
+    ] {
+        let response = local_app()
+            .oneshot(request("/api/v1/model-transport", Some("http://127.0.0.1:5173"), "127.0.0.1:8090", payload(url.to_string())))
+            .await
+            .unwrap();
+        assert_eq!(response.status(), StatusCode::BAD_REQUEST, "{url}");
+    }
 }

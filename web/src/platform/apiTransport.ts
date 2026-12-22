@@ -1,10 +1,28 @@
 /** HTTP transport shared by application APIs and explicit external integrations. */
-import { browserCalculationAssets, browserCalculationUnavailable, calculateInBrowser } from "./browserCalculation";
+import {
+  browserCalculationAssets,
+  browserCalculationUnavailable,
+  calculateInBrowser,
+  calculateJsonInBrowser,
+  type BrowserCalculationPriority,
+  type BrowserJsonReply,
+} from "./browserCalculation";
+
+export type { BrowserCalculationPriority, BrowserJsonReply } from "./browserCalculation";
+
+export interface BrowserJsonRequestOptions {
+  priority?: BrowserCalculationPriority;
+  enrichBaziParams?: unknown;
+}
 
 export type ApiScope = "local" | "cloud";
 
-function isMobileRelease(): boolean {
+export function isBundledMobileClient(): boolean {
   return typeof window !== "undefined" && "XUANYU_NATIVE_DEBUG" in window && window.XUANYU_NATIVE_DEBUG === false;
+}
+
+function isMobileRelease(): boolean {
+  return isBundledMobileClient();
 }
 
 export function apiOrigin(scope: ApiScope = "local"): string {
@@ -55,4 +73,39 @@ export function sendApiRequest(input: RequestInfo | URL, init?: RequestInit): Pr
 /** Paths are relative to the versioned API; callers retain response/error handling. */
 export function apiFetch(path: string, init?: RequestInit, apiBase = `${apiOrigin()}/api/v1`): Promise<Response> {
   return sendApiRequest(`${apiBase.replace(/\/+$/, "")}${path}`, init);
+}
+
+/**
+ * Direct Worker-parsed JSON transport for browser WASM calculation requests.
+ * Returns null when the request should use regular HTTP/fetch instead.
+ */
+export function trySendBrowserJsonRequest<T = unknown>(
+  path: string,
+  init?: RequestInit,
+  apiBase = `${apiOrigin()}/api/v1`,
+  options: BrowserJsonRequestOptions = {},
+): Promise<BrowserJsonReply<T>> | null {
+  const input = `${apiBase.replace(/\/+$/, "")}${path}`;
+  const mobile = isMobileRelease();
+  if (!mobile && !usesBrowserCalculation()) return null;
+  const accountOrigin = mobile ? apiOrigin("cloud") : "";
+  const resolvedPath = accountOrigin && input.startsWith(accountOrigin + "/")
+    ? input.slice(accountOrigin.length)
+    : input;
+  if (!isBrowserCalculationRequest(resolvedPath, init?.method ?? "GET")) return null;
+  if (browserCalculationAssets) {
+    return calculateJsonInBrowser<T>(resolvedPath, browserCalculationAssets, init, {
+      bundledAssets: mobile,
+      priority: options.priority,
+      enrichBaziParams: options.enrichBaziParams,
+    });
+  }
+  return Promise.resolve({
+    status: 503,
+    data: {
+      code: "BROWSER_CALCULATION_UNAVAILABLE",
+      message: "此安装包缺少本机计算资源，请更新到包含计算引擎的版本。",
+    } as T,
+    jsonBytes: 0,
+  });
 }

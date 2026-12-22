@@ -104,23 +104,27 @@ export function SuZhanCaseArchive({ source, sourceKey, onLoad }: {
       <Button disabled={busy} onClick={close} variant="outline" type="button">取消</Button>
       <Button variant="default" disabled={busy || changed || !source} onClick={() => { void save(); }} type="button">保存到本地</Button>
     </>}>
-      <p>保存当前真实盘面、时地、盘式及解读快照，仅保存在本设备。</p>
-      <label>事件名称<TextInput aria-label="事件名称" value={name} maxLength={160} onChange={event => setName(event.target.value)} /></label>
-      <label>备注<TextAreaField aria-label="备注" value={notes} onChange={event => setNotes(event.target.value)} /></label>
-      {changed && <p role="alert">盘面已变化，请关闭后重新保存。</p>}
-      {error && <p role="alert">{error}</p>}
+      <div className="xy-case-modal-fields">
+        <p>保存当前真实盘面、时地、盘式及解读快照，仅保存在本设备。</p>
+        <label>事件名称<TextInput aria-label="事件名称" value={name} maxLength={160} onChange={event => setName(event.target.value)} /></label>
+        <label>备注<TextAreaField aria-label="备注" value={notes} onChange={event => setNotes(event.target.value)} /></label>
+        {changed && <p role="alert">盘面已变化，请关闭后重新保存。</p>}
+        {error && <p role="alert">{error}</p>}
+      </div>
     </AppModal>
     <AppModal open={mode === "load"} title="载入宿盘事盘" width={480} closable={!busy} onClose={close} footer={<>
       <Button disabled={busy} onClick={close} variant="outline" type="button">取消</Button>
       <Button variant="default" disabled={busy || !selected} onClick={() => { void load(); }} type="button">载入并重算</Button>
     </>}>
-      <p>选择本地保存的宿盘事盘。载入后会按事盘时地与盘式重新计算。</p>
-      <div ref={node => { loadPopup.current = node?.closest<HTMLElement>('[role="dialog"]') ?? null; }}>
-        <FieldSelect label="已存宿盘事盘" value={selected} disabled={busy || !rows.length} portalContainer={loadPopup}
-          options={rows.length ? rows.map(row => ({ value: row.id, label: row.name })) : [{ value: "", label: busy ? "正在读取…" : "暂无已存宿盘事盘" }]}
-          onChange={value => { setSelected(value); setError(""); }} />
+      <div className="xy-case-modal-fields">
+        <p>选择本地保存的宿盘事盘。载入后会按事盘时地与盘式重新计算。</p>
+        <div ref={node => { loadPopup.current = node?.closest<HTMLElement>('[role="dialog"]') ?? null; }}>
+          <FieldSelect label="已存宿盘事盘" value={selected} disabled={busy || !rows.length} portalContainer={loadPopup}
+            options={rows.length ? rows.map(row => ({ value: row.id, label: row.name })) : [{ value: "", label: busy ? "正在读取…" : "暂无已存宿盘事盘" }]}
+            onChange={value => { setSelected(value); setError(""); }} />
+        </div>
+        {error && <p role="alert">{error}</p>}
       </div>
-      {error && <p role="alert">{error}</p>}
     </AppModal>
   </div>;
 }

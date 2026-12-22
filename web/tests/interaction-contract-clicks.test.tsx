@@ -36,7 +36,7 @@ function stubPendingServer() {
 
 function mountAt(hash: string) {
   stubPendingServer();
-  window.location.hash = hash;
+  window.history.replaceState(null, "", hash.startsWith("#") ? `/${hash.slice(1)}` : hash);
   return render(<App />);
 }
 

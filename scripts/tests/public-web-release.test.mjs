@@ -317,7 +317,7 @@ test("the live API verifier reports missing privacy, incorrect CORS and anonymou
 test("the runtime scan uses distinct Compose digests and keeps scan findings distinct from scanner failures", async () => {
   const { verifyRuntimeImages } = await import("../../deploy/public-web/verify-runtime-images.mjs");
   const nginx = "nginx@sha256:" + "a".repeat(64);
-  const node = "node:26.13.1-alpine@sha256:" + "b".repeat(64);
+  const node = "node:26.15.1-alpine@sha256:" + "b".repeat(64);
   const dockerCalls = [];
   const run = args => {
     dockerCalls.push(args);
@@ -403,6 +403,39 @@ test("requires stamped HTML, the referenced build resources and a coherent datab
   assert.throws(() => checkReleaseEntrypoints({ version, files: {} }, { version }, html, worker, databaseHtml), /缺少.*assets/);
   assert.throws(() => checkReleaseEntrypoints({ version, files: buildFiles }, { version }, html, worker, databaseHtml.replace(cssName, "controls.css")),
     /唯一/);
+
+  const djDbBytes = "sqlite-dianji-fixture";
+  const djDbDesc = describeReleaseFile(djDbBytes);
+  const djDbName = "dianji/" + djDbDesc.sha256.slice(0, 24) + "-dianji.sqlite";
+  const djWorkerDesc = describeReleaseFile("worker-fixture");
+  const djSqlDesc = describeReleaseFile("sql-wasm-fixture");
+  const filesWithDianji = {
+    ...buildFiles,
+    [djDbName]: djDbDesc,
+    "dianji/dianji-worker.js": djWorkerDesc,
+    "astrodata/vendor/sql-wasm.wasm": djSqlDesc,
+  };
+  const validDianjiVersion = {
+    version,
+    dianji: {
+      booksVersion: djDbDesc.sha256.slice(0, 16),
+      db: { url: djDbName, ...djDbDesc },
+      worker: { url: "dianji/dianji-worker.js", ...djWorkerDesc },
+      runtime: [{ url: "astrodata/vendor/sql-wasm.wasm", ...djSqlDesc }],
+      totalBytes: djDbDesc.size + djWorkerDesc.size + djSqlDesc.size,
+    },
+  };
+  assert.ok(
+    checkReleaseEntrypoints({ version, files: filesWithDianji }, validDianjiVersion, html, worker, databaseHtml).includes(djDbName),
+  );
+  assert.throws(
+    () => checkReleaseEntrypoints(
+      { version, files: filesWithDianji },
+      { ...validDianjiVersion, dianji: { ...validDianjiVersion.dianji, db: { ...validDianjiVersion.dianji.db, sha256: "f".repeat(64) } } },
+      html, worker, databaseHtml,
+    ),
+    /摘要与发布清单不一致/,
+  );
 });
 
 async function writeFiles(root, files) {

@@ -1,93 +1,47 @@
-import { useEffect, useState, type Dispatch, type MutableRefObject, type SetStateAction } from "react";
+import { useEffect, type Dispatch, type MutableRefObject, type SetStateAction } from "react";
 import { getSession, getSessionGeneration, publicApi, refreshAccountProfile } from "../api";
 import { startSessionKeepalive } from "../auth/sessionKeepalive";
-import { CLIENT_STANDALONE_MODULES, DEFAULT_SHORTCUT_KINDS } from "../ModuleForm";
+import { hydrateAiExternalToolsFromNativeVault } from "../ai/aiExternalTools";
+import { hydrateCustomApiProfilesFromDurableStore } from "../model-service/profileStorage";
+import { CLIENT_STANDALONE_MODULES } from "../ModuleForm";
+import { useAppChromeStore } from "../stores/useAppChromeStore";
 import { COMPLETE_MODULE_DIRECTORY } from "../components/module-form/completeModuleDirectory";
 import { shouldRestoreBoot } from "../archive/bootRestore";
 import { hydrateProfilesFromBackend } from "../profile/profileBackend";
 import { isTauri, setWindowTitle } from "../platform/tauriBridge";
-import { routeHash, type Route } from "../routes/appRoute";
+import { routeToRouterPath, stripAppBasepath, type Route } from "../routes/appRoute";
+import { navigateAppPath } from "../routes/router";
 import { TECHNIQUE_MENU } from "../design/techniqueMenu";
-import {
-  readDefaultStudioViewMode,
-  readStudioViewMode,
-  writeDefaultStudioViewMode,
-  writeStudioViewMode,
-  type StudioPreferenceKey,
-} from "../hooks/useStudioPreferences";
+import { readDefaultStudioViewMode, readStudioViewMode, writeDefaultStudioViewMode, writeStudioViewMode, type StudioPreferenceKey } from "../hooks/useStudioPreferences";
 import { applySurfaceMood, surfaceMoodForPage } from "../shell/appearance";
+import { useV317ShellCommands } from "../shell/useV317ShellCommands";
 import type { SaveOperation } from "../archive/SavePanel";
 import type { WorkbenchView } from "../routes/workbenchSession";
 import type { Chart, ModuleDefinition, ResultProvenance, SavedCalculation, Session } from "../types";
 
 const PAGE_TITLES: Record<string, string> = {
   chart: "排盘 · 玄语",
-  direction: "星运 · 玄语",
-  history: "命盘 · 玄语",
   ai: "问策 · 玄语",
   lidian: "历典 · 玄语",
+  dianji: "典籍书房 · 玄语",
+  xuanshi: "中国玄学史 · 玄语",
+  community: "星社 · 玄语",
   techniques: "排盘 · 玄语",
   member: "会员 · 玄语",
   profile: "个人中心 · 玄语",
-  astrodata: "名人数据库 · 玄语",
-  xuanshi: "中国玄学史 · 玄语",
-  dianji: "典籍 · 玄语",
-  verify: "验证 · 玄语",
-  planetarium: "天文馆 · 玄语",
+  "payment-return": "支付结果 · 玄语",
 };
 
 export function useAppShellPreferences() {
-  const [sidebarCollapsed, setSidebarCollapsed] = useState<boolean>(() => {
-    try {
-      if (typeof window !== "undefined") {
-        const params = new URLSearchParams(window.location.search);
-        if (params.get("sidebar") === "collapsed") return true;
-        if (params.get("sidebar") === "expanded") return false;
-      }
-      return localStorage.getItem("xuanyu.sidebar.collapsed") === "true";
-    } catch {
-      return false;
-    }
-  });
+  const sidebarCollapsed = useAppChromeStore((s) => s.sidebarCollapsed);
+  const customShortcuts = useAppChromeStore((s) => s.customShortcuts);
+  const toggleSidebar = useAppChromeStore((s) => s.toggleSidebar);
+  const toggleCustomShortcut = useAppChromeStore((s) => s.toggleCustomShortcut);
+  const syncFromStorage = useAppChromeStore((s) => s.syncFromStorage);
 
-  const [customShortcuts, setCustomShortcuts] = useState<string[]>(() => {
-    try {
-      if (typeof window !== "undefined") {
-        const stored = localStorage.getItem("xuanyu.custom_shortcuts");
-        if (stored) {
-          const parsed = JSON.parse(stored);
-          if (Array.isArray(parsed)) return parsed;
-        }
-      }
-    } catch {
-      /* ignore */
-    }
-    return DEFAULT_SHORTCUT_KINDS;
-  });
-
-  const toggleCustomShortcut = (shortcutKey: string) => {
-    const next = customShortcuts.includes(shortcutKey)
-      ? customShortcuts.filter((item) => item !== shortcutKey)
-      : [...customShortcuts, shortcutKey];
-    setCustomShortcuts(next);
-    try {
-      localStorage.setItem("xuanyu.custom_shortcuts", JSON.stringify(next));
-    } catch {
-      /* ignore */
-    }
-  };
-
-  const toggleSidebar = () => {
-    setSidebarCollapsed((prev) => {
-      const next = !prev;
-      try {
-        localStorage.setItem("xuanyu.sidebar.collapsed", String(next));
-      } catch {
-        /* ignore */
-      }
-      return next;
-    });
-  };
+  useEffect(() => {
+    syncFromStorage();
+  }, [syncFromStorage]);
 
   return {
     sidebarCollapsed,
@@ -171,6 +125,8 @@ export function useAppShellEffects(deps: AppShellEffectsDeps) {
     setWindowTitle(PAGE_TITLES[page] || "玄语 · 观星识己");
   }, [page]);
 
+  useV317ShellCommands({ page, setPickerOpen, setCommandPaletteOpen, setNotice });
+
   useEffect(() => {
     const isEditableElement = (target: HTMLElement | null): boolean => {
       if (!target) return false;
@@ -180,13 +136,8 @@ export function useAppShellEffects(deps: AppShellEffectsDeps) {
       return Boolean(target.closest?.('[contenteditable="true"], [contenteditable=""]'));
     };
 
-    const navigateHash = (hash: string) => {
-      const normalized = hash.startsWith("#") ? hash : `#${hash}`;
-      if (location.hash !== normalized) {
-        location.hash = normalized;
-      } else {
-        window.dispatchEvent(new PopStateEvent("popstate"));
-      }
+    const navigatePath = (target: string) => {
+      navigateAppPath(target);
     };
 
     const studioForCurrentChart = (): StudioPreferenceKey | null => {
@@ -216,8 +167,8 @@ export function useAppShellEffects(deps: AppShellEffectsDeps) {
           const nextIdx = (currentIdx + delta + menu.subtabs.length) % menu.subtabs.length;
           const nextSubtab = menu.subtabs[nextIdx];
           if (nextSubtab) {
-            navigateHash(
-              routeHash({
+            navigatePath(
+              routeToRouterPath({
                 ...route.current,
                 subtab: nextSubtab.id,
               }),
@@ -264,13 +215,13 @@ export function useAppShellEffects(deps: AppShellEffectsDeps) {
       // 2. Alt-based professional global shortcuts
       if (event.altKey && !event.ctrlKey && !event.metaKey) {
         const closeModals = () => { setPickerOpen(false); setCommandPaletteOpen(false); };
-        const altNav: Record<string, string> = { "1": "#home", "3": "#lidian", "4": "#profile" };
+        const altNav: Record<string, string> = { "1": "/home", "3": "/lidian", "4": "/profile" };
         if (altNav[event.key]) {
-          event.preventDefault(); closeModals(); navigateHash(altNav[event.key]); return;
+          event.preventDefault(); closeModals(); navigatePath(altNav[event.key]); return;
         }
         if (event.key === "2") {
           event.preventDefault(); closeModals();
-          navigateHash(route.current.page !== "chart" && currentView.current ? routeHash({ ...route.current, page: "chart", step: "result" }) : "#techniques");
+          navigatePath(route.current.page !== "chart" && currentView.current ? routeToRouterPath({ ...route.current, page: "chart", step: "result" }) : "/techniques");
           return;
         }
         if (keyLower === "t") {
@@ -353,14 +304,14 @@ export function useAppShellEffects(deps: AppShellEffectsDeps) {
     } catch {
       /* ignore */
     }
+    const currentLocalPath = typeof location !== "undefined" ? stripAppBasepath(location.pathname) : "/";
     const ptr = shouldRestoreBoot({
       isDesktop: isTauri(),
-      hasRouteHash: typeof location !== "undefined" && !!location.hash && location.hash !== "#",
+      hasRouteHash: currentLocalPath !== "/" && currentLocalPath !== "/home" && currentLocalPath !== "/index.html",
     });
     if (!ptr) return;
     const next = { ...route.current, page: "chart", step: "result", localId: ptr.localId } as Route;
-    history.replaceState({ xuanyu: next }, "", routeHash(next));
-    window.dispatchEvent(new PopStateEvent("popstate"));
+    navigateAppPath(routeToRouterPath(next), { replace: true, state: { xuanyu: next } });
   }, [route]);
 
   useEffect(() => {
@@ -392,6 +343,8 @@ export function useAppShellEffects(deps: AppShellEffectsDeps) {
     window.addEventListener("xuanyu:session", handler);
     const stopKeepalive = startSessionKeepalive();
     void hydrateProfilesFromBackend();
+    void hydrateCustomApiProfilesFromDurableStore();
+    void hydrateAiExternalToolsFromNativeVault();
     return () => {
       window.removeEventListener("xuanyu:session", handler);
       stopKeepalive();

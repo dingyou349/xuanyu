@@ -151,6 +151,40 @@ export async function apiV2RawResponse(
   return response;
 }
 
+export const COOKIE_AUTH_TRANSPORT_HEADER = "X-Xuanyu-Auth-Transport";
+
+/** Routes that issue, rotate, or clear the browser HttpOnly refresh cookie. */
+export function isCookieAuthExchangePath(path: string): boolean {
+  const clean = path.split("?", 1)[0];
+  if (
+    clean === "/auth/login" ||
+    clean === "/auth/register" ||
+    clean === "/auth/refresh" ||
+    clean === "/auth/logout" ||
+    clean === "/auth/logout-all" ||
+    clean === "/auth/email/complete" ||
+    clean === "/auth/sms/complete" ||
+    clean === "/auth/password"
+  ) {
+    return true;
+  }
+  return /^\/auth\/oauth\/[a-z0-9_-]+\/finish$/.test(clean);
+}
+
+/** In standard web browsers (non-Tauri), auth exchange routes opt into HttpOnly cookie refresh transport. */
+export function cookieAuthRequestOptions(
+  path: string,
+  explicitCredentials: AccountCredentials = "omit",
+): { credentials: AccountCredentials; extraHeaders?: Record<string, string> } {
+  if (!isTauri() && isCookieAuthExchangePath(path)) {
+    return {
+      credentials: "include",
+      extraHeaders: { [COOKIE_AUTH_TRANSPORT_HEADER]: "cookie" },
+    };
+  }
+  return { credentials: explicitCredentials };
+}
+
 export async function applicationRequest<T>(
   path: string,
   method: string,
@@ -168,7 +202,18 @@ export async function applicationRequest<T>(
   if (authorization === "required" && !session) throw new ApiError("请先登录后操作。", 401, "UNAUTHORIZED");
   const v1Origin = requireApplicationApiBase();
   const cloudOrigin = version === 2 ? v1Origin.replace(/\/api\/v1$/, "/api/v2") : v1Origin;
-  const { response, data } = await rawApiRequest(path, method, session, body, signal, cloudOrigin, true, credentials);
+  const transport = version === 1 ? cookieAuthRequestOptions(path, credentials) : { credentials };
+  const { response, data } = await rawApiRequest(
+    path,
+    method,
+    session,
+    body,
+    signal,
+    cloudOrigin,
+    true,
+    transport.credentials,
+    transport.extraHeaders,
+  );
   requireCurrent(generation);
   if (signal?.aborted) throw new DOMException("请求已取消", "AbortError");
   if (response.status === 401 && session && retry && refreshable) {

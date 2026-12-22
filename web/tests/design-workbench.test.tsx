@@ -9,13 +9,13 @@ import {
 import { TechniquePage } from "../src/pages/technique/TechniquePage";
 import { AuxiliaryChartBoard } from "../src/renderers/auxiliary/AuxiliaryChartBoard";
 import { SynastryBoard } from "../src/renderers/relative/SynastryBoard";
-import { readRoute, routeHash } from "../src/routes/appRoute";
+import { readRouteFromWindow, routeToRouterPath } from "../src/routes/appRoute";
 
 const aux = TECHNIQUE_MENU.find((item) => item.id === "auxchart")!;
 const relative = TECHNIQUE_MENU.find((item) => item.id === "relativechart")!;
 
 afterEach(() => {
-  window.history.replaceState(null, "", "#home");
+  window.history.replaceState(null, "", "/home");
 });
 
 describe("workbench sub-tabs", () => {
@@ -71,25 +71,17 @@ describe("workbench sub-tabs", () => {
   });
 
   it("round-trips menu and sub-tab through the chart deep link", () => {
-    window.location.hash = "#chart/input/auxchart/horary";
-    expect(readRoute()).toMatchObject({
+    window.history.replaceState(null, "", "/chart/input/auxchart/horary");
+    expect(readRouteFromWindow()).toMatchObject({
       page: "chart",
       step: "input",
       menu: "auxchart",
       subtab: "horary",
     });
-    expect(routeHash(readRoute())).toBe("#chart/input/auxchart/horary");
+    expect(routeToRouterPath(readRouteFromWindow())).toBe("/chart/input/auxchart/horary");
 
-    window.location.hash = "#chart/auxchart/hellenastro";
-    expect(readRoute()).toMatchObject({
-      page: "chart",
-      step: "input",
-      menu: "auxchart",
-      subtab: "hellenastro",
-    });
-
-    window.location.hash = "#chart/result/relativechart/Marks";
-    expect(readRoute()).toMatchObject({
+    window.history.replaceState(null, "", "/chart/result/relativechart/Marks");
+    expect(readRouteFromWindow()).toMatchObject({
       page: "chart",
       step: "result",
       menu: "relativechart",

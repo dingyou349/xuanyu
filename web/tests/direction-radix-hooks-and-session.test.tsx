@@ -337,7 +337,7 @@ describe('星运与 AI 会话往返状态保留', () => {
     localStorage.clear(); __resetTechniqueSnapshots();
     vi.stubGlobal('indexedDB', new IDBFactory());
     vi.stubGlobal('fetch', async (url: string) => String(url).endsWith('/health') ? Response.json({ coreConfigured: true }) : Response.json([]));
-    window.history.replaceState(null, '', '/#chart/direction');
+    window.history.replaceState(null, '', "/chart/direction");
     requests = []; mocks.aiChart = null;
     mocks.calculate.mockReset().mockImplementation((payload) => payload.name === '黄道星释整宫盘'
       ? Promise.resolve(natal(payload)) : new Promise((resolve) => requests.push({ payload, resolve })));
@@ -359,7 +359,7 @@ describe('星运与 AI 会话往返状态保留', () => {
     const hidden = panel.closest<HTMLElement>('[hidden]');
     expect(hidden).toBeTruthy(); expect(getComputedStyle(hidden!).display).toBe('none');
     act(() => window.history.back());
-    await waitFor(() => expect(location.hash).toContain('#chart/direction'));
+    await waitFor(() => expect(window.location.pathname).toContain("/chart/direction"));
     expect(screen.getByRole('tabpanel', { name: '黄道星释' })).toBe(panel);
     expect(screen.getByRole('combobox', { name: '黄道星释推运基点' })).toHaveTextContent('狮子');
     expect(screen.getByRole('combobox', { name: '黄道星释 AI 输出范围' })).toHaveTextContent('输出某个L3下全部L4');
@@ -387,7 +387,7 @@ describe('星运与 AI 会话往返状态保留', () => {
     expect(newChart.calculationId).not.toBe(oldChart.calculationId);
     await waitFor(() => expect(resolveTechniqueSnapshotForChart('zodialrelease', newChart)).not.toBeNull());
     act(() => window.history.back());
-    await waitFor(() => expect(location.hash).toContain('#chart/direction'));
+    await waitFor(() => expect(window.location.pathname).toContain("/chart/direction"));
     expect(screen.getByRole('tabpanel', { name: '黄道星释' })).toBe(panel);
     expect(screen.getByRole('combobox', { name: '黄道星释推运基点' })).toHaveTextContent('狮子');
     expect(screen.getByRole('combobox', { name: '黄道星释 AI 输出范围' })).toHaveTextContent('输出某个L3下全部L4');
@@ -410,7 +410,7 @@ describe('星运与 AI 会话往返状态保留', () => {
       await askAi(); await findVisibleAiSource();
       expect(screen.queryByRole('button', { name: '星运工具（桌面）' })).toBeNull();
       act(() => window.history.back());
-      await waitFor(() => expect(location.hash).toContain('#chart/direction'));
+      await waitFor(() => expect(window.location.pathname).toContain("/chart/direction"));
       const restored = await screen.findByRole('button', { name: '星运工具（桌面）' });
       expect(restored.closest('.xy-direction-tools-slot')).toBeTruthy();
       fireEvent.click(restored);
@@ -432,7 +432,7 @@ describe('星运与 AI 会话往返状态保留', () => {
     const panel = screen.getByRole('tabpanel', { name: '黄道星释' });
     await askAi(); await findVisibleAiSource();
     expect(panel).toBeInTheDocument();
-    act(() => { window.history.pushState(null, '', '/#chart/input/astrochart'); window.dispatchEvent(new PopStateEvent('popstate')); });
+    act(() => { window.history.pushState(null, '', "/chart/input/astrochart"); window.dispatchEvent(new PopStateEvent('popstate')); });
     expect(panel).not.toBeInTheDocument();
   });
 
@@ -445,7 +445,7 @@ describe('星运与 AI 会话往返状态保留', () => {
     act(() => setActiveProfileId('profile-friend'));
     await waitFor(() => expect(requests).toHaveLength(2));
     act(() => window.history.back());
-    await waitFor(() => expect(location.hash).toContain('#chart/direction'));
+    await waitFor(() => expect(window.location.pathname).toContain("/chart/direction"));
     expect(screen.queryByRole('tree', { name: '黄道星释运期' })).toBeNull();
     expect(resolveTechniqueSnapshotForChart('zodialrelease', oldChart)).toBeNull();
     expect(within(screen.getByTestId('topbar-actions')).getByRole('button', { name: '问 AI' })).toBeDisabled();
@@ -464,14 +464,14 @@ describe('星运与 AI 会话往返状态保留', () => {
     await waitFor(() => expect(requests).toHaveLength(1)); await complete(0);
     await askAi(); await findVisibleAiSource();
     act(() => window.history.back());
-    await waitFor(() => expect(location.hash).toContain('#chart/direction'));
+    await waitFor(() => expect(window.location.pathname).toContain("/chart/direction"));
     fireEvent.click(screen.getByRole('button', { name: '迫星筛选' }));
     await waitFor(() => expect(screen.getByRole('dialog', { name: '迫星筛选' })).toBeVisible());
     act(() => window.history.forward());
     await findVisibleAiSource();
     expect(screen.queryByRole('dialog', { name: '迫星筛选' })).toBeNull();
     act(() => window.history.back());
-    await waitFor(() => expect(location.hash).toContain('#chart/direction'));
+    await waitFor(() => expect(window.location.pathname).toContain("/chart/direction"));
     expect(screen.queryByRole('dialog', { name: '迫星筛选' })).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: '迫星筛选' }));
     await waitFor(() => expect(screen.getByRole('dialog', { name: '迫星筛选' })).toBeVisible());
@@ -484,14 +484,14 @@ describe('星运与 AI 会话往返状态保留', () => {
     fireEvent.click(screen.getByTitle('人生七阶段主宰行星时钟'));
     await askAi(); await findVisibleAiSource();
     act(() => window.history.back());
-    await waitFor(() => expect(location.hash).toContain('#chart/direction'));
+    await waitFor(() => expect(window.location.pathname).toContain("/chart/direction"));
     fireEvent.focus(within(screen.getByRole('list', { name: '人生七阶段' })).getByRole('button', { name: '太阳释义' }));
     expect(screen.getByRole('tooltip')).toBeVisible();
     act(() => window.history.forward());
     await findVisibleAiSource();
     expect(screen.queryByRole('tooltip')).toBeNull();
     act(() => window.history.back());
-    await waitFor(() => expect(location.hash).toContain('#chart/direction'));
+    await waitFor(() => expect(window.location.pathname).toContain("/chart/direction"));
     expect(screen.queryByRole('tooltip')).toBeNull();
     fireEvent.focus(within(screen.getByRole('list', { name: '人生七阶段' })).getByRole('button', { name: '太阳释义' }));
     expect(screen.getByRole('tooltip')).toBeVisible();

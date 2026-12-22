@@ -1,5 +1,7 @@
 import type { OAuthIntent } from "../api";
+import { resolveAppRootUrl } from "../platform/appBaseUrl";
 import { isTauri } from "../platform/tauriBridge";
+import { withAppBasepath } from "../routes/appRoute";
 import { isOAuthProviderName, type OAuthProviderName } from "./oauthProviders";
 
 const OAUTH_RETURN_PREFIX = "#oauth-return=";
@@ -21,7 +23,7 @@ export interface PendingSameTabOAuth {
   attemptId: string;
   verifier: string;
   deadline: number;
-  returnHash: string;
+  returnPath: string;
 }
 
 type ChannelMessage =
@@ -53,14 +55,9 @@ export function currentWebReturnUrl(): string | undefined {
   if (host === "tauri.localhost" || host === "appassets.androidplatform.net" || host === "xuanyu.local") {
     return undefined;
   }
-  let normalizedPath = pathname;
-  if (normalizedPath === "/index.html" || normalizedPath === "") normalizedPath = "/";
-  else if (normalizedPath === "/app/index.html") normalizedPath = "/app/";
-  if (normalizedPath !== "/" && normalizedPath !== "/app" && normalizedPath !== "/app/") {
-    return undefined;
-  }
-  const candidate = `${origin}${normalizedPath}`;
-  return candidate.length <= 128 ? candidate : undefined;
+  const root = resolveAppRootUrl();
+  if (!/^https?:\/\//i.test(root)) return undefined;
+  return root.length <= 128 ? root : undefined;
 }
 
 /** Parses `#oauth-return=<provider>.<attemptId>.(<returnTicket>|cancelled)`. */
@@ -78,14 +75,15 @@ export function parseOAuthReturnHash(hash: string): OAuthReturnPayload | null {
   return { provider: providerRaw, attemptId, returnTicket: tokenOrCancel };
 }
 
-/** Immediately strips `#oauth-return=...` from the URL so the one-time ticket does not stay in history. */
-export function clearOAuthReturnHash(fallbackHash = ""): void {
+/** Immediately strips `#oauth-return=...` from the URL and restores the target Browser History path. */
+export function clearOAuthReturnHash(fallbackPath = ""): void {
   if (typeof window === "undefined") return;
   try {
-    const safeHash = fallbackHash && fallbackHash.startsWith("#") && !fallbackHash.startsWith(OAUTH_RETURN_PREFIX)
-      ? fallbackHash
-      : "";
-    window.history.replaceState(null, "", `${window.location.pathname}${window.location.search}${safeHash}`);
+    const cleanTarget =
+      fallbackPath && fallbackPath.startsWith("/") && !fallbackPath.startsWith("//")
+        ? withAppBasepath(fallbackPath)
+        : `${window.location.pathname}${window.location.search}`;
+    window.history.replaceState(null, "", cleanTarget);
   } catch { /* Ignore restricted history contexts. */ }
 }
 
@@ -124,7 +122,7 @@ export function consumePendingSameTabOAuth(attemptId: string): PendingSameTabOAu
       attemptId: parsed.attemptId,
       verifier: parsed.verifier,
       deadline: parsed.deadline,
-      returnHash: typeof parsed.returnHash === "string" ? parsed.returnHash : "",
+      returnPath: typeof parsed.returnPath === "string" && parsed.returnPath.startsWith("/") ? parsed.returnPath : "",
     };
   } catch {
     return null;

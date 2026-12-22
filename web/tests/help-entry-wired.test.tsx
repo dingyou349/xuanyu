@@ -15,7 +15,7 @@ vi.mock("../src/direction/AstroDirectBoard", () => ({ AstroDirectBoard: () => <d
 
 beforeEach(() => {
   localStorage.clear();
-  window.history.replaceState(null, "", "/#chart/input/bazi");
+  window.history.replaceState(null, "", "/chart/input/bazi");
   vi.stubGlobal("fetch", async () => Response.json([]));
 });
 afterEach(() => { vi.restoreAllMocks(); vi.unstubAllGlobals(); });
@@ -37,14 +37,14 @@ describe("全局顶栏 · 操作手册入口", () => {
     fireEvent.click(await screen.findByRole("menuitem", { name: /操作手册/ }));
     expect(await screen.findByRole("dialog", { name: "操作手册" })).toHaveTextContent("手册:bazi");
     act(() => {
-      window.history.pushState(null, "", "/#chart/input/ziwei");
+      window.history.pushState(null, "", "/chart/input/ziwei");
       window.dispatchEvent(new PopStateEvent("popstate"));
     });
     expect(await screen.findByRole("dialog", { name: "操作手册" })).toHaveTextContent("手册:ziwei");
   });
 
   it("星运借用占星引擎时仍打开星运手册", async () => {
-    window.history.replaceState(null, "", "/#chart/direction");
+    window.history.replaceState(null, "", "/chart/direction");
     render(<App />);
     fireEvent.click(within(screen.getByTestId("topbar-actions")).getByRole("button", { name: "设置" }));
     fireEvent.click(await screen.findByRole("menuitem", { name: /操作手册/ }));

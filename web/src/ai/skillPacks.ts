@@ -1,3 +1,4 @@
+import { AI_SKILL_PACKS_EVENT } from '../settings/settingsEvents';
 import {SKILL_MAX_TRIGGERS,SKILL_MAX_TEMPLATE,SKILL_MAX_SYSTEM_PROMPT} from './skillLimits';
 import { findCommand } from './commands';
 import { createAiWorkspaceId } from './aiWorkspaceStore';
@@ -99,11 +100,13 @@ export function saveSkillPack(pack: SkillPack, validTechniqueKeys: Set<string>):
   if (!current.packs.some(item => item.id === pack.id) && current.packs.length >= 50) throw Error('最多保存 50 个技能。');
   const next = [normalizePack(pack)!, ...current.packs.filter(item => item.id !== pack.id)];
   localStorage.setItem(SKILL_PACK_KEY, JSON.stringify(next));
+  if (typeof window !== 'undefined') window.dispatchEvent(new Event(AI_SKILL_PACKS_EVENT));
   return { packs: next, valid: true };
 }
 export function deleteSkillPack(id: string): SkillPackRead {
   const current = loadSkillPacks(); if (!current.valid) throw Error('技能库无法读取，未覆盖原数据。');
   const next = current.packs.filter(item => item.id !== id); localStorage.setItem(SKILL_PACK_KEY, JSON.stringify(next));
+  if (typeof window !== 'undefined') window.dispatchEvent(new Event(AI_SKILL_PACKS_EVENT));
   return { packs: next, valid: true };
 }
 export function newSkillPack(): SkillPack {

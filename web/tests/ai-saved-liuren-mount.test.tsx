@@ -91,7 +91,7 @@ describe('AI 挂载已保存六壬事盘', () => {
     const record = { id: chart.id, name: chart.name, recordType: 'case', chart, settings: {} };
     listLocal.mockResolvedValue([record]); getLocal.mockResolvedValue(record);
     render(<AIPanel />);
-    const d1 = await openAiTechniqueDetails(false);
+    const d1 = await openAiTechniqueDetails(false, "source");
     await within(within(d1).getByLabelText('本人命盘')).findByRole('option', { name: /合成六壬事盘/ });
     fireEvent.change(within(d1).getByLabelText('本人命盘'), { target: { value: 'local:course-a' } });
     await waitFor(() => expect(within(d1).getByLabelText('本人命盘')).toHaveValue('local:course-a'));
@@ -114,7 +114,7 @@ describe('AI 挂载已保存六壬事盘', () => {
         nongli: { ...liureng.nongli, dayGanZi: '丁卯' }, fourColumns: { ...liureng.fourColumns, day: { ganzi: '丁卯' } } } } });
     });
     render(<AIPanel />);
-    const d1 = await openAiTechniqueDetails(false);
+    const d1 = await openAiTechniqueDetails(false, "source");
     await within(within(d1).getByLabelText('本人命盘')).findByRole('option', { name: /合成六壬事盘/ });
     fireEvent.change(within(d1).getByLabelText('本人命盘'), { target: { value: 'local:course-a' } });
     await waitFor(() => expect(calculate).toHaveBeenCalledWith(expect.objectContaining({ kind: 'liureng-gods', params: expect.objectContaining({ date: '1990-01-01' }) })));

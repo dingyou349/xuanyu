@@ -25,8 +25,8 @@ import {
 import { BrandQrContent, buildChartShareUrl } from "./BrandQrDialog";
 import { ShareToCommunityButton } from "../pages/community/ShareToCommunityButton";
 import { OPEN_SHARE_EXPORT_EVENT, requestOpenShareExportStudio, type ShareExportTab } from "./shareExportEvent";
-import { SharePosterCosmeticBar, resolvePosterCosmeticGate } from "./SharePosterCosmeticBar";
-import { startCosmeticTryOn, useCosmetics } from "@/cosmetics/cosmeticStore";
+import { SharePosterCosmeticBar } from "./SharePosterCosmeticBar";
+import { useCosmetics } from "@/cosmetics/cosmeticStore";
 import type { Chart } from "@/types";
 
 export { OPEN_SHARE_EXPORT_EVENT, requestOpenShareExportStudio, type ShareExportTab };
@@ -156,16 +156,7 @@ export function ShareExportStudioModal({
   };
 
   const handleExportPoster = async () => {
-    const gate = resolvePosterCosmeticGate(edition, sealText);
-    const bySku = new Map(cosmetics.items.map((it) => [it.sku, it]));
-    const lockedEdition = gate.editionSku ? !bySku.get(gate.editionSku)?.usable : false;
-    const sealUnlocked = Boolean(bySku.get("seal-custom-vermilion")?.usable);
-    if (lockedEdition && gate.editionSku) {
-      startCosmeticTryOn(gate.editionSku);
-      report("典藏长图版式可在美学工坊解锁；基础三套版式可随时免费导出", "info");
-      return;
-    }
-    const effectiveSeal = sealUnlocked ? sealText.trim() : "";
+    const effectiveSeal = sealText.trim();
     setBusyAction("poster");
     try {
       const trimmedReading = aiReadingText?.trim() ?? "";
@@ -187,7 +178,7 @@ export function ShareExportStudioModal({
           coreQuote,
           excerpt,
           customSealText: effectiveSeal || undefined,
-          hideWatermark: sealUnlocked && Boolean(effectiveSeal),
+          hideWatermark: Boolean(effectiveSeal),
         });
       } else {
         const captured = await captureActiveChartElement();
@@ -204,7 +195,7 @@ export function ShareExportStudioModal({
             ? exportDoc.text.split("\n").filter((line) => line.trim() && !line.startsWith("──")).slice(0, 6)
             : chartMetaLines,
           customSealText: effectiveSeal || undefined,
-          hideWatermark: sealUnlocked && Boolean(effectiveSeal),
+          hideWatermark: Boolean(effectiveSeal),
         });
       }
       report(effectiveSeal ? `已导出带「${effectiveSeal}」朱文印的高清长图 PNG` : "已导出高清长图 PNG", "info");

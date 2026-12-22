@@ -11,6 +11,7 @@ import { encodedToolContentLength, limitEncodedToolContent, validateReadOnlyTool
 import { prepareReadOnlyToolPreview, readOnlyToolDefinitions, type ReadOnlyToolPreviewOptions } from "./readOnlyToolExecutor";
 import { sourceSignature } from "./sourceIdentity";
 import { createV316PiTools, type V316ToolRuntimeOptions } from "./v316AgentTools";
+import { createV317PageControlTools } from "./v317/pageCommandTools";
 
 const scopes = {
   analysis: ["get_current_context", "read_enabled_materials", "search_materials", "list_techniques", "resolve_place", "get_reference", "get_lunar_month", "list_help", "get_help", "list_classics", "search_classics", "read_classic"],
@@ -149,5 +150,6 @@ export function createPiTools(
     });
   }
   tools.push(...createV316PiTools(scope, options));
+  tools.push(...createV317PageControlTools());
   return tools;
 }

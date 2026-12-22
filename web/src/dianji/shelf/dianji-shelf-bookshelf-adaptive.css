@@ -1,0 +1,200 @@
+@layer components {
+  /* ── 书下极简两行牌记（无边框，Apple Books 裸放排版） ── */
+  .xy-dj-codex-caption {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: 0 2px;
+    min-width: 0;
+  }
+
+  .xy-dj-caption-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    min-width: 0;
+  }
+
+  .xy-dj-book-folio .xy-dianji-book-meta {
+    font-size: 12.5px;
+    font-weight: 500;
+    color: var(--xy-text);
+    line-height: 1.38;
+  }
+
+  .xy-dj-book-folio .xy-dj-cover-note {
+    margin-top: 0;
+    font-size: 11px;
+    line-height: 1.35;
+    color: var(--xy-text-secondary);
+    display: -webkit-box;
+    -webkit-line-clamp: 1;
+    -webkit-box-orient: vertical;
+    line-clamp: 1;
+    overflow: hidden;
+  }
+
+  .xy-dj-caption-foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    font-family: var(--xy-font-mono);
+    font-size: 11px;
+    color: var(--xy-text-muted);
+    line-height: 1.35;
+    min-width: 0;
+  }
+
+  .xy-dj-caption-badges {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    flex: none;
+  }
+
+  .xy-dj-study-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 2.5px;
+    padding: 1px 5px;
+    border-radius: var(--xy-radius-full, 999px);
+    font-size: 10px;
+    font-weight: 500;
+    white-space: nowrap;
+  }
+
+  .xy-dj-study-pill.is-reading {
+    background: color-mix(in srgb, var(--xy-accent) 13%, transparent);
+    color: var(--xy-accent);
+  }
+
+  .xy-dj-study-pill.is-note {
+    background: color-mix(in srgb, var(--xy-gold) 14%, transparent);
+    color: var(--xy-gold);
+  }
+
+  /* ── 手机两列 & 窄屏精细比例缩放 ── */
+  @container dianji-shelf (inline-size < 540px) {
+    .xy-dj-codex-volume {
+      border-radius: 3px 8px 8px 3px;
+    }
+
+    .xy-dj-book-folio .xy-dj-cover-slip {
+      top: 9px;
+      left: 10px;
+      max-height: calc(100% - 38px);
+      padding: 2.5px;
+    }
+
+    .xy-dj-slip-frame {
+      padding: 6px 4.5px 7px;
+    }
+
+    .xy-dj-book-folio .xy-dianji-book-title {
+      font-size: 14.5px;
+      letter-spacing: 0.1em;
+      max-height: 136px;
+    }
+
+    .xy-dj-book-folio .xy-dj-cover-slip[data-tier="std"] .xy-dianji-book-title {
+      font-size: 13px;
+      letter-spacing: 0.06em;
+    }
+
+    .xy-dj-book-folio .xy-dj-cover-slip[data-tier="long"] .xy-dianji-book-title {
+      font-size: 11.5px;
+      letter-spacing: 0.03em;
+    }
+
+    .xy-dj-book-folio .xy-dj-cover-slip[data-tier="dual"] .xy-dianji-book-title {
+      font-size: 11px;
+      letter-spacing: 0.02em;
+      max-height: 116px;
+    }
+
+    .xy-dj-codex-seal {
+      left: 10px;
+      bottom: 9px;
+      width: 19px;
+      height: 19px;
+      font-size: 10px;
+    }
+
+    .xy-dj-codex-ribbon {
+      right: 7px;
+      bottom: 9px;
+      padding: 1.5px 5px;
+      font-size: 9.5px;
+    }
+
+    .xy-dj-codex-fav {
+      top: 7px;
+      right: 7px;
+      width: 24px;
+      height: 24px;
+    }
+
+    .xy-dj-codex-volume > .xy-dj-cover-binding {
+      flex: 0 0 11px;
+      width: 11px;
+    }
+
+    .xy-dj-codex-volume > .xy-dj-cover-binding i {
+      left: 3px;
+      width: 2.5px;
+      height: 2.5px;
+    }
+
+    .xy-dj-codex-volume > .xy-dj-cover-binding i::after {
+      left: 2.5px;
+      width: 6px;
+    }
+
+    .xy-dj-book-folio .xy-dianji-book-meta {
+      font-size: 11.5px;
+    }
+
+    .xy-dj-caption-foot {
+      font-size: 10.5px;
+    }
+
+    .xy-dj-book-folio .xy-dianji-book-detail-btn {
+      padding: 1.5px 5px;
+      font-size: 10.5px;
+    }
+  }
+
+  /* 桌面精准悬停：实体书抬升 + 织锦舒展 + 星标与详情柔显 */
+  @media (hover: hover) and (pointer: fine) {
+    .xy-dj-codex-fav:not(.is-fav) {
+      opacity: 0;
+    }
+
+    .xy-dj-book-folio:hover .xy-dj-codex-fav,
+    .xy-dj-book-folio:focus-within .xy-dj-codex-fav {
+      opacity: 1;
+    }
+
+    .xy-dj-book-folio:hover .xy-dj-codex-volume {
+      transform: translateY(-4px) scale(1.012);
+      box-shadow: var(--xy-codex-shadow-hover);
+    }
+
+    .xy-dj-book-folio:hover .xy-dj-codex-silk {
+      transform: scale(1.045);
+    }
+
+    .xy-dj-book-folio:hover .xy-dj-codex-emblem {
+      opacity: 0.48;
+      transform: scale(1.025);
+    }
+
+    .xy-dj-fav-btn:hover {
+      color: var(--xy-codex-gold);
+      border-color: color-mix(in oklch, var(--xy-codex-gold) 65%, transparent);
+      background: oklch(14% 0.025 65 / 0.8);
+    }
+  }
+}

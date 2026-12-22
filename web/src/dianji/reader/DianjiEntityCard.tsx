@@ -1,8 +1,10 @@
+import { navigateAppPath } from "../../routes/router";
 import React, { useEffect, useRef, useState } from "react";
-import { BookOpen, Search, X } from "lucide-react";
+import { BookOpen, Search, ScrollText, X } from "lucide-react";
 import { Button } from "../../components/ui/button";
 import { Textarea } from "../../components/ui/textarea";
 import { SegmentedControl } from "../../components/ui/segmented-control";
+import { dispatchOpenDianshi } from "../../dianshi/data/dianshiBridge";
 import { rareSafeText } from "../../platform/rareChars";
 import { searchDianji } from "../dianjiClient";
 import {
@@ -276,6 +278,36 @@ export function DianjiEntityCard({
         {ent.bookId && onOpenBook && (
           <Button size="xs" variant="outline" onClick={() => onOpenBook(ent.bookId!)}>
             <BookOpen className="size-3" /> 打开这本书
+          </Button>
+        )}
+        {ent.kind === "person" && ent.id.startsWith("p:") && (
+          <Button
+            size="xs"
+            variant="outline"
+            onClick={() => {
+              onClose();
+              dispatchOpenDianshi({ channel: "people", subtab: "figures", figureSlug: ent.id.slice(2) });
+              navigateAppPath("/xuanshi/figures");
+            }}
+          >
+            <ScrollText className="size-3" /> 玄史列传
+          </Button>
+        )}
+        {ent.kind === "term" && ent.id.startsWith("t:") && (
+          <Button
+            size="xs"
+            variant="outline"
+            onClick={() => {
+              onClose();
+              dispatchOpenDianshi({
+                channel: "people",
+                subtab: "encyclopedia",
+                encEntry: { cat: ent.sub === "天象" ? "terms" : "techniques", slug: ent.id.slice(2) },
+              });
+              navigateAppPath("/xuanshi/encyclopedia");
+            }}
+          >
+            <ScrollText className="size-3" /> 术数百科
           </Button>
         )}
         {editable && (

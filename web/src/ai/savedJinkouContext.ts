@@ -13,7 +13,7 @@ const bit = (value: unknown) => value === true || value === 1 || value === '1' ?
 const display = (value: unknown) => typeof value === 'string' || typeof value === 'number' ? String(value).trim() : '';
 const timeWithSeconds = (value: string) => /^\d{1,2}:\d{2}$/.test(value) ? `${value}:00` : value;
 const choices = {
-  schoolYueJiang: ['zhongqi', 'jiaojie'], schoolGuiTable: ['shiwu', 'liuren'], schoolGuiPan: ['di', 'tian'],
+  schoolYueJiang: ['zhongqi', 'jiaojie'], schoolGuiTable: ['shiwu', 'liuren', 'gejue'], schoolGuiPan: ['di', 'tian'],
   panShi: ['yang', 'yin'], soilChangSheng: ['shen', 'yin'], timeBasis: ['direct', 'trueSolar'],
   difen: ['auto', ...branches], yuejiang: ['auto', ...branches], zhanshi: ['auto', ...branches],
   wuxingChoice: ['auto', ...Array.from('金木水火土')], topicKey: ['', 'yunyu', 'xuntiangang', 'jiazhai', 'guijian', 'banzhi', 'dajing', 'fujiashi'],
@@ -139,7 +139,7 @@ export async function buildSavedJinkouContext(chart: unknown, signal?: AbortSign
       { ...raw, nongli: snapshotNongli }, runyear, data, wuxing, 0, gender);
     if (!text?.includes('[金口诀四位]') || /\bundefined\b|\bNaN\b/.test(text)) throw Error('金口诀快照不完整');
     const notes = [
-      `流派：${schools.schoolYueJiang === 'jiaojie' ? '交节即换' : '中气换将'}、${schools.schoolGuiTable === 'liuren' ? '六壬古法' : '实务派'}、${schools.schoolGuiPan === 'tian' ? '天盘法' : '地盘法'}、${schools.panShi === 'yin' ? '阴盘' : '阳盘'}、${schools.soilChangSheng === 'yin' ? '火土同宫' : '水土同宫'}`,
+      `流派：${schools.schoolYueJiang === 'jiaojie' ? '交节即换' : '中气换将'}、${schools.schoolGuiTable === 'liuren' ? '六壬古法' : schools.schoolGuiTable === 'gejue' ? '贵人歌（前支为昼）' : '实务派'}、${schools.schoolGuiPan === 'tian' ? '天盘法' : '地盘法'}、${schools.panShi === 'yin' ? '阴盘' : '阳盘'}、${schools.soilChangSheng === 'yin' ? '火土同宫' : '水土同宫'}`,
       `时间：${basis === 'trueSolar' ? '真太阳时' : '直接时间'}；${bit(options.after23NewDay) ? '23时换日' : '0时换日'}；晚子时${bit(options.lateZiHourUseNextDay) ? '次日干' : '当日干'}`,
       `选定地分：${diFen}；选定月将：${options.yuejiang === 'auto' ? '自动' : options.yuejiang}；选定占时：${options.zhanshi === 'auto' ? '自动' : options.zhanshi}`,
       ...(typeof diurnal === 'boolean' ? [] : ['昼夜按时支粗判，真实地平未取得']),

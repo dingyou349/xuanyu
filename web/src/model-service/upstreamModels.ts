@@ -90,7 +90,14 @@ async function fetchClinePassCatalog(
     for (const raw of bucket) {
       const rawRec = asRecord(raw);
       const id = typeof rawRec?.id === "string" ? rawRec.id.trim() : "";
-      if (!id || id.length > 160 || /[\s\x00-\x1f\x7f]|:\/\//.test(id) || metaMap.has(id)) continue;
+      if (
+        !id ||
+        id.length > 160 ||
+        /[\u0000-\u001f\u007f\t\r\n\v\f\u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000]|:\/\//.test(id) ||
+        metaMap.has(id)
+      ) {
+        continue;
+      }
       const lowerId = id.toLowerCase();
       const slug = lowerId.split("/").pop() || lowerId;
       const rich = byId.get(lowerId) ?? bySlug.get(slug);
@@ -285,9 +292,14 @@ export async function listUpstreamModelsWithMeta(
         }
         const meta = extractUpstreamModelMetadata(item, config.providerPreset);
         if (!meta) continue;
-        const name = meta.id;
-        if (name && name.length <= 160 && !/[\s\x00-\x1f\x7f]|:\/\//.test(name) && !metaMap.has(name)) {
-          metaMap.set(name, meta);
+        const name = meta.id.trim();
+        if (
+          name &&
+          name.length <= 160 &&
+          !/[\u0000-\u001f\u007f\t\r\n\v\f\u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000]|:\/\//.test(name) &&
+          !metaMap.has(name)
+        ) {
+          metaMap.set(name, { ...meta, id: name });
         }
         if (metaMap.size > 10000) throw new Error("上游模型列表过大，请缩小服务范围");
       }

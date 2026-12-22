@@ -1,16 +1,26 @@
 import type { Session } from "../types";
+import {
+  deleteNativeVaultSecret,
+  getNativeVaultSecret,
+  isNativeVaultAvailable,
+  NATIVE_VAULT_SLOTS,
+  putNativeVaultSecret,
+} from "../security/nativeVaultBridge";
 import { readSessionBackup, writeSessionBackup } from "./sessionBackupIdb";
+import {
+  hasPersistedCookieSessionMarker,
+  isCookieSessionMarker,
+  isVaultSessionMarker,
+  parseSessionMeta,
+  PREFERRED_MODE_KEY,
+  serializeSessionForDisk,
+  SESSION_KEY,
+  SESSION_META_KEY,
+  type SessionMeta,
+  type SessionPersistenceMode,
+} from "./sessionStorageCodec";
 
-const SESSION_KEY = "xuanyu.session";
-const SESSION_META_KEY = "xuanyu.session.meta";
-const PREFERRED_MODE_KEY = "xuanyu.session.preferredMode";
-
-export type SessionPersistenceMode = "persistent" | "ephemeral";
-
-interface SessionMeta {
-  mode: SessionPersistenceMode;
-  savedAt: number;
-}
+export { hasPersistedCookieSessionMarker, type SessionPersistenceMode };
 
 let memorySession: Session | null = null;
 let memoryMeta: SessionMeta = { mode: "persistent", savedAt: 0 };
@@ -19,8 +29,7 @@ let backupHydrationDone = false;
 
 function readPreferredMode(): SessionPersistenceMode {
   try {
-    const raw = sessionStorage.getItem(PREFERRED_MODE_KEY);
-    if (raw === "ephemeral") return "ephemeral";
+    if (sessionStorage.getItem(PREFERRED_MODE_KEY) === "ephemeral") return "ephemeral";
   } catch { /* Restricted WebView */ }
   return "persistent";
 }
@@ -37,29 +46,16 @@ export function getPreferredSessionPersistence(): SessionPersistenceMode {
   return readPreferredMode();
 }
 
-function parseMeta(raw: string | null, fallbackMode: SessionPersistenceMode): SessionMeta {
-  if (!raw) return { mode: fallbackMode, savedAt: 0 };
-  try {
-    const parsed = JSON.parse(raw) as Partial<SessionMeta> | null;
-    const mode: SessionPersistenceMode = parsed?.mode === "ephemeral" ? "ephemeral" : "persistent";
-    const savedAt = typeof parsed?.savedAt === "number" && Number.isFinite(parsed.savedAt) ? parsed.savedAt : 0;
-    return { mode, savedAt };
-  } catch {
-    return { mode: fallbackMode, savedAt: 0 };
-  }
-}
-
 export function getSessionPersistenceMode(): SessionPersistenceMode {
   try {
     if (sessionStorage.getItem(SESSION_KEY)) {
-      const meta = parseMeta(sessionStorage.getItem(SESSION_META_KEY), "ephemeral");
-      if (meta.mode === "ephemeral") return "ephemeral";
+      if (parseSessionMeta(sessionStorage.getItem(SESSION_META_KEY), "ephemeral").mode === "ephemeral") {
+        return "ephemeral";
+      }
     }
   } catch { /* Restricted WebView */ }
   try {
-    if (localStorage.getItem(SESSION_KEY)) {
-      return "persistent";
-    }
+    if (localStorage.getItem(SESSION_KEY)) return "persistent";
   } catch { /* Restricted WebView */ }
   return memorySession ? memoryMeta.mode : readPreferredMode();
 }
@@ -67,13 +63,13 @@ export function getSessionPersistenceMode(): SessionPersistenceMode {
 export function getSessionSavedAt(): number | null {
   try {
     if (sessionStorage.getItem(SESSION_KEY)) {
-      const meta = parseMeta(sessionStorage.getItem(SESSION_META_KEY), "ephemeral");
+      const meta = parseSessionMeta(sessionStorage.getItem(SESSION_META_KEY), "ephemeral");
       if (meta.savedAt > 0) return meta.savedAt;
     }
   } catch { /* Restricted WebView */ }
   try {
     if (localStorage.getItem(SESSION_KEY)) {
-      const meta = parseMeta(localStorage.getItem(SESSION_META_KEY), "persistent");
+      const meta = parseSessionMeta(localStorage.getItem(SESSION_META_KEY), "persistent");
       if (meta.savedAt > 0) return meta.savedAt;
     }
   } catch { /* Restricted WebView */ }
@@ -90,25 +86,21 @@ export function readPersistedSession(parse: (value: unknown) => Session | null):
     raw = localStorage.getItem(SESSION_KEY);
     readable = true;
     if (raw) {
-      const meta = parseMeta(localStorage.getItem(SESSION_META_KEY), "persistent");
-      sourceMode = "persistent";
-      sourceSavedAt = meta.savedAt;
+      sourceSavedAt = parseSessionMeta(localStorage.getItem(SESSION_META_KEY), "persistent").savedAt;
     }
-  } catch { /* Restricted WebView or private mode */ }
+  } catch { /* Restricted WebView */ }
 
   if (!raw) {
     try {
       const tabRaw = sessionStorage.getItem(SESSION_KEY);
       readable = true;
       if (tabRaw) {
-        const meta = parseMeta(sessionStorage.getItem(SESSION_META_KEY), "persistent");
+        const meta = parseSessionMeta(sessionStorage.getItem(SESSION_META_KEY), "persistent");
         raw = tabRaw;
         if (meta.mode === "ephemeral") {
           sourceMode = "ephemeral";
           sourceSavedAt = meta.savedAt;
         } else {
-          // Legacy sessionStorage migration from older builds -> promote to localStorage
-          sourceMode = "persistent";
           sourceSavedAt = meta.savedAt || Date.now();
           try {
             localStorage.setItem(SESSION_KEY, tabRaw);
@@ -128,7 +120,38 @@ export function readPersistedSession(parse: (value: unknown) => Session | null):
     return null;
   }
   try {
-    const parsed = parse(JSON.parse(raw));
+    const parsedRaw: unknown = JSON.parse(raw);
+    if (isCookieSessionMarker(parsedRaw)) {
+      if (
+        memorySession &&
+        memorySession.refreshTokenTransport === "cookie" &&
+        memorySession.user.id === parsedRaw.user.id &&
+        memorySession.accessToken
+      ) {
+        memoryMeta = { mode: sourceMode, savedAt: sourceSavedAt || memoryMeta.savedAt };
+        return memorySession;
+      }
+      memorySession = null;
+      memoryMeta = { mode: sourceMode, savedAt: sourceSavedAt };
+      return null;
+    }
+    if (isVaultSessionMarker(parsedRaw)) {
+      if (memorySession && memorySession.user.id === parsedRaw.user.id && memorySession.refreshToken) {
+        const merged = parse({
+          user: parsedRaw.user,
+          accessToken: memorySession.accessToken || parsedRaw.accessToken,
+          refreshToken: memorySession.refreshToken,
+          expiresIn: parsedRaw.expiresIn,
+          refreshTokenTransport: "token",
+        });
+        memorySession = merged;
+        memoryMeta = { mode: sourceMode, savedAt: sourceSavedAt || memoryMeta.savedAt };
+        return merged;
+      }
+      memoryMeta = { mode: sourceMode, savedAt: sourceSavedAt };
+      return null;
+    }
+    const parsed = parse(parsedRaw);
     memorySession = parsed;
     memoryMeta = { mode: sourceMode, savedAt: sourceSavedAt };
     return parsed;
@@ -139,10 +162,7 @@ export function readPersistedSession(parse: (value: unknown) => Session | null):
   }
 }
 
-export function writePersistedSession(
-  value: Session | null,
-  modeOverride?: SessionPersistenceMode,
-): void {
+export function writePersistedSession(value: Session | null, modeOverride?: SessionPersistenceMode): void {
   const now = Date.now();
   if (!value) {
     memorySession = null;
@@ -157,15 +177,18 @@ export function writePersistedSession(
       sessionStorage.removeItem(PREFERRED_MODE_KEY);
     } catch { /* Ignore */ }
     void writeSessionBackup(null, 0);
+    if (isNativeVaultAvailable()) void deleteNativeVaultSecret(NATIVE_VAULT_SLOTS.AUTH_REFRESH);
     window.dispatchEvent(new Event("xuanyu:session"));
     return;
   }
 
-  const effectiveMode: SessionPersistenceMode =
-    modeOverride ?? (memorySession ? memoryMeta.mode : readPreferredMode());
-  const serialized = JSON.stringify(value);
-  const metaJson = JSON.stringify({ mode: effectiveMode, savedAt: now } satisfies SessionMeta);
+  const effectiveMode: SessionPersistenceMode = modeOverride ?? (memorySession ? memoryMeta.mode : readPreferredMode());
+  const isCookieMode = value.refreshTokenTransport === "cookie";
+  const useNativeVault = !isCookieMode && isNativeVaultAvailable() && Boolean(value.refreshToken);
+  if (useNativeVault) void putNativeVaultSecret(NATIVE_VAULT_SLOTS.AUTH_REFRESH, value.refreshToken);
 
+  const serialized = serializeSessionForDisk(value, { isCookieMode, useNativeVault });
+  const metaJson = JSON.stringify({ mode: effectiveMode, savedAt: now } satisfies SessionMeta);
   memorySession = value;
   memoryMeta = { mode: effectiveMode, savedAt: now };
 
@@ -173,7 +196,7 @@ export function writePersistedSession(
     try {
       sessionStorage.setItem(SESSION_KEY, serialized);
       sessionStorage.setItem(SESSION_META_KEY, metaJson);
-    } catch { /* Restricted WebView falls back to in-memory session */ }
+    } catch { /* Restricted WebView */ }
     try {
       localStorage.removeItem(SESSION_KEY);
       localStorage.removeItem(SESSION_META_KEY);
@@ -183,39 +206,73 @@ export function writePersistedSession(
     try {
       localStorage.setItem(SESSION_KEY, serialized);
       localStorage.setItem(SESSION_META_KEY, metaJson);
-    } catch { /* Restricted WebView falls back to in-memory session */ }
+    } catch { /* Restricted WebView */ }
     try {
       sessionStorage.removeItem(SESSION_KEY);
       sessionStorage.removeItem(SESSION_META_KEY);
       sessionStorage.removeItem(PREFERRED_MODE_KEY);
     } catch { /* Ignore */ }
-    void writeSessionBackup(value, now);
+    if (isCookieMode || useNativeVault) void writeSessionBackup(null, 0);
+    else void writeSessionBackup(value, now);
   }
-
   window.dispatchEvent(new Event("xuanyu:session"));
 }
 
-/**
- * Cold-start recovery: if Safari/WebView evicted localStorage while IndexedDB retained
- * the persistent session mirror, silently restore it back into localStorage.
- */
+/** Cold-start recovery from native OS vault (Tauri) or IndexedDB mirror (legacy browser token mode). */
 export async function hydratePersistedSessionFromBackup(
   parse: (value: unknown) => Session | null,
 ): Promise<Session | null> {
   if (backupHydrationDone) return readPersistedSession(parse);
   backupHydrationDone = true;
+
+  if (isNativeVaultAvailable()) {
+    try {
+      const raw = localStorage.getItem(SESSION_KEY) ?? sessionStorage.getItem(SESSION_KEY);
+      if (raw) {
+        const parsedRaw: unknown = JSON.parse(raw);
+        if (isVaultSessionMarker(parsedRaw)) {
+          const vaultedRefresh = await getNativeVaultSecret(NATIVE_VAULT_SLOTS.AUTH_REFRESH);
+          if (vaultedRefresh) {
+            const restored = parse({
+              user: parsedRaw.user,
+              accessToken: parsedRaw.accessToken,
+              refreshToken: vaultedRefresh,
+              expiresIn: parsedRaw.expiresIn,
+              refreshTokenTransport: "token",
+            });
+            if (restored) {
+              memorySession = restored;
+              window.dispatchEvent(new Event("xuanyu:session"));
+              return restored;
+            }
+          }
+        } else {
+          const legacySession = parse(parsedRaw);
+          if (legacySession && legacySession.refreshToken) {
+            writePersistedSession(legacySession, getSessionPersistenceMode());
+            return legacySession;
+          }
+        }
+      }
+    } catch { /* Ignore storage error */ }
+  }
+
+  if (hasPersistedCookieSessionMarker()) return readPersistedSession(parse);
   const existing = readPersistedSession(parse);
   if (existing) {
-    if (getSessionPersistenceMode() === "persistent") {
+    if (getSessionPersistenceMode() === "persistent" && existing.refreshTokenTransport !== "cookie") {
       void writeSessionBackup(existing, getSessionSavedAt() ?? Date.now());
     }
     return existing;
   }
   const backup = await readSessionBackup(parse);
   if (!backup) return null;
-  // Re-check in case another tab or user signed in while reading IndexedDB.
   const current = readPersistedSession(parse);
   if (current) return current;
+  if (isNativeVaultAvailable() && backup.session.refreshToken) {
+    writePersistedSession(backup.session, "persistent");
+    return backup.session;
+  }
   memorySession = backup.session;
   memoryMeta = { mode: "persistent", savedAt: backup.savedAt };
   try {
@@ -229,6 +286,12 @@ export async function hydratePersistedSessionFromBackup(
   return backup.session;
 }
 
+export function resetSessionBackupHydrationForTest(): void {
+  backupHydrationDone = false;
+  memorySession = null;
+  memoryMeta = { mode: "persistent", savedAt: 0 };
+}
+
 export function bindCrossTabSessionSync(
   parse: (value: unknown) => Session | null,
   onExternalChange: (prev: Session | null, next: Session | null) => void,
@@ -237,13 +300,29 @@ export function bindCrossTabSessionSync(
   storageBridgeBound = true;
   window.addEventListener("storage", (event) => {
     if (event.key !== SESSION_KEY && event.key !== null) return;
-    // Ignore localStorage broadcasts while this tab is intentionally running an ephemeral session.
     if (memorySession && memoryMeta.mode === "ephemeral") return;
+    const prev = memorySession;
     let next: Session | null = null;
     if (event.newValue) {
-      try { next = parse(JSON.parse(event.newValue)); } catch { next = null; }
+      try {
+        const parsedRaw: unknown = JSON.parse(event.newValue);
+        if (isCookieSessionMarker(parsedRaw)) {
+          if (
+            prev &&
+            prev.refreshTokenTransport === "cookie" &&
+            prev.user.id === parsedRaw.user.id &&
+            prev.accessToken
+          ) {
+            return;
+          }
+          next = null;
+        } else {
+          next = parse(parsedRaw);
+        }
+      } catch {
+        next = null;
+      }
     }
-    const prev = memorySession;
     memorySession = next;
     memoryMeta = { mode: "persistent", savedAt: next ? Date.now() : 0 };
     onExternalChange(prev, next);

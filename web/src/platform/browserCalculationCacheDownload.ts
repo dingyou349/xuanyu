@@ -1,10 +1,12 @@
 import { applyBinaryDelta } from "./binaryDelta";
+import { downloadAssetStream } from "./browserCalculationNetwork";
 import {
   assetsForGroup,
   calculationCacheName,
   type BrowserAsset,
   type BrowserAssetGroup,
   type BrowserCalculationAssets,
+  type DataPackAsset,
   type HistoricalAsset,
 } from "./browserCalculationAssets";
 import {
@@ -15,6 +17,7 @@ import {
   ensureActive,
   findMatchingWasmDelta,
   isAbortError,
+  isTrustedCachedAsset,
   legacyBundleBytes,
   match,
   networkBytes,
@@ -33,11 +36,11 @@ async function downloadGroup(
   root: string,
   assets: BrowserCalculationAssets,
   group: BrowserAssetGroup,
-  { signal, progress, onAsset, authorizeDownload, skipUrls, onPersistWarning }: LoadOptions,
+  { signal, progress, onAsset, onAssetResponse, onCompiledWasm, forceVerifyUrls, authorizeDownload, skipUrls, bundledAssets, onPersistWarning }: LoadOptions,
   loaded: Set<string>,
   approved: ReadonlySet<string>,
 ): Promise<{ missing: BrowserAsset[]; plan: BrowserAssetDownloadPlan } | undefined> {
-  const scope = await openScope(root);
+  const scope = bundledAssets ? { previousShells: [] } : await openScope(root);
   const expected = assetsForGroup(assets, group).filter(asset => !skipUrls?.has(asset.url));
   const total = expected.reduce((sum, asset) => sum + asset.size, 0);
   let missing: BrowserAsset[] = [];
@@ -45,29 +48,63 @@ async function downloadGroup(
     onAsset?.(asset, bytes);
     loaded.add(asset.url);
   };
-  for (const asset of expected) {
-    ensureActive(signal);
-    if (loaded.has(asset.url)) continue;
-    const key = assetKey(root, asset);
-    const cached = await match(scope, key);
-    if (cached) {
-      const buffer = await cached.response.arrayBuffer().catch(() => undefined);
-      if (buffer) {
-        const bytes = new Uint8Array(buffer);
-        const isWasm = group === "core" && asset.url === assets.wasm.url;
-        if (await verified(asset, bytes) && (!isWasm || validateWasmIfSupported(bytes))) {
-          if (!cached.shared || cached.response.headers.get(HEADER_SHA256) !== asset.sha256) {
-            await persist(scope, key, asset, bytes);
+  const pendingCheck = expected.filter(asset => !loaded.has(asset.url));
+  if (bundledAssets) {
+    missing = pendingCheck;
+  } else {
+    const checkResults = await Promise.all(pendingCheck.map(async (asset) => {
+      ensureActive(signal);
+      const key = assetKey(root, asset);
+      const cached = await match(scope, key);
+      if (!cached) return { asset, hit: false as const };
+      const isWasm = group === "core" && asset.url === assets.wasm.url;
+      const forceVerify = Boolean(forceVerifyUrls?.has(asset.url));
+      const trusted = !forceVerify && isTrustedCachedAsset(cached, asset);
+
+      if (trusted) {
+        const contentType = cached.response.headers.get("Content-Type")?.split(";", 1)[0].trim().toLowerCase();
+        if (isWasm && contentType === "application/wasm" && onAssetResponse?.(asset, cached.response) === true) {
+          return { asset, hit: true as const, streamed: true as const };
+        }
+        const buffer = await cached.response.arrayBuffer().catch(() => undefined);
+        if (buffer && buffer.byteLength === asset.size) {
+          const bytes = new Uint8Array(buffer);
+          if (isWasm && contentType !== "application/wasm") {
+            // Upgrade previously persisted `.wasm` cache headers so subsequent boots can stream-compile.
+            void persist(scope, key, asset, bytes);
           }
-          deliverBytes(asset, bytes);
-          continue;
+          return { asset, hit: true as const, bytes };
+        }
+      } else {
+        const buffer = await cached.response.arrayBuffer().catch(() => undefined);
+        if (buffer) {
+          const bytes = new Uint8Array(buffer);
+          if (await verified(asset, bytes) && (!isWasm || validateWasmIfSupported(bytes))) {
+            const contentType = cached.response.headers.get("Content-Type")?.split(";", 1)[0].trim().toLowerCase();
+            if (!cached.shared || cached.response.headers.get(HEADER_SHA256) !== asset.sha256 || (isWasm && contentType !== "application/wasm")) {
+              await persist(scope, key, asset, bytes);
+            }
+            return { asset, hit: true as const, bytes };
+          }
         }
       }
       if (cached.shared) await scope.assetCache?.delete(key).catch(() => false);
+      return { asset, hit: false as const };
+    }));
+    ensureActive(signal);
+    for (const item of checkResults) {
+      if (!item.hit) {
+        missing.push(item.asset);
+        continue;
+      }
+      if ("streamed" in item && item.streamed) {
+        loaded.add(item.asset.url);
+      } else if ("bytes" in item && item.bytes) {
+        deliverBytes(item.asset, item.bytes);
+      }
     }
-    missing.push(asset);
   }
-  const legacy = group === "history" && missing.length ? assets.extendedEphemeris?.legacy : undefined;
+  const legacy = !bundledAssets && group === "history" && missing.length ? assets.extendedEphemeris?.legacy : undefined;
   const oldPack = legacy && await match(scope, assetKey(root, legacy));
   const legacyBlob = oldPack && await oldPack.response.blob().catch(() => undefined);
   if (legacy && legacyBlob) {
@@ -85,7 +122,7 @@ async function downloadGroup(
     }
   }
 
-  const wasmInMissing = group === "core" && missing.some(asset => asset.url === assets.wasm.url);
+  const wasmInMissing = !bundledAssets && group === "core" && missing.some(asset => asset.url === assets.wasm.url);
   const wasmDeltaMatch = wasmInMissing
     ? await findMatchingWasmDelta(root, scope, assets.wasm, true)
     : undefined;
@@ -106,7 +143,7 @@ async function downloadGroup(
     return { bytes: fullBytes, files: targetAssets.map(item => item.url) };
   };
 
-  if (authorizeDownload !== "user-requested") {
+  if (!bundledAssets && authorizeDownload !== "user-requested") {
     const unapproved = missing.filter(asset => !approved.has(asset.url));
     if (unapproved.length) {
       return { missing: unapproved, plan: computePlan(unapproved) };
@@ -119,12 +156,19 @@ async function downloadGroup(
   }, 0);
   const cachedCompleted = total - missing.reduce((sum, asset) => sum + asset.size, 0);
   const effectiveTotal = cachedCompleted + missingTransferTotal;
-  let completed = cachedCompleted;
+  const assetReceived = new Map<string, number>();
   let reported = -1;
   let lastUpdate = 0;
   let anyPersistFailed = false;
 
-  const report = (received: number, force = false) => {
+  const currentTotalReceived = () => {
+    let sum = cachedCompleted;
+    for (const value of assetReceived.values()) sum += value;
+    return sum;
+  };
+
+  const report = (force = false) => {
+    const received = currentTotalReceived();
     const now = performance.now();
     if (progress && (force || received - reported >= Math.max(1, effectiveTotal / 100) || now - lastUpdate >= 95)) {
       reported = Math.min(effectiveTotal, received);
@@ -133,19 +177,29 @@ async function downloadGroup(
     }
   };
 
-  for (const asset of missing) {
+  const downloadOne = async (asset: BrowserAsset): Promise<void> => {
     ensureActive(signal);
     const key = assetKey(root, asset);
+    const isCoreWasm = group === "core" && asset.url === assets.wasm.url;
     let transferSize = asset.size;
     let bytes: Bytes | undefined;
+    let streamedModule: WebAssembly.Module | undefined;
 
-    if (wasmDeltaMatch && asset.url === assets.wasm.url && wasmDeltaMatch.baseBytes) {
+    if (wasmDeltaMatch && isCoreWasm && wasmDeltaMatch.baseBytes) {
       const { delta, baseBytes } = wasmDeltaMatch;
       const deltaKey = assetKey(root, delta);
       transferSize = delta.size;
-      report(completed, true);
+      report(true);
       try {
-        const patchBytes = await networkBytes(deltaKey, delta, count => report(completed + count), signal);
+        const patchBytes = await networkBytes(
+          deltaKey,
+          delta,
+          (count) => {
+            assetReceived.set(asset.url, count);
+            report();
+          },
+          signal,
+        );
         ensureActive(signal);
         if (!await verified(delta, patchBytes)) {
           throw new Error("增量补丁摘要校验失败");
@@ -165,31 +219,71 @@ async function downloadGroup(
         console.warn("[browserCalculationCache] 增量更新回退至完整引擎下载:", error);
         bytes = undefined;
         transferSize = asset.size;
+        assetReceived.set(asset.url, 0);
       }
     }
 
     if (!bytes) {
-      report(completed, true);
-      bytes = await networkBytes(key, asset, count => report(completed + count), signal);
+      report(true);
+      const streamed = await downloadAssetStream(
+        key,
+        asset,
+        (count) => {
+          assetReceived.set(asset.url, count);
+          report();
+        },
+        signal,
+        isCoreWasm && Boolean(onCompiledWasm),
+      );
+      bytes = streamed.bytes;
+      streamedModule = streamed.compiledModule;
       ensureActive(signal);
       if (!await verified(asset, bytes)) throw new Error("计算资源校验失败，请重试下载。");
-      if (group === "core" && asset.url === assets.wasm.url && !validateWasmIfSupported(bytes)) {
+      if (isCoreWasm && !streamedModule && !validateWasmIfSupported(bytes)) {
         throw new Error("计算引擎模块校验失败，请重试下载。");
       }
     }
 
     ensureActive(signal);
-    const persisted = await persist(scope, key, asset, bytes);
-    if (!persisted) anyPersistFailed = true;
+    if (!bundledAssets) {
+      const persisted = await persist(scope, key, asset, bytes);
+      if (!persisted) anyPersistFailed = true;
+    }
+    if (isCoreWasm && streamedModule) {
+      onCompiledWasm?.(asset, streamedModule);
+    }
     deliverBytes(asset, bytes);
-    completed += transferSize;
-    report(completed, true);
+    assetReceived.set(asset.url, transferSize);
+    report(true);
+  };
+
+  // Bounded parallel fetch (up to 4 concurrent files) eliminates sequential RTT stalls across WASM + 6 ephemeris files.
+  const MAX_CONCURRENCY = group === "core" ? 4 : 2;
+  let nextIndex = 0;
+  let firstError: unknown;
+  const runWorker = async () => {
+    while (true) {
+      if (firstError !== undefined || signal?.aborted) return;
+      const index = nextIndex++;
+      if (index >= missing.length) return;
+      try {
+        await downloadOne(missing[index]!);
+      } catch (error) {
+        if (firstError === undefined) firstError = error;
+        return;
+      }
+    }
+  };
+  if (missing.length > 0) {
+    const workerCount = Math.min(MAX_CONCURRENCY, missing.length);
+    await Promise.all(Array.from({ length: workerCount }, () => runWorker()));
+    if (firstError !== undefined) throw firstError;
   }
 
-  if (group === "core" && expected.some(asset => asset.url === assets.wasm.url)) {
+  if (!bundledAssets && group === "core" && expected.some(asset => asset.url === assets.wasm.url)) {
     await pruneExcessObsoleteWasm(root, scope, assetKey(root, assets.wasm));
   }
-  if (anyPersistFailed) {
+  if (!bundledAssets && anyPersistFailed) {
     onPersistWarning?.(PERSIST_WARNING_MESSAGE);
   }
   return undefined;
@@ -217,4 +311,56 @@ export async function loadBrowserAssetGroup(
     }
     for (const asset of blocked.missing) approved.add(asset.url);
   }
+}
+
+export async function loadBrowserDataPack(
+  root: string,
+  pack: DataPackAsset,
+  signal?: AbortSignal,
+  bundledAssets = false,
+): Promise<Bytes> {
+  if (bundledAssets) {
+    ensureActive(signal);
+    const key = assetKey(root, pack);
+    const { bytes } = await downloadAssetStream(key, pack, () => {}, signal, false);
+    ensureActive(signal);
+    if (!await verified(pack, bytes)) {
+      throw new Error("内置排盘资料校验失败，请重试。");
+    }
+    return bytes;
+  }
+  const name = calculationCacheName(root);
+  return withLock(name, "shared", () => withLock(
+    `${name}-datapack-${pack.id}`,
+    "exclusive",
+    async () => {
+      ensureActive(signal);
+      const scope = await openScope(root);
+      const key = assetKey(root, pack);
+      const cached = await match(scope, key);
+      if (cached) {
+        const buffer = await cached.response.arrayBuffer().catch(() => undefined);
+        if (buffer) {
+          const bytes = new Uint8Array(buffer);
+          const trusted = isTrustedCachedAsset(cached, pack) && bytes.byteLength === pack.size;
+          if (trusted || await verified(pack, bytes)) {
+            if (!trusted || !cached.shared || cached.response.headers.get(HEADER_SHA256) !== pack.sha256) {
+              await persist(scope, key, pack, bytes);
+            }
+            return bytes;
+          }
+        }
+        if (cached.shared) await scope.assetCache?.delete(key).catch(() => false);
+      }
+      ensureActive(signal);
+      const { bytes } = await downloadAssetStream(key, pack, () => {}, signal, false);
+      ensureActive(signal);
+      if (!await verified(pack, bytes)) {
+        throw new Error("排盘资料校验失败，请重试。");
+      }
+      await persist(scope, key, pack, bytes);
+      return bytes;
+    },
+    signal,
+  ), signal);
 }

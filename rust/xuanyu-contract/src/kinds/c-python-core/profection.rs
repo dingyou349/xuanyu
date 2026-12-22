@@ -32,11 +32,8 @@ pub(crate) fn profection_workbench(v: &Validated) -> Result<Value, ContractError
         .ok_or_else(|| ContractError::Engine("本命盘缺少太阳黄经".into()))?;
     let (date_text, target_jd) = target_moment(v)?;
 
-    let mut search_args = args.clone();
-    if xuanyu_ephe::chart_parameters::is_sidereal(&Value::Object(args.clone())) {
-        search_args.insert("siderealAyanamsa".into(), json!("lahiri"));
-    }
-    let session = ephemeris_session(&search_args)?;
+    // v3.17.0: profections.py preserves the natal chart's sidereal context during prev/next SR search.
+    let session = ephemeris_session(&args)?;
     let flags = xuanyu_ephe::SWIEPH | xuanyu_ephe::SPEED |
         if xuanyu_ephe::chart_parameters::is_sidereal(&Value::Object(args.clone())) { xuanyu_ephe::SIDEREAL } else { 0 };
     let prev_sr = solar_return_jd(&session, target_jd, natal_sun, false, flags)

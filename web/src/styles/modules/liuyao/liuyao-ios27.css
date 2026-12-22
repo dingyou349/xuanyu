@@ -1,0 +1,172 @@
+/* ==========================================================================
+   iOS 27 · LiuYao Studio Refinement (liuyao-ios27.css)
+   - 2×2 四卦盘升级为 22px 外托 + 16px 同心圆角卦卡，清除本卦顶硬条与选中爻左硬条；
+   - 卦辞经文、简明主断卡与逐爻白话列表统一去硬竖条，改为同心圆角卡与柔和洗染；
+   - 六爻由初爻至上爻自下而上仪式感浮现与按压轻沉微物理（严格遵守降动效协议）。
+   ========================================================================== */
+@layer components {
+  /* 1. 外盘托与四卦同心圆角卡 */
+  .xy-liuyao .xy-ly-board {
+    border-radius: 22px;
+    border-color: var(--xy-hairline);
+    background: var(--xy-surface-sunken);
+    padding: 10px;
+  }
+
+  .liuyao-studio-root .xy-ly-hex {
+    padding: 10px 10px 9px;
+    border: 1px solid var(--xy-hairline);
+    border-radius: 16px;
+    background: var(--xy-surface-raised);
+    box-shadow: 0 1px 2px color-mix(in srgb, var(--xy-text) 4%, transparent);
+  }
+
+  :root[data-theme="ink"] .liuyao-studio-root .xy-ly-hex {
+    box-shadow: inset 0 0.5px 0 color-mix(in srgb, var(--xy-text) 10%, transparent);
+  }
+
+  .liuyao-studio-root .xy-ly-hex[data-side="ben"] {
+    border-top: 1px solid color-mix(in srgb, var(--xy-accent) 46%, var(--xy-hairline));
+    border-color: color-mix(in srgb, var(--xy-accent) 46%, var(--xy-hairline));
+    background: color-mix(in srgb, var(--xy-accent) 4%, var(--xy-surface-raised));
+  }
+
+  /* 2. 六爻行与选中/动爻态：去 3px 左硬条，改同心柔环与淡洗染 */
+  .liuyao-studio-root .xy-ly-line {
+    border: 1px solid transparent;
+    border-radius: 10px;
+    transition:
+      background-color 160ms ease,
+      border-color 160ms ease,
+      transform 140ms var(--xy-ios-ease-snappy);
+  }
+
+  .liuyao-studio-root .xy-ly-line.is-selected {
+    border-color: color-mix(in srgb, var(--xy-accent) 52%, var(--xy-hairline));
+    background: var(--xy-accent-soft);
+    box-shadow: none;
+  }
+
+  .liuyao-studio-root .xy-ly-line[data-moving="true"] {
+    border-color: color-mix(in srgb, var(--xy-seal) 40%, var(--xy-hairline));
+    background: color-mix(in srgb, var(--xy-seal) 7%, var(--xy-surface-raised));
+  }
+
+  .liuyao-studio-root .xy-ly-line[data-moving="true"].is-selected {
+    border-color: color-mix(in srgb, var(--xy-seal) 68%, var(--xy-hairline));
+    background: color-mix(in srgb, var(--xy-seal) 12%, var(--xy-surface-raised));
+    box-shadow: 0 0 0 1px color-mix(in srgb, var(--xy-seal) 38%, transparent);
+  }
+
+  .liuyao-studio-root .xy-ly-bar {
+    border-radius: var(--xy-radius-full, 999px);
+  }
+
+  /* 3. 解读区去硬左竖条：经文卡、主断卡、逐爻白话卡与评分支块 */
+  .liuyao-inspector-scripture {
+    border-left: 0;
+    border: 1px solid var(--xy-hairline);
+    border-radius: 14px;
+    padding: 9px 12px;
+    background: color-mix(in srgb, var(--xy-accent) 5%, var(--xy-surface-sunken));
+  }
+
+  .liuyao-plain-card.is-featured {
+    border-left: 0;
+    border: 1px solid color-mix(in srgb, var(--xy-accent) 32%, var(--xy-hairline));
+    border-radius: 16px;
+    padding: 12px 14px;
+    background: color-mix(in srgb, var(--xy-accent) 5%, var(--xy-surface-raised));
+  }
+
+  .liuyao-plain-yao-item {
+    border: 1px solid transparent;
+    border-bottom: 1px solid var(--xy-hairline);
+    border-radius: 14px;
+    padding: 10px 12px;
+    transition:
+      background-color 160ms ease,
+      border-color 160ms ease,
+      transform 140ms var(--xy-ios-ease-snappy);
+  }
+
+  .liuyao-plain-yao-item.is-selected {
+    border-left: 1px solid color-mix(in srgb, var(--xy-accent) 46%, var(--xy-hairline));
+    border-color: color-mix(in srgb, var(--xy-accent) 46%, var(--xy-hairline));
+    background: color-mix(in srgb, var(--xy-accent) 8%, var(--xy-surface-raised));
+  }
+
+  .liuyao-plain-yao-item.is-moving:not(.is-selected) {
+    border-left: 1px solid color-mix(in srgb, var(--xy-seal) 38%, var(--xy-hairline));
+    border-color: color-mix(in srgb, var(--xy-seal) 38%, var(--xy-hairline));
+    background: color-mix(in srgb, var(--xy-seal) 5%, var(--xy-surface-raised));
+  }
+
+  .liuyao-score-tile,
+  .liuyao-role-chip {
+    border: 1px solid var(--xy-hairline);
+    border-radius: 12px;
+    background: var(--xy-surface-raised);
+  }
+
+  .liuyao-mobile-yao-strip {
+    border-radius: 18px;
+    border-color: color-mix(in srgb, var(--xy-accent) 36%, var(--xy-hairline));
+  }
+
+  .liuyao-ai-prompt-btn {
+    border-radius: var(--xy-radius-full, 999px);
+    border-color: var(--xy-hairline);
+    background: var(--xy-surface-raised);
+  }
+
+  /* 4. 自下而上（初爻→上爻）仪式感成卦浮现与按压轻沉 */
+  @media (hover: hover) and (pointer: fine) {
+    .liuyao-plain-yao-item:hover:not(.is-selected) {
+      border-color: var(--xy-hairline);
+      background: color-mix(in srgb, var(--xy-accent) 4%, var(--xy-surface-sunken));
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    @keyframes xy-liuyao-line-rise {
+      from {
+        opacity: 0;
+        translate: 0 5px;
+      }
+
+      to {
+        opacity: 1;
+        translate: 0 0;
+      }
+    }
+
+    .liuyao-studio-root .xy-ly-lines > .xy-ly-line {
+      animation: xy-liuyao-line-rise 280ms var(--xy-ios-ease-smooth) backwards;
+    }
+
+    /* 六爻 DOM 顺序为上爻(1)→初爻(6)，延迟反向递减呈现由初爻生发至上爻的仪式感 */
+    .liuyao-studio-root .xy-ly-lines > .xy-ly-line:nth-child(6) { animation-delay: 0ms; }
+    .liuyao-studio-root .xy-ly-lines > .xy-ly-line:nth-child(5) { animation-delay: 28ms; }
+    .liuyao-studio-root .xy-ly-lines > .xy-ly-line:nth-child(4) { animation-delay: 56ms; }
+    .liuyao-studio-root .xy-ly-lines > .xy-ly-line:nth-child(3) { animation-delay: 84ms; }
+    .liuyao-studio-root .xy-ly-lines > .xy-ly-line:nth-child(2) { animation-delay: 112ms; }
+    .liuyao-studio-root .xy-ly-lines > .xy-ly-line:nth-child(1) { animation-delay: 140ms; }
+
+    .liuyao-studio-root .xy-ly-line.is-interactive:active,
+    .liuyao-plain-yao-item:active,
+    .liuyao-role-chip:active:not(:disabled) {
+      transform: scale(0.985);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .liuyao-studio-root .xy-ly-lines > .xy-ly-line,
+    .liuyao-studio-root .xy-ly-line,
+    .liuyao-plain-yao-item,
+    .liuyao-role-chip {
+      animation: none;
+      transition: background-color 140ms ease, border-color 140ms ease, opacity 140ms ease;
+    }
+  }
+}

@@ -12,7 +12,7 @@ export function indiaMountOptions(params: Data, now = new Date()): Data {
     ? params[key] : params[field];
   const canonical = [
     'transitDate', 'tajakaYear', 'dashaSystem', 'dashaSeed', 'sthiraStart', 'dashaYearLength', 'annualChartType',
-    'dashaVariants', 'varshaLat', 'varshaLon', 'vargaVariant', 'karakaScheme', 'yuddhaCriterion', 'tripataki',
+    'dashaVariants', 'varshaLat', 'varshaLon', 'vargaVariant', 'karakaScheme', 'yuddhaCriterion', 'panelBasis', 'tripataki',
     'prashnaTime', 'prashnaNumber', 'prashnaMatter', 'prashnaSchools', 'prashnaCuspMode', 'prashnaPrimaryHouse',
   ];
   for (const key of canonical) delete out[key];
@@ -61,6 +61,8 @@ export function indiaMountOptions(params: Data, now = new Date()): Data {
   if (String(karaka) === '7') out.karakaScheme = '7';
   const yuddha = pick('yuddhaCriterion', 'indiaYuddhaCriterion');
   if (yuddha === 'longitude') out.yuddhaCriterion = 'longitude';
+  const panelBasis = pick('panelBasis', 'indiaPanelBasis');
+  if (panelBasis === 'time_d1' || panelBasis === 'd1') out.panelBasis = panelBasis;
   if (pick('tripataki', 'indiaTripataki') || readIndiaTableSettings().indiaStageMode==='tripataki') out.tripataki = 1;
 
   const time = pick('prashnaTime', 'indiaPrashnaTime');

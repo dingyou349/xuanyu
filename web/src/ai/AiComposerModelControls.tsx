@@ -161,6 +161,7 @@ export function AiComposerModelControls({
 
   const providerLabels = useMemo(() => buildProviderLabels(providers), [providers]);
 
+  const isUnlimitedServer = Boolean(quotaSummary?.unlimited || trialDailyLimit >= 1_000_000);
   const serverItems = useMemo(
     () =>
       buildServerModelItems({
@@ -171,8 +172,9 @@ export function AiComposerModelControls({
         serverCatalogState,
         trialAvailable,
         trialDailyLimit,
+        unlimited: isUnlimitedServer,
       }),
-    [serverModels, serverModelWeights, serverDefaultModel, serverProviderLabel, serverCatalogState, trialAvailable, trialDailyLimit],
+    [serverModels, serverModelWeights, serverDefaultModel, serverProviderLabel, serverCatalogState, trialAvailable, trialDailyLimit, isUnlimitedServer],
   );
 
   const customItems = useMemo(
@@ -371,7 +373,7 @@ export function AiComposerModelControls({
         onThinkingChange={onThinkingChange}
         onAskModeChange={onAskModeChange}
         onManageProviders={onManageProviders}
-        onOpenSubscription={onOpenSubscription}
+        onOpenSubscription={isUnlimitedServer ? undefined : onOpenSubscription}
         onClosePanel={() => setOpen(false)}
       />
     </div>

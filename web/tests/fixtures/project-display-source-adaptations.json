@@ -301,7 +301,7 @@
     },
     "web/src/platform/fengshui/fengshuiEngine.js": {
       "beforeSha256": "bd7c79e664aba798737a649d44a07992ebd30d9fbaf22a6ed8a4a118121e0f1a",
-      "afterSha256": "e83e25e57bd6f1a568a5848ea4bc9a432e9c5cbfc56f877ecb2c6d48e71cb2da",
+      "afterSha256": "cb573d460bf63fc928da4fe60ed3109abbf9e24d6dab172e57700eab2c3f4bb9",
       "operations": [
         {
           "start": 16365,
@@ -317,6 +317,11 @@
           "start": 51269,
           "from": "星阙",
           "to": "玄语"
+        },
+        {
+          "start": 53337,
+          "from": "\"PingFang SC\",sans-serif",
+          "to": "\"LXGW WenKai Screen\",\"PingFang SC\",\"Noto Sans SC\",sans-serif"
         }
       ]
     },

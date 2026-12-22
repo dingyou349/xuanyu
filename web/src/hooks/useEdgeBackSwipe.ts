@@ -1,5 +1,11 @@
 import { useEffect, useRef, useState, type RefObject } from "react";
-import { REDUCED_MOTION } from "../design/motion";
+import { REDUCED_MOTION, STUDY_DRAWER_SPRING } from "../design/motion";
+import {
+  createInterruptibleScalar,
+  GestureVelocityTracker,
+  type InterruptibleScalarController,
+} from "../design/interruptibleMotion";
+import { markSkipNextPopViewTransition } from "../design/sharedElementMorph";
 
 export interface EdgeBackSwipeOptions {
   enabled: boolean;
@@ -16,26 +22,16 @@ export interface EdgeBackSwipeOptions {
   transformTargetRef?: RefObject<HTMLElement | null>;
 }
 
-interface SwipeSample {
-  x: number;
-  t: number;
-}
-
 interface ActiveGesture {
   kind: "touch" | "pointer";
   startX: number;
   startY: number;
-  startTime: number;
-  lastX: number;
-  lastTime: number;
-  samples: SwipeSample[];
-  dx: number;
+  baseOffset: number;
   locked: boolean;
 }
 
 const INTENT_DISTANCE = 10;
-const VELOCITY_WINDOW_MS = 120;
-const COMMIT_SLIDE_MS = 140;
+const CANCEL_BACK_VELOCITY = -0.24;
 
 function isEdgeSwipeBlocked(
   target: EventTarget | null,
@@ -67,21 +63,15 @@ function clearSlideTransform(element: HTMLElement | null) {
   element.style.removeProperty("transform");
   element.style.removeProperty("transition");
   element.style.removeProperty("will-change");
-}
-
-function releaseVelocity(gesture: ActiveGesture, now: number): number {
-  if (now - gesture.lastTime > VELOCITY_WINDOW_MS) return 0;
-  const anchor = gesture.samples[0];
-  if (anchor && gesture.lastTime - anchor.t >= 8) {
-    return (gesture.lastX - anchor.x) / (gesture.lastTime - anchor.t);
-  }
-  const totalDt = Math.max(1, now - gesture.startTime);
-  return gesture.dx / totalDt;
+  element.style.removeProperty("border-top-left-radius");
+  element.style.removeProperty("border-bottom-left-radius");
 }
 
 /**
- * 共享左侧边缘右滑返回手势：只在左侧 32px 边缘起手、经 10px 水平方向锁确认后跟踪，
- * 排除水平滚动区域与缩放态星盘，并在达距或高速滑动松手时完成平滑退场并触发真实返回。
+ * 共享可打断左侧边缘右滑返回手势：
+ * - 静止态仅在左侧 edgeWidth 边缘起手、经 10px 水平方向锁确认后跟踪，排除水平滚动与缩放态星盘；
+ * - 松手按真实初速度由解析临界阻尼弹簧 + WAAPI 驱动回弹或退场；
+ * - 完整双向半途抓回：回弹途中或退场飞行途中再次触碰屏幕立即按停接管，向左拉回即可取消返回。
  */
 export function useEdgeBackSwipe<T extends HTMLElement>(
   targetRef: RefObject<T | null>,
@@ -98,26 +88,17 @@ export function useEdgeBackSwipe<T extends HTMLElement>(
   const [swiping, setSwiping] = useState(false);
   const [progress, setProgress] = useState(0);
   const gestureRef = useRef<ActiveGesture | null>(null);
-  const commitAnimRef = useRef<Animation | null>(null);
-  const commitTimerRef = useRef<number | null>(null);
-  const committingRef = useRef(false);
+  const controllerRef = useRef<InterruptibleScalarController | null>(null);
+  const velocityRef = useRef<GestureVelocityTracker | null>(null);
   const onBackRef = useRef(onBack);
   onBackRef.current = onBack;
 
   useEffect(() => {
     const target = targetRef.current;
-    const cancelPendingCommit = () => {
-      if (commitTimerRef.current !== null) {
-        window.clearTimeout(commitTimerRef.current);
-        commitTimerRef.current = null;
-      }
-      commitAnimRef.current?.cancel();
-      commitAnimRef.current = null;
-      committingRef.current = false;
-    };
-
     if (!target || !enabled) {
-      cancelPendingCommit();
+      controllerRef.current?.dispose();
+      controllerRef.current = null;
+      velocityRef.current = null;
       gestureRef.current = null;
       setSwiping(false);
       setProgress(0);
@@ -125,27 +106,57 @@ export function useEdgeBackSwipe<T extends HTMLElement>(
       return;
     }
 
+    const controller = createInterruptibleScalar(0);
+    const tracker = new GestureVelocityTracker(120);
+    controllerRef.current = controller;
+    velocityRef.current = tracker;
+
     const slideEl = () => transformTargetRef?.current ?? targetRef.current;
     const isReducedMotion = () =>
       target.ownerDocument.defaultView?.matchMedia?.(REDUCED_MOTION).matches ?? false;
 
-    const resetVisual = (immediate: boolean) => {
+    const applyVisual = (dx: number) => {
+      const el = slideEl();
+      if (!el) return;
+      const clamped = Math.max(0, dx);
+      el.setAttribute("data-edge-swiping", "true");
+      if (!isReducedMotion()) {
+        const ratio = Math.min(1, clamped / Math.max(1, triggerDistance));
+        const radius = Math.round(22 * Math.min(1, ratio * 1.4));
+        el.style.willChange = "transform";
+        el.style.transition = "none";
+        el.style.transform = `translate3d(${clamped.toFixed(2)}px, 0, 0)`;
+        el.style.borderTopLeftRadius = `${radius}px`;
+        el.style.borderBottomLeftRadius = `${radius}px`;
+      }
+    };
+
+    const resetVisual = (velocityPxPerSec: number, immediate: boolean) => {
       const el = slideEl();
       setSwiping(false);
       setProgress(0);
-      if (!el) return;
-      if (immediate || isReducedMotion()) {
+      if (!el) {
+        controller.snap(0);
+        return;
+      }
+      if (immediate || isReducedMotion() || Math.abs(controller.getValue()) < 0.5) {
+        controller.snap(0);
         clearSlideTransform(el);
         return;
       }
-      el.style.transition = "transform var(--xy-fast, 160ms) var(--xy-ease, cubic-bezier(0.22, 1, 0.36, 1))";
-      el.style.transform = "translate3d(0, 0, 0)";
-      const cleanup = () => clearSlideTransform(el);
-      el.addEventListener("transitionend", cleanup, { once: true });
-      window.setTimeout(cleanup, 200);
+      controller.animateTo(0, {
+        velocity: velocityPxPerSec,
+        spring: STUDY_DRAWER_SPRING,
+        reduced: false,
+        element: el,
+        buildKeyframe: (v) => ({ transform: `translate3d(${Math.max(0, v).toFixed(2)}px, 0, 0)` }),
+        onUpdate: (v) => applyVisual(v),
+        onComplete: () => clearSlideTransform(el),
+      });
     };
 
     let touchMoveAttached = false;
+    let suppressClickUntil = 0;
     const attachTouchMoveLock = () => {
       if (touchMoveAttached) return;
       touchMoveAttached = true;
@@ -158,21 +169,38 @@ export function useEdgeBackSwipe<T extends HTMLElement>(
     };
 
     const startGesture = (kind: "touch" | "pointer", clientX: number, clientY: number, eventTarget: EventTarget | null) => {
-      if (gestureRef.current || committingRef.current) return;
+      if (gestureRef.current) return;
+      const inFlight = controller.isAnimating() || controller.getValue() > 1;
+      if (inFlight) {
+        const caught = controller.grab();
+        const baseOffset = Math.max(0, caught.value);
+        const now = performance.now();
+        tracker.reset(clientX, now);
+        gestureRef.current = {
+          kind,
+          startX: clientX,
+          startY: clientY,
+          baseOffset,
+          locked: true,
+        };
+        setSwiping(true);
+        setProgress(Math.min(1, baseOffset / Math.max(1, triggerDistance)));
+        applyVisual(baseOffset);
+        attachTouchMoveLock();
+        return;
+      }
+
       const rect = target.getBoundingClientRect();
       const localX = clientX - rect.left;
       if (localX < 0 || localX > edgeWidth) return;
       if (isEdgeSwipeBlocked(eventTarget, target, ignoreHorizontalScroll)) return;
       const now = performance.now();
+      tracker.reset(clientX, now);
       gestureRef.current = {
         kind,
         startX: clientX,
         startY: clientY,
-        startTime: now,
-        lastX: clientX,
-        lastTime: now,
-        samples: [{ x: clientX, t: now }],
-        dx: 0,
+        baseOffset: 0,
         locked: false,
       };
       attachTouchMoveLock();
@@ -188,34 +216,20 @@ export function useEdgeBackSwipe<T extends HTMLElement>(
         if (rawDx <= 0 || Math.abs(rawDy) >= Math.abs(rawDx)) {
           gestureRef.current = null;
           detachTouchMoveLock();
-          resetVisual(true);
+          resetVisual(0, true);
           return;
         }
         g.locked = true;
         setSwiping(true);
       }
-      const dx = Math.max(0, rawDx);
-      g.dx = dx;
+      const dx = Math.max(0, g.baseOffset + rawDx);
       const now = performance.now();
-      g.samples.push({ x: clientX, t: now });
-      while (g.samples.length > 2 && g.samples[0] && now - g.samples[0].t > VELOCITY_WINDOW_MS) {
-        g.samples.shift();
-      }
-      if (now >= g.lastTime) {
-        g.lastX = clientX;
-        g.lastTime = now;
-      }
+      suppressClickUntil = now + 280;
+      tracker.push(clientX, now);
+      controller.drive(dx, tracker.velocityPxPerSec(now));
       const ratio = Math.min(1, dx / Math.max(1, triggerDistance));
       setProgress(ratio);
-      const el = slideEl();
-      if (el) {
-        el.setAttribute("data-edge-swiping", "true");
-        if (!isReducedMotion()) {
-          el.style.willChange = "transform";
-          el.style.transition = "none";
-          el.style.transform = `translate3d(${Math.round(dx)}px, 0, 0)`;
-        }
-      }
+      applyVisual(dx);
     };
 
     const endGesture = (kind: "touch" | "pointer", cancelled: boolean) => {
@@ -224,47 +238,48 @@ export function useEdgeBackSwipe<T extends HTMLElement>(
       gestureRef.current = null;
       detachTouchMoveLock();
       if (cancelled || !g.locked) {
-        resetVisual(true);
+        resetVisual(0, cancelled && controller.getValue() < 2);
         return;
       }
       const now = performance.now();
-      const velocity = releaseVelocity(g, now);
-      const shouldCommit = g.dx >= triggerDistance || velocity >= triggerVelocity;
+      suppressClickUntil = now + 280;
+      const velocityMs = tracker.velocityPxPerMs(now);
+      const velocitySec = velocityMs * 1000;
+      const currentX = controller.getValue();
+      const pulledBack = velocityMs <= CANCEL_BACK_VELOCITY;
+      const shouldCommit = !pulledBack && (currentX >= triggerDistance || velocityMs >= triggerVelocity);
       const el = slideEl();
+
       if (shouldCommit) {
         setSwiping(false);
         setProgress(0);
         if (isReducedMotion() || !el || typeof el.animate !== "function") {
+          controller.snap(0);
           clearSlideTransform(el);
           onBackRef.current();
           return;
         }
-        committingRef.current = true;
-        let finished = false;
-        const finishCommit = () => {
-          if (finished) return;
-          finished = true;
-          cancelPendingCommit();
-          clearSlideTransform(el);
-          onBackRef.current();
-        };
         const targetOffset = Math.max(el.clientWidth || 360, 320);
-        commitAnimRef.current = el.animate(
-          [
-            { transform: `translate3d(${Math.round(g.dx)}px, 0, 0)`, opacity: 1 },
-            { transform: `translate3d(${targetOffset}px, 0, 0)`, opacity: 0.94 },
-          ],
-          {
-            duration: COMMIT_SLIDE_MS,
-            easing: "cubic-bezier(0.22, 1, 0.36, 1)",
-            fill: "forwards",
+        controller.animateTo(targetOffset, {
+          velocity: Math.max(velocitySec, 260),
+          spring: STUDY_DRAWER_SPRING,
+          reduced: false,
+          element: el,
+          buildKeyframe: (v) => ({
+            transform: `translate3d(${Math.max(0, v).toFixed(2)}px, 0, 0)`,
+            opacity: String((1 - 0.06 * Math.min(1, Math.max(0, v) / targetOffset)).toFixed(3)),
+          }),
+          onUpdate: (v) => applyVisual(v),
+          onComplete: () => {
+            controller.snap(0);
+            clearSlideTransform(el);
+            markSkipNextPopViewTransition();
+            onBackRef.current();
           },
-        );
-        commitAnimRef.current.onfinish = finishCommit;
-        commitTimerRef.current = window.setTimeout(finishCommit, COMMIT_SLIDE_MS + 40);
+        });
         return;
       }
-      resetVisual(false);
+      resetVisual(velocitySec, false);
     };
 
     const onTouchStart = (e: TouchEvent) => {
@@ -305,6 +320,13 @@ export function useEdgeBackSwipe<T extends HTMLElement>(
       endGesture("pointer", true);
     };
 
+    const onClickCapture = (e: MouseEvent) => {
+      if (performance.now() < suppressClickUntil) {
+        e.preventDefault();
+        e.stopPropagation();
+      }
+    };
+
     target.addEventListener("touchstart", onTouchStart, { passive: true });
     target.addEventListener("touchend", onTouchEnd, { passive: true });
     target.addEventListener("touchcancel", onTouchCancel, { passive: true });
@@ -312,6 +334,7 @@ export function useEdgeBackSwipe<T extends HTMLElement>(
     target.addEventListener("pointermove", onPointerMove, { passive: true });
     target.addEventListener("pointerup", onPointerUp, { passive: true });
     target.addEventListener("pointercancel", onPointerCancel, { passive: true });
+    target.addEventListener("click", onClickCapture, { capture: true });
 
     return () => {
       detachTouchMoveLock();
@@ -322,7 +345,10 @@ export function useEdgeBackSwipe<T extends HTMLElement>(
       target.removeEventListener("pointermove", onPointerMove);
       target.removeEventListener("pointerup", onPointerUp);
       target.removeEventListener("pointercancel", onPointerCancel);
-      cancelPendingCommit();
+      target.removeEventListener("click", onClickCapture, { capture: true });
+      controller.dispose();
+      controllerRef.current = null;
+      velocityRef.current = null;
       clearSlideTransform(slideEl());
       gestureRef.current = null;
     };

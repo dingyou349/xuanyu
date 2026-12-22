@@ -8,12 +8,12 @@ use crate::tarot_draw_engine::original_element_dignity;
 
 fn source()->&'static Value {
  static DATA:OnceLock<Value>=OnceLock::new();
- DATA.get_or_init(||serde_json::from_str(include_str!("tarot_historical_source.json"))
+ DATA.get_or_init(||serde_json::from_str(xuanyu_ephe::pack_str!("tarot", "tarot_historical_source.json", "tarot_historical_source.json"))
    .expect("StarQue source historical card definitions"))
 }
 fn layouts()->&'static Value{
  static DATA:OnceLock<Value>=OnceLock::new();
- DATA.get_or_init(||serde_json::from_str(include_str!("tarot_spreads_original.json"))
+ DATA.get_or_init(||serde_json::from_str(xuanyu_ephe::pack_str!("tarot", "tarot_spreads_original.json", "tarot_spreads_original.json"))
    .expect("StarQue original spread positions"))
 }
 fn is_trump(c:&Value)->bool{

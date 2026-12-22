@@ -46,9 +46,9 @@ const CHROME = {
     foot: "xy-overlay-foot",
   },
   plain: {
-    head: cn("flex items-center justify-between px-5 py-3", DIVIDER_B),
+    head: cn("xy-overlay-plain-head flex items-center justify-between px-5 py-3", DIVIDER_B),
     body: cn(OVERLAY_BODY, "overscroll-contain"),
-    foot: OVERLAY_FOOT,
+    foot: cn("xy-overlay-plain-foot", OVERLAY_FOOT),
   },
 } as const
 

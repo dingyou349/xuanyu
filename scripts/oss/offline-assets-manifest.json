@@ -1,0 +1,34 @@
+{
+  "schemaVersion": 1,
+  "releaseTag": "assets-data",
+  "defaultBaseUrl": "https://github.com/dingyou349/xuanyu/releases/download/assets-data",
+  "mirrorBaseUrls": [
+    "https://xuanyu.app/downloads/assets-data"
+  ],
+  "assets": [
+    {
+      "id": "xuanshi-editorial",
+      "description": "中国玄学史离线解读与汇编库（SQLite）",
+      "repoPath": "rust/xuanyu-core/resources/xuanshi/editorial.sqlite",
+      "releaseAssetName": "xuanshi-editorial.sqlite",
+      "size": 66801664,
+      "sha256": "19fa6d960efdf7ebec19350f6740446bd05d8637c2d8d2ef7453ab68a0fdcf94"
+    },
+    {
+      "id": "xuanshi-public-data",
+      "description": "中国玄学史正史/野载/星象大典只读快照（SQLite）",
+      "repoPath": "rust/xuanyu-core/resources/xuanshi/public_data.sqlite",
+      "releaseAssetName": "xuanshi-public-data.sqlite",
+      "size": 36012032,
+      "sha256": "decc8d5a84cbc65481146092f68ccc72b06cf8cb0578382e59598548cf30d36d"
+    },
+    {
+      "id": "astrodata-celebrities",
+      "description": "离线名人星盘案例库（Astro-Databank，仅供非商业学术研究）",
+      "repoPath": "web/public/astrodata/astrodata-aa.sqlite.gz",
+      "releaseAssetName": "astrodata-aa.sqlite.gz",
+      "size": 50219646,
+      "sha256": "6010878d01e1a73d5a38bf5540a4fd0a85289ff0a3b90d3441768f9b30a1c410"
+    }
+  ]
+}

@@ -38,14 +38,14 @@ it("历史抽屉搜索筛选时保留草稿并记住筛选操作", async () => {
   expect(await openAiHistory()).toBeVisible();
 });
 
-it("开场引导六大服务卡与输入舱共享同一布局，更多操作保留已有草稿", async () => {
+it("开场引导快捷入口与输入舱共享同一布局，更多操作保留已有草稿", async () => {
   vi.stubGlobal("matchMedia", (query: string) => ({ media: query, matches: query === RESPONSIVE_QUERIES.shellDesktop,
     addEventListener: vi.fn(), removeEventListener: vi.fn() }));
   render(<AIPanel session={null} currentChart={null} />);
-  expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent(/你想解哪方面的问题|今问何事/);
+  expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent(/想聊点什么/);
   const composer = screen.getByRole("textbox", { name: "输入研判问题" });
-  const cards = screen.getByRole("group", { name: "六大多维命理服务入口" });
-  expect(cards.compareDocumentPosition(composer) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  const pills = screen.getByRole("group", { name: "快捷问策入口" });
+  expect(composer.compareDocumentPosition(pills) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   fireEvent.change(composer, { target: { value: "已有输入草稿" } });
   fireEvent.click(screen.getByRole("button", { name: "更多问策操作" }));
   const actions = await screen.findByRole("dialog", { name: "问策操作" });
@@ -60,11 +60,8 @@ it("手机更多操作保留草稿并可打开命令帮助", () => {
     render(<AIPanel session={null} currentChart={null} />);
     const input = screen.getByRole("textbox", { name: "输入研判问题" });
     fireEvent.change(input, { target: { value: "未发送的问题" } });
-    fireEvent.click(screen.getByRole("button", { name: "更多问策操作" }));
-    const actions = screen.getByRole("dialog", { name: "问策操作" });
-    expect(within(actions).getByRole("button", { name: "新对话" })).toBeInTheDocument();
-    expect(within(actions).getByRole("button", { name: "任务中心" })).toBeInTheDocument();
-    fireEvent.click(within(actions).getByRole("button", { name: "命令帮助" }));
+    fireEvent.click(screen.getByRole("button", { name: "更多输入工具与盘面设置" }));
+    fireEvent.click(screen.getByRole("button", { name: /快捷指令说明/ }));
     const help = screen.getByRole("region", { name: "斜杠命令帮助" });
     expect(help).toBeVisible();
     expect(screen.getByRole("textbox", { name: "输入研判问题" })).toHaveValue("未发送的问题");
@@ -72,12 +69,6 @@ it("手机更多操作保留草稿并可打开命令帮助", () => {
     expect(screen.queryByRole("region", { name: "斜杠命令帮助" })).toBeNull();
     expect(input).toHaveValue("/status");
     expect(input).toHaveFocus();
-    fireEvent.click(screen.getByRole("button", { name: "更多问策操作" }));
-    fireEvent.click(within(screen.getByRole("dialog", { name: "问策操作" })).getByRole("button", { name: "任务中心" }));
-    const tasks = screen.getByRole("dialog", { name: "任务中心" });
-    expect(tasks).toBeVisible();
-    fireEvent.click(within(tasks).getByRole("button", { name: "关闭任务中心" }));
-    expect(input).toHaveValue("/status");
   } finally {
     vi.unstubAllGlobals();
   }

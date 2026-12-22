@@ -43,7 +43,7 @@ it("案例问策按本机档案身份打开同名记录各自的对话和原技�
   fireEvent.click(screen.getByRole("button", { name: "命盘" }));
   const row = (await screen.findByText("第一份")).closest("article")!;
   fireEvent.click(within(row).getByRole("button", { name: "案例问策" }));
-  await waitFor(() => expect(window.location.hash).toBe("#ai"));
+  await waitFor(() => expect(window.location.pathname).toBe("/ai"));
   expect(await screen.findByLabelText("灵枢智能体中枢")).toBeVisible();
   expect(await screen.findByRole("button", { name: "历史卷宗" })).toBeEnabled();
   fireEvent.click(screen.getByRole("button", { name: "历史卷宗" }));
@@ -206,7 +206,7 @@ it("tagged PC local archive stays copyable while opening explains its unavailabl
 
 it("offline PC local route preserves the archive and explains its unavailable viewer", async () => {
   const saved = await archiveRepository.saveLocal(completePc as unknown as PcChart);
-  window.history.replaceState(null, "", `#chart/local/${saved.id}`);
+  window.history.replaceState(null, "", `/chart/local/${saved.id}`);
   vi.stubGlobal("fetch", async () => { throw new TypeError("offline"); });
   render(<App />);
   // 旧查看器退役后仍保留完整档案，网络不可用时也明确显示当前状态。

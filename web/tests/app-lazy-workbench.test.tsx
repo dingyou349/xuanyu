@@ -53,7 +53,7 @@ beforeEach(() => {
   sessionStorage.clear();
   localStorage.clear();
   vi.mocked(streamChatCompletion).mockReset();
-  history.replaceState(null, "", "/#home");
+  history.replaceState(null, "", "/home");
   vi.stubGlobal("fetch", async (input: string, init?: RequestInit) => {
     const url = String(input);
     if (url.endsWith("/modules")) return Response.json(COMPLETE_MODULE_DIRECTORY);
@@ -140,9 +140,10 @@ async function navigate(label: string) {
   }
 }
 
-function openLocation(hash: string) {
+function openLocation(target: string) {
+  const normalized = target.startsWith("#") ? `/${target.slice(1)}` : target;
   act(() => {
-    history.pushState(null, "", hash);
+    history.pushState(null, "", normalized);
     window.dispatchEvent(new PopStateEvent("popstate"));
   });
 }
@@ -181,7 +182,7 @@ it.each([1366, 390])("在 %ipx 主导航间切换时保留搜索、问策草稿�
   await navigate("档案");
   expect(await screen.findByRole("tab", { name: "设置", selected: true })).toBeVisible();
   await navigate("历典");
-  expect(location.hash).toBe("#lidian/xuanshi");
+  expect(window.location.pathname).toBe("/lidian/xuanshi");
 });
 
 it.each([1366, 390])("在 %ipx 按空间导航分工，支持章节跳转并保留万象搜索", async (width) => {
@@ -192,23 +193,18 @@ it.each([1366, 390])("在 %ipx 按空间导航分工，支持章节跳转并保�
   expect(screen.getByRole("region", { name: "灵枢智能体工作舱" })).toBeVisible();
   await navigate("排盘");
   const directory = await screen.findByRole("region", { name: "技法库" });
-  const directoryHeading = within(directory).getByRole("heading", { name: "技法库", level: 2 });
-  expect(location.hash).toBe("#techniques");
-  const hub = screen.getByRole("region", { name: "择象启盘" });
-  expect(hub.querySelectorAll(".xy-wx-intent-card")).toHaveLength(6);
-  expect(within(hub).getByRole("button", { name: "进入智能问策" })).toBeVisible();
+  expect(window.location.pathname).toBe("/techniques");
+  expect(screen.queryByRole("region", { name: "择象启盘" })).toBeNull();
+  expect(directory.querySelectorAll(".catalog-tile-slot")).toHaveLength(29);
   if (width >= 1024) {
     fireEvent.change(within(directory).getByRole("searchbox"), { target: { value: "辅盘" } });
     expect(within(within(directory).getByRole("group", { name: "辅盘子技法" })).getAllByRole("button")).toHaveLength(14);
     fireEvent.click(within(directory).getByRole("button", { name: "清空搜索" }));
   }
-  fireEvent.click(screen.getByRole("button", { name: "浏览全部技法" }));
-  expect(directoryHeading).toHaveFocus();
-  expect(location.hash).toBe("#techniques");
   const chapter = within(directory).getByRole("button", { name: /命盘与推运/ });
   fireEvent.click(chapter);
   expect(chapter).toHaveAttribute("aria-current", "location");
-  expect(within(directory).getByRole("heading", { name: "命盘与推运", level: 3 })).toHaveFocus();
+  expect(within(directory).queryByRole("heading", { name: "工具工作台" })).toBeNull();
   fireEvent.change(within(directory).getByRole("searchbox"), { target: { value: "八字" } });
 
   await navigate("问策");
@@ -285,7 +281,7 @@ it("首页和输入页不加载星运工作台，进入对应工作台时才加�
   expect({ ...loads, result: 0 }).toEqual({ result: 0, direction: 0, auxiliary: 0, acg: 0, dice: 0, shusuan: 0 });
 
   act(() => {
-    history.pushState(null, "", "/#chart/input/auxchart/hellenastro");
+    history.pushState(null, "", "/chart/input/auxchart/hellenastro");
     window.dispatchEvent(new PopStateEvent("popstate"));
   });
   expect(await screen.findByRole("button", { name: "开始排盘" })).toBeVisible();
@@ -298,7 +294,7 @@ it("首页和输入页不加载星运工作台，进入对应工作台时才加�
   await waitFor(() => expect(loads).toEqual({ result: 1, direction: 0, auxiliary: 1, acg: 0, dice: 0, shusuan: 0 }));
 
   act(() => {
-    history.pushState(null, "", "/#chart/direction");
+    history.pushState(null, "", "/chart/direction");
     window.dispatchEvent(new PopStateEvent("popstate"));
   });
   expect(await screen.findByTestId("loaded-direction")).toBeVisible();
@@ -316,17 +312,17 @@ it("主导航返回问策保留草稿与命主档案，从排盘发起研判时�
   fireEvent.click(await screen.findByRole("button", { name: "开始排盘" }));
   await screen.findByTestId("loaded-result");
   const resultState = history.state;
-  const resultHash = location.hash;
+  const resultPath = location.pathname;
   openLocation("#ai");
   expect(screen.getByRole("textbox", { name: "输入研判问题" })).toHaveValue("继续通用问答");
 
   act(() => {
-    history.pushState(resultState, "", resultHash);
+    history.pushState(resultState, "", resultPath);
     window.dispatchEvent(new PopStateEvent("popstate"));
   });
   fireEvent.click(await screen.findByRole("button", { name: "研判此盘" }));
   expect(await screen.findByRole("textbox", { name: "输入研判问题" })).toBeInTheDocument();
-  expect(location.hash).toBe("#ai");
+  expect(window.location.pathname).toBe("/ai");
 });
 
 it("万象的遁甲此刻起局按当前档案时区取时间", async () => {
@@ -377,6 +373,7 @@ it("从万象打开占星地图时，辅盘和地图组件在排盘返回前一�
 
   openLocation("#techniques");
   const returnedTools = await screen.findByRole("group", { name: "辅盘子技法" });
+  fireEvent.click(within(returnedTools).getByRole("button", { name: /其余 \d+ 项/ }));
   fireEvent.click(within(returnedTools).getByRole("button", { name: "骰子" }));
   await waitFor(() => expect([loads.auxiliary, loads.acg, loads.dice]).toEqual([1, 1, 1]));
 });
@@ -446,5 +443,5 @@ it("从历典携带直选日期打开老黄历日课，即使档案缺出生时�
   fireEvent.click(screen.getByRole("button", { name: "查看该日老黄历" }));
   const result = await screen.findByTestId("loaded-result");
   expect(result).toHaveAttribute("data-date", "2027-02-07");
-  expect(location.hash).toBe("#chart/result/calendar/huangli");
+  expect(window.location.pathname).toBe("/chart/result/calendar/huangli");
 });

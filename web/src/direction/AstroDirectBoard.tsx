@@ -8,7 +8,7 @@ import { RESPONSIVE_QUERIES } from "@/design/breakpoints";
 import { Button as ShadcnButton } from "@/components/ui/button";
 import { useDesktopLayout } from "../hooks/useDesktopLayout";
 import { useCompactViewport } from "../hooks/useCompactViewport";
-import { DIRECTION_TECHNIQUES } from "./directionConstants";
+import { DIRECTION_TECHNIQUES, ORDERED_DIRECTION_TECHNIQUES } from "./directionConstants";
 import type { GivenYearSession } from "./AstroGivenYearOriginalPanel";
 import type { ProfectionSession } from "./AstroProfectionOriginalPanel";
 import type { TimedPredictiveSession } from "./timedPredictiveSession";
@@ -33,6 +33,7 @@ import { DirectionMobileBar } from "./DirectionMobileBar";
 import { DirectionTechniqueSheet } from "./DirectionTechniqueSheet";
 import { DirectionRadixModal } from "./DirectionRadixModal";
 import { DirectionStageRouter } from "./DirectionStageRouter";
+import { useDirectionFavorites } from "./directionFavoritesStore";
 import { sourceSignature } from "../ai/sourceIdentity";
 import { TransitOrbProvider } from "./transitOrbFollow";
 import { WorkspaceChunk, type WorkspaceChunkStatus } from "../components/WorkspaceChunk";
@@ -54,15 +55,7 @@ import {
 
 const EMPTY_NATAL_PARAMS: UnknownRecord = {};
 const DIRECTION_RAIL_STORAGE_KEY = "xuanyu.direction.railCollapsed.v1";
-
-const FEATURED_DIRECTION_KEYS = new Set([
-  "givenyear",
-  "solarreturn",
-  "lunarreturn",
-  "profection",
-  "firdaria",
-  "progressions",
-]);
+const FEATURED_DIRECTION_KEYS = new Set(["givenyear", "solarreturn", "lunarreturn", "profection", "firdaria", "progressions"]);
 
 interface Props {
   radix: DirectionRadixController;
@@ -122,8 +115,22 @@ function AstroDirectBoardContent({
   };
 
   const desktopProgression = useMediaQuery(RESPONSIVE_QUERIES.progressionDesktop, false, { widthFallback: true });
-  const currentTab = DIRECTION_TECHNIQUES.some((t) => t.key === selectedTab) ? selectedTab : "primarydirect";
-  const currentTechniqueName = DIRECTION_TECHNIQUES.find((t) => t.key === currentTab)?.name;
+  const { favorites, toggleFavorite } = useDirectionFavorites();
+  const currentTab =
+    (selectedTab === "overview" && compactViewport) || DIRECTION_TECHNIQUES.some((t) => t.key === selectedTab)
+      ? selectedTab
+      : "primarydirect";
+  const currentTechniqueName =
+    currentTab === "overview"
+      ? "此刻运势"
+      : DIRECTION_TECHNIQUES.find((t) => t.key === currentTab)?.name;
+  const [tabDir, setTabDir] = useState<"forward" | "backward" | undefined>(undefined);
+  const selectDirectionTab = (next: string) => {
+    const prevIdx = ORDERED_DIRECTION_TECHNIQUES.findIndex((t) => t.key === currentTab);
+    const nextIdx = ORDERED_DIRECTION_TECHNIQUES.findIndex((t) => t.key === next);
+    if (prevIdx >= 0 && nextIdx >= 0 && prevIdx !== nextIdx) setTabDir(nextIdx > prevIdx ? "forward" : "backward");
+    onActiveTechniqueChange(next);
+  };
   const phonePanel = techniquePickerOnly ? ({ role: "region", "aria-label": currentTechniqueName } as const) : {};
 
   const ephemerisViewRef = useRef<EphemerisViewState | null>(null);
@@ -248,25 +255,15 @@ function AstroDirectBoardContent({
   });
 
   const handleAskDirectionTechnique = () => {
-    const techMeta = DIRECTION_TECHNIQUES.find((t) => t.key === currentTab);
-    const techName = techMeta?.name || currentTab;
+    const techName = currentTab === "overview" ? "此刻运势总览" : (DIRECTION_TECHNIQUES.find((t) => t.key === currentTab)?.name || currentTab);
     const chartLabel = effectiveChart?.name ? `${effectiveChart.name} · ${techName}` : `星运 · ${techName}`;
     dispatchOracleAsk({
       label: chartLabel,
       prompt: `请结合我的本命盘与「${techName}」推运结果，深度解读当前运限的核心主题、关键征象与趋吉避凶建议。`,
-      technique: currentTab,
+      technique: currentTab === "overview" ? "direction" : currentTab,
       anchor: techName,
       ...({
-        anchorRef: {
-          kind: "astrology",
-          menuId: "direction",
-          subtabId: currentTab,
-          techniqueKey: currentTab,
-          entityType: "technique",
-          entityKey: currentTab,
-          label: chartLabel,
-          highlightText: techName,
-        },
+        anchorRef: { kind: "astrology", menuId: "direction", subtabId: currentTab, techniqueKey: currentTab, entityType: "technique", entityKey: currentTab, label: chartLabel, highlightText: techName },
       } as object),
     });
   };
@@ -293,7 +290,7 @@ function AstroDirectBoardContent({
       value={currentTab}
       orientation={compactTechniqueRail ? "horizontal" : "vertical"}
       onValueChange={(value) => {
-        if (typeof value === "string") onActiveTechniqueChange(value);
+        if (typeof value === "string") selectDirectionTab(value);
       }}
     >
       <SlideDrawer open={visible && toolsDrawerOpen} onClose={() => setToolsDrawerOpen(false)} title="星运工具" aria-label="星运工具" width="min(360px, 100vw)">
@@ -325,14 +322,17 @@ function AstroDirectBoardContent({
         compactTechniqueRail={compactTechniqueRail}
         techniquePickerOnly={techniquePickerOnly}
         autoLoading={autoLoading}
+        hasChart={Boolean(effectiveChart)}
+        favorites={favorites}
         techniqueDrawerOpen={techniqueDrawerOpen}
         techniqueDrawerTrigger={techniqueDrawerTrigger}
-        onSelectTechnique={onActiveTechniqueChange}
+        onSelectTechnique={selectDirectionTab}
         onPrepare={prepareTechnique}
         onOpenTechniqueDrawer={() => setTechniqueDrawerOpen(true)}
         onOpenDisplay={() => setDisplayDrawerOpen(true)}
         onOpenRadixEditor={radixEditor.openEditor}
         onOpenToolsDrawer={() => setToolsDrawerOpen(true)}
+        onAskAi={handleAskDirectionTechnique}
       />
 
       <WorkbenchLayout className="direction-workspace-layout" data-rail-collapsed={railCollapsed ? "true" : undefined}>
@@ -354,7 +354,7 @@ function AstroDirectBoardContent({
           resetOn={[currentTab, radix.profileKey, radix.requestId, radix.status]}
           onStatusChange={onTechniqueStatusChange}
         >
-          <TabsContent render={<section />} keepMounted key={natalPaneKey} {...phonePanel} value={retainedTab ? "inactive-direction-stage" : currentTab} className="direction-stage-main" hidden={retainedTab}>
+          <TabsContent render={<section />} keepMounted key={natalPaneKey} {...phonePanel} value={retainedTab ? "inactive-direction-stage" : currentTab} className="direction-stage-main" data-tab-dir={tabDir} hidden={retainedTab}>
             {!effectiveChart ? (
               !retainedTab && (autoFailed ? <p role="alert">本命盘计算失败，无法初始化推运。</p> : <TechniqueSkeleton label="本命盘" action="计算" layout="wheel" />)
             ) : (
@@ -371,11 +371,13 @@ function AstroDirectBoardContent({
                 givenYearSessionRef={givenYearSessionRef}
                 profectionSessionRef={profectionSessionRef}
                 solarArcSessionRef={solarArcSessionRef}
+                onSelectTechnique={selectDirectionTab}
+                onOpenTechniqueDrawer={() => setTechniqueDrawerOpen(true)}
               />
             )}
           </TabsContent>
 
-          <TabsContent render={<section />} keepMounted {...phonePanel} value="planetaryarc" className="direction-stage-main" hidden={currentTab !== "planetaryarc"}>
+          <TabsContent render={<section />} keepMounted {...phonePanel} value="planetaryarc" className="direction-stage-main" data-tab-dir={tabDir} hidden={currentTab !== "planetaryarc"}>
             {currentTab === "planetaryarc" && !effectiveChart && (autoFailed ? <p role="alert">本命盘计算失败，无法初始化推运。</p> : <TechniqueSkeleton label="本命盘" action="计算" layout="wheel" />)}
             {planetaryArcSource.source && (
               <AstroPlanetaryArcNativePanel
@@ -388,7 +390,7 @@ function AstroDirectBoardContent({
               />
             )}
           </TabsContent>
-          <TabsContent render={<section />} keepMounted {...phonePanel} value="persiandirected" className="direction-stage-main" hidden={currentTab !== "persiandirected"}>
+          <TabsContent render={<section />} keepMounted {...phonePanel} value="persiandirected" className="direction-stage-main" data-tab-dir={tabDir} hidden={currentTab !== "persiandirected"}>
             {currentTab === "persiandirected" && !effectiveChart && (autoFailed ? <p role="alert">本命盘计算失败，无法初始化推运。</p> : <TechniqueSkeleton label="本命盘" action="计算" layout="wheel" />)}
             {persianSource.source && (
               <AstroPersianOriginalPanel
@@ -401,7 +403,7 @@ function AstroDirectBoardContent({
               />
             )}
           </TabsContent>
-          <TabsContent render={<section />} keepMounted {...phonePanel} value="zodialrelease" className="direction-stage-main" hidden={currentTab !== "zodialrelease"}>
+          <TabsContent render={<section />} keepMounted {...phonePanel} value="zodialrelease" className="direction-stage-main" data-tab-dir={tabDir} hidden={currentTab !== "zodialrelease"}>
             {currentTab === "zodialrelease" && !effectiveChart && (autoFailed ? <p role="alert">本命盘计算失败，无法初始化推运。</p> : <TechniqueSkeleton label="本命盘" action="计算" layout="wheel" />)}
             {zodiacalReleaseSource.source && (
               <AstroZodiacalReleaseOriginalPanel
@@ -412,7 +414,7 @@ function AstroDirectBoardContent({
               />
             )}
           </TabsContent>
-          <TabsContent render={<section />} keepMounted {...phonePanel} value="lunationphase" className="direction-stage-main" hidden={currentTab !== "lunationphase"}>
+          <TabsContent render={<section />} keepMounted {...phonePanel} value="lunationphase" className="direction-stage-main" data-tab-dir={tabDir} hidden={currentTab !== "lunationphase"}>
             {currentTab === "lunationphase" && !effectiveChart && (autoFailed ? <p role="alert">本命盘计算失败，无法初始化推运。</p> : <TechniqueSkeleton label="本命盘" action="计算" layout="wheel" />)}
             {lunationSource.sourceValid && lunationSource.source && (
               <AstroLunationPhasePanel chart={lunationSource.source.chart} active={visible && currentTab === "lunationphase"} />
@@ -426,9 +428,12 @@ function AstroDirectBoardContent({
         visible={visible}
         currentTab={currentTab}
         featuredKeys={FEATURED_DIRECTION_KEYS}
+        phone={techniquePickerOnly}
+        favorites={favorites}
+        onToggleFavorite={toggleFavorite}
         triggerRef={techniqueDrawerTrigger}
         onOpenChange={setTechniqueDrawerOpen}
-        onSelectTechnique={onActiveTechniqueChange}
+        onSelectTechnique={selectDirectionTab}
         onPrepare={prepareTechnique}
       />
 

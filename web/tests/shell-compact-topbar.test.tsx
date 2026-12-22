@@ -103,8 +103,8 @@ describe("768px–1023px 平板与手机单顶栏边界", () => {
 
   it("手机根栏标出当前栏目，跳到正文时保留当前路由", () => {
     stubCompact();
-    const originalHash = location.hash;
-    history.replaceState(null, "", "#lidian");
+    const originalPath = location.pathname;
+    history.replaceState(null, "", "/lidian");
     try {
       render(
         <AppShell page="lidian" onNavigate={vi.fn()} onMore={vi.fn()}
@@ -115,9 +115,9 @@ describe("768px–1023px 平板与手机单顶栏边界", () => {
       expect(within(screen.getByRole("banner")).getByText("历典")).toBeVisible();
       fireEvent.click(screen.getByRole("link", { name: "跳到主要内容" }));
       expect(screen.getByRole("main")).toHaveFocus();
-      expect(location.hash).toBe("#lidian");
+      expect(window.location.pathname).toBe("/lidian");
     } finally {
-      history.replaceState(null, "", originalHash || location.pathname);
+      history.replaceState(null, "", originalPath);
     }
   });
 

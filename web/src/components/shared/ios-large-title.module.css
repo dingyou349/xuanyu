@@ -1,0 +1,67 @@
+/* ==========================================================================
+   iOS 27 Large Title Collapse (< 840px 手机与竖向折叠屏)
+   - 与 --xy-mobile-scroll-p (0..1 over 44px) 1:1 联动缩放淡出；
+   - 桌面与横向宽折叠屏 (>= 840px) 完全隐藏不占空间。
+   ========================================================================== */
+@layer components {
+  .root {
+    display: none;
+  }
+
+  @media (max-width: 839px) {
+    .root {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 2px 2px 8px;
+      margin: 0;
+      transform-origin: left bottom;
+      --xy-lt-p: var(--xy-mobile-scroll-p, 0);
+      opacity: clamp(0, calc(1 - var(--xy-lt-p) * 1.45), 1);
+      transform:
+        translate3d(0, calc(-8px * var(--xy-lt-p)), 0)
+        scale(calc(1 - 0.14 * var(--xy-lt-p)));
+      will-change: transform, opacity;
+    }
+
+    .title {
+      margin: 0;
+      font-family: var(--xy-font-display);
+      font-size: clamp(24px, 6.8vw, 30px);
+      font-weight: 700;
+      line-height: 1.16;
+      letter-spacing: -0.028em;
+      color: var(--xy-text);
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .subtitle {
+      flex: none;
+      font-family: var(--xy-font-ui);
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--xy-text-muted);
+      letter-spacing: 0.01em;
+      white-space: nowrap;
+    }
+
+    .action {
+      flex: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .root {
+      opacity: 1;
+      transform: none;
+      will-change: auto;
+    }
+  }
+}

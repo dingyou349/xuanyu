@@ -32,7 +32,7 @@ it.runIf(Boolean(base))('saves the visible Taiyi result and edited options throu
       options: { style: 2, tn: 2, sex: 0, timeBasis: 'direct', after23NewDay: 0, lateZiHourUseNextDay: 0, gameTheory: 0 } }, result: {} } as any;
   const viewId = 'taiyi-topbar-complete';
   expect(saveWorkbenchView(viewId, { chart, provenance: { origin: 'anonymous' } })).toBe(true);
-  history.replaceState({ xuanyu: { page: 'chart', step: 'result', menu: 'taiyi', viewId } }, '', '/#chart/result/taiyi');
+  history.replaceState({ xuanyu: { page: 'chart', step: 'result', menu: 'taiyi', viewId } }, '', "/chart/result/taiyi");
   const save = vi.spyOn(archiveRepository, 'saveLocal').mockResolvedValue({ id: 'saved-taiyi-v314' } as any);
   const view = render(<App />);
   await screen.findByTestId('taiyi-backend-conclusion', {}, { timeout: 20_000 });
@@ -58,7 +58,7 @@ it.runIf(Boolean(base))('saves the visible Taiyi result and edited options throu
   expect(exported.text).toContain('日计太乙');
   const restoredId = 'taiyi-topbar-restored';
   expect(saveWorkbenchView(restoredId, { chart: saved as any, provenance: { origin: 'anonymous' } })).toBe(true);
-  history.replaceState({ xuanyu: { page: 'chart', step: 'result', menu: 'taiyi', viewId: restoredId } }, '', '/#chart/result/taiyi');
+  history.replaceState({ xuanyu: { page: 'chart', step: 'result', menu: 'taiyi', viewId: restoredId } }, '', "/chart/result/taiyi");
   const network = vi.spyOn(globalThis, 'fetch');
   render(<App />);
   await screen.findByTestId('taiyi-backend-conclusion');
@@ -81,7 +81,7 @@ it.runIf(Boolean(base))('opens AI with the edited time while a Taiyi replacement
     params: { date: '2020-06-01', time: '12:34:56', zone: '+08:00', latitude: 30, longitude: 120, gender: 'female',
       options: { style: 2, tn: 2, sex: 0, timeBasis: 'trueSolar', after23NewDay: 0, lateZiHourUseNextDay: 0, gameTheory: 0 } }, result: {} } as any;
   expect(saveWorkbenchView('taiyi-pending', { chart, provenance: { origin: 'anonymous' } })).toBe(true);
-  history.replaceState({ xuanyu: { page: 'chart', step: 'result', menu: 'taiyi', viewId: 'taiyi-pending' } }, '', '/#chart/result/taiyi');
+  history.replaceState({ xuanyu: { page: 'chart', step: 'result', menu: 'taiyi', viewId: 'taiyi-pending' } }, '', "/chart/result/taiyi");
   render(<App />);
   await screen.findByTestId('taiyi-backend-conclusion', {}, { timeout: 20_000 });
   vi.spyOn(globalThis, 'fetch').mockImplementation(() => new Promise<Response>(() => {}));

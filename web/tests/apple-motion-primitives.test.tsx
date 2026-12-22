@@ -65,11 +65,11 @@ describe("苹果液态动效与物理规范（Apple Liquid Motion Spec）", () =
     expect(CONTROL_HEIGHTS).toEqual({ sm: 32, md: 40, lg: 48 });
     expect(CONTROL_MIN_GAP_PX).toBe(8);
 
-    // Snow gallery palette: pure #FFFFFF / #EFEFF4 alternating surfaces + #1D1D1F high-contrast CTA
-    expect(PAPER_SNOW_COLORS.surface).toBe("#FFFFFF");
-    expect(PAPER_SNOW_COLORS.surfaceSunken).toBe("#EFEFF4");
-    expect(PAPER_SNOW_COLORS.accentFill).toBe("#1D1D1F");
-    expect(contrastRatio(PAPER_SNOW_COLORS.accentContrast, PAPER_SNOW_COLORS.accentFill)).toBeGreaterThan(16);
+    // iOS 27 light palette alias (synced with APP_THEMES.paper.colors in shared/design/tokens.ts, default Claude terracotta accent)
+    expect(PAPER_SNOW_COLORS.surface).toBe("#FAFAFC");
+    expect(PAPER_SNOW_COLORS.surfaceSunken).toBe("#ECECF0");
+    expect(PAPER_SNOW_COLORS.accentFill).toBe("#B85332");
+    expect(contrastRatio(PAPER_SNOW_COLORS.accentContrast, PAPER_SNOW_COLORS.accentFill)).toBeGreaterThanOrEqual(4.5);
 
     // CSS analytical linear() tokens & subtraction blacklist enforcement
     const motionCss = fs.readFileSync(path.join(REPO_ROOT, "shared/design/motion-tokens.css"), "utf-8");

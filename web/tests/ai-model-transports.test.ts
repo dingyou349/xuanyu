@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { AiOutcomeUncertainError, getStoredAiMode, streamChatCompletion } from "../src/aiModelService";
+import { AiOutcomeUncertainError, AiPreDispatchError, getStoredAiMode, streamChatCompletion } from "../src/aiModelService";
 import { setSession } from "../src/api";
 import { streamPiModel } from "../src/ai/piModelTransport";
 import { createPiRun } from "../src/ai/piAgentRuntime";
@@ -178,6 +178,34 @@ describe("server model selection transport", () => {
     const result = await streamChatCompletion({ mode: "server", serverModel: "second-model", accessToken: "test-token", messages: [{ role: "user", content: "hello" }], onChunk: () => {} });
     expect(result).toBe("ok");
     expect(payload).toMatchObject({ model: "second-model" });
+  });
+
+  it("distinguishes deterministic pre-dispatch 503 codes from uncertain server outcomes", async () => {
+    const runWith = async (response: Response) => {
+      vi.stubGlobal("fetch", vi.fn(async (url: string) => (String(url).endsWith("/ai/mode") ? admission() : response)));
+      return streamChatCompletion({
+        mode: "server",
+        serverModel: "deepseek-v4.1-flash-1214",
+        accessToken: "test-token",
+        messages: [{ role: "user", content: "hi" }],
+        onChunk: () => {},
+      });
+    };
+
+    await expect(
+      runWith(Response.json({ code: "AI_MODEL_CATALOG_UNAVAILABLE", message: "模型目录暂不可用" }, { status: 503 })),
+    ).rejects.toSatisfy((err: unknown) => err instanceof AiPreDispatchError && err.code === "AI_MODEL_CATALOG_UNAVAILABLE" && err.retryable === true);
+
+    await expect(
+      runWith(Response.json({ code: "AI_NOT_CONFIGURED", message: "尚未配置" }, { status: 503 })),
+    ).rejects.toSatisfy((err: unknown) => err instanceof AiPreDispatchError && err.code === "AI_NOT_CONFIGURED" && err.retryable === false);
+
+    // Opaque 502/503 or post-dispatch AI_UNAVAILABLE must remain AiOutcomeUncertainError.
+    await expect(
+      runWith(Response.json({ code: "AI_UNAVAILABLE", message: "服务暂不可用" }, { status: 503 })),
+    ).rejects.toBeInstanceOf(AiOutcomeUncertainError);
+
+    await expect(runWith(new Response("bad gateway", { status: 502 }))).rejects.toBeInstanceOf(AiOutcomeUncertainError);
   });
 });
 

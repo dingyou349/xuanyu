@@ -255,14 +255,17 @@ static QIMEN_FIELDS: [Field; 5] = [
 ];
 /// 八字 options：底层 `xuanyu-bazi`/`astrostudycn` 已实现这些开关；
 /// 此前契约层为空，导致所有显式 option 被 400 拒绝。
-static BAZI_FIELDS: [Field; 10] = [
+static BAZI_FIELDS: [Field; 13] = [
     integer("timeAlg", 0, 0, 3),
     integer("phaseType", 0, 0, 2),
     select("godKeyPos", "年日", &["年", "日", "年日"]),
     boolean("after23NewDay", true),
     boolean("lateZiHourUseNextDay", true),
-    select("minggongMethod", "shufa", &["tongxing", "shufa", "xingming"]),
+    select("minggongMethod", "shufa", &["tongxing", "shufa", "xingming", "fengyou"]),
     select("southMonth", "none", &["none", "chong"]),
+    select("guaScheme", "najia", &["najia", "fangwei"]),
+    select("jieqiFrame", "apparent", &["apparent", "absolute"]),
+    optional(select("luRenGe", "luren", &["luren", "benqi"])),
     boolean("adjustJieqi", false),
     boolean("useZodicalLon", false),
     integer("ad", 1, 0, 1),
@@ -363,7 +366,7 @@ static CHUNZI_FIELDS: [Field; 14] = [
     optional(text_field("chunziKeyword", "", 256)),
     optional(text_field("chunziTags", "", 512)),
 ];
-static TAIYI_FIELDS: [Field; 7] = [
+static TAIYI_FIELDS: [Field; 9] = [
     integer("style", 3, 0, 5),
     integer("tn", 0, 0, 3),
     select("timeBasis", "direct", &["direct", "trueSolar"]),
@@ -371,6 +374,8 @@ static TAIYI_FIELDS: [Field; 7] = [
     boolean("lateZiHourUseNextDay", true),
     boolean("gameTheory", false),
     boolean("includeDisplayMetadata", false),
+    select("yearBound", "pillar", &["pillar", "lunar"]),
+    select("dayConst", "sync", &["sync", "literal"]),
 ];
 static XIANQIN_FIELDS: [Field; 1] = [optional_select("xianqinSex", &["male", "female"])];
 // The workbench exposes automatic branches; legacy callers still default to 子.
@@ -585,7 +590,7 @@ static QIZHENG_FIELDS: [Field; 13] = [
 ];
 
 const fn optional(mut field: Field) -> Field { field.default = None; field }
-static INDIA_FIELDS: [Field; 18] = [
+static INDIA_FIELDS: [Field; 19] = [
     optional(integer("chartnum", 1, 1, 300)), optional(integer("indiaHsys", 0, 0, 24)),
     optional(text_field("indiaAyanamsa", "", 40)), optional(text_field("indiaNodeType", "", 10)),
     optional(text_field("dashaSystem", "", 40)), optional(text_field("dashaSeed", "", 40)),
@@ -597,6 +602,7 @@ static INDIA_FIELDS: [Field; 18] = [
     optional(integer("returnYear", 2026, 1, 9999)),
     optional(integer("tajakaYear", 2026, 1, 9999)),
     optional_select("annualChartType", &["varsha", "tithi"]),
+    optional_select("panelBasis", &["display", "time_d1", "d1"]),
 ];
 
 /// 与 ModuleCatalog.MODULES 逐项一致（40 条；kind/python/path/optionFields）。

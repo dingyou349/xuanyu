@@ -49,7 +49,7 @@ beforeEach(() => {
   localStorage.clear();
   __resetTechniqueSnapshots();
   vi.stubGlobal("indexedDB", new IDBFactory());
-  window.history.replaceState(null, "", "/#chart/direction");
+  window.history.replaceState(null, "", "/chart/direction");
   requests = [];
   aiMount.chart = null;
   native.calculate.mockReset();
@@ -82,7 +82,7 @@ it("星运切换档案后保留子技法，等待真实新盘，旧盘不能被�
   fireEvent.click(await screen.findByTitle("福点精神点释放大运高峰年", {}, { timeout: 20000 }));
   expect(await screen.findByRole("tab", {name:"黄道星释", selected:true})).toBeInTheDocument();
   await switchProfile("好友-坤造");
-  expect(location.hash).toContain("#chart/direction");
+  expect(window.location.pathname).toContain("/chart/direction");
   expect(screen.getByRole("tab", {name:"黄道星释", selected:true})).toBeInTheDocument();
   await waitFor(() => expect(requests).toHaveLength(2));
   expect(requests[1].payload.name).toBe("好友-坤造");
@@ -103,7 +103,7 @@ it("星运切换档案后保留子技法，等待真实新盘，旧盘不能被�
   act(() => setActiveProfileId("profile-elder"));
   expect(screen.queryByRole("region", { name: "AI 排盘来源" })).toBeNull();
   act(() => window.history.back());
-  await waitFor(() => expect(location.hash).toContain("#chart/direction"));
+  await waitFor(() => expect(window.location.pathname).toContain("/chart/direction"));
   await waitFor(() => expect(requests).toHaveLength(3));
   expect(within(screen.getByTestId("topbar-actions")).getByRole("button", { name: /^保存$/ })).toBeDisabled();
   await complete(2);
@@ -124,7 +124,7 @@ it("失败或迟到的星运排盘不会启用旧命盘动作", async () => {
 });
 
 it("重新选择当前档案会恢复手动修改过的出生输入", async () => {
-  window.history.replaceState(null, "", "/#chart/input/astrochart");
+  window.history.replaceState(null, "", "/chart/input/astrochart");
   render(<App />);
   const birth = screen.getByLabelText("出生日期");
   fireEvent.change(birth, { target: { value: "2001-02-03" } });
@@ -141,7 +141,7 @@ it("手机快速切换更新当前技法的出生资料，并将焦点还给顶�
   vi.stubGlobal("matchMedia", (query: string) => ({ media: query,
     matches: /max-width/.test(query), addEventListener: vi.fn(), removeEventListener: vi.fn(),
   }));
-  window.history.replaceState(null, "", "/#chart/input/astrochart");
+  window.history.replaceState(null, "", "/chart/input/astrochart");
   render(<App />);
   const opener = within(screen.getByTestId("topbar-actions")).getByRole("button", { name: "切换档案" });
   fireEvent.click(opener);
@@ -151,32 +151,32 @@ it("手机快速切换更新当前技法的出生资料，并将焦点还给顶�
   await waitFor(() => expect(opener).toHaveTextContent("好友-坤造"));
   await waitFor(() => expect(opener).toHaveFocus());
   expect(screen.getByLabelText("出生日期")).toHaveValue("1998-08-18");
-  expect(location.hash).toBe("#chart/input/astrochart");
+  expect(window.location.pathname).toBe("/chart/input/astrochart");
 });
 
 it("手机本命通过快速切换打开档案管理，关闭后回到同一盘和顶栏", async () => {
   vi.stubGlobal("matchMedia", (query: string) => ({ media: query,
     matches: /max-width/.test(query), addEventListener: vi.fn(), removeEventListener: vi.fn(),
   }));
-  window.history.replaceState(null, "", "/#chart/input/astrochart");
+  window.history.replaceState(null, "", "/chart/input/astrochart");
   vi.stubGlobal("fetch", async (url: string, init?: RequestInit) => String(url).endsWith("/charts/calculate")
     ? Response.json(result(JSON.parse(String(init?.body)))) : Response.json([]));
   render(<App />);
   fireEvent.click(screen.getByRole("button", { name: "开始排盘" }));
   await screen.findByRole("region", { name: "星盘主舞台" }, { timeout: 10000 });
   const opener = within(screen.getByTestId("topbar-actions")).getByRole("button", { name: "切换档案" });
-  const chartRoute = location.hash;
+  const chartRoute = location.pathname;
   fireEvent.click(opener);
   const drawer = await screen.findByRole("dialog", { name: "切换档案" });
   fireEvent.click(within(drawer).getByRole("button", { name: "管理档案" }));
   const modal = await screen.findByRole("dialog", { name: "档案管理" });
   fireEvent.click(within(modal).getByRole("button", { name: "关闭档案管理" }));
   await waitFor(() => expect(opener).toHaveFocus());
-  expect(location.hash).toBe(chartRoute);
+  expect(location.pathname).toBe(chartRoute);
 });
 
 it("星运及其 AI 页导出选中技法的当前来源，不借用旧父盘或旧判读", async () => {
-  window.history.replaceState(null, "", "/#chart/input/astrochart");
+  window.history.replaceState(null, "", "/chart/input/astrochart");
   const old = result({ name: "旧父盘", params: { date: "1990-01-01", time: "12:00:00", zone: "+08:00",
     latitude: 30, longitude: 120, gender: "male", cityName: "杭州" } });
   vi.stubGlobal("fetch", async (url: string) => String(url).endsWith("/charts/calculate")
@@ -188,7 +188,7 @@ it("星运及其 AI 页导出选中技法的当前来源，不借用旧父盘或
     render(<App />);
     fireEvent.click(screen.getByRole("button", { name: "开始排盘" }));
     await screen.findAllByText("旧父盘");
-    act(() => { window.history.pushState(null, "", "/#chart/direction"); window.dispatchEvent(new PopStateEvent("popstate")); });
+    act(() => { window.history.pushState(null, "", "/chart/direction"); window.dispatchEvent(new PopStateEvent("popstate")); });
     await waitFor(() => expect(requests).toHaveLength(1));
     fireEvent.click(await screen.findByTitle("福点精神点释放大运高峰年", {}, { timeout: 20000 }));
     act(() => {
@@ -235,7 +235,7 @@ it("同生辰的另一档案切换后，离开并返回星运也不会重新采�
   const first = DEFAULT_PROFILES[0];
   const second = { ...first, id: "same-birth-friend", name: "同生辰好友" };
   localStorage.setItem("xuanyu.user_profiles", JSON.stringify([first, second]));
-  window.history.replaceState(null, "", "/#chart/input/astrochart");
+  window.history.replaceState(null, "", "/chart/input/astrochart");
   const old = result({ name: "自定义父盘", params: { date: first.date, time: first.time, zone: first.zone,
     latitude: first.latitude, longitude: first.longitude, gender: first.gender, cityName: first.cityName } });
   vi.stubGlobal("fetch", async (url: string) => String(url).endsWith("/charts/calculate")
@@ -243,7 +243,7 @@ it("同生辰的另一档案切换后，离开并返回星运也不会重新采�
   render(<App />);
   fireEvent.click(screen.getByRole("button", { name: "开始排盘" }));
   await screen.findAllByText("自定义父盘");
-  act(() => { window.history.pushState(null, "", "/#chart/direction"); window.dispatchEvent(new PopStateEvent("popstate")); });
+  act(() => { window.history.pushState(null, "", "/chart/direction"); window.dispatchEvent(new PopStateEvent("popstate")); });
   await waitFor(() => expect(requests).toHaveLength(1));
   await complete(0);
   await waitFor(() => expect(within(screen.getByTestId("topbar-actions")).getByRole("button", { name: "保存" })).toBeEnabled());
@@ -255,7 +255,7 @@ it("同生辰的另一档案切换后，离开并返回星运也不会重新采�
   fireEvent.click(within(screen.getByTestId("topbar-actions")).getByRole("button", { name: "问 AI" }));
   expect(await screen.findByTestId("ai-chart")).toHaveTextContent("同生辰好友");
   act(() => window.history.back());
-  await waitFor(() => expect(location.hash).toContain("#chart/direction"));
+  await waitFor(() => expect(window.location.pathname).toContain("/chart/direction"));
   expect(requests).toHaveLength(2);
   await waitFor(() => expect(within(screen.getByTestId("topbar-actions")).getByRole("button", { name: "保存" })).toBeEnabled());
   expect(within(screen.getByTestId("topbar-actions")).getByText("同生辰好友")).toBeVisible();
@@ -279,7 +279,7 @@ it("根盘计算中禁止全部导出，AI 页面换档等待最新结果并返�
   await complete(1);
   expect(await screen.findByTestId("ai-chart")).toHaveTextContent("好友-坤造");
   act(() => window.history.back());
-  await waitFor(() => expect(location.hash).toContain("#chart/direction"));
+  await waitFor(() => expect(window.location.pathname).toContain("/chart/direction"));
   expect(await screen.findByRole("tab", {name:"黄道星释", selected:true})).toBeInTheDocument();
   expect(requests).toHaveLength(2);
 });
@@ -297,7 +297,7 @@ it("打开保存弹窗后切换档案会立即撤销旧命盘的保存草稿", a
 });
 
 it("同档案本命的自定义参数作为星运参数种子并重新原生排盘", async () => {
-  window.history.replaceState(null, "", "/#chart/input/astrochart");
+  window.history.replaceState(null, "", "/chart/input/astrochart");
   const custom = result({name:"自定义父盘", params:{date:"1990-01-01", time:"12:00:00", zone:"+08:00",
     latitude:30, longitude:120, gender:"male", cityName:"杭州", hsys:3, zodiacal:1, siderealAyanamsa:"raman"}});
   vi.stubGlobal("fetch", async (url:string) => String(url).endsWith("/charts/calculate")
@@ -305,7 +305,7 @@ it("同档案本命的自定义参数作为星运参数种子并重新原生排�
   render(<App />);
   fireEvent.click(screen.getByRole("button", {name:"开始排盘"}));
   await screen.findAllByText("自定义父盘");
-  act(() => {window.history.pushState(null, "", "/#chart/direction"); window.dispatchEvent(new PopStateEvent("popstate"));});
+  act(() => {window.history.pushState(null, "", "/chart/direction"); window.dispatchEvent(new PopStateEvent("popstate"));});
   await waitFor(() => expect(requests).toHaveLength(1));
   expect(requests[0].payload).toMatchObject({name:"自定义父盘", fullAstrology:true,
     params:{hsys:3, zodiacal:1, siderealAyanamsa:"raman"}});
@@ -313,7 +313,7 @@ it("同档案本命的自定义参数作为星运参数种子并重新原生排�
 });
 
 it("从临时本命盘进入星运时沿用该盘生辰，切换档案后不再复用临时盘", async () => {
-  window.history.replaceState(null, "", "/#chart/input/astrochart");
+  window.history.replaceState(null, "", "/chart/input/astrochart");
   vi.stubGlobal("fetch", async (url: string, init?: RequestInit) => {
     if (!String(url).endsWith("/charts/calculate")) return Response.json([]);
     const payload = JSON.parse(String(init?.body));
@@ -345,7 +345,7 @@ it("从临时本命盘进入星运时沿用该盘生辰，切换档案后不再�
 
 it("从最近研习恢复临时盘，返回时归焦，继续进入星运仍使用该盘", async () => {
   sessionStorage.clear();
-  window.history.replaceState(null, "", "/#chart/input/astrochart");
+  window.history.replaceState(null, "", "/chart/input/astrochart");
   vi.stubGlobal("fetch", async (url: string, init?: RequestInit) => String(url).endsWith("/charts/calculate")
     ? Response.json(result(JSON.parse(String(init?.body)))) : Response.json([]));
   render(<App />);
@@ -353,14 +353,14 @@ it("从最近研习恢复临时盘，返回时归焦，继续进入星运仍使�
   fireEvent.change(screen.getByLabelText("出生日期"), { target: { value: "2001-02-03" } });
   fireEvent.click(screen.getByRole("button", { name: "开始排盘" }));
   await waitFor(() => expect(window.history.state?.xuanyu?.viewId).toBeTruthy());
-  act(() => { window.history.pushState(null, "", "/#home"); window.dispatchEvent(new PopStateEvent("popstate")); });
+  act(() => { window.history.pushState(null, "", "/home"); window.dispatchEvent(new PopStateEvent("popstate")); });
   fireEvent.click(await screen.findByRole("tab", { name: /实盘/ }));
   fireEvent.click(await screen.findByRole("tab", { name: "浑天观象" }));
   const recent = await screen.findByRole("button", { name: /^继续/ });
   fireEvent.click(recent);
-  await waitFor(() => expect(location.hash).toMatch(/^#chart/));
+  await waitFor(() => expect(location.pathname).toMatch(/^\/chart/));
   act(() => window.history.back());
-  await waitFor(() => expect(location.hash).toBe("#home"));
+  await waitFor(() => expect(window.location.pathname).toBe("/home"));
   fireEvent.click(await screen.findByRole("tab", { name: /实盘/ }));
   fireEvent.click(await screen.findByRole("tab", { name: "浑天观象" }));
   const restoredRecent = await screen.findByRole("button", { name: /^继续/ });
@@ -373,7 +373,7 @@ it("从最近研习恢复临时盘，返回时归焦，继续进入星运仍使�
 
 it("临时星运来源在刷新后恢复，重新选择当前档案后不会复活", async () => {
   sessionStorage.clear();
-  window.history.replaceState(null, "", "/#chart/input/astrochart");
+  window.history.replaceState(null, "", "/chart/input/astrochart");
   vi.stubGlobal("fetch", async (url: string, init?: RequestInit) => String(url).endsWith("/charts/calculate")
     ? Response.json(result(JSON.parse(String(init?.body)))) : Response.json([]));
   const first = render(<App />);
@@ -408,7 +408,7 @@ it("临时星运来源在刷新后恢复，重新选择当前档案后不会复�
 
 it("临时星运来源丢失时不回退到当前档案，用户可重新选择档案", async () => {
   sessionStorage.clear();
-  window.history.replaceState({xuanyu:{page:"chart", step:"result", mode:"direction", menu:"direction", viewId:"missing-temporary"}}, "", "/#chart/direction");
+  window.history.replaceState({xuanyu:{page:"chart", step:"result", mode:"direction", menu:"direction", viewId:"missing-temporary"}}, "", "/chart/direction");
   render(<App />);
   expect(await screen.findByRole("alert", {name:"临时星运来源不可用"})).toHaveTextContent(/请选择档案/);
   expect(requests).toHaveLength(0);
@@ -423,7 +423,7 @@ it("临时星运来源丢失时不回退到当前档案，用户可重新选择�
 it("从星运进入的 AI 页刷新后来源丢失时，不使用其他档案", async () => {
   sessionStorage.clear();
   window.history.replaceState({xuanyu:{page:"ai", step:"result", mode:"direction", menu:"direction", viewId:"missing-temporary"},
-    aiUsesDirectionSource:true}, "", "/#ai");
+    aiUsesDirectionSource:true}, "", "/ai");
   render(<App />);
   expect(await screen.findByRole("alert", {name:"临时星运来源不可用"})).toHaveTextContent(/请选择档案/);
   expect(requests).toHaveLength(0);
@@ -440,7 +440,7 @@ it("历史记录指向丢失的临时来源时，丢弃进行中的旧星运结�
   await waitFor(() => expect(requests).toHaveLength(1));
   act(() => {
     const next = {page:"chart", step:"result", mode:"direction", menu:"direction", viewId:"missing-temporary"};
-    window.history.pushState({xuanyu:next}, "", "/#chart/direction");
+    window.history.pushState({xuanyu:next}, "", "/chart/direction");
     window.dispatchEvent(new PopStateEvent("popstate"));
   });
   expect(await screen.findByRole("alert", {name:"临时星运来源不可用"})).toBeVisible();
@@ -450,7 +450,7 @@ it("历史记录指向丢失的临时来源时，丢弃进行中的旧星运结�
 }, 20000);
 
 it("结果页修改地点后进入星运时采用重排后的地点", async () => {
-  window.history.replaceState(null, "", "/#chart/input/astrochart");
+  window.history.replaceState(null, "", "/chart/input/astrochart");
   vi.stubGlobal("fetch", async (url: string, init?: RequestInit) => String(url).endsWith("/charts/calculate")
     ? Response.json(result(JSON.parse(String(init?.body)))) : Response.json([]));
   render(<App />);
@@ -477,7 +477,7 @@ it("首次进入星运不会继承另一同生辰档案的旧父盘", async () =
   const first = DEFAULT_PROFILES[0];
   const second = {...first, id:"same-birth-other", name:"同生辰新档案"};
   localStorage.setItem("xuanyu.user_profiles", JSON.stringify([first, second]));
-  window.history.replaceState(null, "", "/#chart/input/astrochart");
+  window.history.replaceState(null, "", "/chart/input/astrochart");
   const old = result({name:"旧档案自定义父盘", params:{date:first.date, time:first.time, zone:first.zone,
     latitude:first.latitude, longitude:first.longitude, gender:first.gender, cityName:first.cityName, hsys:3, zodiacal:0}});
   let count = 0;
@@ -492,13 +492,13 @@ it("首次进入星运不会继承另一同生辰档案的旧父盘", async () =
   await screen.findAllByText("旧档案自定义父盘");
   act(() => setActiveProfileId(second.id));
   await waitFor(() => expect(count).toBe(2));
-  act(() => {window.history.pushState(null, "", "/#chart/direction"); window.dispatchEvent(new PopStateEvent("popstate"));});
+  act(() => {window.history.pushState(null, "", "/chart/direction"); window.dispatchEvent(new PopStateEvent("popstate"));});
   await waitFor(() => expect(requests).toHaveLength(1));
   expect(requests[0].payload.name).toBe(second.name);
   expect(requests[0].payload.params.hsys).not.toBe(3);
   await complete(0);
   await act(async () => {finishParent(Response.json(old)); await Promise.resolve();});
-  expect(location.hash).toContain("#chart/direction");
+  expect(window.location.pathname).toContain("/chart/direction");
   expect(within(screen.getByTestId("topbar-actions")).getByText(second.name)).toBeVisible();
 });
 
@@ -555,7 +555,7 @@ it("星运推运顶栏隐藏无效的新命盘按钮，问 AI 沿用当前星运
   const calculationId = aiMount.chart?.calculationId;
   expect(calculationId).toBeTruthy();
   act(() => window.history.back());
-  await waitFor(() => expect(location.hash).toContain("#chart/direction"));
+  await waitFor(() => expect(window.location.pathname).toContain("/chart/direction"));
   act(() => window.history.forward());
   expect(await screen.findByTestId("ai-chart")).toHaveTextContent("我的命盘");
   expect(aiMount.chart?.calculationId).toBe(calculationId);
@@ -591,7 +591,7 @@ it("默认主限法的单项导出包含当前命盘的判读快照", async () =
 
 it("占星快捷法达选中对应子技法，并把当前临时本命带入星运", async () => {
   sessionStorage.setItem("xuanyu.direction.currentTab", "solarreturn");
-  window.history.replaceState(null, "", "/#chart/input/astrochart");
+  window.history.replaceState(null, "", "/chart/input/astrochart");
   const temporary = result({ name: "快捷入口临时盘", params: { date: "1984-02-03", time: "12:00:00", zone: "+08:00",
     latitude: 30, longitude: 120, gender: "male", cityName: "杭州" } });
   vi.stubGlobal("fetch", async (url: string) => String(url).endsWith("/charts/calculate")
@@ -602,7 +602,7 @@ it("占星快捷法达选中对应子技法，并把当前临时本命带入星�
   await screen.findByRole("region", { name: "星盘主舞台" }, { timeout: 10000 });
   fireEvent.click(screen.getByRole("button", { name: "导航：切换技法与页面" }));
   fireEvent.click(await screen.findByRole("button", { name: /^星运/ }));
-  await waitFor(() => expect(location.hash).toBe("#chart/direction"));
+  await waitFor(() => expect(window.location.pathname).toBe("/chart/direction"));
   await waitFor(() => expect(requests).toHaveLength(1));
   expect(requests[0].payload).toMatchObject({ name: "快捷入口临时盘", params: { date: "1984-02-03" } });
   await complete(0);

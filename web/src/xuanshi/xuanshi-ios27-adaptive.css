@@ -1,0 +1,453 @@
+@layer components {
+  /* ==========================================================================
+     中国玄学史 · iOS 26/27 原生交互、横滑胶囊、全部分馆抽屉与 5 形态平行视界
+     覆盖：直板手机 / 阔折叠 Pura X / 双折叠 Mate X & Duo (Book/Tabletop) /
+          三折叠 Mate XT (1120) / 桌面大屏与超宽屏 (1440px–2560px)
+     ========================================================================== */
+
+  /* ── 1. 移动端 / 中屏折叠态：Apple News 风格横滑分馆液态胶囊条 ── */
+  .xy-xs-ios-mnav {
+    padding: 8px 12px 0;
+    border-bottom: 0.5px solid var(--xy-hairline);
+    background: color-mix(in srgb, var(--xy-bg) 82%, transparent);
+  }
+
+  @supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
+    .xy-xs-ios-mnav {
+      -webkit-backdrop-filter: blur(22px) saturate(1.75);
+      backdrop-filter: blur(22px) saturate(1.75);
+    }
+  }
+
+  .xy-xs-ios-mnav-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+    padding-bottom: 8px;
+  }
+
+  .xy-xs-ios-capsule-strip {
+    position: relative;
+    display: flex;
+    flex: 1 1 0%;
+    min-width: 0;
+    align-items: center;
+    gap: 4px;
+    padding: 3px 18px 3px 3px;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+    border-radius: var(--xy-radius-full, 999px);
+    background: var(--xy-glass-seg-track, var(--xy-surface-sunken));
+    -webkit-mask-image: linear-gradient(to right, black 0%, black 88%, transparent 100%);
+    mask-image: linear-gradient(to right, black 0%, black 88%, transparent 100%);
+  }
+
+  @supports not (scrollbar-width: none) {
+    .xy-xs-ios-capsule-strip::-webkit-scrollbar {
+      display: none;
+    }
+  }
+
+  .xy-xs-ios-capsule-btn {
+    position: relative;
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    min-height: 34px;
+    padding: 0 11px;
+    border: 0;
+    border-radius: var(--xy-radius-full, 999px);
+    background: transparent;
+    color: var(--xy-text-secondary);
+    font-family: var(--xy-font-ui);
+    font-size: 13px;
+    font-weight: 500;
+    white-space: nowrap;
+    cursor: pointer;
+    touch-action: manipulation;
+    transition: color 160ms ease, transform 160ms var(--xy-ios-ease-liquid, ease);
+  }
+
+  .xy-xs-ios-capsule-btn:active {
+    transform: scale(0.95);
+  }
+
+  .xy-xs-ios-capsule-btn.is-active {
+    color: var(--xy-accent);
+    font-weight: 600;
+  }
+
+  .xy-xs-ios-capsule-pill {
+    border: 0;
+    border-radius: var(--xy-radius-full, 999px);
+    background: var(--xy-glass-seg-thumb, var(--xy-surface-raised));
+    box-shadow: var(--xy-glass-seg-shadow, var(--xy-shadow-instrument));
+  }
+
+  .xy-xs-ios-mnav-actions {
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .xy-xs-ios-orb-btn {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    min-width: 36px;
+    min-height: 36px;
+    padding: 0;
+    line-height: 1;
+    border: 0;
+    border-radius: var(--xy-radius-full, 999px);
+    background: var(--xy-glass-orb-bg, var(--xy-surface-raised));
+    color: var(--xy-text);
+    box-shadow: inset 0 0.5px 0 var(--xy-glass-sheet-rim-top);
+    cursor: pointer;
+    touch-action: manipulation;
+    transition: transform 180ms var(--xy-ios-ease-liquid, ease), background-color 140ms ease;
+  }
+
+  .xy-xs-ios-orb-btn > svg {
+    flex: none;
+    width: 16px;
+    height: 16px;
+    display: block;
+  }
+
+  .xy-xs-ios-orb-btn::after {
+    content: "";
+    position: absolute;
+    inset: -4px;
+  }
+
+  .xy-xs-ios-orb-btn:active {
+    transform: scale(0.9);
+    background: var(--xy-glass-orb-press, var(--xy-surface-sunken));
+  }
+
+  .xy-xs-ios-orb-btn.is-active,
+  .xy-xs-ios-orb-btn.is-accent {
+    background: color-mix(in srgb, var(--xy-accent) 16%, var(--xy-surface-raised));
+    color: var(--xy-accent);
+  }
+
+  /* ── 全部分馆 2 列 iOS 分组抽屉 ── */
+  .xy-xs-all-sheet {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    padding: 4px 2px 16px;
+  }
+
+  .xy-xs-all-section {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .xy-xs-all-section-title {
+    padding-inline: 8px;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.03em;
+    color: var(--xy-text-muted);
+  }
+
+  .xy-xs-all-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .xy-xs-all-card {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 48px;
+    padding: 10px 12px;
+    border-radius: 16px;
+    color: var(--xy-text);
+    text-align: left;
+    cursor: pointer;
+  }
+
+  .xy-xs-all-card-icon {
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 30px;
+    height: 30px;
+    border-radius: 9px;
+    background: var(--xy-glass-search-well, var(--xy-surface-sunken));
+    color: var(--xy-text-secondary);
+  }
+
+  .xy-xs-all-card.is-active .xy-xs-all-card-icon {
+    background: color-mix(in srgb, var(--xy-accent) 16%, transparent);
+    color: var(--xy-accent);
+  }
+
+  .xy-xs-all-card-label {
+    font-size: 14px;
+    font-weight: 600;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  /* ── 2. 桌面 / 三折叠左侧 12 分馆导航 iOS 26 液态升级 ── */
+  @media (min-width: 1024px) {
+    .xuanshi-side {
+      border-inline-end: 0.5px solid var(--xy-hairline);
+      background: color-mix(in srgb, var(--xy-surface) 76%, transparent);
+    }
+
+    .xuanshi-nav-item {
+      border-radius: 11px;
+      min-height: 34px;
+    }
+
+    .xuanshi-nav-item[aria-current="page"] {
+      border: 0;
+      background: color-mix(in srgb, var(--xy-accent) 14%, transparent);
+      box-shadow: inset 0 0.5px 0 rgb(255 255 255 / 0.14);
+    }
+
+    :root[data-theme="paper"] .xuanshi-nav-item[aria-current="page"] {
+      background: color-mix(in srgb, var(--xy-accent) 10%, rgb(255 255 255 / 0.92));
+      box-shadow: 0 2px 8px rgb(15 18 24 / 0.06), inset 0 1px 0 rgb(255 255 255 / 1);
+    }
+  }
+
+  /* ── 3. 平行视界 Master-Detail 分栏（双折/阔折横屏/书本态/悬停态/三折/大屏） ── */
+  .xy-xs-split-layout {
+    display: grid;
+    grid-template-columns: minmax(236px, 35%) minmax(400px, 1fr);
+    gap: 14px;
+    align-items: start;
+  }
+
+  .xy-xs-split-master {
+    min-width: 0;
+    container: xs-master / inline-size;
+  }
+
+  .xy-xs-split-detail {
+    min-width: 0;
+    container: xs-detail / inline-size;
+  }
+
+  .xy-xs-split-detail .xy-xs-m-backbar {
+    top: 0;
+    margin: 0 0 12px;
+  }
+
+  @container xs-master (inline-size < 460px) {
+    .xuanshi-archive-entries { grid-template-columns: minmax(0, 1fr); }
+    .xuanshi-trad-note { display: none; }
+  }
+
+  @container xs-master (inline-size >= 460px) and (inline-size < 740px) {
+    .xuanshi-archive-entries { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+
+  @container xs-detail (inline-size < 740px) {
+    .xuanshi-detail-grid,
+    .xuanshi-archive-layout,
+    .xuanshi-cel-detail-layout {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 16px;
+    }
+  }
+
+  /* 折叠屏左侧 70px 图标轨态：顶栏贴顶无黑边，舞台内边距收敛为单层以免与外层叠加 */
+  .xy-shell-spatial.is-fold-rail .xuanshi-root {
+    padding: 0;
+  }
+
+  .xy-shell-spatial.is-fold-rail .xuanshi-root .xuanshi-stage {
+    padding: 0;
+  }
+
+  .xy-shell-spatial.is-fold-rail .xuanshi-root.is-embedded .xuanshi-mobile-navigation {
+    inset-block-start: 0;
+  }
+
+  .xy-shell-spatial.is-fold-rail .xuanshi-stage-inner {
+    padding: 12px 14px 20px;
+  }
+
+  .xy-shell-spatial.is-fold-rail .xuanshi-stage-inner:has(.xy-xs-split-layout) {
+    padding: 12px 14px;
+  }
+
+  /* 书本态 (Book Mode)：左列表严格落在左屏，中间为物理折痕，右详情落在右屏 */
+  :root[data-fold-posture="book"] .xy-xs-split-layout.is-side-by-side {
+    grid-template-columns: minmax(220px, calc(var(--xy-seg-left-w, 50vw) - var(--xy-fold-rail-w, 0px) - 20px)) minmax(0, 1fr);
+    column-gap: max(var(--xy-seg-hinge-w, 24px), 20px);
+  }
+
+  :root[data-fold-posture="book"] .xy-xs-split-master {
+    padding-inline-end: 6px;
+  }
+
+  :root[data-fold-posture="book"] .xy-xs-split-detail {
+    padding: 12px 14px;
+    border-radius: 18px;
+    background: var(--xy-surface);
+    border: 0.5px solid var(--xy-hairline);
+  }
+
+  :root[data-fold-posture="book"] .xy-xs-split-detail .xy-xs-m-backbar {
+    margin: -12px -14px 12px;
+  }
+
+  /* 悬停态 (Tabletop Mode)：上屏详览，下屏列表控制 */
+  .xy-xs-split-layout.is-tabletop {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(180px, calc(var(--xy-seg-top-h, 50dvh) - 80px)) minmax(0, 1fr);
+    row-gap: var(--xy-seg-hinge-h, 24px);
+  }
+
+  .xy-xs-split-layout.is-tabletop .xy-xs-split-detail {
+    order: -1;
+    padding: 12px 14px;
+    border-radius: 18px;
+    background: var(--xy-surface);
+    border: 0.5px solid var(--xy-hairline);
+  }
+
+  .xy-xs-split-layout.is-tabletop .xy-xs-split-detail .xy-xs-m-backbar {
+    margin: -12px -14px 12px;
+  }
+
+  /* 书本态 (Book Mode) 图谱双屏避让折痕：左屏地图/人物关系图 + 折痕 + 右屏排行/详情 */
+  :root[data-fold-posture="book"] .xuanshi-map-layout,
+  :root[data-fold-posture="book"] .xuanshi-person-layout {
+    display: grid;
+    grid-template-columns: minmax(220px, calc(var(--xy-seg-left-w, 50vw) - var(--xy-fold-rail-w, 0px) - 20px)) minmax(0, 1fr);
+    column-gap: var(--xy-seg-hinge-w, 24px);
+    align-items: start;
+  }
+
+  /* 悬停态 (Tabletop Mode) 图谱上下分屏：上屏地图/关系图 + 折痕 + 下屏排行与详情 */
+  :root[data-fold-posture="tabletop"] .xuanshi-map-layout,
+  :root[data-fold-posture="tabletop"] .xuanshi-person-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(180px, calc(var(--xy-seg-top-h, 50dvh) - 90px)) minmax(0, 1fr);
+    row-gap: var(--xy-seg-hinge-h, 24px);
+  }
+
+  /* ── 4. 阔折叠 Pura X 外屏 (326×326)、内竖 (440×707)、短横 (707×440) ── */
+  :root[data-fold-form="cover-square"] .xy-xs-ios-mnav {
+    padding: 4px 8px 0;
+  }
+
+  :root[data-fold-form="cover-square"] .xy-xs-ios-mnav-row {
+    gap: 5px;
+    padding-bottom: 5px;
+  }
+
+  :root[data-fold-form="cover-square"] .xy-xs-ios-capsule-btn {
+    min-height: 30px;
+    padding: 0 8px;
+    font-size: 12px;
+  }
+
+  :root[data-fold-form="cover-square"] .xy-xs-ios-orb-btn {
+    width: 32px;
+    height: 32px;
+    min-width: 32px;
+    min-height: 32px;
+  }
+
+  :root[data-fold-form="cover-square"] .xuanshi-stage-inner {
+    padding: 10px 8px calc(var(--xy-tabbar-h, 52px) + 20px);
+  }
+
+  :root[data-fold-form="cover-square"] .xuanshi-trad-note {
+    display: none;
+  }
+
+  :root[data-fold-form="phone-wide"] .xuanshi-archive-entries {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  :root[data-fold-short="true"] .xy-xs-ios-mnav {
+    padding: 4px 10px 0;
+  }
+
+  :root[data-fold-short="true"] .xy-xs-ios-mnav-row {
+    padding-bottom: 4px;
+  }
+
+  :root[data-fold-short="true"] .xy-xs-split-layout.is-side-by-side {
+    grid-template-columns: minmax(220px, 44%) minmax(0, 56%);
+    gap: 10px;
+  }
+
+  /* ── 5. 三折叠 (Mate XT 1120×740)：紧凑左侧 12 分馆 + 右侧平行视界 ── */
+  :root[data-fold-form="trifold-wide"] .xuanshi-side {
+    flex-basis: 158px;
+  }
+
+  :root[data-fold-form="trifold-wide"] .xy-xs-split-layout.is-side-by-side:not(.is-detail-expanded) {
+    grid-template-columns: minmax(252px, 35%) minmax(420px, 1fr);
+    gap: 14px;
+  }
+
+  /* ── 6. 手机端通用安全留白与图谱防裁切 ── */
+  @media (max-width: 767px) {
+    .xuanshi-stage-inner {
+      padding-bottom: calc(var(--xy-tabbar-h, 64px) + var(--xy-safe-bottom, 0px) + 32px);
+    }
+
+    .xuanshi-trad-note {
+      display: none;
+    }
+
+    .xuanshi-map-atlas svg,
+    .xuanshi-person-atlas svg {
+      max-width: 100%;
+      height: auto;
+    }
+  }
+
+  /* ── 7. 大屏 / 超宽屏 (1440px–2560px)：居中节奏与清爽留白 ── */
+  @media (min-width: 1440px) {
+    .xuanshi-stage-inner {
+      max-width: 1440px;
+      margin-inline: auto;
+    }
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .xy-xs-ios-orb-btn:hover {
+      background: var(--xy-glass-orb-press, var(--xy-surface-sunken));
+    }
+
+    .xy-xs-ios-capsule-btn:hover:not(.is-active) {
+      color: var(--xy-text);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .xy-xs-ios-capsule-btn,
+    .xy-xs-ios-orb-btn {
+      transition: none;
+    }
+  }
+}

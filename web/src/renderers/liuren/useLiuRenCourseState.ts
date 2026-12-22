@@ -3,6 +3,7 @@ import type { Chart } from "../../types";
 import { canonicalSourceValue, sourceSignature } from "../../ai/sourceIdentity";
 import { registerAiSnapshot } from "../../ai/snapshotRegistry";
 import { invalidateTechniqueSnapshot, saveTechniqueSnapshot } from "../../ai/techniqueSnapshots";
+import { scheduleDeferredSideEffect } from "../../platform/deferredIdleWork";
 import { haptic } from "../../mobile/mobileHaptics";
 import { calculateChartNative } from "../../platform/tauriBridge";
 import { buildLiurenWorkbenchPan, type LiurenOptions } from "../../platform/liureng/workbench";
@@ -11,6 +12,7 @@ import { chartZoneCurrentCivil } from "../shared/civilTime";
 import { parseCoordinateDegrees, type TimePlaceValue } from "../../components/time/TimePlaceControls";
 import {
   birthFrom,
+  consumePrefetchedLiurenAstro,
   liurenBirthRequest,
   liurenBirthYear,
   liurenEventRequests,
@@ -116,6 +118,21 @@ export function useLiuRenCourseState({
     return readLiurengFrozenCourse(params, options);
   }, [source, options, bypassFrozen]);
 
+  const baseOptions = useMemo(() => optionsFrom(params), [source]);
+  const reusableChartLiureng = useMemo((): LiurenBackendPayload | null => {
+    if (
+      retry > 0 ||
+      options.timeAlg !== baseOptions.timeAlg ||
+      options.after23NewDay !== baseOptions.after23NewDay ||
+      options.lateZiHourUseNextDay !== baseOptions.lateZiHourUseNextDay
+    ) return null;
+    const cand = asRecord(asRecord(chart.result).liureng) as LiurenBackendPayload;
+    const fc = asRecord(cand.fourColumns), nl = asRecord(cand.nongli);
+    return (asRecord(fc.year).ganzi || nl.yearJieqi) && (asRecord(fc.day).ganzi || nl.dayGanZi) && (asRecord(fc.time).ganzi || nl.time)
+      ? cand
+      : null;
+  }, [chart.result, retry, options.timeAlg, options.after23NewDay, options.lateZiHourUseNextDay, baseOptions]);
+
   useEffect(() => {
     let current = true;
     if (frozenRead.status === "invalid") {
@@ -152,10 +169,12 @@ export function useLiuRenCourseState({
       };
     }
     const requests = liurenEventRequests(params, options);
-    Promise.all([
-      calculateChartNative<LiurenCalendarResponse>(requests.calendar),
-      calculateChartNative<LiurenAstroResponse>(requests.astro),
-    ])
+    const calendarPromise: Promise<LiurenCalendarResponse> = reusableChartLiureng
+      ? Promise.resolve({ result: { liureng: reusableChartLiureng } })
+      : calculateChartNative<LiurenCalendarResponse>(requests.calendar);
+    const astroPromise = (retry === 0 ? consumePrefetchedLiurenAstro<LiurenAstroResponse>(requests.astro) : null)
+      ?? calculateChartNative<LiurenAstroResponse>(requests.astro);
+    Promise.all([calendarPromise, astroPromise])
       .then(([calendar, astro]) => {
         if (!current) return;
         if (!calendar?.result?.liureng || !astro?.result?.chart) {
@@ -180,10 +199,22 @@ export function useLiuRenCourseState({
     return () => {
       current = false;
     };
-  }, [contextKey, frozenRead.status, frozenRead.course, frozenRead.error]);
+  }, [contextKey, frozenRead.status, frozenRead.course, frozenRead.error, reusableChartLiureng]);
 
   const current = context?.key === contextKey ? context : null;
   const birthKey = birth ? canonicalSourceValue(birth) : "";
+  const birthMatchesEvent = Boolean(
+    birth &&
+    birthRetry === 0 &&
+    birth.date === appliedPlace.date &&
+    birth.time === appliedPlace.time &&
+    birth.zone === appliedPlace.zone &&
+    birth.latitude === appliedPlace.latitude &&
+    birth.longitude === appliedPlace.longitude &&
+    birth.after23NewDay === options.after23NewDay &&
+    birth.lateZiHourUseNextDay === options.lateZiHourUseNextDay,
+  );
+  const reusedBirthLiureng = birthMatchesEvent ? (current?.liureng ?? reusableChartLiureng) : null;
 
   useEffect(() => {
     if (frozenRead.status !== "none") {
@@ -192,6 +223,19 @@ export function useLiuRenCourseState({
     }
     if (!birth || !birthKey) {
       setBirthContext(null);
+      return;
+    }
+    if (reusedBirthLiureng) {
+      try {
+        const yearGanZi = liurenBirthYear(reusedBirthLiureng);
+        setBirthContext({ key: birthKey, status: "ready", yearGanZi });
+        return;
+      } catch {
+        /* Fallback to dedicated birth request if reused payload lacks year pillar. */
+      }
+    }
+    if (birthMatchesEvent && validPlace(appliedPlace) && (!current || current.status === "loading")) {
+      setBirthContext({ key: birthKey, status: "loading" });
       return;
     }
     let active = true;
@@ -214,7 +258,7 @@ export function useLiuRenCourseState({
     return () => {
       active = false;
     };
-  }, [birthKey, birthRetry, frozenRead.status]);
+  }, [birthKey, birthRetry, frozenRead.status, birthMatchesEvent, reusedBirthLiureng, current?.status]);
 
   const currentBirth = birthContext?.key === birthKey ? birthContext : null;
 
@@ -251,18 +295,28 @@ export function useLiuRenCourseState({
 
   const course = result.course;
 
-  // 100% 保留原有 AI 快照契约与内容
+  // 100% 保留原有 AI 快照契约与内容（首帧绘制后空闲落盘，读取时按需实时构建）
   useEffect(() => {
     invalidateTechniqueSnapshot("liureng");
     if (!course) return;
     const g = chart.params.gender === "female" ? 0 : chart.params.gender === "male" ? 1 : -1;
-    const text = liurenSnapshotText(course, appliedPlace, options, g);
-    saveTechniqueSnapshot("liureng", text, { tab: "天地盘", sourceSignature: source });
-    return registerAiSnapshot("liureng.course", () => ({
+    const buildText = () => liurenSnapshotText(course, appliedPlace, options, g);
+    const cancelDeferred = scheduleDeferredSideEffect(() => {
+      try {
+        saveTechniqueSnapshot("liureng", buildText(), { tab: "天地盘", sourceSignature: source });
+      } catch {
+        /* 快照失败不影响主盘 */
+      }
+    });
+    const unregister = registerAiSnapshot("liureng.course", () => ({
       id: "liureng.course",
       title: "六壬天地盘、四课与三传",
-      text,
+      text: buildText(),
     }));
+    return () => {
+      cancelDeferred();
+      unregister();
+    };
   }, [course, appliedPlace, options, chart.params.gender, source]);
 
   const syncedOptions = (next: LiurenOptions, nextBirth = birth, nextStyle = style) => ({

@@ -117,7 +117,7 @@ export function TechniqueRailOverflow<T extends string>({
         {swipeable ? (
           <button
             type="button"
-            className="xy-rail-swipe-pill"
+            className="xy-rail-swipe-pill xy-ios-glass-pill"
             aria-label={pickerLabel}
             aria-haspopup="dialog"
             aria-expanded={open}

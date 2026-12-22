@@ -26,7 +26,14 @@ const EXCLUDED_PREFIXES = [
   ".oil-ui/",
   ".taste-skill/",
   "acceptance/",
-  "apps/",
+  "apps/harmony/",
+  "apps/android/screenshots/",
+  "apps/android/app/build/",
+  "apps/android/.gradle/",
+  "apps/android/app/src/main/java/app/xuanyu/client/wxapi/",
+  "apps/android/app/src/main/assets/web/",
+  "artifacts/",
+  ".artifacts/",
   "backend/cloud-go/",
   "deploy/ai-postgres/",
   "deploy/cloud-account/",
@@ -47,9 +54,10 @@ const EXCLUDED_PREFIXES = [
   "scripts/parity/",
   "scripts/payment-parity/",
   "scripts/reference-test-workflow/",
-  "shared/cosmetics/",
+  "web/dist/",
+  "web/dist-android/",
+  "site/dist/",
   "web/src-tauri/test-data/",
-  "web/src/cosmetics/",
   "web/src/membership/",
   "web/src/pages/community/",
 ];
@@ -77,9 +85,15 @@ const KEPT_RUST_RUNTIME_DATA = new Set([
 
 const EXCLUDED_EXACT = new Set([
   "AGENTS.md",
+  "apps/android/runtime-account.private.txt",
+  "apps/android/verify-runtime.py",
+  "apps/android/app/src/main/java/app/xuanyu/client/NativePayments.kt",
+  "apps/android/app/src/main/java/app/xuanyu/client/PendingWechatPayment.kt",
+  "apps/android/app/src/test/java/app/xuanyu/client/PendingWechatPaymentTest.kt",
   "deploy/local-dev-stack.env.example",
   "rust/xuanyu-core/resources/xuanshi/editorial.sqlite",
   "rust/xuanyu-core/resources/xuanshi/public_data.sqlite",
+  "web/public/astrodata/astrodata-aa.sqlite.gz",
   "scripts/admin-launcher.mjs",
   "scripts/dev-launcher.mjs",
   "scripts/tests/dev-launcher.test.mjs",
@@ -160,76 +174,6 @@ export function AiSubscriptionPlansPanel(_props: AiSubscriptionPlansPanelProps) 
   return null;
 }
 `,
-  "web/src/cosmetics/cosmeticStore.ts": `export interface CosmeticLoadout {
-  globalThemeSku: string;
-  tarotBundleSku: string;
-  astroWheelSku: string;
-  easternBoardSku: string;
-  posterTemplateSku: string;
-  voicePackSku: string;
-  customSealText: string;
-}
-
-export interface DecoratedCosmeticItem {
-  sku: string;
-  category: string;
-  title: string;
-  subtitle?: string;
-  priceFen: number;
-  effectivePriceFen: number;
-  owned: boolean;
-  memberIncluded: boolean;
-  usable: boolean;
-  previewToken?: string;
-  swatches?: readonly string[];
-}
-
-export interface CosmeticSnapshot {
-  loaded: boolean;
-  activeTier: string;
-  hasMemberDiscount: boolean;
-  items: readonly DecoratedCosmeticItem[];
-  loadout: CosmeticLoadout;
-  tryOn: Partial<CosmeticLoadout>;
-  effectiveLoadout: CosmeticLoadout;
-  activeTryOnItems: readonly DecoratedCosmeticItem[];
-}
-
-export const EMPTY_LOADOUT: CosmeticLoadout = {
-  globalThemeSku: "",
-  tarotBundleSku: "",
-  astroWheelSku: "",
-  easternBoardSku: "",
-  posterTemplateSku: "",
-  voicePackSku: "",
-  customSealText: "",
-};
-
-const SNAPSHOT: CosmeticSnapshot = {
-  loaded: true,
-  activeTier: "oss",
-  hasMemberDiscount: false,
-  items: [],
-  loadout: EMPTY_LOADOUT,
-  tryOn: {},
-  effectiveLoadout: EMPTY_LOADOUT,
-  activeTryOnItems: [],
-};
-
-export function getCosmeticSnapshot(): CosmeticSnapshot {
-  return SNAPSHOT;
-}
-
-export function useCosmetics(): CosmeticSnapshot {
-  return SNAPSHOT;
-}
-
-export function applyCosmeticDomAttributes(_loadout: CosmeticLoadout): void {}
-export async function refreshCosmeticCatalog(): Promise<void> {}
-export function startCosmeticTryOn(_sku: string, _extra?: string): void {}
-export function stopCosmeticTryOn(_category?: string): void {}
-export async function equipCosmeticSku(_sku: string, _extra?: string): Promise<void> {}
-`,
   "web/.env.production": `VITE_XUANYU_EDITION=oss
 VITE_CLOUD_ACCOUNT_ENABLED=false
 VITE_COMMUNITY_ENABLED=false
@@ -259,19 +203,22 @@ const TEXT_EXTENSIONS = new Set([
 function parseArgs(argv) {
   let outDir = "";
   let rev = "HEAD";
+  let workingTree = false;
   for (let i = 2; i < argv.length; i++) {
     const arg = argv[i];
     if (arg === "--out" && argv[i + 1]) {
       outDir = path.resolve(argv[++i]);
     } else if (arg === "--rev" && argv[i + 1]) {
       rev = argv[++i];
+    } else if (arg === "--working-tree") {
+      workingTree = true;
     }
   }
   if (!outDir) {
-    console.error("Usage: node scripts/oss/export-community.mjs --out <dir> [--rev HEAD]");
+    console.error("Usage: node scripts/oss/export-community.mjs --out <dir> [--rev HEAD] [--working-tree]");
     process.exit(2);
   }
-  return { outDir, rev };
+  return { outDir, rev, workingTree };
 }
 
 function shouldExclude(relPath) {
@@ -329,6 +276,53 @@ function sanitizeLocalSourceField(raw) {
   return raw.replace(/"source":"C:\\\\Users\\\\mi\\\\Desktop\\\\[^"]*"/i, '"source":"fixtures/heluoLocal.js"');
 }
 
+function sanitizeAndroidBuildGradle(raw) {
+  return raw
+    .split(/\r?\n/)
+    .filter((line) => !line.includes("wechat-sdk-android") && !line.includes("alipaysdk-android"))
+    .join("\n");
+}
+
+function sanitizeAndroidManifest(raw) {
+  return raw
+    .replace(/\s*<queries>[\s\S]*?<\/queries>\s*/g, "\n    ")
+    .replace(/\s*<activity[^>]*WXPayEntryActivity[^>]*\/>\s*/g, "\n");
+}
+
+function sanitizeAndroidMainActivity(raw) {
+  return raw
+    .replace(/\s*private val paymentOwner = Any\(\)\r?\n/, "\n")
+    .replace(
+      /\s*"pay" -> NativePayments\.start\([\s\S]*?reply\.postMessage\(response\.toString\(\)\)\r?\n\s*\}\r?\n/,
+      '\n                    "pay" -> reply.postMessage(JSONObject().put("id", id).put("ok", false).put("error", JSONObject().put("code", "OSS_OFFLINE").put("message", "开源离线版不包含付费功能")).toString())\n',
+    )
+    .replace(/\s*NativePayments\.cancelOwner\(paymentOwner\)\r?\n/, "\n");
+}
+
+function sanitizeAndroidNavigationPolicy(raw) {
+  return raw
+    .replace(
+      /private val trusted16688Label[\s\S]*?fun external\(url: String\): Boolean = runCatching \{[\s\S]*?\}\.getOrDefault\(false\)/,
+      `fun external(url: String): Boolean = runCatching {
+        val u = URI(url)
+        val host = u.host?.lowercase()
+        val hosts = setOf("github.com", "xuanyu.app")
+        u.scheme == "https" && host in hosts && u.userInfo == null && (u.port == -1 || u.port == 443)
+    }.getOrDefault(false)`,
+    );
+}
+
+function sanitizeAndroidNavigationPolicyTest(raw) {
+  return raw
+    .replace(/https:\/\/[^"]*16688\.com\.cn[^"]*/g, "https://github.com/dingyou349/xuanyu")
+    .replace(/https:\/\/[^"]*alipay\.com[^"]*/g, "https://github.com/dingyou349/xuanyu/releases")
+    .replace(/https:\/\/[^"]*weixin\.qq\.com[^"]*/g, "https://xuanyu.app");
+}
+
+function sanitizeTauriConf(raw) {
+  return raw.replace(/\s+https:\/\/\*\.16688\.com\.cn/g, "");
+}
+
 function processGitBlobsInBatches(entries, onBlob) {
   const MAX_BATCH_COUNT = 150;
   const MAX_BATCH_BYTES = 32 * 1024 * 1024;
@@ -374,31 +368,54 @@ function isTextFile(relPath) {
 }
 
 function main() {
-  const { outDir, rev } = parseArgs(process.argv);
-  const rawTree = execFileSync("git", ["ls-tree", "-r", "-l", "-z", rev], { cwd: ROOT, maxBuffer: 64 * 1024 * 1024 });
-  const rawEntries = rawTree.toString("utf8").split("\0").filter(Boolean);
-
+  const { outDir, rev, workingTree } = parseArgs(process.argv);
   const selected = [];
   let excludedCount = 0;
   let totalBytes = 0;
-  for (const line of rawEntries) {
-    const tabIdx = line.indexOf("\t");
-    if (tabIdx === -1) continue;
-    const meta = line.slice(0, tabIdx).trim().split(/\s+/);
-    const [mode, kind, blob, sizeStr] = meta;
-    const relPath = line.slice(tabIdx + 1);
-    if (kind !== "blob") continue;
-    if (shouldExclude(relPath)) {
-      excludedCount++;
-      continue;
+
+  if (workingTree) {
+    const trackedRaw = execFileSync("git", ["ls-files", "-z", "--cached", "--others", "--exclude-standard"], {
+      cwd: ROOT,
+      maxBuffer: 64 * 1024 * 1024,
+    });
+    const paths = trackedRaw.toString("utf8").split("\0").filter(Boolean);
+    for (const relPath of paths) {
+      if (relPath.startsWith("artifacts/") || relPath.startsWith(".artifacts/") || relPath.startsWith(".data/")) {
+        excludedCount++;
+        continue;
+      }
+      if (shouldExclude(relPath)) {
+        excludedCount++;
+        continue;
+      }
+      const abs = path.join(ROOT, relPath);
+      if (!fs.existsSync(abs) || !fs.statSync(abs).isFile()) continue;
+      const size = fs.statSync(abs).size;
+      totalBytes += size;
+      selected.push({ mode: "100644", blob: null, size, path: relPath, absPath: abs });
     }
-    const size = Number(sizeStr) || 0;
-    totalBytes += size;
-    selected.push({ mode, blob, size, path: relPath });
+  } else {
+    const rawTree = execFileSync("git", ["ls-tree", "-r", "-l", "-z", rev], { cwd: ROOT, maxBuffer: 64 * 1024 * 1024 });
+    const rawEntries = rawTree.toString("utf8").split("\0").filter(Boolean);
+    for (const line of rawEntries) {
+      const tabIdx = line.indexOf("\t");
+      if (tabIdx === -1) continue;
+      const meta = line.slice(0, tabIdx).trim().split(/\s+/);
+      const [mode, kind, blob, sizeStr] = meta;
+      const relPath = line.slice(tabIdx + 1);
+      if (kind !== "blob") continue;
+      if (shouldExclude(relPath)) {
+        excludedCount++;
+        continue;
+      }
+      const size = Number(sizeStr) || 0;
+      totalBytes += size;
+      selected.push({ mode, blob, size, path: relPath });
+    }
   }
 
   console.log(
-    `Selected ${selected.length} blobs (${(totalBytes / (1024 * 1024)).toFixed(1)} MB) from ${rev} (excluded ${excludedCount} commercial/ops/internal/oracle files).`,
+    `Selected ${selected.length} blobs (${(totalBytes / (1024 * 1024)).toFixed(1)} MB) from ${workingTree ? "working-tree" : rev} (excluded ${excludedCount} commercial/ops/internal/oracle files).`,
   );
 
   if (fs.existsSync(outDir)) {
@@ -432,7 +449,7 @@ function main() {
   let skippedParityTests = 0;
   const PARITY_TEST_IMPORT_RE = /(?:\.\.\/)+rust\/[^/]+\/test-data\/|(?:\.\.\/)+docs\/parity\/|helpers\/qimenReference/;
 
-  processGitBlobsInBatches(selected, (entry, rawContent) => {
+  const handleEntry = (entry, rawContent) => {
     if (Object.prototype.hasOwnProperty.call(OSS_STUB_FILES, entry.path)) return;
     if (
       entry.path === "web/tests/helpers/qimenReference.ts" ||
@@ -456,9 +473,29 @@ function main() {
       content = Buffer.from(sanitizeKintaiyiTables(content.toString("utf8")), "utf8");
     } else if (entry.path === "web/tests/fixtures/heluo-native-period-original-ui.json") {
       content = Buffer.from(sanitizeLocalSourceField(content.toString("utf8")), "utf8");
+    } else if (entry.path === "apps/android/app/build.gradle.kts") {
+      content = Buffer.from(sanitizeAndroidBuildGradle(content.toString("utf8")), "utf8");
+    } else if (entry.path === "apps/android/app/src/main/AndroidManifest.xml") {
+      content = Buffer.from(sanitizeAndroidManifest(content.toString("utf8")), "utf8");
+    } else if (entry.path === "apps/android/app/src/main/java/app/xuanyu/client/MainActivity.kt") {
+      content = Buffer.from(sanitizeAndroidMainActivity(content.toString("utf8")), "utf8");
+    } else if (entry.path === "apps/android/app/src/main/java/app/xuanyu/client/NavigationPolicy.kt") {
+      content = Buffer.from(sanitizeAndroidNavigationPolicy(content.toString("utf8")), "utf8");
+    } else if (entry.path === "apps/android/app/src/test/java/app/xuanyu/client/NavigationPolicyTest.kt") {
+      content = Buffer.from(sanitizeAndroidNavigationPolicyTest(content.toString("utf8")), "utf8");
+    } else if (entry.path === "web/src-tauri/tauri.conf.json") {
+      content = Buffer.from(sanitizeTauriConf(content.toString("utf8")), "utf8");
     }
     writeAndAudit(entry.path, content, entry.mode === "100755");
-  });
+  };
+
+  if (workingTree) {
+    for (const entry of selected) {
+      handleEntry(entry, fs.readFileSync(entry.absPath));
+    }
+  } else {
+    processGitBlobsInBatches(selected, handleEntry);
+  }
 
   for (const [relPath, stubText] of Object.entries(OSS_STUB_FILES)) {
     writeAndAudit(relPath, Buffer.from(stubText, "utf8"));

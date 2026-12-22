@@ -1,4 +1,4 @@
-import { closeAiTechniqueDetails, openAiTechniqueDetails } from './helpers/aiWorkspaceNavigation';
+import { closeAiTechniqueDetails, openAiTechniqueDetails, openAiTechniqueTab } from './helpers/aiWorkspaceNavigation';
 import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { AIPanel } from '../src/AIPanel';
@@ -64,12 +64,13 @@ beforeEach(() => {
 afterEach(() => vi.unstubAllGlobals());
 
 async function openMountPreview() {
-  const sheet = screen.queryByRole('dialog', { name: '技法与排盘设置' }) ?? await openAiTechniqueDetails(false);
+  const existing = screen.queryByRole('dialog', { name: '技法与排盘设置' });
+  const sheet = existing ? openAiTechniqueTab(existing, 'preview') : await openAiTechniqueDetails(false, 'preview');
   return within(sheet).getByRole('region', { name: '本轮参考资料预览' });
 }
 
 async function selectSheetTechniques(names: string[]) {
-  const sheet = screen.getByRole('dialog', { name: '技法与排盘设置' });
+  const sheet = openAiTechniqueTab(screen.getByRole('dialog', { name: '技法与排盘设置' }), 'source');
   const menu = within(sheet).getByLabelText('选择事盘技法');
   fireEvent.mouseDown(menu);
   fireEvent.click(menu);
@@ -78,7 +79,7 @@ async function selectSheetTechniques(names: string[]) {
 }
 
 async function mountQuickEvent(date: string, time: string, lon: string, lat: string) {
-  const sheet = await openAiTechniqueDetails(false);
+  const sheet = await openAiTechniqueDetails(false, 'source');
   fireEvent.click(within(sheet).getByRole('button', { name: '起课时间' }));
   const form = within(sheet).getByRole('region', { name: '起课时间' });
   fireEvent.change(within(form).getByLabelText('日期'), { target: { value: date } });
@@ -156,6 +157,7 @@ it('即时小六壬和小成图可从菜单挂载，修改时间后预览切换�
   let preview = await openMountPreview();
   await waitFor(() => expect(preview).toHaveTextContent('三数:1、1、6'));
   await waitFor(() => expect(preview).toHaveTextContent('下卦:15 配数'));
+  openAiTechniqueTab(sheet, 'source');
   fireEvent.click(within(sheet).getByRole('button', { name: '编辑时间' }));
   const nextForm = within(sheet).getByRole('region', { name: '起课时间' });
   fireEvent.change(within(nextForm).getByLabelText('时间'), { target: { value: '13:00:00' } });

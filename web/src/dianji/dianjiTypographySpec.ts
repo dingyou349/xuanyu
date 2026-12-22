@@ -8,9 +8,9 @@ import {
 } from "./dianjiState";
 
 export const DIANJI_FONT_STACK: Record<DianjiFontFamily, string> = {
-  serif: 'var(--xy-font-serif, "Noto Serif SC Variable", "Noto Serif SC", "Source Han Serif SC", "Songti SC", "STSong", Georgia, "HorosaRareCJK", serif)',
-  fangsong: 'var(--xy-font-fangsong, "STFangsong", "FangSong", "FangSong_GB2312", "仿宋", "FZFangSong-Z02", "Noto Serif SC Variable", "HorosaRareCJK", serif)',
-  kai: 'var(--xy-font-kai, "LXGW WenKai Screen", "Kaiti SC", "STKaiti", "KaiTi", "KaiTi_GB2312", "楷体", "BiauKai", "DFKai-SB", "Noto Serif SC Variable", "HorosaRareCJK", serif)',
+  serif: '"Noto Serif SC Variable", "Noto Serif SC", "Source Han Serif SC", "Songti SC", "STSong", "SimSun", Georgia, "HorosaRareCJK", serif',
+  fangsong: '"STFangsong", "FangSong", "FangSong_GB2312", "仿宋", "FZFangSong-Z02", "Noto Serif SC Variable", "Noto Serif SC", "HorosaRareCJK", serif',
+  kai: '"LXGW WenKai Screen", "Kaiti SC", "STKaiti", "KaiTi", "KaiTi_GB2312", "楷体", "BiauKai", "DFKai-SB", "Noto Serif SC Variable", "Noto Serif SC", "HorosaRareCJK", serif',
   sans: '"Noto Sans SC Variable", "Noto Sans SC", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "HorosaRareCJK", sans-serif',
 };
 

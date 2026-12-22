@@ -17,7 +17,9 @@ import { createHash } from "node:crypto";
 import { existsSync, mkdtempSync, readFileSync, renameSync, rmdirSync, unlinkSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { brotliCompressSync, constants as zlibConstants, gzipSync } from "node:zlib";
 import { describeEphemerisFiles, loadEphemerisFiles } from "./ephemeris-files.mjs";
+import { loadDataPackBundles } from "./data-packs.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const REPO = resolve(HERE, "../..");
@@ -25,6 +27,7 @@ const TARGET_DIR = resolve(REPO, process.env.CARGO_TARGET_DIR || "target", "wasm
 const STATICLIB = join(TARGET_DIR, "libxuanyu_core_abi.a");
 const WASM = join(TARGET_DIR, "xuanyu_core_abi.wasm");
 const EMCC = process.env.EMCC ?? (process.platform === "win32" ? "C:/emsdk/upstream/emscripten/emcc.bat" : "emcc");
+const WASM_OPT = process.env.WASM_OPT ?? (process.platform === "win32" ? "C:/emsdk/upstream/bin/wasm-opt.exe" : "wasm-opt");
 const CARGO = process.env.CARGO ?? "cargo";
 const ABI_FUNCTIONS = [
   "xuanyu_abi_version",
@@ -36,11 +39,13 @@ const ABI_FUNCTIONS = [
   "xuanyu_free_buffer",
   "xuanyu_ephemeris_add",
   "xuanyu_ephemeris_count",
+  "xuanyu_data_pack_add",
 ];
 
 export function linkStandaloneWasm({
   compiler, staticLibrary, wasm, cwd, requiredFunctions = ABI_FUNCTIONS,
   platform = process.platform, env = process.env, run = spawnSync,
+  wasmOpt = run === spawnSync ? WASM_OPT : undefined,
   reportDiagnostic = message => process.stderr.write(message),
 }) {
   let executable = compiler;
@@ -58,9 +63,11 @@ export function linkStandaloneWasm({
   const staging = mkdtempSync(join(dirname(wasm), ".wasm-link-"));
   const winmath = join(REPO, "rust/xuanyu-ephe/native/winmath");
   const candidate = join(staging, "xuanyu_core_abi.wasm");
+  const optimized = join(staging, "xuanyu_core_abi.opt.wasm");
+  const useExternalWasmOpt = Boolean(wasmOpt && (wasmOpt === "wasm-opt" || existsSync(wasmOpt)));
   try {
     const result = run(executable, [
-      ...prefix, "-O2", "-fno-fast-math", "-ffp-contract=off", staticLibrary,
+      ...prefix, "-Oz", "-fno-fast-math", "-ffp-contract=off", staticLibrary,
       // Swiss C and Rust's scalar math both resolve these symbols at final link.
       ...["trig.c", "inverse.c", "exp.c", "log.c", "wasm_link.c"].map(name => join(winmath, name)),
       ...["sin", "cos", "tan", "atan", "atan2", "asin", "acos", "exp", "log"].map(name => "-Wl,--wrap=" + name),
@@ -71,15 +78,39 @@ export function linkStandaloneWasm({
       "-sERROR_ON_UNDEFINED_SYMBOLS=1",
     ], { cwd, env: compilerEnv, encoding: "utf8", stdio: ["ignore", "inherit", "pipe"], shell: false });
     const diagnostics = result.stderr ?? "";
-    if (diagnostics) reportDiagnostic(diagnostics);
-    const unoptimized = result.status === 1 &&
+    let unoptimized = result.status === 1 &&
       /^Unknown option '--enable-bulk-memory-opt'\r?$/m.test(diagnostics) &&
       /^emcc: error: .*wasm-opt.*--enable-bulk-memory-opt.* failed \(returned 1\)\r?$/m.test(diagnostics);
+    if (diagnostics && !(unoptimized && useExternalWasmOpt)) reportDiagnostic(diagnostics);
     if (result.error || (result.status !== 0 && !unoptimized)) {
       throw new Error("emcc 链接失败" + (result.status === null ? "" : "，退出码 " + result.status), { cause: result.error });
     }
     if (!existsSync(candidate)) throw new Error("emcc 输出缺少 WebAssembly");
-    const content = readFileSync(candidate);
+    let finalCandidate = candidate;
+    if (useExternalWasmOpt) {
+      const optRun = run(wasmOpt, [
+        "-Oz",
+        "--enable-bulk-memory",
+        "--enable-sign-ext",
+        "--enable-mutable-globals",
+        "--enable-nontrapping-float-to-int",
+        "--enable-multivalue",
+        "--enable-reference-types",
+        "--strip-debug",
+        "--strip-producers",
+        candidate,
+        "-o",
+        optimized,
+      ], { cwd, env: compilerEnv, encoding: "utf8", stdio: ["ignore", "inherit", "pipe"], shell: false });
+      if (optRun.stderr) reportDiagnostic(optRun.stderr);
+      if (!optRun.error && optRun.status === 0 && existsSync(optimized)) {
+        finalCandidate = optimized;
+        unoptimized = false;
+      } else {
+        unoptimized = true;
+      }
+    }
+    const content = readFileSync(finalCandidate);
     let module;
     try {
       module = new WebAssembly.Module(content);
@@ -90,10 +121,11 @@ export function linkStandaloneWasm({
     const missing = requiredFunctions.filter(name => exportKinds.get(name) !== "function");
     if (exportKinds.get("memory") !== "memory") missing.push("memory");
     if (missing.length) throw new Error("WebAssembly 缺少导出 " + missing.join(", "));
-    renameSync(candidate, wasm);
+    renameSync(finalCandidate, wasm);
     return { bytes: content.byteLength, sha256: createHash("sha256").update(content).digest("hex"), unoptimized };
   } finally {
     if (existsSync(candidate)) unlinkSync(candidate);
+    if (existsSync(optimized)) unlinkSync(optimized);
     rmdirSync(staging);
   }
 }
@@ -101,10 +133,16 @@ export function linkStandaloneWasm({
 function buildWasm() {
   const ephemeris = loadEphemerisFiles();
   if (!process.argv.includes("--skip-cargo")) {
-    console.log("[build-wasm] 1/2 cargo rustc --target wasm32-unknown-unknown --profile abi --crate-type staticlib");
+    console.log("[build-wasm] 1/2 cargo rustc --target wasm32-unknown-unknown --profile abi (opt-level=z, panic=abort) --crate-type staticlib");
     const cargo = spawnSync(
       CARGO,
-      ["rustc", "--locked", "-p", "xuanyu-core-abi", "--target", "wasm32-unknown-unknown", "--profile", "abi", "--crate-type", "staticlib"],
+      [
+        "rustc", "--locked", "-p", "xuanyu-core-abi",
+        "--target", "wasm32-unknown-unknown", "--profile", "abi",
+        "--config", 'profile.abi.opt-level="z"',
+        "--config", 'profile.abi.panic="abort"',
+        "--crate-type", "staticlib",
+      ],
       {
         cwd: REPO, stdio: "inherit",
         env: {
@@ -114,7 +152,7 @@ function buildWasm() {
           CC_wasm32_unknown_unknown: EMCC,
           AR_wasm32_unknown_unknown: process.env.AR_wasm32_unknown_unknown ??
             (process.platform === "win32" ? "C:/emsdk/upstream/emscripten/emar.bat" : "emar"),
-          CFLAGS_wasm32_unknown_unknown: "-O2 -fno-fast-math -ffp-contract=off",
+          CFLAGS_wasm32_unknown_unknown: "-Oz -fno-fast-math -ffp-contract=off",
         },
       },
     );
@@ -122,12 +160,17 @@ function buildWasm() {
   }
   if (!existsSync(STATICLIB)) throw new Error("缺少静态库 " + STATICLIB + "（首次构建需要 Cargo）");
 
-  console.log("[build-wasm] 2/2 emcc 链接 standalone wasm");
+  console.log("[build-wasm] 2/2 emcc 链接 + wasm-opt -Oz 优化 standalone wasm");
   const result = linkStandaloneWasm({ compiler: EMCC, staticLibrary: STATICLIB, wasm: WASM, cwd: REPO });
   if (result.unoptimized) console.warn("[build-wasm] 当前 Binaryen 不支持后处理选项，已校验未经后处理的模块");
+  const wasmBuf = readFileSync(WASM);
+  const gzBytes = gzipSync(wasmBuf, { level: 6 }).byteLength;
+  const brBytes = brotliCompressSync(wasmBuf, { params: { [zlibConstants.BROTLI_PARAM_QUALITY]: 5 } }).byteLength;
+  const packs = loadDataPackBundles({ repoRoot: REPO });
   console.log("[build-wasm] ok  " + WASM);
-  console.log("[build-wasm] size  " + result.bytes + " B");
+  console.log(`[build-wasm] size  ${result.bytes} B (${(result.bytes / 1048576).toFixed(2)} MB) | gzip-6 ${(gzBytes / 1048576).toFixed(2)} MB | br-5 ${(brBytes / 1048576).toFixed(2)} MB`);
   console.log("[build-wasm] sha256  " + result.sha256);
+  console.log("[build-wasm] 外部数据包 " + packs.map(p => `${p.id}=${(p.size / 1048576).toFixed(2)}MB`).join(", "));
   console.log("[build-wasm] 星历交付目录 " + ephemeris.dir);
   for (const line of describeEphemerisFiles(ephemeris).split("\n")) console.log("[build-wasm] " + line);
 }

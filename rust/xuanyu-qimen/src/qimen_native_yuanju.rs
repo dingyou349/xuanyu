@@ -21,23 +21,36 @@ fn datekey(key:&str)->Option<NaiveDate>{
  NaiveDate::parse(key)
 }
 fn dkey(d:&str)->Option<NaiveDate>{NaiveDate::parse(d)}
-fn find_solstice<'a>(seeds:&'a Value,term:&str,year:i32)->Option<&'a Value>{
+fn day_half(seeds:&Value,date:&str)->Option<(bool,Value)>{
+ let d=dkey(date)?;
  let arr=seeds.as_object()?;
+ let mut solstices:Vec<(&str,NaiveDate,Value)>=Vec::new();
+ let mut seen=std::collections::HashSet::new();
  for entry in arr.values(){
-  let t=&entry[term];let key=s(&t["dateKey"]);
-  if key.starts_with(&year.to_string())&&datekey(key).is_some(){return Some(t)}
+  for term in ["冬至","夏至"]{
+   let t=&entry[term];
+   let key=s(&t["dateKey"]);
+   if key.is_empty()||!seen.insert(key.to_string()){continue}
+   if let Some(dt)=datekey(key){solstices.push((term,dt,t.clone()))}
+  }
  }
+ solstices.sort_by_key(|(_,dt,_)|dt.num_days_from_ce());
+ let mut last:Option<(&str,Value)>=None;
+ for (term,dt,seed) in &solstices{
+  if *dt<=d{last=Some((*term,seed.clone()))}
+ }
+ if let Some((term,seed))=last{return Some((term=="冬至",seed))}
+ if solstices.iter().any(|(term,dt,_)|*term=="夏至"&&*dt>d){return Some((true,Value::Null))}
  None
 }
-fn day_half(seeds:&Value,date:&str)->Option<(bool,Value)>{
- let d=dkey(date)?;let y=d.year();
- let xz=find_solstice(seeds,"夏至",y)?;
- let summer=datekey(s(&xz["dateKey"]))?;
- if let Some(end)=find_solstice(seeds,"冬至",y){
-  if d>=datekey(s(&end["dateKey"]))?{return Some((true,end.clone()))}
- }
- if d>=summer{return Some((false,xz.clone()))}
- Some((true,find_solstice(seeds,"冬至",y-1).cloned().unwrap_or(Value::Null)))
+fn pillar_year(year:i32,year_gz:&str)->i32{
+ if year_gz.chars().count()!=2{return year}
+ let Some(idx)=(0..60).find(|i|format!("{}{}",GAN[i%10],ZHI[i%12])==year_gz) else {return year};
+ let n=(year as i64-4).rem_euclid(60) as usize;
+ if idx==n{return year}
+ if idx==(n+59)%60{return year-1}
+ if idx==(n+1)%60{return year+1}
+ year
 }
 fn format_ju(yang:bool,number:i64,source_yuan:&str)->String{
  let prefix=if yang{"阳遁"}else{"阴遁"};
@@ -55,7 +68,8 @@ pub fn calculate(p:&Value)->Result<Value,String>{
  let jq=s(&p["jieqi"]);let date=s(&p["date"]);
  let (ju,base_yang,yuan_label,override_ju) = match ty{
   0=>{
-   let y=dkey(date).ok_or("真实出生公历日期无效")?.year();
+   let civil_y=dkey(date).ok_or("真实出生公历日期无效")?.year();
+   let y=pillar_year(civil_y,year);
    let (start,yl)=if (0..=3).contains(&y){(4,"中元")}
    else{
     let cyc=((y as i64-4).div_euclid(60)).rem_euclid(3);

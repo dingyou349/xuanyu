@@ -19,8 +19,10 @@
   justify-content: center;
   background: color-mix(in srgb, var(--xy-bg-deep) 68%, transparent);
   backdrop-filter: blur(10px);
-  animation: fadeIn 0.2s ease-out;
+  opacity: 1;
+  transition: opacity 200ms var(--xy-ios-ease-smooth, ease-out);
 }
+@starting-style { .wheel-picker-modal-overlay { opacity: 0; } }
 
 .wheel-picker-glass-overlay,
 .return-location-overlay {
@@ -52,8 +54,10 @@
   border: 1px solid var(--xy-hairline-strong, var(--xy-border-strong));
   border-radius: 22px 22px 0 0;
   box-shadow: inset 0 1px 0 var(--xy-specular-top, rgba(255, 255, 255, 0.08)), var(--xy-shadow-sheet, 0 -12px 36px rgba(0, 0, 0, 0.55));
-  animation: slideUpBottom 0.26s cubic-bezier(0.16, 1, 0.3, 1);
+  opacity: 1; transform: translate3d(0, 0, 0);
+  transition: transform 260ms var(--xy-ios-ease-smooth, cubic-bezier(0.16, 1, 0.3, 1)), opacity 180ms ease;
 }
+@starting-style { .wheel-picker-modal-sheet:not(.return-location-sheet) { opacity: 0; transform: translate3d(0, 28px, 0); } }
 
 .wheel-picker-modal-sheet:not(.return-location-sheet) input:focus:where(:not([type="hidden" i], [type="checkbox" i], [type="radio" i], [type="range" i], [hidden], [aria-hidden="true"])) {
   background-color: var(--xy-surface-sunken);
@@ -660,7 +664,8 @@
   .wheel-picker-modal-overlay.return-location-overlay { align-items: center; padding: 24px; }
   .wheel-picker-modal-sheet.return-location-sheet { border-radius: 18px; height: min(640px, calc(100dvh - 64px)); max-height: calc(100dvh - 48px); transform: translate(var(--sheet-tx, 0px), var(--sheet-ty, 0px)); }
   .return-location-header .picker-title { cursor: move; user-select: none; }
-  .wheel-picker-modal-sheet:not(.return-location-sheet) { border-radius: 18px; animation: scaleUp 0.22s cubic-bezier(0.16, 1, 0.3, 1); }
+  .wheel-picker-modal-sheet:not(.return-location-sheet) { border-radius: 18px; }
+  @starting-style { .wheel-picker-modal-sheet:not(.return-location-sheet) { opacity: 0; transform: scale(0.95) translate3d(0, 8px, 0); } }
 }
 
 @media (max-width: 767px) {
@@ -736,11 +741,6 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .wheel-picker-glass-overlay, .wheel-picker-glass-overlay .wheel-picker-modal-sheet { animation: none; }
-}
-
-@keyframes slideUpBottom {
-  from { transform: translateY(100%); opacity: 0; }
-  to { transform: translateY(0); opacity: 1; }
+  .wheel-picker-modal-overlay, .wheel-picker-modal-sheet { transition: none; }
 }
 }

@@ -6,7 +6,7 @@ import { Button as ShadcnButton } from "@/components/ui/button";
 import { TabNavigation } from "@/components/ui/tab-navigation";
 import { OverlayDialog } from "../../components/ui/adaptive-dialog";
 import { useTarotPopupOrigin } from "./useTarotPopupOrigin";
-import { sourceCardArtUrl } from "./starqueCardArt";
+import { resolveTarotArtSrc, sourceCardArtUrl } from "./starqueCardArt";
 import { drawOrientation, nativeCardName } from "./tarotCardFields";
 import { displayName, displayNameCn, isTrumpArcana } from "./engine/cardSchema.js";
 import { personalMeaningOf, savePersonalMeaning } from "./decks/personalMeanings.js";
@@ -93,6 +93,7 @@ function TarotCardDetailContent({
   const [chapter, setChapter] = useState<DetailChapter>("reading");
   const [artFailed, setArtFailed] = useState(false);
   const [previewOpen, setPreviewOpen] = useState(false);
+  const [stepDir, setStepDir] = useState<"prev" | "next" | "none">("none");
   const popupRef = useTarotPopupOrigin(opener);
   const bodyScrollRef = useRef<HTMLDivElement>(null);
   const swipeStartRef = useRef<{ x: number; y: number } | null>(null);
@@ -134,8 +135,10 @@ function TarotCardDetailContent({
       event.preventDefault();
       event.stopPropagation();
       if (event.key === "ArrowLeft") {
+        setStepDir("prev");
         nav.onSelectDraw((nav.safeDrawIdx - 1 + nav.count) % nav.count);
       } else {
+        setStepDir("next");
         nav.onSelectDraw((nav.safeDrawIdx + 1) % nav.count);
       }
     };
@@ -153,12 +156,14 @@ function TarotCardDetailContent({
   const rawDisplayTitle = displayName(card, deck) as string | undefined;
   const fullDisplayTitle =
     rawDisplayTitle && !/\bundefined\b/.test(rawDisplayTitle) ? rawDisplayTitle : nameCn;
-  const rawArtUrl = cardStyle === "real" && deck?.id ? sourceCardArtUrl(deck.id, card) : null;
+  const rawArtUrl =
+    cardStyle === "real" && deck?.id ? resolveTarotArtSrc(sourceCardArtUrl(deck.id, card)) : null;
   const shownArtUrl = rawArtUrl && !artFailed ? rawArtUrl : null;
   const positionLabel = currentDrawItem?.position?.label || `牌位 ${safeDrawIdx + 1}`;
 
   const handleStepDraw = (delta: number) => {
     if (!onSelectDraw || draws.length <= 1) return;
+    setStepDir(delta < 0 ? "prev" : "next");
     onSelectDraw((safeDrawIdx + delta + draws.length) % draws.length);
   };
 
@@ -226,6 +231,8 @@ function TarotCardDetailContent({
           nameCn={nameCn}
           fullDisplayTitle={fullDisplayTitle}
           shownArtUrl={shownArtUrl}
+          artFailed={artFailed}
+          stepDir={stepDir}
           previewOrientation={previewOrientation}
           isReversed={isReversed}
           isCrossed={isCrossed}
@@ -257,16 +264,18 @@ function TarotCardDetailContent({
               </span>
               <h3 className="tarot-detail-codex-heading">{nameCn}</h3>
             </div>
-            <ShadcnButton
-              variant="ghost"
-              size="icon-sm"
-              type="button"
-              className="tarot-card-detail-close-btn"
-              onClick={onClose}
-              aria-label="关闭详情面板"
-            >
-              <X size={16} aria-hidden="true" />
-            </ShadcnButton>
+            {!isMobileSheet ? (
+              <ShadcnButton
+                variant="ghost"
+                size="icon-sm"
+                type="button"
+                className="tarot-card-detail-close-btn xy-ios-close-orb size-8 rounded-full border border-xy-border/65 bg-xy-text/[0.08] text-xy-text-secondary hover:bg-xy-text/[0.14] hover:text-xy-text"
+                onClick={onClose}
+                aria-label="关闭详情面板"
+              >
+                <X size={16} aria-hidden="true" />
+              </ShadcnButton>
+            ) : null}
           </header>
 
           <div className="tarot-drawer-section-tabs">
@@ -284,37 +293,43 @@ function TarotCardDetailContent({
           </div>
 
           <div ref={bodyScrollRef} className="tarot-card-detail-body">
-            {showReading ? (
-              <TarotDetailReadingSection
-                card={card}
-                isMajor={isMajor}
-                reading={reading}
-                onOpenReading={onOpenReading}
-              />
-            ) : null}
-            {showEsoteric ? (
-              <TarotDetailEsotericSection
-                card={card}
-                deck={deck}
-                isMajor={isMajor}
-                isCourt={isCourt}
-                view={view}
-                scaleRow={scaleRow}
-              />
-            ) : null}
-            {showGuidance ? <TarotDetailGuidanceSection card={card} /> : null}
-            {showNotes ? (
-              <TarotDetailNotesSection
-                card={card}
-                personal={personal}
-                personalSaved={personalSaved}
-                toastMsg={toastMsg}
-                onPersonalChange={setPersonalDraft}
-                onSave={handleSave}
-                onClear={handleClear}
-                onConsumeToast={() => setToastMsg("")}
-              />
-            ) : null}
+            <div
+              key={`${card.sid || card.id}-${chapter}`}
+              className="tarot-detail-body-flow"
+              data-step-dir={stepDir}
+            >
+              {showReading ? (
+                <TarotDetailReadingSection
+                  card={card}
+                  isMajor={isMajor}
+                  reading={reading}
+                  onOpenReading={onOpenReading}
+                />
+              ) : null}
+              {showEsoteric ? (
+                <TarotDetailEsotericSection
+                  card={card}
+                  deck={deck}
+                  isMajor={isMajor}
+                  isCourt={isCourt}
+                  view={view}
+                  scaleRow={scaleRow}
+                />
+              ) : null}
+              {showGuidance ? <TarotDetailGuidanceSection card={card} /> : null}
+              {showNotes ? (
+                <TarotDetailNotesSection
+                  card={card}
+                  personal={personal}
+                  personalSaved={personalSaved}
+                  toastMsg={toastMsg}
+                  onPersonalChange={setPersonalDraft}
+                  onSave={handleSave}
+                  onClear={handleClear}
+                  onConsumeToast={() => setToastMsg("")}
+                />
+              ) : null}
+            </div>
           </div>
 
           {hasSpreadNav && isMobileSheet ? (

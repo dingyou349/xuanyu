@@ -553,7 +553,7 @@
   position: relative;
   pointer-events: auto;
   width: 100%;
-  max-height: 85vh;
+  max-height: 85dvh;
   border-radius: var(--xy-radius-xl) var(--xy-radius-xl) 0 0;
   background: var(--xy-surface-sunken);
   border-top: 1px solid var(--xy-border);
@@ -732,7 +732,7 @@
   pointer-events: auto;
   width: 100%;
   max-width: 440px;
-  max-height: 90vh;
+  max-height: 90dvh;
   @apply overflow-y-auto flex flex-col;
   gap: 12px;
 }

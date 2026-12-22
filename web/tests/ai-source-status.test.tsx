@@ -17,14 +17,14 @@ it("来源失效时显示通用开场题并提示先选择案例", () => {
   fireEvent.click(screen.getByRole("button", { name: "发送消息" }));
   expect(input).toHaveValue('分析这张命盘的财运');
   expect(screen.getByText(/当前盘面不可用/)).toBeInTheDocument();
-  expect(screen.getByRole("group", { name: "六大多维命理服务入口" })).toBeVisible();
+  expect(screen.getByRole("group", { name: "快捷问策入口" })).toBeVisible();
 });
 
 it("未选择命盘时不声称已经接入命盘事实", () => {
   render(<AIPanel session={null} currentChart={null} />);
   expect(screen.getByRole("button", { name: /先帮我说明问策的用法/ })).toBeVisible();
-  const cards = within(screen.getByRole("group", { name: "六大多维命理服务入口" }));
-  expect(cards.getAllByRole("button")).toHaveLength(6);
+  const cards = within(screen.getByRole("group", { name: "快捷问策入口" }));
+  expect(cards.getAllByRole("button")).toHaveLength(5);
   const preview = within(screen.getByTestId("ai-send-context-preview"));
   expect(preview.getByText("未关联案例")).toBeVisible();
   expect(preview.queryByRole("button", { name: "查看命盘与技法全文" })).toBeNull();

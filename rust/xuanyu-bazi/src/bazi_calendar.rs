@@ -594,6 +594,15 @@ fn compute_calendar_inner(
         "lateZiHourUseNextDay",
     )?;
     let adjust_jieqi = switch(params.get("adjustJieqi"), false, "adjustJieqi")?;
+    let jieqi_by_clock = match params
+        .get("jieqiFrame")
+        .and_then(Value::as_str)
+        .unwrap_or("apparent")
+    {
+        "absolute" => true,
+        "apparent" | "" => false,
+        _ => return Err("Invalid jieqiFrame: expected apparent or absolute".into()),
+    };
     let male = male_gender(params.get("gender"))?;
     let south_flip = match params
         .get("southMonth")
@@ -643,13 +652,21 @@ fn compute_calendar_inner(
         resolve_birth: &resolve_birth,
     })?;
     let basis = if solar_jd.to_bits() == basis_jd.to_bits() { solar } else { civil_at(basis_jd)? };
+    // v3.17.0 交节比较口径：缺省 apparent 拿换算后的出生时刻 (basis_jd / basis) 比交节；
+    // absolute 才拿当地钟表时刻 (jd / clock) 比交节。直接时间档两者相同。
+    let ref_jd = if jieqi_by_clock { jd } else { basis_jd };
+    let ref_civil = if jieqi_by_clock { clock } else { basis };
 
     let session = EphemerisSession::new(None)?;
     let mut terms = Vec::with_capacity(36);
     if let Some(source_terms) = source_terms {
         terms.extend(source_terms.into_iter().map(|(index, jd)| SolarTerm { index, jd: jd + adjustment }));
-    } else {
-        let ay = clock.astronomical_year();
+    }
+    terms.sort_by(|a, b| a.jd.total_cmp(&b.jd));
+    let source_brackets_ref = terms.iter().any(|t| t.jd <= ref_jd) && terms.iter().any(|t| t.jd > ref_jd);
+    if !source_brackets_ref {
+        terms.clear();
+        let ay = ref_civil.astronomical_year();
         for year in [ay.checked_sub(1), Some(ay), ay.checked_add(1)] {
             let year = year.ok_or("Bazi year exceeds native calendar range")?;
             let historical = if year <= 0 {
@@ -664,22 +681,20 @@ fn compute_calendar_inner(
                 });
             }
         }
+        terms.sort_by(|a, b| a.jd.total_cmp(&b.jd));
     }
-    terms.sort_by(|a, b| a.jd.total_cmp(&b.jd));
-    // v3.16.0: solar terms are astronomical instants — compare against clock JD
-    // (oldBirthJdn), NOT solar-shifted basis_jd. Solar time only affects day/hour.
     let previous = *terms
         .iter()
-        .rfind(|t| t.jd <= jd)
+        .rfind(|t| t.jd <= ref_jd)
         .ok_or("Solar-term window does not contain birth")?;
     let next = *terms
         .iter()
-        .find(|t| t.jd > jd)
+        .find(|t| t.jd > ref_jd)
         .ok_or("Solar-term window does not contain birth")?;
     let lichun = *terms
         .iter()
         .filter(|t| t.index == 0)
-        .min_by(|a, b| (a.jd - jd).abs().total_cmp(&(b.jd - jd).abs()))
+        .min_by(|a, b| (a.jd - ref_jd).abs().total_cmp(&(b.jd - ref_jd).abs()))
         .ok_or("Lichun missing from solar-term window")?;
     let sun_longitude = session.planet(basis_jd, 0, SWIEPH | SPEED)?[0];
     // 节气时刻串必须在 session 释放前算好（cnTimeRounded 走 Swiss swe_jdut1_to_utc）。
@@ -700,14 +715,14 @@ fn compute_calendar_inner(
         basis
     };
     const CUMULATIVE_MONTH_DAYS: [i32; 12] = [0, 31, 59, 90, 120, 151, 181, 212, 243, 273, 304, 334];
-    let month_idx = (clock.month.saturating_sub(1) as usize).min(11);
-    let year_start = jd - f64::from(CUMULATIVE_MONTH_DAYS[month_idx] + clock.day as i32 - 1);
+    let month_idx = (ref_civil.month.saturating_sub(1) as usize).min(11);
+    let year_start = ref_jd - f64::from(CUMULATIVE_MONTH_DAYS[month_idx] + ref_civil.day as i32 - 1);
     let (prev_flag, next_flag) = if lichun.jd < year_start + 260.0 {
-        (jd < lichun.jd, false)
+        (ref_jd < lichun.jd, false)
     } else {
-        (false, jd >= lichun.jd)
+        (false, ref_jd >= lichun.jd)
     };
-    let year_number = clock.astronomical_year() - i32::from(prev_flag) + i32::from(next_flag);
+    let year_number = ref_civil.astronomical_year() - i32::from(prev_flag) + i32::from(next_flag);
     let year = cycle_pillar(year_number as i64 - 4);
     let yi = year["stemIndex"].as_u64().unwrap() as usize;
     let solar_month_index = previous.index;
@@ -733,19 +748,19 @@ fn compute_calendar_inner(
 
     let forward = male == (yi % 2 == 0);
     let gap = if forward {
-        next.jd - jd
+        next.jd - ref_jd
     } else {
-        jd - previous.jd
+        ref_jd - previous.jd
     };
     let jie_seconds = java_round(gap * 86400.0);
     let factor = 365.25 / 3.0;
     let direct_age = jie_seconds as f64 * factor / (365.25 * 24.0 * 3600.0);
     // Reference ConvertUtility.getValueAsInt truncates the scaled seconds.
     let scaled_seconds = (jie_seconds as f64 * factor).trunc() as i64;
-    let direct_jd = jd + scaled_seconds as f64 / 3600.0 / 24.0;
+    let direct_jd = ref_jd + scaled_seconds as f64 / 3600.0 / 24.0;
     let luck = if include_directions {
         let direct = civil_at(direct_jd)?;
-        let start_age = direct.astronomical_year() - clock.astronomical_year();
+        let start_age = direct.astronomical_year() - ref_civil.astronomical_year();
         let month_cycle = month["cycleIndex"].as_i64().unwrap();
         let step_direction = if forward { 1 } else { -1 };
         let mut directions = Vec::with_capacity(9);
@@ -823,6 +838,7 @@ fn compute_calendar_inner(
         "yearNumber": if year_number <= 0 { year_number - 1 } else { year_number },
         "monthNumber": solar_month_index + 1, "solarLongitude": sun_longitude,
         "adjustJieqiDays": adjustment, "southMonth": if south_flip { "chong" } else { "none" },
+        "jieqiFrame": if jieqi_by_clock { "absolute" } else { "apparent" },
         "prevJie": prev_jie_json,
         "nextJie": next_jie_json,
         "lichun": lichun_json,

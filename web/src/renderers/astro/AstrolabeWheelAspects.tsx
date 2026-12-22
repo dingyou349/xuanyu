@@ -59,42 +59,49 @@ export function AstrolabeAspectsLayer({
         const orbVal = typeof asp.orb === "number" ? Math.abs(asp.orb) : null;
         const isTight = orbVal !== null && orbVal <= (mobileClean ? 1.5 : 1.0);
         const isWide = orbVal !== null && orbVal > (mobileClean ? 4.0 : 3.5);
+        const isMinor = asp.aspDeg === 30 || asp.aspDeg === 45 || asp.aspDeg === 150;
         const isHard = asp.aspDeg === 90 || asp.aspDeg === 180 || asp.aspDeg === 45;
 
-        const idleOpacity = mobileClean
-          ? isTight
-            ? 0.96
-            : isWide
-              ? 0.42
-              : 0.72
-          : isTight
-            ? 0.92
-            : isWide
-              ? 0.38
-              : 0.68;
+        const idleOpacity = isMinor
+          ? 0.42
+          : mobileClean
+            ? isTight
+              ? 0.98
+              : isWide
+                ? 0.5
+                : 0.8
+            : isTight
+              ? 0.96
+              : isWide
+                ? 0.48
+                : 0.78;
         const opacity = hasAspectFocus ? (isActive ? 1 : 0.08) : idleOpacity;
         const strokeW = isExactKeyMatch
-          ? 2.85
+          ? 3.1
           : isActive
-            ? 2.65
-            : isTight
-              ? mobileClean
-                ? 2.0
-                : 2.05
-              : isWide
+            ? 2.85
+            : isMinor
+              ? 0.95
+              : isTight
                 ? mobileClean
-                  ? 0.9
-                  : 0.95
-                : mobileClean
-                  ? 1.35
-                  : 1.4;
-        const dash = mobileClean
-          ? undefined
-          : isHard && !isTight && !isActive
-            ? "4.5 3"
-            : isWide && !isActive
-              ? "2.5 2.5"
-              : undefined;
+                  ? 2.35
+                  : 2.4
+                : isWide
+                  ? mobileClean
+                    ? 1.15
+                    : 1.2
+                  : mobileClean
+                    ? 1.65
+                    : 1.7;
+        const dash = isMinor && !isActive
+          ? "3 3"
+          : mobileClean
+            ? undefined
+            : isHard && !isTight && !isActive
+              ? "5 3"
+              : isWide && !isActive
+                ? "2.5 2.5"
+                : undefined;
         const aspectState = hasAspectFocus ? (isActive ? "active" : "dimmed") : "idle";
         const p1Zh = asp.p1.zh || asp.p1.id;
         const p2Zh = asp.p2.zh || asp.p2.id;

@@ -58,30 +58,39 @@ export function OracleQuotaSection({
 
       {quotaMeter.mode === "server" ? (
         serverQuota ? (
-          <div className="xy-telemetry-quota-body">
-            <div className="xy-telemetry-quota-summary-head xy-telemetry-num">
-              <strong>剩余 {formatCredits(serverQuota.totalRemaining)} 积分</strong>
-              <span>
-                免费 {formatCredits(serverQuota.freeRemaining)} · 套餐 {formatCredits(serverQuota.benefitRemaining)}
-              </span>
-            </div>
-            {quotaMeter.onOpenSubscription && (
-              <div className="xy-oracle-pop-foot">
-                <ShadcnButton
-                  type="button"
-                  variant="outline"
-                  size="xs"
-                  onClick={() => {
-                    onClosePopover();
-                    quotaMeter.onOpenSubscription?.();
-                  }}
-                >
-                  <Crown size={12} aria-hidden="true" />
-                  订阅与额度
-                </ShadcnButton>
+          serverQuota.unlimited ? (
+            <div className="xy-telemetry-quota-body">
+              <div className="xy-telemetry-quota-summary-head xy-telemetry-num">
+                <strong>不限次数</strong>
+                <span>已开放全部可用云端模型，无积分与次数限制</span>
               </div>
-            )}
-          </div>
+            </div>
+          ) : (
+            <div className="xy-telemetry-quota-body">
+              <div className="xy-telemetry-quota-summary-head xy-telemetry-num">
+                <strong>剩余 {formatCredits(serverQuota.totalRemaining)} 积分</strong>
+                <span>
+                  免费 {formatCredits(serverQuota.freeRemaining)} · 套餐 {formatCredits(serverQuota.benefitRemaining)}
+                </span>
+              </div>
+              {quotaMeter.onOpenSubscription && (
+                <div className="xy-oracle-pop-foot">
+                  <ShadcnButton
+                    type="button"
+                    variant="outline"
+                    size="xs"
+                    onClick={() => {
+                      onClosePopover();
+                      quotaMeter.onOpenSubscription?.();
+                    }}
+                  >
+                    <Crown size={12} aria-hidden="true" />
+                    订阅与额度
+                  </ShadcnButton>
+                </div>
+              )}
+            </div>
+          )
         ) : (
           <p className="xy-telemetry-quota-muted">登录后查看额度</p>
         )

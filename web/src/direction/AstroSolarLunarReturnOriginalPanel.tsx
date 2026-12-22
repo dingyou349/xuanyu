@@ -60,11 +60,17 @@ export function AstroSolarLunarReturnOriginalPanel({
   const st = useSolarLunarReturnState({ type, chart, chartParams, savedSession, onSessionChange, initialTarget });
   const display = useAstroChartDisplay();
   const wheelArt = useWheelArt();
-  const square = wheelArt !== "classic" && st.view !== "doublechart" && st.view !== "secdoublechart";
+  const effectiveView: ReturnView =
+    st.view === "secsinglechart" && !st.secondWheel
+      ? "singlechart"
+      : st.view === "secdoublechart" && !st.secondWheel
+        ? "doublechart"
+        : st.view;
+  const square = wheelArt !== "classic" && effectiveView !== "doublechart" && effectiveView !== "secdoublechart";
   const chartSettings = buildAstroWheelSettings(display, { wheelStyle: wheelArt });
   const compareSettings = buildComparisonWheelSettings(display);
 
-  const activeWheel = (st.view === "secsinglechart" || st.view === "secdoublechart") && st.secondWheel ? st.secondWheel : st.wheel;
+  const activeWheel = (effectiveView === "secsinglechart" || effectiveView === "secdoublechart") && st.secondWheel ? st.secondWheel : st.wheel;
   const planets = useMemo(() => originalChartPoints(activeWheel), [activeWheel]);
   const natalLabels = useMemo(() => {
     const rec = asRecord(st.shownNatal);
@@ -163,7 +169,7 @@ export function AstroSolarLunarReturnOriginalPanel({
             <span>显示</span>
             <FieldSelect<ReturnView>
               ariaLabel="返照显示"
-              value={st.view}
+              value={effectiveView}
               onChange={(value) => {
                 st.commitPicker();
                 st.setView(value);
@@ -186,8 +192,8 @@ export function AstroSolarLunarReturnOriginalPanel({
             <FieldSelect
               ariaLabel="双盘内外圈"
               value={st.returnInside ? "return" : "natal"}
-              disabled={st.view !== "doublechart" && st.view !== "secdoublechart"}
-              title={st.view !== "doublechart" && st.view !== "secdoublechart" ? "仅在对比盘视图生效" : undefined}
+              disabled={effectiveView !== "doublechart" && effectiveView !== "secdoublechart"}
+              title={effectiveView !== "doublechart" && effectiveView !== "secdoublechart" ? "仅在对比盘视图生效" : undefined}
               onChange={(selected) => {
                 st.commitPicker();
                 const value = selected === "return";
@@ -398,13 +404,14 @@ export function AstroSolarLunarReturnOriginalPanel({
 
   const stage = (
     <SolarLunarReturnStage
-      phone={phone} feedback={feedback} type={type} view={st.view}
+      phone={phone} feedback={feedback} type={type} view={effectiveView}
       moment={st.moment} wheel={st.wheel} secondWheel={st.secondWheel}
       shownNatal={st.shownNatal} returnInside={st.returnInside}
       visibleParams={st.visible?.params || st.params}
       visibleZone={st.visible?.zone} visibleVariant={st.visible?.variant}
       square={square} display={display}
       chartSettings={chartSettings} compareSettings={compareSettings}
+      quickTime={{ label: name, valueText: displayText || st.selectedDate, step: st.step, stepOptions: type === "solar" ? ["1y"] : ["1mo", "1y"], busy: st.updating, onMove: st.move, onNow: st.now, onStepChange: type === "lunar" ? (next) => { st.commitPicker(); st.setStep(next as ReturnStep); } : undefined }}
     />
   );
 

@@ -25,7 +25,8 @@ export interface BaZiNativeRecalculateParams extends UnknownRecord {
 }
 export const BAZI_CALCULATION_OPTION_KEYS:readonly (keyof BaZiOpt)[]=[
  "gender","timeAlg","phaseType","godKeyPos","ziHourMode",
- "minggongMethod","fenyeVersion","southMonth","dayunPrecision",
+ "minggongMethod","fenyeVersion","southMonth","jieqiFrame","adjustJieqi",
+ "luRenGe","guaScheme","dayunPrecision",
  "cangVersion","zodiacBoundary","tianyiSchool"
 ];
 const ZI_BOUNDARIES:Record<NonNullable<BaZiOpt["ziHourMode"]>,readonly [number,number]>={

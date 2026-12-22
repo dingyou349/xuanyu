@@ -4,6 +4,7 @@ use std::cell::{Cell, RefCell};
 use std::ffi::{c_void, CStr, CString};
 
 pub mod chart_parameters;
+pub mod data_pack;
 pub mod java_parameters;
 pub mod java_json;
 pub mod civil_calendar;
@@ -26,6 +27,10 @@ pub const TOPOCENTRIC: i32 = 32768;
 pub const NONUT: i32 = 64;
 static SESSION_LOCK: Mutex<()> = Mutex::new(());
 static DATA_PATH: OnceLock<PathBuf> = OnceLock::new();
+fn fixstar_mag_cache() -> &'static Mutex<std::collections::HashMap<String, (f64, String)>> {
+    static CACHE: OnceLock<Mutex<std::collections::HashMap<String, (f64, String)>>> = OnceLock::new();
+    CACHE.get_or_init(|| Mutex::new(std::collections::HashMap::new()))
+}
 /// Virtual label used as the ephemeris "directory" on wasm32. There is no
 /// file system there: the host registers the packaged `.se1`/`fixstars.cat`
 /// bytes with `xuanyu_ephemeris_add`, and the I/O compatibility layer in
@@ -277,6 +282,9 @@ pub fn ephemeris_memory_count() -> usize {
 /// Call only when no session or reference request is active.
 pub fn ephemeris_memory_reset() {
     unsafe { xuanyu_ephemeris_reset() };
+    if let Ok(mut cache) = fixstar_mag_cache().lock() {
+        cache.clear();
+    }
     #[cfg(target_arch = "wasm32")]
     {
         reference_cache::reset();
@@ -933,6 +941,14 @@ impl EphemerisSession {
 
     /// Swiss `swe_fixstar_mag`：返回 `(星等, Swiss 解析名)`（源表口径，非倒推）。
     pub fn fixstar_mag(&self, star: &str) -> Result<(f64, String), String> {
+        // `swe_fixstar_mag` reads a pure static table entry from `fixstars.cat` independent of JD.
+        // Memoize hits per process/worker (cleared on ephemeris_memory_reset) so astrology charts
+        // do not re-scan fixstars.cat dozens of times per calculation.
+        if let Ok(cache) = fixstar_mag_cache().lock() {
+            if let Some(cached) = cache.get(star) {
+                return Ok(cached.clone());
+            }
+        }
         let input = CString::new(star).map_err(|_| "Invalid fixed star name".to_string())?;
         let mut name = [0 as c_char; 256];
         for (i, byte) in input.as_bytes().iter().enumerate() {
@@ -949,7 +965,13 @@ impl EphemerisSession {
             return Err(format!("Swiss fixstar_mag {star}: {reason}"));
         }
         let resolved = unsafe { CStr::from_ptr(name.as_ptr()) }.to_string_lossy().to_string();
-        Ok((mag, resolved))
+        let entry = (mag, resolved);
+        if let Ok(mut cache) = fixstar_mag_cache().lock() {
+            if cache.len() < 2048 {
+                cache.insert(star.to_owned(), entry.clone());
+            }
+        }
+        Ok(entry)
     }
 
     /// Continuous Swiss native mundane house position, 1..13, without a

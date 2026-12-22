@@ -26,11 +26,12 @@ fn sign_map(data: &Value) -> Result<Map<String,Value>,String> {
     }
     Ok(out)
 }
-pub fn compute_india_natal_method(method: &str, display: &Value, _params: &Value,
+pub fn compute_india_natal_method(method: &str, display: &Value, params: &Value,
                                  d1: Option<&Value>) -> Result<Value, String> {
     let d1=d1.unwrap_or(display);
+    let pa_chart=if p::panel_basis(params)=="d1" { d1 } else { display };
     let result=match method {
-        "remedies" => remedies(d1),
+        "remedies" => remedies(pa_chart),
         "functionalNature" => functional(display),
         "kartari" => kartari(display),
         "sudarshana" => sudarshana(d1),

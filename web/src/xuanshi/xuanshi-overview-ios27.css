@@ -1,0 +1,239 @@
+@layer components {
+  /* ==========================================================================
+     中国玄学史 · 总览 iOS 26/27（1/4）：布局骨架、Large Title 抬头与 Spotlight 玻璃舱
+     ========================================================================== */
+
+  .xuanshi-overview-root {
+    --xuanshi-card-bg: var(--xy-surface);
+    --xuanshi-card-bg-hover: var(--xy-gcard-bg-hover);
+    --xuanshi-card-border: var(--xy-hairline);
+    --xuanshi-card-border-hover: var(--xy-gcard-border-hover);
+    display: flex;
+    flex-direction: column;
+    gap: 28px;
+    min-width: 0;
+    max-width: 100%;
+    padding-bottom: 36px;
+  }
+  .xuanshi-overview-root > * {
+    min-width: 0;
+    max-width: 100%;
+  }
+  :root[data-ios-large-title="true"] .xuanshi-ov-hero {
+    display: none;
+  }
+  :root[data-theme="paper"] .xuanshi-overview-root {
+    --xuanshi-card-bg: var(--xy-surface-raised);
+    --xuanshi-card-bg-hover: var(--xy-surface-raised);
+    --xuanshi-card-border: var(--xy-hairline);
+    --xuanshi-card-border-hover: color-mix(in srgb, var(--xy-accent) 26%, var(--xy-hairline));
+  }
+
+  /* ── 1. Apple Large Title 杂志抬头 ── */
+  .xuanshi-ov-hero {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 12px 20px;
+    padding: 6px 2px 0;
+  }
+  .xuanshi-ov-hero-copy {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    min-width: 0;
+  }
+  .xuanshi-ov-hero-kicker {
+    margin: 0;
+    font-size: 11.5px;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    color: var(--xy-accent);
+  }
+  .xuanshi-ov-hero-title {
+    margin: 0;
+    font-family: var(--xy-font-display);
+    font-size: clamp(28px, 3.2vw, 38px);
+    font-weight: 700;
+    line-height: 1.12;
+    letter-spacing: -0.028em;
+    color: var(--xy-text);
+  }
+  .xuanshi-ov-hero-lead {
+    margin: 2px 0 0;
+    font-size: 13.5px;
+    line-height: 1.5;
+    letter-spacing: 0.04em;
+    color: var(--xy-text-secondary);
+  }
+
+  /* ── 2. 单行液态玻璃 Spotlight 检索胶囊 ── */
+  .xuanshi-ov-spotlight-wrap {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .xuanshi-ov-spotlight {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 5px 6px 5px 5px;
+    border-radius: 999px;
+    border: 0.5px solid var(--xy-glass-sheet-rim, var(--xy-border-strong));
+    background: var(--xy-glass-sheet-bg, var(--xy-surface-raised));
+    box-shadow:
+      0 8px 26px rgb(0 0 0 / 0.08),
+      0 1px 2px rgb(0 0 0 / 0.04),
+      inset 0 1px 0 var(--xy-glass-sheet-rim-top);
+    transition: border-color 180ms ease, box-shadow 200ms ease;
+  }
+  :root[data-theme="ink"] .xuanshi-ov-spotlight {
+    box-shadow:
+      0 12px 32px rgb(0 0 0 / 0.42),
+      inset 0 1px 0 var(--xy-glass-sheet-rim-top);
+  }
+  .xuanshi-ov-spotlight:focus-within {
+    border-color: color-mix(in srgb, var(--xy-accent) 52%, var(--xy-glass-sheet-rim, var(--xy-border-strong)));
+    box-shadow:
+      0 0 0 3px color-mix(in srgb, var(--xy-accent) 14%, transparent),
+      0 10px 28px rgb(0 0 0 / 0.1),
+      inset 0 1px 0 var(--xy-glass-sheet-rim-top);
+  }
+  @supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
+    .xuanshi-ov-spotlight,
+    .xuanshi-ov-facet-drawer {
+      -webkit-backdrop-filter: blur(28px) saturate(1.85);
+      backdrop-filter: blur(28px) saturate(1.85);
+    }
+  }
+  .xuanshi-ov-trad-seg {
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    padding: 3px;
+    border-radius: 999px;
+    background: var(--xy-glass-seg-track, var(--xy-surface-sunken));
+  }
+  .xuanshi-ov-trad-btn {
+    min-height: 32px;
+    padding: 0 11px;
+    font-size: 12.5px;
+    font-weight: 500;
+    color: var(--xy-text-secondary);
+    white-space: nowrap;
+    transition: color 180ms ease;
+  }
+  .xuanshi-ov-trad-btn.is-active {
+    color: var(--xy-accent);
+    font-weight: 600;
+  }
+  .xuanshi-ov-trad-num {
+    font-family: var(--xy-font-mono);
+    font-size: 11px;
+    opacity: 0.72;
+    font-variant-numeric: tabular-nums;
+  }
+  .xuanshi-ov-spotlight-div {
+    flex: none;
+    width: 1px;
+    height: 20px;
+    background: var(--xy-hairline);
+  }
+  .xuanshi-ov-spotlight-field {
+    flex: 1 1 200px;
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding-inline: 6px;
+  }
+  .xuanshi-ov-search-ico {
+    flex: none;
+    width: 15px;
+    height: 15px;
+    color: var(--xy-text-muted);
+  }
+  .xuanshi-ov-search-input {
+    color: var(--xy-text);
+    font-size: 14px;
+  }
+  .xuanshi-ov-search-input::placeholder {
+    color: var(--xy-text-muted);
+  }
+  .xuanshi-ov-clear-q {
+    color: var(--xy-text-muted);
+  }
+  .xuanshi-ov-spotlight-actions {
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .xuanshi-ov-search-submit {
+    min-height: 36px;
+    padding-inline: 18px;
+    font-size: 13px;
+    font-weight: 600;
+  }
+  .xuanshi-ov-filter-toggle {
+    min-height: 36px;
+    padding-inline: 13px;
+    border: 0.5px solid var(--xy-hairline);
+    background: var(--xy-glass-orb-bg, var(--xy-surface-sunken));
+    color: var(--xy-text-secondary);
+    font-size: 12.5px;
+    font-weight: 500;
+  }
+  .xuanshi-ov-filter-toggle.is-open {
+    border-color: color-mix(in srgb, var(--xy-accent) 44%, transparent);
+    background: color-mix(in srgb, var(--xy-accent) 14%, transparent);
+    color: var(--xy-accent);
+    font-weight: 600;
+  }
+  .xuanshi-ov-presets {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 6px;
+    padding-inline: 6px;
+  }
+  .xuanshi-ov-presets-label {
+    font-size: 11.5px;
+    font-weight: 500;
+    color: var(--xy-text-muted);
+    margin-inline-end: 2px;
+  }
+  .xuanshi-ov-preset-chip {
+    min-height: 24px;
+    padding: 0 9px;
+    color: var(--xy-text-secondary);
+    font-size: 12px;
+    background: color-mix(in srgb, var(--xy-text) 4%, transparent);
+  }
+  .xuanshi-ov-facet-drawer {
+    padding: 16px 18px;
+    border-radius: 24px;
+    border: 0.5px solid var(--xy-glass-sheet-rim, var(--xy-hairline-strong));
+    background: var(--xy-glass-sheet-bg, var(--xy-surface-raised));
+    box-shadow: var(--xy-shadow-instrument), inset 0 1px 0 var(--xy-glass-sheet-rim-top);
+  }
+
+  /* 骨架屏补充（Spotlight & 史脉条） */
+  .xuanshi-skel-glass.is-spotlight {
+    height: 52px;
+    border-radius: 999px;
+  }
+  .xuanshi-skel-glass.is-pulse {
+    height: 116px;
+    border-radius: 24px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .xuanshi-ov-spotlight,
+    .xuanshi-ov-trad-btn {
+      transition: none;
+    }
+  }
+}

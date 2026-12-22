@@ -19,6 +19,13 @@ export interface WorkbenchChromeValue {
   onAskAi: () => void;
   onSave: () => void;
   onOpenShareExport: () => void;
+  /** Desktop standalone natal-only quick switcher (strictly capability-isolated). */
+  natalQuickSwitch?: {
+    activeMenuId?: string;
+    activeKind?: string;
+    profileName?: string;
+    onSwitch: (kind: string, menuId: string) => void;
+  };
 }
 
 const WorkbenchChromeContext = createContext<WorkbenchChromeValue | null>(null);

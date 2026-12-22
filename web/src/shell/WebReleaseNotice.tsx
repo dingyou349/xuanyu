@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { RefreshCw, Sparkles, X } from "lucide-react";
 import { Button } from "../components/ui/button";
+import { resolveAppRootUrl } from "../platform/appBaseUrl";
 import { browserCalculationAssets, type BrowserCalculationAssets } from "../platform/browserCalculationAssets";
 import {
   checkWebReleaseInfo,
@@ -53,7 +54,12 @@ function sameEngineAssets(local: BrowserCalculationAssets | null, remote?: Brows
   if (local.catalogVersion && remote.catalogVersion && local.catalogVersion !== remote.catalogVersion) return false;
   if (local.ephemeris.length !== remote.ephemeris.length) return false;
   const map = new Map(local.ephemeris.map((item) => [item.name, item.sha256]));
-  return remote.ephemeris.every((item) => map.get(item.name) === item.sha256);
+  if (!remote.ephemeris.every((item) => map.get(item.name) === item.sha256)) return false;
+  const localPacks = local.dataPacks ?? [];
+  const remotePacks = remote.dataPacks ?? [];
+  if (localPacks.length !== remotePacks.length) return false;
+  const packMap = new Map(localPacks.map((item) => [item.id, item.sha256]));
+  return remotePacks.every((item) => packMap.get(item.id) === item.sha256);
 }
 
 export function WebReleaseNotice({ navigate = navigateToRelease }: { navigate?: (href: string) => void }) {
@@ -74,7 +80,7 @@ function WebReleaseCheck({ local, navigate }: { local: string; navigate: (href: 
       clearAutoAttempt();
     }
 
-    const root = new URL(".", document.baseURI);
+    const root = new URL(resolveAppRootUrl());
     if (root.origin !== window.location.origin) return;
     const lifetime = new AbortController();
     let pending = false;
@@ -124,7 +130,7 @@ function WebReleaseCheck({ local, navigate }: { local: string; navigate: (href: 
     let refreshing = false;
 
     if (typeof navigator !== "undefined" && "serviceWorker" in navigator) {
-      const root = new URL(".", document.baseURI);
+      const root = new URL(resolveAppRootUrl());
       void navigator.serviceWorker.getRegistration?.(root.href)
         .then((registration) => registration?.update())
         .catch(() => {});

@@ -7,11 +7,11 @@ use crate::tarot_shuffle_engine::{source_cut_index, source_tarot_shuffle, source
 
 fn deck_source()->&'static Value{
  static DATA:OnceLock<Value>=OnceLock::new();
- DATA.get_or_init(||serde_json::from_str(include_str!("tarot_core78_original.json")).unwrap())
+ DATA.get_or_init(||serde_json::from_str(xuanyu_ephe::pack_str!("tarot", "tarot_core78_original.json", "tarot_core78_original.json")).unwrap())
 }
 fn spread_source()->&'static Value{
  static DATA:OnceLock<Value>=OnceLock::new();
- DATA.get_or_init(||serde_json::from_str(include_str!("tarot_spreads_original.json")).unwrap())
+ DATA.get_or_init(||serde_json::from_str(xuanyu_ephe::pack_str!("tarot", "tarot_spreads_original.json", "tarot_spreads_original.json")).unwrap())
 }
 fn yes(value:&Value)->bool{ match value {
  Value::Null=>false,Value::Bool(v)=>*v,

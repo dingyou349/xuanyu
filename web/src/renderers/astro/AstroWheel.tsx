@@ -183,15 +183,17 @@ export function AstroWheel({
   const zoomLabel = panZoom.zoomed ? "还原星盘" : "放大星盘";
   const zoomControl = panZoomEnabled && (
     <ShadcnButton
-      size="icon-sm"
+      size={isPhoneWheel ? "xs" : "icon-sm"}
       variant="outline"
       type="button"
+      className={`${isPhoneWheel ? "rounded-full " : ""}${panZoom.zoomed ? "is-toolbar-active" : ""}`.trim() || undefined}
       aria-label={zoomLabel}
       aria-pressed={panZoom.zoomed}
       title={!mobileCompact && !panZoom.zoomed ? "放大星盘（也可滚轮缩放）" : zoomLabel}
       onClick={panZoom.toggleZoom}
     >
-      {panZoom.zoomed ? <Scan aria-hidden="true" /> : <ZoomIn aria-hidden="true" />}
+      {panZoom.zoomed ? <Scan size={14} aria-hidden="true" /> : <ZoomIn size={14} aria-hidden="true" />}
+      {isPhoneWheel && <span>{panZoom.zoomed ? "还原" : "放大"}</span>}
     </ShadcnButton>
   );
 
@@ -297,6 +299,18 @@ export function AstroWheel({
       <div className={`wheel-svg-viewport${isPhoneWheel ? " is-phone-frame" : ""}`} ref={viewportRef}>
         {isPhoneWheel ? (
           <div className="astro-mobile-wheel-frame">
+            {!showMobileMatrix && (
+              <AstroWheelMobileHudCorners
+                hudHouseLabel={model.hudHouseLabel}
+                hudZodiacLabel={model.hudZodiacLabel}
+                hasRealSect={model.hasRealSect}
+                isDiurnal={model.isDiurnal}
+                sectTitle={sectTitle}
+                toggleSect={toggleSect}
+                hudDayer={model.hudDayer}
+                hudTimer={model.hudTimer}
+              />
+            )}
             <div className="astro-mobile-wheel-surface">
               {showMobileMatrix ? (
                 <AstroMobileAspectMatrix
@@ -316,20 +330,6 @@ export function AstroWheel({
                 wheelNode
               )}
             </div>
-            {!showMobileMatrix && (
-              <AstroWheelMobileHudCorners
-                hudHouseLabel={model.hudHouseLabel}
-                hudZodiacLabel={model.hudZodiacLabel}
-                hasRealSect={model.hasRealSect}
-                isDiurnal={model.isDiurnal}
-                sectTitle={sectTitle}
-                toggleSect={toggleSect}
-                hudDayer={model.hudDayer}
-                hudTimer={model.hudTimer}
-                showMobileMatrix={showMobileMatrix}
-                onOpenMatrix={() => setShowMobileMatrix(true)}
-              />
-            )}
           </div>
         ) : (
           wheelNode
@@ -352,6 +352,11 @@ export function AstroWheel({
                 }
           }
           wheelArt={onCycleWheelStyle ? { value: effectiveWheelStyle, onCycle: onCycleWheelStyle } : undefined}
+          matrixToggle={
+            isPhoneWheel
+              ? { active: showMobileMatrix, onToggle: () => setShowMobileMatrix((prev) => !prev) }
+              : undefined
+          }
           mobileDensity={
             isPhoneWheel && isAstrolabeStyle ? { value: mobileDensity, onChange: setMobileDensity } : undefined
           }
@@ -375,6 +380,7 @@ export function AstroWheel({
             if (idx < 0) return;
             setInternalMobilePlanetId(ids[(idx + delta + ids.length) % ids.length]);
           }}
+          onSelectPlanetId={(id) => setInternalMobilePlanetId(id)}
           onSelectAspectPair={(pair) => {
             setInternalMobilePlanetId(null);
             setShowMobileMatrix(false);

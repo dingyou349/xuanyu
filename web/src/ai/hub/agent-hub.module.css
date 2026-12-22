@@ -11,7 +11,7 @@
   overflow: hidden;
 }
 
-/* ── Quiet Top Context Bar (01 静水书房) ── */
+/* ── ChatGPT-Style Minimal Top Header ── */
 .contextBar {
   container: xy-context / inline-size;
   display: flex;
@@ -19,15 +19,15 @@
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  min-height: 50px;
-  padding: 6px 24px 6px calc(24px + var(--xy-rail-reopen-pad, 0px));
+  min-height: 52px;
+  padding: 6px 18px 6px calc(18px + var(--xy-rail-reopen-pad, 0px));
   border-bottom: 1px solid transparent;
   background: transparent;
-  overflow: hidden;
+  overflow: visible;
 }
 
 :global(.xy-obs-shell.is-oracle-focused) .contextBar {
-  padding-inline-end: 152px;
+  padding-inline-end: 154px;
 }
 
 :global(.xy-obs-shell.is-oracle-focused) .fullScreenAskBtn {
@@ -37,83 +37,164 @@
 .contextGroup {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
+  gap: 4px;
   min-width: 0;
   flex: 1 1 0%;
-  overflow-x: auto;
-  overscroll-behavior-x: contain;
-  scrollbar-width: none;
+  overflow: hidden;
+}
+
+.headerModelTrigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 36px;
+  max-width: 280px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--xy-text);
+  font-size: 15.5px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+}
+
+.headerModelName {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.headerDivider {
+  width: 1px;
+  height: 14px;
+  margin-inline: 4px;
+  flex: none;
+  background: var(--xy-hairline-strong);
+  opacity: 0.7;
+}
+
+.subjectPill,
+.headerGhostTrigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 30px;
+  padding: 0 9px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--xy-text-secondary);
+  font-size: 12.5px;
+  white-space: nowrap;
+}
+
+.subjectPill {
+  max-width: 240px;
+}
+
+.sampleTag {
+  padding: 1px 6px;
+  border-radius: var(--xy-radius-full);
+  background: var(--xy-accent-soft);
+  color: var(--xy-accent);
+  font-size: 11px;
+  font-weight: 500;
+}
+
+.partnerShort,
+.strategyShort {
+  display: none;
+}
+
+.partnerLabel {
+  max-width: 120px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.profileMetaDetail {
+  white-space: nowrap;
+  font-size: 12px;
 }
 
 .contextActions {
   display: inline-flex;
   flex: none;
   align-items: center;
-  gap: 4px;
-  padding-inline-start: 8px;
+  gap: 2px;
+  padding-inline-start: 6px;
 }
 
-.subjectPill {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  max-width: 320px;
-  min-height: 32px;
-  padding: 0 10px;
-  border-radius: var(--xy-radius-full);
-  border-color: transparent;
-  background: transparent;
-  box-shadow: none;
-  font-size: 13px;
-  white-space: nowrap;
+.headerIconBtn {
+  border-radius: 8px;
+  color: var(--xy-text-secondary);
 }
 
-.sampleTag {
-  color: var(--xy-accent);
-  font-weight: 500;
-}
-.sampleTagShort,
-.partnerShort,
-.strategyShort {
-  display: none;
-}
-.partnerLabel {
-  max-width: 132px;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.profileMetaDetail {
-  white-space: nowrap;
-}
-@container xy-context (max-width: 720px) {
-  .sampleTagFull,
+@container xy-context (max-width: 780px) {
   .profileMetaDetail {
     display: none;
   }
-  .sampleTagShort {
-    display: inline;
-  }
-  .subjectPill {
-    max-width: 168px;
-  }
-}
-@container xy-context (max-width: 520px) {
-  .partnerFull,
   .strategyFull {
     display: none;
   }
-  .partnerShort,
   .strategyShort {
+    display: inline;
+  }
+  .headerModelTrigger {
+    max-width: 196px;
+    font-size: 14.5px;
+  }
+  .subjectPill {
+    max-width: 140px;
+  }
+}
+
+@container xy-context (max-width: 600px) {
+  .headerDivider {
+    display: none;
+  }
+  .partnerFull {
+    display: none;
+  }
+  .partnerShort {
     display: inline;
   }
   .partnerLabel {
     max-width: 84px;
   }
   .subjectPill {
-    max-width: 124px;
-    padding: 0 7px;
+    max-width: 112px;
+    padding: 0 6px;
     gap: 4px;
+  }
+  .fullScreenAskBtn > span {
+    display: none;
+  }
+}
+
+@container xy-context (max-width: 520px) {
+  .contextBar {
+    padding-inline: 12px;
+    gap: 4px;
+  }
+  .headerModelTrigger {
+    max-width: 176px;
+    padding: 0 6px;
+    font-size: 14px;
+  }
+  .subjectPill {
+    max-width: 88px;
+  }
+  .sampleTag,
+  .strategyShort {
+    display: none;
+  }
+  .headerGhostTrigger {
+    padding: 0 5px;
+    gap: 3px;
   }
 }
 
@@ -130,20 +211,21 @@
   font-size: 12.5px;
 }
 
-/* ── Main Reading Scroll Stream (01 静水书房 + 03 素笺精读) ── */
+/* ── Centered Reading Stream (ChatGPT 760px Measure) ── */
 .streamScroll {
   flex: 1 1 0%;
   min-width: 0;
   min-height: 0;
   overflow-y: auto;
   overflow-x: clip;
-  padding: 16px 32px 44px;
+  padding: 16px 28px 44px;
 }
 
 .streamScrollOpening {
   display: flex;
   flex-direction: column;
   justify-content: flex-start;
+  padding-bottom: 8vh;
 }
 
 .streamScrollOpening .streamColumn {
@@ -153,18 +235,20 @@
 .streamColumn {
   display: flex;
   flex-direction: column;
-  gap: var(--xy-space-5);
+  gap: 28px;
   width: 100%;
-  max-width: 700px;
+  max-width: 760px;
   margin-inline: auto;
 }
 
-/* ── Opening Stage (01 静水书房) ── */
+/* ── ChatGPT Minimalist Centered Opening Stage ── */
 .openingStage {
   display: flex;
   flex-direction: column;
-  gap: 16px;
-  padding: 4px 0 8px;
+  align-items: center;
+  gap: 20px;
+  width: 100%;
+  padding: 8px 0 12px;
 }
 
 .openingHeader {
@@ -175,29 +259,25 @@
   text-align: center;
 }
 
-.openingEyebrow {
-  font-size: 13px;
-  color: var(--xy-text-muted);
-  letter-spacing: 0.08em;
-}
-
 .openingTitle {
   margin: 0;
   font-family: var(--xy-font-display);
-  font-size: clamp(24px, 2.5vw, 32px);
+  font-size: clamp(26px, 2.8vw, 33px);
   font-weight: 500;
-  letter-spacing: 0.02em;
-  line-height: 1.35;
+  letter-spacing: 0.01em;
+  line-height: 1.3;
   color: var(--xy-text);
   text-wrap: balance;
 }
 
-.openingSubtitle {
+.openingPartnerHint {
   margin: 0;
-  font-size: 14.5px;
-  line-height: 1.6;
-  color: var(--xy-text-secondary);
-  max-width: 52ch;
+  padding: 3px 12px;
+  border-radius: var(--xy-radius-full);
+  background: var(--xy-accent-soft);
+  color: var(--xy-accent);
+  font-size: 12.5px;
+  font-weight: 500;
 }
 
 .openingComposerHost {
@@ -210,105 +290,131 @@
   background: transparent;
 }
 
-.openingNotice {
+.openingPillStrip {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  justify-content: space-between;
-  gap: 8px 12px;
-  padding: 10px 14px;
-  border-radius: var(--xy-radius-md);
-  background: var(--xy-surface-sunken);
-  font-size: 12.5px;
-  color: var(--xy-text-secondary);
-}
-
-.openingSectionHead {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
+  justify-content: center;
   gap: 8px;
-  padding: 2px 2px 0;
-  margin-bottom: -10px;
+  width: 100%;
+  max-width: 720px;
 }
 
-.openingSectionLabel {
-  font-size: 12.5px;
-  color: var(--xy-text-muted);
-}
-
-.openingAuxBar {
-  display: flex;
-  flex-wrap: wrap;
+.openingPill {
+  display: inline-flex;
   align-items: center;
-  justify-content: flex-end;
-  gap: 6px;
-}
-
-/* Borderless Hairline Conversation Starters (Zero Card Wall) */
-.openingList {
-  display: flex;
-  flex-direction: column;
-  width: 100%;
-  border-top: 1px solid var(--xy-hairline);
-}
-
-.openingRow {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 16px;
-  width: 100%;
-  min-height: 42px;
-  padding: 10px 6px;
-  border: 0;
-  border-bottom: 1px solid var(--xy-hairline);
-  border-radius: 0;
+  gap: 7px;
+  height: 36px;
+  padding: 0 15px;
+  border: 1px solid var(--xy-hairline-strong);
+  border-radius: var(--xy-radius-full);
   background: transparent;
-  color: var(--xy-text);
-  text-align: left;
+  color: var(--xy-text-secondary);
+  font-family: var(--xy-font-ui);
+  font-size: 13.5px;
+  font-weight: 450;
+  white-space: nowrap;
   cursor: pointer;
   outline: none;
   transition:
-    background-color 150ms var(--xy-ease),
-    color 150ms var(--xy-ease),
-    padding-inline 150ms var(--xy-ease);
+    background-color 140ms var(--xy-ease),
+    border-color 140ms var(--xy-ease),
+    color 140ms var(--xy-ease);
 }
 
-.openingRow:focus-visible {
+.openingPill:focus-visible {
   outline: 2px solid var(--xy-focus);
-  outline-offset: -2px;
-  border-radius: var(--xy-radius-sm);
+  outline-offset: 2px;
 }
 
-.openingRowQuestion {
-  font-family: var(--xy-font-prose);
-  font-size: 15.5px;
-  line-height: 1.55;
+.openingPillActive {
+  border-color: color-mix(in oklab, var(--xy-accent) 45%, var(--xy-hairline-strong));
+  background: var(--xy-accent-soft);
   color: var(--xy-text);
-  min-width: 0;
+  font-weight: 500;
 }
 
-.openingRowTag {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
+.openingPillIcon {
+  width: 15px;
+  height: 15px;
   flex: none;
-  font-size: 12.5px;
   color: var(--xy-text-muted);
-  white-space: nowrap;
-  transition: color 150ms var(--xy-ease), transform 150ms var(--xy-ease);
 }
 
-.openingBriefingDock {
-  margin-top: 4px;
+.pillToneAccent {
+  color: var(--xy-accent);
 }
 
-/* ── Conversation Turns (03 素笺精读) ── */
+.pillToneWarm {
+  color: var(--xy-seal, var(--xy-accent));
+}
+
+.pillToneCool {
+  color: var(--xy-term-accent, var(--xy-accent));
+}
+
+.pillToneSage {
+  color: var(--xy-success, var(--xy-accent));
+}
+
+.openingRevealSlot {
+  position: relative;
+  width: 100%;
+  max-width: 720px;
+}
+
+.openingRevealClose {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  z-index: 2;
+}
+
+.openingMoreTray {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  max-width: 720px;
+}
+
+.openingQuietNotice {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 4px 10px;
+  margin-top: 2px;
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--xy-text-muted);
+  text-align: center;
+}
+
+.openingQuietLink {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--xy-text-secondary);
+  font-size: 12px;
+  font-weight: 500;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.openingQuietLink:focus-visible {
+  outline: 2px solid var(--xy-focus);
+  outline-offset: 2px;
+  border-radius: 3px;
+}
+
+/* ── ChatGPT Conversation Turns ── */
 .turnBlock {
   display: flex;
   flex-direction: column;
-  gap: var(--xy-space-4);
+  gap: 18px;
 }
 
 .userBubbleWrap {
@@ -319,50 +425,135 @@
 }
 
 .userBubble {
-  max-width: min(82%, 520px);
-  padding: 12px 18px;
-  border-radius: 16px 16px 4px 16px;
+  max-width: min(74%, 520px);
+  padding: 10px 18px;
+  border-radius: 22px;
   border: 0;
   background: var(--xy-surface-sunken);
   color: var(--xy-text);
   font-family: var(--xy-font-prose);
   font-size: 15.5px;
-  line-height: 1.7;
+  line-height: 1.68;
   overflow-wrap: anywhere;
+}
+
+:global(:root[data-theme="ink"]) .userBubble {
+  background: var(--xy-surface-raised);
+}
+
+.userMetaRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 2px;
+  min-height: 24px;
+  color: var(--xy-text-muted);
+  font-size: 11px;
+  transition: opacity 150ms var(--xy-ease);
 }
 
 .assistantWrap {
   display: flex;
   flex-direction: column;
-  gap: var(--xy-space-3);
+  gap: 12px;
   min-width: 0;
 }
 
+/* ── ChatGPT Borderless Inline Thinking Disclosure ── */
 .timelineCard {
-  padding: 8px 12px;
-  border: 1px solid var(--xy-hairline);
-  border-radius: var(--xy-radius-md);
-  background: var(--xy-surface-sunken);
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+
+.timelineHeaderRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
 }
 
 .timelineTrigger {
-  display: flex;
-  width: 100%;
+  display: inline-flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  min-height: 32px;
-  font-size: 12.5px;
+  gap: 6px;
+  max-width: 100%;
+  min-height: 28px;
+  padding: 2px 8px 2px 0;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
   color: var(--xy-text-secondary);
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  outline: none;
+  transition: color 140ms var(--xy-ease);
+}
+
+.timelineTrigger:focus-visible {
+  outline: 2px solid var(--xy-focus);
+  outline-offset: 2px;
+}
+
+.timelineSummary {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.timelineThoughtTag {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 6px;
+  border-radius: var(--xy-radius-full);
+  background: color-mix(in oklab, var(--xy-surface-sunken) 90%, transparent);
+  color: var(--xy-text-muted);
+  font-size: 11px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.timelineQuickPills {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px;
+}
+
+.timelineQuickPill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 24px;
+  padding: 1px 8px;
+  border: 1px solid var(--xy-hairline);
+  border-radius: var(--xy-radius-full);
+  background: transparent;
+  color: var(--xy-text-secondary);
+  font-family: var(--xy-font-ui);
+  font-size: 11.5px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: border-color 140ms var(--xy-ease), background-color 140ms var(--xy-ease), color 140ms var(--xy-ease);
+}
+
+.timelineQuickDot {
+  width: 5px;
+  height: 5px;
+  border-radius: var(--xy-radius-full);
+  background: var(--xy-accent);
+  flex: none;
 }
 
 .timelineSteps {
   display: flex;
   flex-direction: column;
-  gap: 6px;
-  padding-top: 8px;
-  margin-top: 6px;
-  border-top: 1px solid var(--xy-hairline);
+  gap: 7px;
+  margin: 6px 0 6px 6px;
+  padding: 4px 0 4px 14px;
+  border-inline-start: 1.5px solid var(--xy-hairline-strong);
 }
 
 .timelineStepRow {
@@ -374,51 +565,53 @@
   color: var(--xy-text-secondary);
 }
 
+.timelineReasoningBlock {
+  margin-top: 4px;
+  padding: 10px 12px;
+  border-radius: var(--xy-radius-md);
+  background: color-mix(in oklab, var(--xy-surface-sunken) 72%, transparent);
+  color: var(--xy-text-secondary);
+  font-family: var(--xy-font-prose);
+  font-size: 13px;
+  line-height: 1.7;
+  white-space: pre-wrap;
+  max-height: 220px;
+  overflow-y: auto;
+}
+
+.timelineReasoningLabel {
+  margin-bottom: 4px;
+  font-family: var(--xy-font-ui);
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--xy-text-muted);
+}
+
 .anchorRow {
   display: flex;
   flex-wrap: wrap;
   gap: 6px;
-  margin-top: 6px;
+  margin-top: 4px;
 }
 
+/* ── Borderless Editorial AI Reading Prose Wrapper ── */
 .markdownBody {
-  font-family: var(--xy-font-prose);
-  font-size: 16.5px;
-  line-height: 1.88;
-  letter-spacing: 0.015em;
-  color: var(--xy-text);
-  overflow-wrap: anywhere;
+  position: relative;
 }
 
-.markdownBody h1,
-.markdownBody h2,
-.markdownBody h3,
-.markdownBody h4 {
-  margin: 18px 0 8px;
-  font-family: var(--xy-font-display);
-  font-weight: 600;
-  line-height: 1.4;
-  color: var(--xy-text);
-}
-
-.markdownBody p {
-  margin: 0 0 12px;
-}
-
-.markdownBody ul,
-.markdownBody ol {
-  margin: 6px 0 12px;
-  padding-inline-start: 22px;
-}
-
-.markdownBody blockquote {
-  margin: 12px 0;
-  padding: 12px 16px;
-  border-left: 3px solid var(--xy-accent);
-  background: var(--xy-accent-soft);
+.reverseSyncBar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 12px;
+  padding: 7px 12px;
+  border-inline-start: 2.5px solid var(--xy-accent);
   border-radius: 0 var(--xy-radius-md) var(--xy-radius-md) 0;
+  background: color-mix(in oklab, var(--xy-accent-soft) 68%, transparent);
+  font-size: 12.5px;
   color: var(--xy-text);
-  font-family: var(--xy-font-prose);
 }
 
 /* ── Scroll-to-Bottom FAB ── */
@@ -434,10 +627,10 @@
 .scrollToBottomBtn {
   position: absolute;
   bottom: 10px;
-  width: 38px;
-  height: 38px;
-  min-width: 38px;
-  min-height: 38px;
+  width: 34px;
+  height: 34px;
+  min-width: 34px;
+  min-height: 34px;
   border-radius: var(--xy-radius-full);
   border-color: var(--xy-hairline-strong);
   background: var(--xy-surface-raised);
@@ -446,11 +639,74 @@
   pointer-events: auto;
 }
 
-/* ── Synthesis Card & Followups ── */
-.synthesisCard {
-  border-color: var(--xy-hairline);
-  background: var(--xy-surface-sunken);
-  box-shadow: none;
+.scrollToBottomPill {
+  position: absolute;
+  bottom: 10px;
+  height: 34px;
+  min-height: 34px;
+  padding: 0 12px;
+  gap: 5px;
+  border-radius: var(--xy-radius-full);
+  border-color: color-mix(in oklab, var(--xy-accent) 40%, var(--xy-hairline-strong));
+  background: var(--xy-surface-raised);
+  color: var(--xy-accent);
+  font-size: 12px;
+  font-weight: 600;
+  box-shadow: var(--xy-shadow-floating);
+  pointer-events: auto;
+}
+
+/* ── Borderless Editorial Synthesis Ledger（素笺多维合参印鉴） ── */
+.synthesisLedger {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 8px;
+  padding: 14px 0 12px;
+  border-top: 1px solid var(--xy-hairline-strong);
+  border-bottom: 1px solid var(--xy-hairline);
+}
+
+.synthesisLedgerHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.synthesisLedgerTitle {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  margin: 0;
+  font-family: var(--xy-font-display);
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--xy-text);
+}
+
+.synthesisSealMark {
+  width: 7px;
+  height: 7px;
+  border-radius: 2px;
+  transform: rotate(45deg);
+  background: var(--xy-seal);
+  flex: none;
+}
+
+.synthesisMetaTag {
+  font-size: 11.5px;
+  font-weight: 500;
+  color: var(--xy-text-muted);
+}
+
+.synthesisSummary {
+  margin: 0;
+  font-family: var(--xy-font-prose);
+  font-size: 14px;
+  line-height: 1.72;
+  color: var(--xy-text-secondary);
 }
 
 .badgeStrip {
@@ -459,103 +715,187 @@
   gap: 6px;
 }
 
+.synthesisTechBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 28px;
+  padding: 2px 10px;
+  border: 1px solid var(--xy-hairline);
+  border-radius: var(--xy-radius-full);
+  background: color-mix(in oklab, var(--xy-surface-sunken) 65%, transparent);
+  color: var(--xy-text);
+  font-family: var(--xy-font-ui);
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: border-color 140ms var(--xy-ease), background-color 140ms var(--xy-ease), color 140ms var(--xy-ease);
+}
+
+.synthesisTechBtnStatus {
+  font-size: 11px;
+  color: var(--xy-text-muted);
+}
+
 .synthesisColumns {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--xy-space-3);
+  gap: 14px;
 }
 
 .synthesisSection {
   display: flex;
   flex-direction: column;
-  gap: 4px;
-  padding: 10px 12px;
-  border-radius: var(--xy-radius-md);
-  background: var(--xy-surface);
-  border: 0;
+  gap: 6px;
+  padding: 2px 0 2px 12px;
+  border-inline-start: 2px solid var(--xy-accent);
+}
+
+.synthesisSectionCaution {
+  border-inline-start-color: var(--xy-seal);
 }
 
 .synthesisSectionTitle {
-  font-size: 13px;
+  font-size: 12.5px;
   font-weight: 600;
   color: var(--xy-text);
 }
 
 .synthesisList {
   margin: 0;
-  padding-inline-start: 16px;
-  font-size: 13px;
-  line-height: 1.65;
+  padding-inline-start: 15px;
+  font-family: var(--xy-font-prose);
+  font-size: 13.5px;
+  line-height: 1.7;
   color: var(--xy-text-secondary);
+}
+
+.synthesisList li + li {
+  margin-top: 3px;
 }
 
 .actionRow {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 8px;
-  padding-top: 6px;
+  gap: 2px;
+  margin-left: -6px;
+  padding-top: 2px;
+  color: var(--xy-text-muted);
+}
+
+.turnActionBtn {
+  color: var(--xy-text-muted);
+  border-radius: 8px;
 }
 
 .followupBar {
   display: flex;
   flex-direction: column;
-  gap: 8px;
-  padding-top: 12px;
-  border-top: 1px solid var(--xy-hairline);
+  gap: 7px;
+  padding-top: 8px;
 }
 
 .followupTitle {
-  font-size: 12.5px;
+  font-size: 11.5px;
+  font-weight: 500;
   color: var(--xy-text-muted);
 }
 
 .followupChips {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
+  gap: 7px;
 }
 
-/* ── Single Focused Writing Sheet Composer ── */
+.followupChipBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 34px;
+  max-width: 100%;
+  padding: 6px 12px;
+  border: 1px solid var(--xy-hairline);
+  border-radius: var(--xy-radius-md);
+  background: color-mix(in oklab, var(--xy-surface-sunken) 52%, transparent);
+  color: var(--xy-text-secondary);
+  font-family: var(--xy-font-prose);
+  font-size: 13.5px;
+  line-height: 1.45;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 140ms var(--xy-ease), background-color 140ms var(--xy-ease), color 140ms var(--xy-ease);
+}
+
+/* ── ChatGPT 28px Floating Capsule Composer ── */
 .composerShell {
   position: relative;
   flex: none;
-  padding: 8px 32px calc(10px + var(--xy-safe-bottom, 0px));
-  border-top: 1px solid transparent;
-  background: var(--xy-bg);
+  padding: 8px 28px calc(10px + var(--xy-safe-bottom, 0px));
+  border-top: 0;
+  background: transparent;
+}
+
+.composerShellSticky {
+  background: linear-gradient(
+    to bottom,
+    color-mix(in oklab, var(--xy-bg) 0%, transparent) 0%,
+    var(--xy-bg) 28%
+  );
 }
 
 .composerInner {
   position: relative;
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 8px;
   width: 100%;
-  max-width: 720px;
+  max-width: 760px;
   margin-inline: auto;
-  padding: 14px 15px 11px;
-  border-radius: 18px;
-  border: 1px solid var(--xy-border-strong);
+  padding: 12px 14px 10px;
+  border-radius: 28px;
+  border: 1px solid var(--xy-hairline-strong);
   background: var(--xy-surface-raised);
-  box-shadow: var(--xy-shadow-instrument);
-  transition: border-color 150ms var(--xy-ease), box-shadow 180ms var(--xy-ease);
+  box-shadow: 0 2px 14px color-mix(in oklab, var(--xy-text) 6%, transparent);
+  transition:
+    border-color 150ms var(--xy-ease),
+    box-shadow 180ms var(--xy-ease);
+}
+
+:global(:root[data-theme="ink"]) .composerInner {
+  box-shadow: 0 4px 20px color-mix(in oklab, var(--xy-bg-deep) 45%, transparent);
 }
 
 .composerInner:focus-within {
-  border-color: color-mix(in oklab, var(--xy-accent) 52%, var(--xy-border-strong));
-  box-shadow: 0 0 0 3px color-mix(in oklab, var(--xy-accent) 12%, transparent), var(--xy-shadow-instrument);
+  border-color: color-mix(in oklab, var(--xy-text) 28%, var(--xy-hairline-strong));
+  box-shadow: 0 4px 22px color-mix(in oklab, var(--xy-text) 9%, transparent);
+}
+
+.attachmentChip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 5px 12px;
+  border-radius: 14px;
+  background: var(--xy-surface-sunken);
+  font-size: 12px;
 }
 
 .composerTextarea {
-  min-height: 50px;
-  max-height: 168px;
+  width: 100%;
+  field-sizing: content;
+  min-height: 36px;
+  min-block-size: 1.5lh;
+  max-block-size: 7lh;
+  padding: 4px 8px 2px;
   border: 0;
   background: transparent;
   box-shadow: none;
-  padding: 2px 4px;
   font-family: var(--xy-font-prose);
-  font-size: 16px;
-  line-height: 1.7;
+  font-size: 15.5px;
+  line-height: 1.65;
+  color: var(--xy-text);
   resize: none;
 }
 
@@ -572,33 +912,111 @@
   flex: 1 1 auto;
   flex-wrap: wrap;
   align-items: center;
-  gap: 2px 4px;
+  gap: 2px;
   min-width: 0;
 }
 
-.composerTools > [data-slot="button"] {
-  padding-inline: 6px;
+.composerPlusBtn {
+  width: 32px;
+  height: 32px;
+  min-width: 32px;
+  min-height: 32px;
+  border-radius: var(--xy-radius-full);
+  color: var(--xy-text-secondary);
+}
+
+.composerQuietPill {
+  height: 30px;
+  padding: 0 10px;
+  border-radius: var(--xy-radius-full);
+  color: var(--xy-text-secondary);
+  font-size: 12.5px;
+  gap: 5px;
+}
+
+.composerQuietPillActive {
+  background: var(--xy-accent-soft);
+  color: var(--xy-accent);
+  font-weight: 500;
+}
+
+.composerMoreBtn {
+  width: 28px;
+  height: 28px;
+  min-width: 28px;
+  min-height: 28px;
+  border-radius: var(--xy-radius-full);
+  color: var(--xy-text-muted);
+}
+
+.composerActionsEnd {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
   gap: 4px;
 }
 
-.composerSendBtn:disabled {
-  background: var(--xy-surface-sunken);
-  border-color: var(--xy-border);
+.composerVoiceBtn {
+  width: 34px;
+  height: 34px;
+  min-width: 34px;
+  min-height: 34px;
+  border-radius: var(--xy-radius-full);
+  color: var(--xy-text-secondary);
+}
+
+/* Signature ChatGPT High-Contrast Circular ↑ Send / ■ Stop Button */
+.composerSendCircle,
+.composerStopCircle {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  min-width: 36px;
+  min-height: 36px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--xy-radius-full);
+  background: var(--xy-text);
+  color: var(--xy-bg);
+  cursor: pointer;
+  outline: none;
+  transition:
+    opacity 140ms var(--xy-ease),
+    transform 120ms var(--xy-ease),
+    background-color 140ms var(--xy-ease);
+}
+
+.composerSendCircle:focus-visible,
+.composerStopCircle:focus-visible {
+  outline: 2px solid var(--xy-focus);
+  outline-offset: 2px;
+}
+
+.composerSendCircle:active:not(:disabled),
+.composerStopCircle:active {
+  transform: scale(0.94);
+}
+
+.composerSendCircle:disabled {
+  background: color-mix(in oklab, var(--xy-text) 14%, transparent);
   color: var(--xy-text-muted);
-  opacity: 1;
+  cursor: default;
 }
 
 .mentionMenu {
   position: absolute;
   left: 0;
   right: 0;
-  bottom: calc(100% + 6px);
+  bottom: calc(100% + 8px);
   z-index: var(--xy-z-sticky, 20);
   max-height: 240px;
   overflow-y: auto;
   padding: 6px;
-  border-radius: var(--xy-radius-card);
-  border: 1px solid var(--xy-border-strong);
+  border-radius: 16px;
+  border: 1px solid var(--xy-hairline-strong);
   background: var(--xy-surface-raised);
   box-shadow: var(--xy-shadow-floating);
 }
@@ -611,18 +1029,18 @@
   gap: 8px;
   min-height: 36px;
   padding: 6px 10px;
-  border-radius: var(--xy-radius-sm);
+  border-radius: 10px;
   font-size: 12.5px;
   text-align: left;
 }
 
-/* ── Quiet Privacy Preview Bar + Non-Occluding Fixed Sheet ── */
+/* ── Quiet Context Footer Bar ── */
 .sendPreviewBar {
   flex: none;
   width: 100%;
-  max-width: 764px;
+  max-width: 760px;
   margin-inline: auto;
-  padding: 0 32px 10px;
+  padding: 0 28px 8px;
 }
 
 .sendPreviewBar :global(.ai-send-context-preview.is-compact) {
@@ -630,13 +1048,13 @@
   padding: 0 4px;
   border: 0;
   background: transparent;
-  font-size: 12px;
+  font-size: 11.5px;
   line-height: 1.4;
   color: var(--xy-text-muted);
 }
 
 .sendPreviewBar :global(.ai-send-context-preview.is-compact[data-idle="true"]) {
-  opacity: 0.78;
+  opacity: 0.72;
 }
 
 .sendPreviewBar :global(.ai-send-context-summary) {
@@ -644,12 +1062,12 @@
   flex-wrap: wrap;
   align-items: center;
   gap: 4px 10px;
-  min-height: 24px;
+  min-height: 22px;
 }
 
 .sendPreviewBar :global(.ai-send-context-label) {
   color: var(--xy-text-muted);
-  font-size: 12px;
+  font-size: 11.5px;
   font-weight: 500;
 }
 
@@ -675,16 +1093,16 @@
 
 .sendPreviewBar :global(.ai-send-source-status) {
   color: var(--xy-text-secondary);
-  font-size: 12px;
+  font-size: 11.5px;
   font-weight: 500;
   white-space: nowrap;
 }
 
 .sendPreviewBar :global(.ai-send-telemetry-chip) {
-  height: 24px;
-  min-height: 24px;
+  height: 22px;
+  min-height: 22px;
   padding: 0 6px;
-  font-size: 12px;
+  font-size: 11.5px;
   color: var(--xy-text-muted);
 }
 
@@ -701,7 +1119,7 @@
   border: 0;
   background: transparent;
   color: var(--xy-text-secondary);
-  font-size: 12px;
+  font-size: 11.5px;
   font-weight: 500;
   cursor: pointer;
 }
@@ -722,71 +1140,104 @@
 }
 
 @media (hover: hover) and (pointer: fine) {
-  .openingRow:hover {
-    background: color-mix(in oklab, var(--xy-accent) 5%, transparent);
-    padding-inline: 10px;
+  .userMetaRow {
+    opacity: 0;
   }
-  .openingRow:hover .openingRowTag {
-    color: var(--xy-accent);
-    transform: translateX(2px);
+
+  .userBubbleWrap:hover .userMetaRow,
+  .userBubbleWrap:focus-within .userMetaRow {
+    opacity: 1;
+  }
+
+  .openingPill:hover {
+    background: color-mix(in oklab, var(--xy-text) 5%, transparent);
+    border-color: color-mix(in oklab, var(--xy-text) 22%, var(--xy-hairline-strong));
+    color: var(--xy-text);
+  }
+
+  .openingQuietLink:hover {
+    color: var(--xy-text);
+  }
+
+  .timelineTrigger:hover {
+    color: var(--xy-text);
+  }
+
+  .turnActionBtn:hover {
+    color: var(--xy-text);
+  }
+
+  .composerSendCircle:hover:not(:disabled),
+  .composerStopCircle:hover {
+    opacity: 0.86;
+  }
+
+  .timelineQuickPill:hover,
+  .synthesisTechBtn:hover,
+  .followupChipBtn:hover:not(:disabled) {
+    border-color: var(--xy-accent);
+    background: var(--xy-accent-soft);
+    color: var(--xy-text);
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .openingRow,
-  .openingRowTag,
-  .composerInner {
+  .openingPill,
+  .composerInner,
+  .composerSendCircle,
+  .composerStopCircle,
+  .timelineTrigger,
+  .userMetaRow {
     transition: none;
-  }
-}
-
-@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: reduce) {
-  .openingRow:hover .openingRowTag {
-    transform: none;
   }
 }
 
 @media (max-width: 1023px) {
   .contextBar {
-    min-height: 40px;
-    padding: 2px 12px;
+    min-height: 44px;
+    padding: 4px 12px;
   }
   :global(.xy-obs-shell.is-oracle-focused) .contextBar {
     padding-inline-end: 12px;
   }
   .streamScroll {
-    padding: 10px 14px 28px;
+    padding: 12px 16px 28px;
     scroll-padding-bottom: 24px;
   }
   .streamScrollOpening {
     justify-content: center;
-  }
-  .streamScrollOpening .streamColumn {
-    margin-block: auto;
+    padding-bottom: 4vh;
   }
   .composerShell {
     padding: 6px 12px max(10px, var(--xy-safe-bottom, 0px));
   }
   :global(:root[data-mobile-keyboard="open"]) .composerShell {
-    padding-bottom: 8px;
+    padding-bottom: 6px;
   }
   .sendPreviewBar {
     padding: 0 14px 6px;
   }
-  .openingStage [data-slot="button"],
-  .openingRow,
+  .openingPill,
   .followupChips button,
-  .actionRow button,
-  .timelineTrigger {
+  .actionRow button {
     min-height: var(--xy-touch, 44px);
   }
   .contextActions button {
     min-height: 40px;
     min-width: 40px;
   }
-  .composerFooter > button {
-    min-height: var(--xy-touch, 44px);
-  }
+}
+
+.timelineLivePreview {
+  max-height: 54px;
+  overflow: hidden;
+  padding: 2px 2px 4px 20px;
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--xy-text-muted);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
 }
 
 @media (max-width: 767px) {
@@ -794,82 +1245,71 @@
   .sendPreviewBar {
     display: none;
   }
-  .subjectPill {
-    max-width: 168px;
-  }
   .streamScroll {
     padding: 8px 16px 20px;
   }
+  .streamScrollOpening {
+    justify-content: flex-end;
+    padding-bottom: 14px;
+  }
   .openingStage {
     gap: 16px;
-    padding: 8px 0;
+    padding: 8px 0 4px;
   }
   .openingTitle {
-    font-size: 24px;
-    line-height: 1.35;
-    text-wrap: balance;
+    font-size: 25px;
+    line-height: 1.32;
   }
-  .openingSubtitle {
-    font-size: 14px;
-  }
-  .openingSectionHead {
-    margin-bottom: -8px;
-  }
-  .openingList {
-    display: flex;
-    flex-direction: row;
-    gap: 8px;
+  .openingPillStrip {
+    flex-wrap: nowrap;
+    justify-content: flex-start;
     overflow-x: auto;
-    overscroll-behavior-x: contain;
-    scroll-snap-type: x proximity;
+    scroll-snap-type: x mandatory;
+    -webkit-overflow-scrolling: touch;
+    padding: 2px 2px 6px;
     scrollbar-width: none;
-    border-top: 0;
-    padding: 4px 0 6px;
   }
-  .openingRow {
-    flex: 0 0 auto;
-    flex-direction: column;
-    align-items: flex-start;
-    justify-content: space-between;
-    width: 224px;
-    min-height: 82px;
-    padding: 12px 14px;
-    gap: 8px;
-    border: 1px solid var(--xy-hairline);
-    border-radius: var(--xy-radius-lg);
-    background: var(--xy-surface);
+  .openingPillStrip::-webkit-scrollbar {
+    display: none;
+  }
+  .openingPill {
+    flex: none;
     scroll-snap-align: start;
-  }
-  .openingRowQuestion {
-    font-size: 14px;
-    line-height: 1.48;
-  }
-  .composerInner {
-    padding: 10px 12px;
-    gap: 8px;
-    border-radius: 14px;
-  }
-  .composerTextarea {
+    height: 40px;
     min-height: 40px;
-    font-size: 16px;
+    padding: 0 14px;
+    font-size: 13.5px;
+  }
+  .userMetaRow {
+    display: none;
+  }
+  .actionRow {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+    gap: 2px;
+    margin-left: -4px;
+    padding-block: 2px;
+  }
+  .actionRow::-webkit-scrollbar {
+    display: none;
+  }
+  .actionRow button {
+    flex: none;
+    white-space: nowrap;
+    min-height: 36px;
   }
   .markdownBody {
     font-size: 16px;
-    line-height: 1.82;
+    line-height: 1.8;
     text-wrap: pretty;
   }
   .userBubble {
     max-width: 84%;
-    padding: 10px 15px;
-    border-radius: 20px 20px 6px 20px;
+    padding: 10px 16px;
+    border-radius: 22px;
     font-size: 15.5px;
-  }
-  .composerTools {
-    flex: 1 1 0%;
-    flex-wrap: nowrap;
-    overflow-x: auto;
-    scrollbar-width: none;
-    gap: 4px;
   }
   .synthesisColumns {
     grid-template-columns: minmax(0, 1fr);

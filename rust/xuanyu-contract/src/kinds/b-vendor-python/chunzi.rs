@@ -95,8 +95,12 @@ type RawRow = (String, String, String, i64, String, String, String, String);
 fn table() -> &'static Vec<Verse> {
     static TABLE: OnceLock<Vec<Verse>> = OnceLock::new();
     TABLE.get_or_init(|| {
-        let raw: Vec<RawRow> =
-            serde_json::from_str(include_str!("../../shusuan_kinastro/data/chunzi_verse.json")).expect("chunzi 数据表解析失败");
+        let raw: Vec<RawRow> = serde_json::from_str(xuanyu_ephe::pack_str!(
+            "shusuan",
+            "chunzi_verse.json",
+            "../../shusuan_kinastro/data/chunzi_verse.json"
+        ))
+        .expect("chunzi 数据表解析失败");
         raw.into_iter()
             .map(|(code, category, star, degree, branch, verse, mansion28, seven_governors)| Verse {
                 code,

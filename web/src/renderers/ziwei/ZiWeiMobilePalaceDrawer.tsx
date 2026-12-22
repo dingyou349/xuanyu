@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from "react";
+import { X } from "lucide-react";
 import { Dialog, DialogOverlay, DialogPopup, DialogPortal, DialogTitle } from "@/components/ui/dialog";
 import "@/components/ui/responsive-dialog.css";
 import { dispatchOracleAsk } from "../../ai/oracleBridge";
@@ -203,11 +204,12 @@ export const ZiWeiMobilePalaceDrawer: React.FC<ZiWeiMobilePalaceDrawerProps> = (
                           </div>
                           <button
                             type="button"
-                            className="ziwei-mobile-palace-close"
+                            className="ziwei-mobile-palace-close xy-ios-close-orb"
                             aria-label="关闭整宫详情"
+                            title="关闭整宫详情"
                             onClick={onClose}
                           >
-                            关闭
+                            <X size={16} aria-hidden="true" />
                           </button>
                         </div>
 

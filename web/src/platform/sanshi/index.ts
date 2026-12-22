@@ -67,10 +67,10 @@ export {
 	SANSHI_LIURENG_DUANGUA_SECTIONS,
 } from "./sanshiSnapshotSections.js";
 export { buildLiuRengSnapshotText, getYueJiangByMethod, buildLiuRengCastOverride } from "./liuRengSnapshotSlice.js";
-export { buildTaiyiSnapshotText, TIME_BASIS_OPTIONS } from "./taiyiSnapshotSlice.js";
+export { buildTaiyiSnapshotText, taiyiCalibreLines, TIME_BASIS_OPTIONS } from "./taiyiSnapshotSlice.js";
 export { buildSanShiZiweiSihuaSnapshotLines } from "./sanShiZiWeiSihuaSlice.js";
 export { getLayerSihua } from "./ziWeiHelperSlice.js";
 export { appendPlanetHouseInfo } from "./planetHouseInfo.js";
 export { splitDegree } from "./astroHelper.js";
-export { TAIYI_STYLE_OPTIONS, TAIYI_ACCUM_OPTIONS, buildTaiyiSnapshotLines } from "./core/TaiYiCore.js";
+export { TAIYI_STYLE_OPTIONS, TAIYI_ACCUM_OPTIONS, TAIYI_YEAR_BOUND_OPTIONS, TAIYI_DAY_CONST_OPTIONS, buildTaiyiSnapshotLines } from "./core/TaiYiCore.js";
 export * from "./compute";

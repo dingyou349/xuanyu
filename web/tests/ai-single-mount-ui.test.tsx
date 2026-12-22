@@ -24,10 +24,11 @@ beforeEach(() => {
 
 describe('AI 单盘挂载与切换', () => {
   it('多个长技法按预算公平送出，发送前预览显示实际裁剪结果', async () => {
-    const markers = ['甲', '乙', '丙', '丁'];
+    const markers = ['甲', '乙', '丙', '丁', '戊'];
+    const order = ['natal', 'bazi', 'ziwei', 'qizheng', 'vedic'];
     prepareSingleTechniqueResults.mockImplementation(async (chart, keys) => ({
       signature: pairComputationSignature(chart, null, keys),
-      self: Object.fromEntries(keys.map((key: string) => [key, { status: 'ready', content: markers[['natal', 'bazi', 'ziwei', 'vedic'].indexOf(key)].repeat(15000) }])),
+      self: Object.fromEntries(keys.map((key: string, idx: number) => [key, { status: 'ready', content: (markers[order.indexOf(key)] ?? markers[idx % markers.length]).repeat(15000) }])),
       partner: {}, relationships: [],
     }));
     render(<AIPanel currentChart={first} />);
@@ -49,7 +50,7 @@ describe('AI 单盘挂载与切换', () => {
     prepareSingleTechniqueResults.mockImplementation((chart, keys, { signal, onProgress }) => new Promise(resolve => { pending = { chart, keys, signal, onProgress, resolve }; }));
     render(<AIPanel currentChart={first} />);
     await waitFor(() => expect(pending).toBeDefined());
-    const dialog = await openAiTechniqueDetails(false);
+    const dialog = await openAiTechniqueDetails(false, 'preview');
     const preview = within(dialog).getByRole('region', { name: '本轮参考资料预览' });
     expect(preview).toHaveTextContent('计算中');
     const partial = { signature: pairComputationSignature(first, null, pending.keys), self: { bazi: { status: 'ready', content: '合成甲四柱真实内容' } }, partner: {}, relationships: [] };
@@ -72,7 +73,7 @@ describe('AI 单盘挂载与切换', () => {
     await waitFor(() => expect(pending).toHaveLength(1));
     const input = screen.getByRole('textbox', { name: '输入研判问题' });
     const sendBtn = screen.getByRole('button', { name: '发送消息' });
-    const dialog = await openAiTechniqueDetails(false);
+    const dialog = await openAiTechniqueDetails(false, 'source');
     await within(within(dialog).getByLabelText('本人命盘')).findByRole('option', { name: /本机.*乙/ });
     fireEvent.change(within(dialog).getByLabelText('本人命盘'), { target: { value: 'local:b' } });
     await closeAiTechniqueDetails();
@@ -144,7 +145,7 @@ describe('AI 单盘挂载与切换', () => {
     prepareSingleTechniqueResults.mockImplementation((chart, keys) => Promise.resolve({ signature: pairComputationSignature(chart, null, keys), self: {}, partner: {}, relationships: [] }));
     preparePairTechniqueResults.mockImplementation((self, partner, keys, { signal }) => new Promise(resolve => pending.push({ self, partner, keys, signal, resolve })));
     render(<AIPanel currentChart={first} />);
-    const dialog = await openAiTechniqueDetails(false);
+    const dialog = await openAiTechniqueDetails(false, 'source');
     await within(within(dialog).getByLabelText('合盘对方')).findByRole('option', { name: /乙/ });
     fireEvent.change(within(dialog).getByLabelText('合盘对方'), { target: { value: 'local:b' } });
     await closeAiTechniqueDetails();
@@ -175,7 +176,7 @@ describe('AI 单盘挂载与切换', () => {
       prepareSingleTechniqueResults.mockImplementation((chart, keys) => Promise.resolve({ signature: pairComputationSignature(chart, null, keys), self: {}, partner: {}, relationships: [] }));
       preparePairTechniqueResults.mockImplementation((_self, _partner, _keys, options) => { pairSignal = options.signal; return new Promise(() => {}); });
       render(<AIPanel currentChart={first} />);
-      const dialog = await openAiTechniqueDetails(false);
+      const dialog = await openAiTechniqueDetails(false, 'source');
       await within(within(dialog).getByLabelText('合盘对方')).findByRole('option', { name: /乙/ });
       fireEvent.change(within(dialog).getByLabelText('合盘对方'), { target: { value: 'local:b' } });
       await closeAiTechniqueDetails();

@@ -227,8 +227,12 @@ export function useDianjiReaderActions({
       if (!quote) return;
       setSelectionBar(null);
       onAskAiQuote({
-        bookTitle: book.title, chapterTitle: chapterData.title || `第 ${chapter + 1} 卷`,
-        quote, paraNo: displayNums[paraIdx] || paraIdx + 1,
+        bookId: book.id,
+        bookTitle: book.title,
+        chapter,
+        chapterTitle: chapterData.title || `第 ${chapter + 1} 卷`,
+        quote,
+        paraNo: displayNums[paraIdx] || paraIdx + 1,
       });
     },
     [book, chapterData, displayNums, onAskAiQuote, setSelectionBar, sourceTexts],

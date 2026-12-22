@@ -3,17 +3,99 @@ import { Card } from "@/components/ui/card";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import { Input } from "@/components/ui/input";
 import { ResultFeedback } from "@/components/ui/feedback";
+import { FieldSelect } from "@/components/shared/FieldSelect";
 import { SectionHeader } from "@/components/shared/SectionHeader";
-import { ChevronDown, ChevronRight, Search, X } from "lucide-react";
+import { CalendarRange, ChevronDown, ChevronRight, Search, X } from "lucide-react";
 import { useEffect, useId, useRef, useState } from "react";
 import type { MapPointItem } from "./dataService";
 import {
+  MAP_MACROS,
   cityCoordinates,
   cityCount,
   getRepresentativeAncientNames,
   projectLonLat,
   type GeoPathFeature,
 } from "./xuanshiMapGeo";
+
+const MAP_QUICK_ERAS = ["", "西汉", "东汉", "唐", "北宋", "南宋", "明"] as const;
+const MAP_CHIP_PICKED =
+  "is-picked border-transparent bg-transparent text-xy-accent-contrast shadow-none aria-pressed:border-transparent aria-pressed:bg-transparent aria-pressed:font-medium aria-pressed:text-xy-accent-contrast hover:border-transparent hover:bg-transparent hover:text-xy-accent-contrast";
+
+export function XuanShiMapToolbar({
+  period,
+  phone,
+  loading,
+  err,
+  pointsCount,
+  pinCount,
+  onChangePeriod,
+}: {
+  period: string;
+  phone: boolean;
+  loading: boolean;
+  err: string;
+  pointsCount: number;
+  pinCount: number;
+  onChangePeriod: (next: string) => void;
+}) {
+  return (
+    <div className="xuanshi-explore-toolbar xuanshi-map-toolbar">
+      <div className="xuanshi-map-toolbar-top">
+        <div className="xuanshi-explore-field">
+          <CalendarRange aria-hidden="true" />
+          <FieldSelect
+            className="xuanshi-explore-select"
+            ariaLabel="按朝代筛选"
+            density="compact"
+            value={period}
+            onChange={onChangePeriod}
+            options={[
+              { value: "", label: "全部朝代" },
+              ...MAP_MACROS.map((item) => ({ value: item, label: item })),
+            ]}
+          />
+        </div>
+        <div className="xuanshi-explore-summary" role="status">
+          {loading ? (
+            "载入舆图…"
+          ) : err ? (
+            "地图数据暂不可用"
+          ) : (
+            <>
+              <strong>{pointsCount}</strong> 个城市 · <strong>{pinCount.toLocaleString()}</strong> 起事件
+              {period ? `（${period}）` : ""}
+            </>
+          )}
+        </div>
+      </div>
+
+      {!phone && (
+        <div className="xuanshi-map-quick-eras" role="group" aria-label="热门朝代快捷切换">
+          <span className="xuanshi-ev-facet-key">热门朝代</span>
+          <div className="xuanshi-ev-rail-primary">
+            {MAP_QUICK_ERAS.map((era) => {
+              const active = period === era;
+              return (
+                <Button
+                  key={era || "all"}
+                  type="button"
+                  size="xs"
+                  variant="pill"
+                  motionPreset="press"
+                  aria-pressed={active}
+                  className={`xuanshi-ios-chip relative isolate rounded-full${active ? ` ${MAP_CHIP_PICKED}` : ""}`}
+                  onClick={() => onChangePeriod(era)}
+                >
+                  {era || "全部朝代"}
+                </Button>
+              );
+            })}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
 
 export function XuanShiMapCityDetail({
   city,
@@ -49,7 +131,7 @@ export function XuanShiMapCityDetail({
         titleClassName="xuanshi-map-panel-title"
         description={coordinates && <>经纬坐标：{coordinates[0].toFixed(2)}°E，{coordinates[1].toFixed(2)}°N</>}
         action={
-          <Button ref={closeButton} type="button" size="icon-sm" variant="ghost" aria-label="关闭城市详情" onClick={onClose}>
+          <Button ref={closeButton} type="button" size="icon-sm" variant="ghost" motionPreset="press" className="rounded-full hover:border-transparent" aria-label="关闭城市详情" onClick={onClose}>
             <X aria-hidden="true" />
           </Button>
         }
@@ -67,7 +149,7 @@ export function XuanShiMapCityDetail({
           <div className="xuanshi-map-detail-heading">
             <h3>古称</h3>
             {names.length > 6 && (
-              <Button variant="ghost" size="xs" type="button" aria-expanded={expanded} onClick={() => setExpanded(!expanded)}>
+              <Button variant="ghost" size="xs" motionPreset="press" type="button" className="rounded-full text-xy-accent hover:border-transparent hover:bg-xy-accent-soft" aria-expanded={expanded} onClick={() => setExpanded(!expanded)}>
                 {expanded ? "收起古称" : `展开全部 ${names.length} 个古称`}
               </Button>
             )}
@@ -83,7 +165,7 @@ export function XuanShiMapCityDetail({
         .filter((group) => group.entries.length > 0)
         .map(({ label, entries }) => (
           <Collapsible className="xuanshi-map-detail-group" key={label}>
-            <CollapsibleTrigger render={<Button variant="ghost" size="sm" type="button" className="xuanshi-map-disclosure" />}>
+            <CollapsibleTrigger render={<Button variant="ghost" size="sm" motionPreset="press" type="button" className="xuanshi-map-disclosure rounded-lg hover:border-transparent" />}>
               {label}<span className="xuanshi-map-count">{entries.length} 项</span><ChevronDown aria-hidden="true" />
             </CollapsibleTrigger>
             <CollapsibleContent className="xuanshi-map-tags is-expanded">
@@ -155,6 +237,7 @@ export function XuanShiMapCityList({
   activeCity,
   showAllCities,
   cityLimit,
+  hasDetail,
   onSearchChange,
   onToggleShowAll,
   onPickCity,
@@ -170,13 +253,14 @@ export function XuanShiMapCityList({
   activeCity?: string;
   showAllCities: boolean;
   cityLimit: number;
+  hasDetail?: boolean;
   onSearchChange: (value: string) => void;
   onToggleShowAll: () => void;
   onPickCity: (city: MapPointItem, trigger: HTMLElement) => void;
 }) {
   const listCount = cityQuery ? `${listedCities.length} / ${ranked.length}` : ranked.length;
   return (
-    <Card as="section" variant="default" className="xuanshi-map-card xuanshi-citylist gap-0" aria-label="城市活跃榜">
+    <Card as="section" variant="default" className={`xuanshi-map-card xuanshi-citylist gap-0${hasDetail ? " has-detail" : ""}`} aria-label="城市活跃榜">
       <div className="xuanshi-citylist-head">
         <SectionHeader
           title="城市活跃榜"
@@ -199,7 +283,7 @@ export function XuanShiMapCityList({
       {!listedCities.length && !loading && !err && (
         <ResultFeedback compact empty={cityQuery && pointsCount ? "没有匹配的城市" : period ? `「${period}」无定位城市` : "无数据"} />
       )}
-      <div className="xuanshi-citylist-rows">
+      <div className="xuanshi-citylist-rows xuanshi-thin-scroll">
         {listedCities.slice(0, showAllCities || cityQuery ? undefined : cityLimit).map((city) => {
           const names = getRepresentativeAncientNames(city.ancient_names, 3);
           const more = (city.ancient_names?.length ?? 0) - names.length;
@@ -207,7 +291,8 @@ export function XuanShiMapCityList({
             <Button
               type="button"
               variant="ghost"
-              className="xuanshi-map-city"
+              motionPreset="press"
+              className="xuanshi-map-city grid w-full grid-cols-[2ch_minmax(0,1fr)_auto_auto] items-center justify-items-start gap-x-2 rounded-xl hover:border-transparent"
               key={city.modern}
               aria-pressed={activeCity === city.modern}
               onClick={(event) => onPickCity(city, event.currentTarget)}

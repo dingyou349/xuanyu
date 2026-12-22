@@ -3,20 +3,10 @@ import { Button } from "@/components/ui/button";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { equipCosmeticSku, stopCosmeticTryOn, useCosmetics } from "../cosmetics/cosmeticStore";
 import { Icon } from "../design/icons";
+import { APPEARANCE_OPTIONS } from "./appearance";
 import type { AppearanceMode } from "./PrecisionTopRail";
 
-interface AppearanceOption {
-  id: AppearanceMode;
-  label: string;
-  desc: string;
-  title: string;
-}
 
-const APPEARANCE_OPTIONS: readonly AppearanceOption[] = [
-  { id: "ink", label: "松墨", desc: "暖黑大漆 · 赤金护眼", title: "松墨大漆（默认 · 暖黑大漆配赤金点缀）" },
-  { id: "xuan", label: "宣纸", desc: "温润暖笺 · 宋瓷青黛", title: "温润宣纸（暖调宣纸配宋瓷青黛与暖金）" },
-  { id: "snow", label: "素白", desc: "纯净画廊 · 清晰面差", title: "素白画廊（纯净明亮，强光清晰阅读）" },
-];
 
 export interface AppearanceSwatchPopoverProps {
   activeAppearance: AppearanceMode;
@@ -32,7 +22,6 @@ export interface AppearanceSwatchPopoverProps {
 export function AppearanceSwatchPopover({
   activeAppearance,
   onSelectAppearance,
-  onOpenStore,
 }: AppearanceSwatchPopoverProps) {
   const [open, setOpen] = useState(false);
   const cosmetics = useCosmetics();
@@ -104,22 +93,8 @@ export function AppearanceSwatchPopover({
             <div className="xy-theme-cosmetic-head">
               <span className="xy-theme-cosmetic-label">
                 <Icon name="sparkle" size={12} />
-                典藏外观试穿
+                雅韵风格预览
               </span>
-              {onOpenStore ? (
-                <Button
-                  unstyled
-                  type="button"
-                  className="xy-theme-store-link"
-                  onClick={() => {
-                    setOpen(false);
-                    onOpenStore();
-                  }}
-                >
-                  美学工坊
-                  <Icon name="chevron" size={11} />
-                </Button>
-              ) : null}
             </div>
             <div className="xy-theme-cosmetic-grid">
               {themeCosmetics.map((item) => {

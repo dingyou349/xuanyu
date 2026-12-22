@@ -120,49 +120,23 @@ pub(crate) fn local_weekday(jd: f64, zone_hours: f64) -> i64 {
     (((jd + zone_hours / 24.0).round_ties_even().rem_euclid(7.0) as i64) + 1).rem_euclid(7)
 }
 
+/// Right-panel chart basis (`panelBasis`): `'display'` (default) | `'time_d1'` | `'d1'`.
+pub(crate) fn panel_basis(params: &Value) -> &'static str {
+    match params["panelBasis"].as_str() {
+        Some("time_d1") => "time_d1",
+        Some("d1") => "d1",
+        _ => "display",
+    }
+}
+
 /// v3.12 shared Vedic day: the local date of the last sunrise. Polar failure
 /// retains the civil weekday and exposes the unavailable sunrise explicitly.
 pub(crate) fn vedic_weekday(jd: f64, lat: f64, lon: f64, zone_hours: f64) -> (i64, Option<f64>) {
-    use std::os::raw::{c_char, c_double, c_int};
-    extern "C" {
-        fn swe_rise_trans(
-            jd: c_double,
-            body: c_int,
-            star: *mut c_char,
-            flags: c_int,
-            rsmi: c_int,
-            geo: *mut c_double,
-            pressure: c_double,
-            temperature: c_double,
-            result: *mut c_double,
-            error: *mut c_char,
-        ) -> c_int;
-    }
     let civil = local_weekday(jd, zone_hours);
-    let Ok(_session) = xuanyu_ephe::EphemerisSession::new(None) else {
+    let Ok(sunrise) = crate::india_kernel::last_sunrise_jd(jd, lat, lon) else {
         return (civil, None);
     };
-    let mut geo = [lon, lat, 0.0];
-    let mut output = [0.0; 10];
-    let mut error = [0 as c_char; 256];
-    // SAFETY: the live session serializes Swiss state; all buffers use the
-    // Swiss documented sizes and no fixed-star name is supplied.
-    let status = unsafe {
-        swe_rise_trans(
-            jd - 1.0,
-            0,
-            std::ptr::null_mut(),
-            xuanyu_ephe::SWIEPH,
-            1,
-            geo.as_mut_ptr(),
-            0.0,
-            0.0,
-            output.as_mut_ptr(),
-            error.as_mut_ptr(),
-        )
-    };
-    let sunrise = output[0];
-    if status < 0 || !sunrise.is_finite() || !(jd - 1.5 < sunrise && sunrise <= jd + 1e-9) {
+    if !sunrise.is_finite() || !(jd - 1.5 < sunrise && sunrise <= jd + 1e-9) {
         (civil, None)
     } else {
         (local_weekday(sunrise, zone_hours), Some(sunrise))

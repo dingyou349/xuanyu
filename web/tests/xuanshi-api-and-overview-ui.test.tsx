@@ -144,7 +144,7 @@ describe("总览口径（event_facets 全量与诚实计数）", () => {
 
   it("首页入口和图谱工具可通过按钮导航", async () => {
     localStorage.clear();
-    history.replaceState(null, "", "/#xuanshi/overview");
+    history.replaceState(null, "", "/xuanshi");
     render(<XuanShiView theme="obsidian" />);
     const entry = await screen.findByRole("button", { name: "浏览玄学万象" });
     entry.focus();
@@ -154,8 +154,22 @@ describe("总览口径（event_facets 全量与诚实计数）", () => {
     timeline.focus();
     expect(timeline).toHaveFocus();
     fireEvent.click(timeline);
-    await waitFor(() => expect(location.hash).toBe("#xuanshi/timeline"));
+    await waitFor(() => expect(window.location.pathname).toBe("/xuanshi/timeline"));
     expect(screen.getByText("时间轴内容")).toBeInTheDocument();
+  });
+
+  it("总览今日策展主卡可切换多则甄选，三千年史脉可直达对应朝代检索", async () => {
+    localStorage.clear();
+    history.replaceState(null, "", "/xuanshi");
+    render(<XuanShiView theme="obsidian" />);
+    const nextBtn = await screen.findByRole("button", { name: "下一则今日甄选" });
+    expect(screen.getByText(/^1 \/ \d+$/)).toBeVisible();
+    fireEvent.click(nextBtn);
+    await waitFor(() => expect(screen.getByText(/^2 \/ \d+$/)).toBeVisible());
+
+    const tangBtn = await screen.findByRole("button", { name: /按朝代浏览：唐/ });
+    fireEvent.click(tangBtn);
+    await waitFor(() => expect(screen.getByText("事件 / 天象 / 人物 / 词条 全库检索")).toBeInTheDocument());
   });
 
   it("顶栏检索框接线：回车进入统一检索页并带关键词（原版入口是首页 facets 检索 → 检索结果页）", async () => {

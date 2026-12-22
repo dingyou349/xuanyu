@@ -1,12 +1,10 @@
 import { ChevronDown } from "lucide-react";
 import { useId, useLayoutEffect, useRef, useState } from "react";
 import { Button } from "../components/ui/button";
-import { Input } from "../components/ui/input";
 import { Label } from "../components/ui/label";
+import { OtpCodeInput } from "./OtpCodeInput";
 import type { useEmailAuthFlow } from "./useEmailAuth";
 import "./auth-surface.css";
-
-const OTP_SLOTS = [0, 1, 2, 3, 4, 5] as const;
 
 export function RegistrationEmailGuide({ onLogin, disabled, providerName }: {
   onLogin: () => void;
@@ -33,30 +31,20 @@ export function EmailCodeField({ flow, disabled, error, recipientKey, onSend, on
   onEdit: () => void;
 }) {
   const [code, setCode] = useState("");
-  const [focused, setFocused] = useState(false);
+  const [manualReveal, setManualReveal] = useState(false);
   const id = useId();
   const messageId = `${id}-message`;
   const input = useRef<HTMLInputElement>(null);
   const focusAfterSend = useRef(false);
 
-  useLayoutEffect(() => {
-    setCode("");
-    focusAfterSend.current = false;
-  }, [recipientKey]);
-
-  useLayoutEffect(() => {
-    if (!disabled && (focusAfterSend.current || error)) {
-      input.current?.focus();
-      focusAfterSend.current = false;
-    }
-  }, [disabled, error]);
-
   const sending = flow.pending === "sending";
+  const submitting = flow.pending === "submitting";
   const alertMessage = error || flow.delivery?.error;
   const note = !alertMessage
     ? (flow.expired ? "验证码已过期，请重新发送。" : flow.delivery?.note)
     : undefined;
   const hasSent = Boolean(flow.delivery?.expiresAt || flow.delivery?.note);
+  const revealed = manualReveal || hasSent || flow.resendSeconds > 0 || Boolean(error) || code.length > 0;
   const sendLabel = sending
     ? "正在发送…"
     : flow.resendSeconds > 0
@@ -65,12 +53,23 @@ export function EmailCodeField({ flow, disabled, error, recipientKey, onSend, on
         ? "重新发送验证码"
         : "发送验证码";
 
-  const activeSlot = Math.min(code.length, 5);
+  useLayoutEffect(() => {
+    setCode("");
+    setManualReveal(false);
+    focusAfterSend.current = false;
+  }, [recipientKey]);
+
+  useLayoutEffect(() => {
+    if (revealed && !disabled && (focusAfterSend.current || error)) {
+      input.current?.focus();
+      focusAfterSend.current = false;
+    }
+  }, [revealed, disabled, error]);
 
   return (
     <div className="xy-otp-field">
       <div className="xy-otp-head">
-        <Label htmlFor={id} className="m-0">邮箱验证码</Label>
+        <Label htmlFor={revealed ? id : undefined} className="m-0">邮箱验证码</Label>
         <Button
           type="button"
           variant="outline"
@@ -82,54 +81,58 @@ export function EmailCodeField({ flow, disabled, error, recipientKey, onSend, on
           {sendLabel}
         </Button>
       </div>
-      <div
-        className={`xy-otp-stage ${alertMessage ? "is-invalid" : ""} ${disabled ? "is-disabled" : ""}`.trim()}
-      >
-        <Input
-          ref={input}
-          id={id}
-          name="code"
-          type="text"
-          inputMode="numeric"
-          autoComplete="one-time-code"
-          enterKeyHint="done"
-          maxLength={6}
-          spellCheck={false}
-          value={code}
-          required
-          disabled={disabled}
-          className="xy-otp-native-input h-full min-h-0 border-0 bg-transparent p-0 text-transparent caret-transparent shadow-none focus-visible:border-0 focus-visible:ring-0"
-          aria-invalid={Boolean(alertMessage) || undefined}
-          aria-describedby={alertMessage || note ? messageId : undefined}
-          onFocus={() => setFocused(true)}
-          onBlur={() => setFocused(false)}
-          onChange={(event) => {
-            const digits = event.target.value.replace(/[^0-9]/g, "").slice(0, 6);
-            setCode(digits);
-            flow.clearDeliveryError?.();
-            onEdit();
-          }}
-        />
-        <div className="xy-otp-boxes" aria-hidden="true">
-          {OTP_SLOTS.map((slot) => {
-            const char = code[slot] ?? "";
-            const isActive = focused && !disabled && slot === activeSlot;
-            return (
-              <span
-                key={slot}
-                className={`xy-otp-cell ${char ? "is-filled" : ""} ${isActive ? "is-active" : ""}`.trim()}
-              >
-                {char || (isActive ? <span className="xy-otp-caret" /> : null)}
-              </span>
-            );
-          })}
+
+      {!revealed && (
+        <div className="xy-otp-collapsed-hint">
+          <span>点击「发送验证码」后将展开 6 位验证码输入框</span>
+          <button
+            type="button"
+            data-slot="otp-direct"
+            className="xy-otp-direct-link"
+            disabled={disabled}
+            onClick={() => {
+              focusAfterSend.current = true;
+              setManualReveal(true);
+            }}
+          >
+            已有验证码？
+          </button>
+        </div>
+      )}
+
+      <div className={`xy-otp-reveal-wrap ${revealed ? "is-open" : ""}`.trim()}>
+        <div className="xy-otp-reveal-inner">
+          {revealed && (
+            <OtpCodeInput
+              id={id}
+              name="code"
+              value={code}
+              disabled={disabled}
+              verifying={submitting}
+              error={alertMessage}
+              describedBy={alertMessage || note ? messageId : undefined}
+              inputRef={input}
+              animateReveal
+              onChange={(digits) => {
+                setCode(digits);
+                flow.clearDeliveryError?.();
+                onEdit();
+              }}
+              onClear={() => {
+                flow.clearDeliveryError?.();
+                onEdit();
+              }}
+            />
+          )}
         </div>
       </div>
+
       {alertMessage ? (
         <p id={messageId} className="danger text-xs leading-relaxed" role="alert">{alertMessage}</p>
       ) : note ? (
         <p id={messageId} className="xy-otp-status" role="status">{note}</p>
       ) : null}
+
       {hasSent && !flow.expired && (
         <details className="xy-otp-help">
           <summary>

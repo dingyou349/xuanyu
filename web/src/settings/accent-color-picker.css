@@ -1,0 +1,327 @@
+@layer components {
+  /* ── 共用主题色圆球原语 ── */
+  .xy-accent-orb {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: none;
+    border-radius: 999px;
+    background: var(--xy-swatch-light);
+    box-shadow:
+      inset 0 1px 1px rgb(255 255 255 / 0.34),
+      inset 0 -1px 1.5px rgb(0 0 0 / 0.18),
+      0 1px 3px rgb(0 0 0 / 0.16);
+    transition: transform 180ms var(--xy-ease-spring), box-shadow 180ms var(--xy-ease);
+  }
+
+  :root[data-theme="ink"] .xy-accent-orb {
+    background: var(--xy-swatch-dark);
+    box-shadow:
+      inset 0 1px 1px rgb(255 255 255 / 0.28),
+      inset 0 -1px 1.5px rgb(0 0 0 / 0.36),
+      0 1px 4px rgb(0 0 0 / 0.42);
+  }
+
+  .xy-accent-orb.is-monochrome,
+  :root[data-theme="ink"] .xy-accent-orb.is-monochrome {
+    background: var(--xy-accent-orb-mono-bg);
+    box-shadow:
+      inset 0 0 0 1px rgb(120 120 128 / 0.45),
+      0 1px 3px rgb(0 0 0 / 0.22);
+  }
+
+  .xy-accent-orb.is-dynamic {
+    background:
+      radial-gradient(circle at 34% 30%, rgb(255 255 255 / 0.35), transparent 55%),
+      conic-gradient(
+        from 30deg,
+        var(--xy-swatch-light),
+        var(--xy-accent-orb-solar-stop-2),
+        var(--xy-accent-orb-solar-stop-3),
+        var(--xy-accent-orb-solar-stop-4),
+        var(--xy-swatch-light)
+      );
+  }
+
+  :root[data-theme="ink"] .xy-accent-orb.is-dynamic {
+    background:
+      radial-gradient(circle at 34% 30%, rgb(255 255 255 / 0.28), transparent 55%),
+      conic-gradient(
+        from 30deg,
+        var(--xy-swatch-dark),
+        var(--xy-accent-orb-solar-stop-2),
+        var(--xy-accent-orb-solar-stop-3),
+        var(--xy-accent-orb-solar-stop-4),
+        var(--xy-swatch-dark)
+      );
+  }
+
+  .xy-accent-orb--xs {
+    width: 14px;
+    height: 14px;
+  }
+
+  .xy-accent-orb--sm {
+    width: 22px;
+    height: 22px;
+  }
+
+  .xy-accent-orb--md {
+    width: 28px;
+    height: 28px;
+  }
+
+  .xy-accent-orb.is-selected {
+    box-shadow:
+      0 0 0 2px var(--xy-surface-raised),
+      0 0 0 3.5px var(--xy-accent);
+  }
+
+  .xy-accent-orb-check {
+    width: 13px;
+    height: 13px;
+    color: var(--xy-accent-orb-check-fg);
+    filter: drop-shadow(0 1px 1.5px rgb(0 0 0 / 0.35));
+  }
+
+  .xy-accent-orb--sm .xy-accent-orb-check {
+    width: 11px;
+    height: 11px;
+  }
+
+  :root[data-theme="ink"] .xy-accent-orb-check.is-mono-check {
+    color: var(--xy-accent-orb-mono-check-fg);
+    filter: drop-shadow(0 0 2px rgb(255 255 255 / 0.65));
+  }
+
+  .xy-accent-orb-spark {
+    width: 12px;
+    height: 12px;
+    color: var(--xy-accent-orb-check-fg);
+    filter: drop-shadow(0 1px 2px rgb(0 0 0 / 0.38));
+  }
+
+  /* ── 设置页完整 9 色盘 ── */
+  .xy-accent-grid {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 8px;
+    width: 100%;
+    padding-top: 4px;
+  }
+
+  .xy-accent-tile {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    min-height: 68px;
+    padding: 9px 6px 8px;
+    border: 1px solid var(--xy-hairline);
+    border-radius: 14px;
+    background: var(--xy-surface);
+    color: var(--xy-text-secondary);
+    cursor: pointer;
+    outline: none;
+    touch-action: manipulation;
+    transition:
+      background-color 150ms var(--xy-ease),
+      border-color 150ms var(--xy-ease),
+      color 150ms var(--xy-ease),
+      transform 140ms var(--xy-ease-spring);
+  }
+
+  .xy-accent-tile:active {
+    transform: scale(0.95);
+  }
+
+  .xy-accent-tile.is-active {
+    border-color: var(--xy-accent);
+    background: var(--xy-accent-soft);
+    color: var(--xy-text);
+  }
+
+  .xy-accent-tile:focus-visible {
+    outline: 2px solid var(--xy-focus);
+    outline-offset: 2px;
+  }
+
+  .xy-accent-tile-label {
+    font-size: 11.5px;
+    font-weight: 500;
+    line-height: 1.2;
+    text-align: center;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 100%;
+  }
+
+  .xy-accent-tile.is-active .xy-accent-tile-label {
+    font-weight: 600;
+    color: var(--xy-accent);
+  }
+
+  .xy-accent-cosmetic-note {
+    margin: 2px 0 0;
+    font-size: 11.5px;
+    line-height: 1.45;
+    color: var(--xy-text-muted);
+  }
+
+  /* ── 侧栏 & 移动抽屉轻量色点快切触发钮与气泡 ── */
+  .xy-accent-quick-trigger {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: none;
+    width: 30px;
+    height: 30px;
+    padding: 0;
+    border: 1px solid var(--xy-hairline);
+    border-radius: 999px;
+    background: var(--xy-control-track);
+    cursor: pointer;
+    outline: none;
+    touch-action: manipulation;
+    transition:
+      background-color 150ms var(--xy-ease),
+      border-color 150ms var(--xy-ease),
+      transform 140ms var(--xy-ease-spring);
+  }
+
+  .xy-accent-quick-trigger.is-compact {
+    width: 24px;
+    height: 24px;
+  }
+
+  .xy-accent-quick-trigger:active {
+    transform: scale(0.92);
+  }
+
+  .xy-accent-quick-trigger:focus-visible {
+    outline: 2px solid var(--xy-focus);
+    outline-offset: 2px;
+  }
+
+  .xy-accent-quick-popover {
+    width: 236px;
+    padding: 10px 10px 11px;
+    gap: 8px;
+  }
+
+  .xy-accent-quick-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 0 3px;
+  }
+
+  .xy-accent-quick-title {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--xy-text);
+  }
+
+  .xy-accent-quick-current {
+    font-size: 11px;
+    color: var(--xy-accent);
+    font-weight: 500;
+    white-space: nowrap;
+  }
+
+  .xy-accent-quick-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 4px;
+  }
+
+  .xy-accent-quick-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    min-height: 52px;
+    padding: 6px 4px;
+    border: 1px solid transparent;
+    border-radius: 11px;
+    background: transparent;
+    color: var(--xy-text-secondary);
+    cursor: pointer;
+    outline: none;
+    touch-action: manipulation;
+    transition:
+      background-color 140ms var(--xy-ease),
+      border-color 140ms var(--xy-ease),
+      color 140ms var(--xy-ease),
+      transform 130ms var(--xy-ease-spring);
+  }
+
+  .xy-accent-quick-item:active {
+    transform: scale(0.93);
+  }
+
+  .xy-accent-quick-item.is-active {
+    border-color: var(--xy-accent);
+    background: var(--xy-accent-soft);
+    color: var(--xy-accent);
+  }
+
+  .xy-accent-quick-item:focus-visible {
+    outline: 2px solid var(--xy-focus);
+    outline-offset: 1px;
+  }
+
+  .xy-accent-quick-label {
+    font-size: 11px;
+    line-height: 1.15;
+    white-space: nowrap;
+  }
+
+  .xy-accent-quick-item.is-active .xy-accent-quick-label {
+    font-weight: 600;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .xy-accent-tile:hover:not(.is-active) {
+      border-color: var(--xy-border-strong);
+      background: var(--xy-control-hover);
+      color: var(--xy-text);
+    }
+
+    .xy-accent-quick-trigger:hover {
+      border-color: var(--xy-accent);
+      background: var(--xy-surface-raised);
+    }
+
+    .xy-accent-quick-item:hover:not(.is-active) {
+      background: var(--xy-control-hover);
+      color: var(--xy-text);
+    }
+  }
+
+  @media (max-width: 767px) {
+    .xy-accent-grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .xy-accent-orb,
+    .xy-accent-tile,
+    .xy-accent-quick-trigger,
+    .xy-accent-quick-item {
+      transition: none;
+    }
+
+    .xy-accent-tile:active,
+    .xy-accent-quick-trigger:active,
+    .xy-accent-quick-item:active {
+      transform: none;
+    }
+  }
+}

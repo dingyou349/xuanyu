@@ -1,5 +1,6 @@
 import { apiV2Stream } from "../../api";
 import { streamChatCompletion } from "../../aiModelService";
+import { resolveServerReasoningEffort } from "../providerTelemetry";
 import { buildSmartFollowups } from "./smartFollowups";
 import {
   AGENT_ENVELOPE_END_TAG,
@@ -127,6 +128,7 @@ function finalizeTurnOutcome(opts: {
 async function consumeAgentSseStream(
   response: Response,
   input: AgentTurnRequestInput,
+  initialPhase?: string,
 ): Promise<AgentTurnOutcome> {
   const reader = response.body?.getReader();
   if (!reader) {
@@ -143,6 +145,7 @@ async function consumeAgentSseStream(
   let serverFollowups: string[] | null = null;
   let streamError: string | undefined;
   let doneSeen = false;
+  let lastPhase = initialPhase ?? "";
 
   const processLine = (rawLine: string) => {
     const line = rawLine.replace(/\r$/, "");
@@ -183,11 +186,14 @@ async function consumeAgentSseStream(
 
     if (currentEvent === "agent" || parsed?.type) {
       if (parsed?.type === "phase" && typeof parsed.phase === "string") {
-        input.callbacks?.onPhase?.({
-          type: "phase",
-          phase: parsed.phase,
-          label: typeof parsed.label === "string" ? parsed.label : "正在生成合参研判",
-        });
+        if (parsed.phase !== lastPhase) {
+          lastPhase = parsed.phase;
+          input.callbacks?.onPhase?.({
+            type: "phase",
+            phase: parsed.phase,
+            label: typeof parsed.label === "string" ? parsed.label : "正在生成合参研判",
+          });
+        }
         return;
       }
       if (parsed?.type === "synthesis" && Array.isArray(parsed.cards)) {
@@ -227,43 +233,39 @@ async function consumeAgentSseStream(
     }
   };
 
+  let idleTimer: ReturnType<typeof setTimeout> | null = null;
+  let idleTimedOut = false;
+  const resetIdleTimer = () => {
+    if (idleTimer !== null) clearTimeout(idleTimer);
+    idleTimer = setTimeout(() => { idleTimedOut = true; void reader.cancel().catch(() => {}); }, 90_000);
+  };
   try {
+    resetIdleTimer();
     while (true) {
       if (input.signal?.aborted) {
         await reader.cancel().catch(() => {});
         throw new DOMException("请求已取消", "AbortError");
       }
       const { value, done } = await reader.read();
+      resetIdleTimer();
+      if (idleTimedOut) { streamError = "云端模型长时间未继续输出，连接已超时，请重试。"; break; }
       if (done) break;
       buffer += decoder.decode(value, { stream: true });
       const lines = buffer.split("\n");
       buffer = lines.pop() ?? "";
-      for (const line of lines) {
-        processLine(line);
-        if (streamError) break;
-      }
+      for (const line of lines) { processLine(line); if (streamError) break; }
       if (streamError) break;
     }
-    if (!streamError && buffer.trim()) {
-      processLine(buffer);
-    }
+    if (!streamError && buffer.trim()) processLine(buffer);
   } catch (error) {
-    if (input.signal?.aborted || (error instanceof Error && error.name === "AbortError")) {
+    if (idleTimedOut) streamError = "云端模型长时间未继续输出，连接已超时，请重试。";
+    else if (input.signal?.aborted || (error instanceof Error && error.name === "AbortError")) {
       const tail = stripper.finish();
       if (tail.remainingMarkdown) visibleMarkdown += tail.remainingMarkdown;
-      return finalizeTurnOutcome({
-        input,
-        markdown: visibleMarkdown,
-        reasoning,
-        envelope: tail.envelope,
-        serverCards,
-        serverFollowups,
-        partial: true,
-        interruptedError: "已停止生成",
-        mode: "server",
-      });
-    }
-    streamError = error instanceof Error ? error.message : "流式连接意外中断";
+      return finalizeTurnOutcome({ input, markdown: visibleMarkdown, reasoning, envelope: tail.envelope, serverCards, serverFollowups, partial: true, interruptedError: "已停止生成", mode: "server" });
+    } else streamError = error instanceof Error ? error.message : "流式连接意外中断";
+  } finally {
+    if (idleTimer !== null) clearTimeout(idleTimer);
   }
 
   const finished = stripper.finish();
@@ -332,18 +334,25 @@ export async function runAgentTurn(input: AgentTurnRequestInput): Promise<AgentT
   if (input.mode === "server") {
     const agentContext = buildAgentTurnContextPayload(input);
     const messages = normalizeMessagesForTurn(input, false);
+    const reasoningEffort = resolveServerReasoningEffort(input.serverModel || "", input.thinkingLevel);
     const body: Record<string, unknown> = {
       messages,
       agentContext,
-      ...(!input.trial && input.serverModel ? { model: input.serverModel } : {}),
+      ...((!input.trial || input.allowTrialModel) && input.serverModel ? { model: input.serverModel } : {}),
       ...(input.temperature !== undefined ? { temperature: input.temperature } : {}),
       ...(input.topP !== undefined ? { top_p: input.topP } : {}),
+      ...(reasoningEffort ? { reasoning_effort: reasoningEffort } : {}),
     };
+    input.callbacks?.onPhase?.({
+      type: "phase",
+      phase: "synthesizing",
+      label: "已连接云端模型，正在推演思考…",
+    });
     const response = await apiV2Stream("/ai/agent/turn", body, {
       signal: input.signal,
       trial: input.trial,
     });
-    return consumeAgentSseStream(response, input);
+    return consumeAgentSseStream(response, input, "synthesizing");
   }
 
   // Custom API / Ollama Mode using streamChatCompletion with identical directive & sliding-buffer stripper

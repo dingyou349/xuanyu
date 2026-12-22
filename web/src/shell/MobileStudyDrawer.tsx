@@ -1,12 +1,14 @@
-import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode, type TouchEvent as ReactTouchEvent } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import {
   BookOpen,
+  CalendarDays,
   Compass,
   HelpCircle,
   MessageCircle,
+  MessageCirclePlus,
+  ScrollText,
   Search,
-  SlidersHorizontal,
-  SquarePen,
+  Settings,
   User,
   Users,
   Wrench,
@@ -14,15 +16,30 @@ import {
 } from "lucide-react";
 import { BrandMark } from "@/components/shared/BrandMark";
 import { Button } from "@/components/ui/button";
+import { MotionSharedPill } from "../components/motion/MotionPrimitives";
 import { getChatSessions, type ChatSession } from "../aiModelService";
 import { cloudAccountEnabled, communityEnabled } from "../cloudCapabilities";
 import { Icon } from "../design/icons";
+import { REDUCED_MOTION } from "../design/motion";
+import { useMediaQuery } from "../hooks/useMediaQuery";
 import { haptic } from "../mobile/mobileHaptics";
-import { RESTORE_ORACLE_CHAT_EVENT, SESSIONS_UPDATED_EVENT } from "../mobile/mobileHomeBridge";
+import { useMobileDrawerMotion } from "./useMobileDrawerMotion";
+import {
+  RESTORE_ORACLE_CHAT_EVENT,
+  SESSIONS_UPDATED_EVENT,
+  useMobileHomeState,
+} from "../mobile/mobileHomeBridge";
 import { getActiveProfile, isSampleProfile } from "../profile/profileManager";
 import { prefetchCommandPalette, prefetchHelpSheet, prefetchRouteChunk, prefetchSmallTools } from "../routes/routePrefetch";
+import { openUnifiedSettings } from "../settings/settingsEvents";
+import { AccentColorQuickPopover } from "../settings/AccentColorPicker";
 import type { ThemeId } from "../theme";
-import type { PaperTone } from "./appearance";
+import {
+  APPEARANCE_OPTIONS,
+  readAppearanceMode,
+  subscribeAppearanceMode,
+  type PaperTone,
+} from "./appearance";
 import { resolveAppearanceMode, spatialModeForPage, type AppearanceMode, type SpatialMode } from "./PrecisionTopRail";
 import { NEW_ORACLE_CHAT_EVENT } from "./QuietStudySidebar";
 import { groupRecentConversations, MobileDrawerHistory } from "./MobileDrawerHistory";
@@ -38,16 +55,14 @@ interface DrawerSpace {
 const ALL_DRAWER_SPACES: readonly DrawerSpace[] = [
   { id: "home", label: "问策", targetPage: "home", icon: MessageCircle },
   { id: "chart", label: "排盘", targetPage: "techniques", icon: Compass },
-  { id: "lidian", label: "历典", targetPage: "lidian", icon: BookOpen },
+  { id: "lidian", label: "历典", targetPage: "lidian", icon: CalendarDays },
+  { id: "dianji", label: "典籍", targetPage: "dianji", icon: BookOpen },
+  { id: "xuanshi", label: "玄学史", targetPage: "xuanshi", icon: ScrollText },
   { id: "community", label: "星社", targetPage: "community", icon: Users },
   { id: "profile", label: "档案", targetPage: "profile", icon: User },
 ];
 
-const APPEARANCE_OPTIONS: readonly { mode: AppearanceMode; label: string }[] = [
-  { mode: "xuan", label: "宣纸" },
-  { mode: "snow", label: "素白" },
-  { mode: "ink", label: "松墨" },
-];
+
 
 export interface MobileStudyDrawerProps {
   open: boolean;
@@ -55,7 +70,6 @@ export interface MobileStudyDrawerProps {
   onClose: () => void;
   onNavigate: (page: string) => void;
   onOpenCommandPalette?: () => void;
-  onOpenMore?: () => void;
   theme?: ThemeId;
   paperTone?: PaperTone;
   onSelectAppearance?: (mode: AppearanceMode) => void;
@@ -75,7 +89,6 @@ export function MobileStudyDrawer({
   onClose,
   onNavigate,
   onOpenCommandPalette,
-  onOpenMore,
   theme = "paper",
   paperTone = "xuan",
   onSelectAppearance,
@@ -85,13 +98,28 @@ export function MobileStudyDrawer({
 }: MobileStudyDrawerProps) {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const sheetRef = useRef<HTMLElement>(null);
-  const dragRef = useRef<{ startX: number; startY: number; lastX: number; lastT: number; active: boolean; locked: boolean } | null>(null);
-  const [dragOffsetX, setDragOffsetX] = useState(0);
-  const [isDragging, setIsDragging] = useState(false);
+  const reduced = useMediaQuery(REDUCED_MOTION);
   const [refreshTick, setRefreshTick] = useState(0);
+  const { publishedSessions } = useMobileHomeState();
+  const {
+    handleTouchStart,
+    handleTouchMove,
+    handleTouchEnd,
+    handlePointerDown,
+    handleClickCapture,
+    shouldSuppressBackdropClick,
+  } = useMobileDrawerMotion({
+    open,
+    reduced,
+    dialogRef,
+    sheetRef,
+    onClose,
+  });
 
   const activeMode = spatialModeForPage(page);
-  const activeAppearance = resolveAppearanceMode(theme, paperTone);
+  const [prefAppearance, setPrefAppearance] = useState<AppearanceMode>(() => readAppearanceMode());
+  useEffect(() => subscribeAppearanceMode(setPrefAppearance), []);
+  const activeAppearance = prefAppearance === "system" ? "system" : resolveAppearanceMode(theme, paperTone);
   const showCommunity = communityEnabled();
   const showAccount = cloudAccountEnabled() && Boolean(account);
 
@@ -116,40 +144,11 @@ export function MobileStudyDrawer({
     if (!open) return;
     setRefreshTick((n) => n + 1);
     const onRouteChange = () => onClose();
-    window.addEventListener("hashchange", onRouteChange);
     window.addEventListener("popstate", onRouteChange);
     return () => {
-      window.removeEventListener("hashchange", onRouteChange);
       window.removeEventListener("popstate", onRouteChange);
     };
   }, [onClose, open]);
-
-  // Sync top-layer <dialog> state with `open` prop (graceful jsdom fallback when showModal is absent)
-  useEffect(() => {
-    const dialog = dialogRef.current;
-    if (!dialog) return;
-    if (open) {
-      setDragOffsetX(0);
-      setIsDragging(false);
-      if (!dialog.open) {
-        if (typeof dialog.showModal === "function") {
-          try {
-            dialog.showModal();
-          } catch {
-            dialog.setAttribute("open", "");
-          }
-        } else {
-          dialog.setAttribute("open", "");
-        }
-      }
-    } else if (dialog.open) {
-      if (typeof dialog.close === "function") {
-        dialog.close();
-      } else {
-        dialog.removeAttribute("open");
-      }
-    }
-  }, [open]);
 
   const activeProfile = useMemo(() => {
     void refreshTick;
@@ -160,8 +159,8 @@ export function MobileStudyDrawer({
   const groupedSessions = useMemo(() => {
     void refreshTick;
     if (!open) return [];
-    return groupRecentConversations(getChatSessions());
-  }, [open, refreshTick]);
+    return groupRecentConversations(publishedSessions ?? getChatSessions());
+  }, [open, publishedSessions, refreshTick]);
 
   const closeAndRun = useCallback(
     (action: () => void) => {
@@ -193,87 +192,34 @@ export function MobileStudyDrawer({
     [closeAndRun, onNavigate],
   );
 
-  // Horizontal swipe-left to dismiss the drawer smoothly with finger tracking
-  const handleTouchStart = (event: ReactTouchEvent<HTMLDialogElement>) => {
-    if (event.touches.length !== 1) return;
-    const t = event.touches[0];
-    if (!t) return;
-    dragRef.current = { startX: t.clientX, startY: t.clientY, lastX: t.clientX, lastT: performance.now(), active: true, locked: false };
-  };
-
-  const handleTouchMove = (event: ReactTouchEvent<HTMLDialogElement>) => {
-    const drag = dragRef.current;
-    if (!drag || !drag.active) return;
-    const t = event.touches[0];
-    if (!t) return;
-    const dx = t.clientX - drag.startX;
-    const dy = Math.abs(t.clientY - drag.startY);
-
-    if (!drag.locked) {
-      if (dy > 14 && dy > Math.abs(dx)) {
-        drag.active = false;
-        return;
-      }
-      if (dx < -10 && Math.abs(dx) > dy * 1.2) {
-        drag.locked = true;
-        setIsDragging(true);
-      } else {
-        return;
-      }
-    }
-
-    const clamped = Math.min(0, dx);
-    drag.lastX = t.clientX;
-    drag.lastT = performance.now();
-    setDragOffsetX(clamped);
-  };
-
-  const handleTouchEnd = () => {
-    const drag = dragRef.current;
-    dragRef.current = null;
-    if (!drag || !drag.locked) {
-      setIsDragging(false);
-      setDragOffsetX(0);
-      return;
-    }
-    const width = sheetRef.current?.offsetWidth || 300;
-    const dismissed = Math.abs(dragOffsetX) > width * 0.28;
-    setIsDragging(false);
-    setDragOffsetX(0);
-    if (dismissed) {
-      haptic("light");
-      onClose();
-    }
-  };
-
-  const sheetWidth = sheetRef.current?.offsetWidth || 300;
-  const backdropOpacity = isDragging ? Math.max(0, 1 + dragOffsetX / sheetWidth) : open ? 1 : 0;
-
   return (
     <dialog
       ref={dialogRef}
       id="xy-mobile-study-drawer"
-      className={`xy-mobile-drawer${open ? " is-open" : ""}${isDragging ? " is-dragging" : ""}`}
+      className={`xy-mobile-drawer${open ? " is-open" : ""}`}
       aria-label="导航与对话记录"
-      style={{ ["--xy-drawer-backdrop" as string]: String(backdropOpacity) }}
       onCancel={(event) => {
         event.preventDefault();
         onClose();
       }}
+      onClickCapture={handleClickCapture}
       onClick={(event) => {
+        if (shouldSuppressBackdropClick()) return;
+        const target = event.target as Element | null;
+        if (target?.closest?.('[data-slot="popover-positioner"], [data-slot="popover-content"]')) return;
         if (sheetRef.current && !sheetRef.current.contains(event.target as Node)) {
           onClose();
         }
       }}
       onTouchStart={handleTouchStart}
       onTouchMove={handleTouchMove}
-      onTouchEnd={handleTouchEnd}
-      onTouchCancel={handleTouchEnd}
+      onTouchEnd={() => handleTouchEnd(false)}
+      onTouchCancel={() => handleTouchEnd(true)}
+      onPointerDown={handlePointerDown}
     >
       <aside
         ref={sheetRef}
-        className="xy-mobile-drawer-sheet"
-        style={isDragging ? { transform: `translate3d(${Math.round(dragOffsetX)}px, 0, 0)` } : undefined}
+        className="xy-mobile-drawer-sheet xy-ios-glass-panel"
       >
         <div className="xy-mobile-drawer-head">
           <div className="xy-mobile-drawer-brand">
@@ -281,11 +227,11 @@ export function MobileStudyDrawer({
             <span className="xy-mobile-drawer-wordmark">玄语</span>
           </div>
           <div className="xy-mobile-drawer-head-actions">
-            <Button type="button" variant="ghost" size="icon" motionPreset="none" className="xy-mobile-drawer-icon-btn" aria-label="开始新问策" title="开始新问策" onClick={handleNewChat}>
-              <SquarePen className="size-[18px]" aria-hidden="true" />
+            <Button unstyled type="button" className="xy-mobile-drawer-icon-btn" aria-label="开始新问策" title="开始新问策" onClick={handleNewChat}>
+              <MessageCirclePlus className="size-[17px]" aria-hidden="true" />
             </Button>
-            <Button type="button" variant="ghost" size="icon" motionPreset="none" className="xy-mobile-drawer-icon-btn" aria-label="关闭侧栏" onClick={onClose}>
-              <X className="size-[18px]" aria-hidden="true" />
+            <Button unstyled type="button" className="xy-mobile-drawer-icon-btn" aria-label="关闭侧栏" onClick={onClose}>
+              <X className="size-[17px]" aria-hidden="true" />
             </Button>
           </div>
         </div>
@@ -305,9 +251,12 @@ export function MobileStudyDrawer({
               const active = activeMode === space.id;
               const NavIcon = space.icon;
               return (
-                <Button key={space.id} unstyled type="button" className={`xy-mobile-drawer-space-item${active ? " is-active" : ""}`} aria-current={active ? "page" : undefined} onClick={() => { prefetchRouteChunk(space.targetPage); closeAndRun(() => onNavigate(space.targetPage)); }}>
-                  <NavIcon className="size-[18px] shrink-0" aria-hidden="true" />
-                  <span>{space.label}</span>
+                <Button key={space.id} unstyled type="button" className={`xy-mobile-drawer-space-item has-motion-pill${active ? " is-active" : ""}`} aria-current={active ? "page" : undefined} onClick={() => { prefetchRouteChunk(space.targetPage); closeAndRun(() => onNavigate(space.targetPage)); }}>
+                  {active && <MotionSharedPill layoutId="xy-mobile-drawer-space-pill" className="xy-mobile-drawer-space-pill" />}
+                  <span className="xy-mobile-drawer-space-icon" aria-hidden="true">
+                    <NavIcon className="size-[17px]" />
+                  </span>
+                  <span className="relative z-[1] flex-1 truncate">{space.label}</span>
                 </Button>
               );
             })}
@@ -316,29 +265,33 @@ export function MobileStudyDrawer({
           <MobileDrawerHistory groups={groupedSessions} onSelectSession={handleRestoreConversation} />
 
           <div className="xy-mobile-drawer-utils" role="group" aria-label="工具与设置">
+            <Button unstyled type="button" className="xy-mobile-drawer-util-item" aria-label="打开设置" onClick={() => closeAndRun(() => openUnifiedSettings())}>
+              <Settings className="size-[16px] shrink-0" aria-hidden="true" />
+              <span className="flex-1 truncate">设置</span>
+              <Icon name="chevron" size={13} className="xy-mobile-drawer-util-chevron" />
+            </Button>
             {onOpenTools ? (
               <Button unstyled type="button" className="xy-mobile-drawer-util-item" onClick={() => { prefetchSmallTools(); closeAndRun(onOpenTools); }}>
-                <Wrench className="size-4 shrink-0" aria-hidden="true" />
-                <span>实用小工具</span>
+                <Wrench className="size-[16px] shrink-0" aria-hidden="true" />
+                <span className="flex-1 truncate">实用小工具</span>
+                <Icon name="chevron" size={13} className="xy-mobile-drawer-util-chevron" />
               </Button>
             ) : null}
             {onOpenHelp ? (
               <Button unstyled type="button" className="xy-mobile-drawer-util-item" onClick={() => { prefetchHelpSheet(); closeAndRun(onOpenHelp); }}>
-                <HelpCircle className="size-4 shrink-0" aria-hidden="true" />
-                <span>使用说明</span>
-              </Button>
-            ) : null}
-            {onOpenMore ? (
-              <Button unstyled type="button" className="xy-mobile-drawer-util-item" onClick={() => closeAndRun(onOpenMore)}>
-                <SlidersHorizontal className="size-4 shrink-0" aria-hidden="true" />
-                <span>更多与偏好</span>
+                <HelpCircle className="size-[16px] shrink-0" aria-hidden="true" />
+                <span className="flex-1 truncate">使用说明</span>
+                <Icon name="chevron" size={13} className="xy-mobile-drawer-util-chevron" />
               </Button>
             ) : null}
           </div>
         </div>
 
         <footer className="xy-mobile-drawer-foot">
-          <Button unstyled type="button" className="xy-mobile-drawer-profile" aria-label="管理生辰档案" onClick={() => closeAndRun(() => onNavigate("profile"))}>
+          <button type="button" className="xy-mobile-drawer-profile" aria-label="管理生辰档案" onClick={() => closeAndRun(() => onNavigate("profile"))}>
+            <span className="xy-mobile-drawer-profile-avatar" aria-hidden="true">
+              {Array.from((activeProfile?.name || "我").trim())[0] || "我"}
+            </span>
             <span className="xy-mobile-drawer-profile-main">
               <strong className="xy-mobile-drawer-profile-name">
                 {activeProfile?.name || "我的命盘"}{sampleProfile ? "（示例）" : ""}
@@ -350,18 +303,22 @@ export function MobileStudyDrawer({
             <span className="xy-mobile-drawer-profile-cta">
               {sampleProfile ? "填生辰" : <Icon name="chevron" size={14} />}
             </span>
-          </Button>
+          </button>
 
           {onSelectAppearance ? (
-            <div className="xy-mobile-drawer-theme" role="group" aria-label="外观纸色切换">
-              <span className="xy-mobile-drawer-theme-label">纸色</span>
+            <div className="xy-mobile-drawer-theme" role="group" aria-label="外观模式切换">
+              <div className="inline-flex items-center gap-2">
+                <span className="xy-mobile-drawer-theme-label">外观</span>
+                <AccentColorQuickPopover container={dialogRef} />
+              </div>
               <div className="xy-mobile-drawer-theme-pills">
                 {APPEARANCE_OPTIONS.map((opt) => {
                   const selected = activeAppearance === opt.mode;
                   return (
-                    <Button key={opt.mode} unstyled type="button" className={`xy-mobile-drawer-theme-btn${selected ? " is-active" : ""}`} aria-label={`切换${opt.label}主题`} aria-pressed={selected} onClick={() => { haptic("selection"); onSelectAppearance(opt.mode); }}>
-                      {opt.label}
-                    </Button>
+                    <button key={opt.mode} type="button" className={`xy-mobile-drawer-theme-btn has-motion-pill${selected ? " is-active" : ""}`} aria-label={`切换${opt.label}主题`} aria-pressed={selected} onClick={() => { haptic("selection"); onSelectAppearance(opt.mode); }}>
+                      {selected && <MotionSharedPill layoutId="xy-mobile-drawer-theme-pill" className="xy-mobile-drawer-theme-pill-bg" />}
+                      <span className="relative z-[1]">{opt.label}</span>
+                    </button>
                   );
                 })}
               </div>

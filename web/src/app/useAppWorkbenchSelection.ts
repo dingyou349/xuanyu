@@ -99,7 +99,12 @@ export function useAppWorkbenchSelection({
           : "huangli"
         : rememberedSubtabId,
   });
-  const pickerMenuId = page === "chart" ? activeMenu?.id : TECHNIQUE_MENU.find((item) => item.page === page)?.id;
+  const currentMenuPath =
+    (page === "lidian" || page === "xuanshi") && route.current.subtab ? `/${page}/${route.current.subtab}` : `/${page}`;
+  const pickerMenuId =
+    page === "chart"
+      ? activeMenu?.id
+      : TECHNIQUE_MENU.find((item) => item.page === page || item.page === currentMenuPath)?.id;
   const pickerSubtabId = page === "chart" ? activeSubtab?.id : undefined;
   const { menu: routeMenuId, localId: routeLocalId, viewId: routeViewId } = route.current;
 

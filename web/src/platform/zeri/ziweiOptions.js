@@ -13,6 +13,7 @@ export const ZWEngineOptions = {
 	tianmaBasis: 'year',   // v3.16.0: year=年支三合马(默认,与 Java 同源) / month=月马
 	starSet: 'full',       // full=全星(默认) / north18=精简18星(河洛)
 	sanPan: 'tian',        // tian=天盘(默认) / di=地盘 / ren=人盘(中州三盘观察法)
+	sanPanLifeMaster: 'tian', // 三盘命主:tian=命主固定取天盘(默认) / follow=随观察盘命宫支重取
 	shangShi: 'fixed',     // fixed=天伤交友/天使疾厄(默认) / yinyang=中州派阴阳互换(仅阴男阳女对调,古法§6)
 	leapMonth: 'mid_split',// 闰月归月:mid_split 十五分界(默认=现状) / next 整月归下月 / prev 整月归上月(§1.5)
 	lateZi: 'global',      // 晚子时:global 跟随全局(默认;日柱随全局换日,安星按当日农历日) / zi_chu 强制子初换日 / midnight_split 夜子折中 / zi_zheng 子正换日 / quanshu_hai 照《全书》23 点安星作亥时(柱随全局)(§1.3)
@@ -171,6 +172,14 @@ export const CHANGSHENG_START_OPTIONS = [
 	{ value: 'shui_tu', label: '水土同宫(默认·土五起申)' },
 	{ value: 'huo_tu', label: '火土同宫(土五起寅)' },
 ];
+export const SANPAN_LIFE_MASTER_OPTIONS = [
+	{ value: 'tian', label: '固定取天盘命主(默认)' },
+	{ value: 'follow', label: '随观察盘命宫重取' },
+];
+export function sanPanLifeMasterOf(src){
+	const s = src || {};
+	return { lifeMaster: s.sanPanLifeMaster === 'follow' ? 'follow' : 'tian', lifeMasterBy: s.lifeMasterBy };
+}
 export const LIFE_MASTER_BY_OPTIONS = [
 	{ value: 'ming_branch', label: '命宫支(默认·《全书》)' },
 	{ value: 'year_branch', label: '生年支' },

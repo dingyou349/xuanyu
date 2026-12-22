@@ -4,6 +4,7 @@ import { GitBranch, RotateCcw } from "lucide-react";
 import type { ChatMessage, ChatMessageModelInfo } from "../../aiModelService";
 import { triggerHaptic } from "../../platform/tauriBridge";
 import { renderMarkdown } from "../../xuanshi/xuanshiMarkdown";
+import "../ai-editorial-prose.css";
 import type { AiAgentActivity, AiAgentStep } from "../AiAgentRun";
 import { evidenceFromLink } from "../AiEvidenceDialog";
 import { AiOrchestrationPanel } from "../AiOrchestrationPanel";
@@ -23,7 +24,7 @@ import {
 } from "../provenanceContracts";
 import { closeStreamingInlineMd, normalizeMarkdown as normalizeReportMarkdown } from "../reportMarkdownNormalize";
 import { answerEvidenceMarkdown, type TurnEvidenceEntry } from "../turnEvidence";
-import { AnswerLabel, appendStreamingNeedle, sanitizeStreamingEvidence } from "./AiAnswerLabel";
+import { AnswerLabel, appendStreamingNeedle, hydrateStreamingEvidenceHtml, sanitizeStreamingEvidence } from "./AiAnswerLabel";
 
 export function AiUserStreamRow({
   msg,
@@ -125,10 +126,14 @@ export function AiLiveStreamingRow({
 
         {streamingText && (
           <SafeHtml
-            className="ai-markdown-body streaming"
+            className="ai-markdown-body xy-editorial-prose streaming"
+            data-streaming="true"
             html={appendStreamingNeedle(
-              renderMarkdown(
-                normalizeReportMarkdown(closeStreamingInlineMd(sanitizeStreamingEvidence(streamingText))),
+              hydrateStreamingEvidenceHtml(
+                renderMarkdown(
+                  normalizeReportMarkdown(closeStreamingInlineMd(sanitizeStreamingEvidence(streamingText))),
+                  { escapeHtml: true },
+                ),
               ),
             )}
           />
@@ -226,9 +231,11 @@ export function AiAssistantMessageBody({
       {msg.orchestration && <AiOrchestrationPanel data={msg.orchestration} />}
       {!msg.comparison && Boolean(msg.content.trim()) && (
         <SafeHtml
-          className="ai-markdown-body"
+          className="ai-markdown-body xy-editorial-prose"
           html={enhanceCelestialCitationsHtml(
-            renderMarkdown(normalizeReportMarkdown(answerEvidenceMarkdown(msg.content, evidence))),
+            renderMarkdown(normalizeReportMarkdown(answerEvidenceMarkdown(msg.content, evidence)), {
+              escapeHtml: true,
+            }),
             citationContext,
           )}
           onClick={(event) => {

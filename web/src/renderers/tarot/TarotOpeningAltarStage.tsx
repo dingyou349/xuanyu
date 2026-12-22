@@ -5,7 +5,7 @@ import { sourceDeck } from "./starqueNativeContract";
 import { sourceCardArtUrl } from "./starqueCardArt";
 import { displayNameCn } from "./engine/cardSchema.js";
 import { nativeCardName } from "./tarotCardFields";
-import { TarotVectorCardFace } from "./TarotVectorCardFace";
+import { TarotCardArtImage } from "./TarotCardArtImage";
 import { TarotAmbienceToolbar } from "./TarotAmbienceToolbar";
 import type { TarotAltarCloth } from "./tarotRitualPrefs";
 import { playTarotCue } from "./tarotRitualAudio";
@@ -254,11 +254,12 @@ export function TarotOpeningAltarStage({
           {significator ? (
             <div className="tarot-ook-anchor-banner">
               <div className="tarot-ook-anchor-thumb" aria-hidden="true">
-                {sigArt ? (
-                  <img src={sigArt} alt="" />
-                ) : (
-                  <TarotVectorCardFace card={significator} deckId={deckId} compact />
-                )}
+                <TarotCardArtImage
+                  card={significator}
+                  deckId={deckId}
+                  artUrl={sigArt}
+                  compact
+                />
               </div>
               <div className="tarot-ook-anchor-copy">
                 <span className="tarot-ook-anchor-eyebrow">

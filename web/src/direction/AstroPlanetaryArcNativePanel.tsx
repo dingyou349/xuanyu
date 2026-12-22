@@ -18,6 +18,7 @@ import {DivinationTimeField} from "../renderers/horary/DivinationTimeField";
 import {CivilTimeGroup,CivilTimeStepper} from "../components/time/CivilTimeControls";
 import {FieldSelect} from "../components/shared";
 import {ReturnMobilePositions} from "./ReturnMobilePositions";
+import {DirectionMobileQuickTimeBar} from "./DirectionMobileQuickTimeBar";
 import {ResponsiveWorkbench} from "../components/workbench/ResponsiveWorkbench";
 import {useCompactViewport} from "../hooks/useCompactViewport";
 import {chartZoneCurrentCivil} from "../renderers/astro/astroOriginalRadixParams";
@@ -192,6 +193,7 @@ export function AstroPlanetaryArcNativePanel({chart,chartParams,visible=true,act
      <AstroReturnComparisonWheel natal={displayedNatal as ReturnComparisonChart} frameChart={chart as ReturnComparisonChart} returned={wheelData as ReturnComparisonChart} returnInside={false}
        insideLabel="行星弧" outsideLabel="本命" title="行星弧双盘"
        fillDesktopCanvas chartInfo={{params,date:displayed?.date||''}} {...buildComparisonWheelSettings(display)}/>
+     {phone&&<DirectionMobileQuickTimeBar label="行星弧" valueText={applied.date} step={step} busy={updating} onMove={move} onNow={now} onStepChange={setStep}/>}
      <ReturnMobilePositions view="doublechart" natal={displayedNatal} returned={wheelData} second={null} returnInside={false}
        returnLabelOverride="行星弧盘" {...mobileDisplayProps(display)}/>
    </>}{feedback}</div>;

@@ -126,14 +126,12 @@ export function indiaAspectedSigns(chartObj: unknown, objects: VedicChartPoint[]
     const sourceSig = asRecord(significators?.[source]);
     const ranked = sourceSig?.ranked;
     const houses = extractVedicChartHouses(root);
-    const engine = asRecord(jyotish.engine);
     const cuspalSubLords = asRecordArray(kp.cuspalSubLords);
     if (!Array.isArray(ranked)) return signs;
     ranked.forEach((rawNumber: unknown) => {
       const number = Number(rawNumber);
       if (!Number.isInteger(number)) return;
-      const cusp = Number(engine?.chartnum || 1) === 1
-        ? cuspalSubLords.find(item => item.house === number) : null;
+      const cusp = cuspalSubLords.find(item => item.house === number) ?? null;
       if (typeof cusp?.cuspLon === 'number' && Number.isFinite(cusp.cuspLon)) {
         signs.add(Math.floor(normalizeDegree(cusp.cuspLon) / 30) + 1);
       } else {

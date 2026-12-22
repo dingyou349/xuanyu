@@ -205,7 +205,7 @@ describe("XuanShiEvents (玄学万象 1:1 星阙端还原)", () => {
 
     // 标题与统计
     expect(await screen.findByRole("heading", { name: "玄学万象" })).toBeInTheDocument();
-    expect(screen.getAllByText("1,666").length).toBeGreaterThanOrEqual(1); // 正史总数
+    expect((await screen.findAllByText("1,666")).length).toBeGreaterThanOrEqual(1); // 正史总数
     expect(screen.getAllByText("1,662").length).toBeGreaterThanOrEqual(1); // 已译白话数
     expect(screen.getByText("二十四史天象与方术")).toBeInTheDocument();
 
@@ -240,7 +240,7 @@ describe("XuanShiEvents (玄学万象 1:1 星阙端还原)", () => {
     await screen.findByRole("heading", { name: "玄学万象" });
 
     // 点击 唐 朝代芯片
-    const tangChip = screen.getByText("☉ 唐 · 159");
+    const tangChip = await screen.findByText("☉ 唐 · 159");
     fireEvent.click(tangChip);
 
     // 验证触发带有朝代过滤的 fetchEvents
@@ -372,5 +372,70 @@ describe("XuanShiEvents (玄学万象 1:1 星阙端还原)", () => {
       expect(dataService.fetchEvent).toHaveBeenCalledWith("EV-001");
     });
     expect(await screen.findByText((t) => t.includes("《新唐書》卷三十四·志第二十四·五行"))).toBeInTheDocument();
+  });
+
+  it("8. 朝代切换异步加载期间保持旧数据摘要一致，新数据就绪帧再同步切换列表", async () => {
+    let resolveTang!: (val: typeof mockEventsList) => void;
+    const tangPending = new Promise<typeof mockEventsList>((resolve) => {
+      resolveTang = resolve;
+    });
+
+    vi.mocked(dataService.fetchEvents).mockImplementation((params) => {
+      if (params?.dynasty === "唐") return tangPending;
+      return Promise.resolve(mockEventsList);
+    });
+
+    render(<XuanShiEvents />);
+    await screen.findByText("李淳风测日食应验");
+
+    fireEvent.click(await screen.findByText("☉ 唐 · 159"));
+
+    await waitFor(() => {
+      expect(document.querySelector(".xy-motion-dir-stage.is-updating")).not.toBeNull();
+    });
+    expect(document.querySelector(".xuanshi-evbar")?.textContent).not.toContain("朝代「唐」");
+
+    resolveTang({
+      ...mockEventsList,
+      items: [mockEventsList.items[0]],
+      total: 159,
+      pages: 8,
+    });
+
+    await waitFor(() => {
+      expect(document.querySelector(".xuanshi-evbar")?.textContent).toContain("朝代「唐」");
+      expect(document.querySelector(".xuanshi-evbar")?.textContent).toContain("159");
+      expect(document.querySelector(".xy-motion-dir-stage.is-updating")).toBeNull();
+    });
+  });
+
+  it("9. 单行朝代时间轴支持悬停预取、方向键步进，单史书朝代常驻展示专属史书徽标", async () => {
+    render(<XuanShiEvents />);
+    await screen.findByText("李淳风测日食应验");
+
+    const tangBtn = await screen.findByRole("button", { name: "☉ 唐 · 159" });
+    fireEvent.pointerEnter(tangBtn);
+    await waitFor(() => {
+      expect(dataService.fetchEvents).toHaveBeenCalledWith(
+        expect.objectContaining({ tradition: "正史", dynasty: "唐", page: 1 }),
+      );
+    });
+
+    const railGroup = screen.getByRole("group", { name: "朝代游历" });
+    const allBtn = screen.getByRole("button", { name: /全部 · 1,666/ });
+    allBtn.focus();
+    fireEvent.keyDown(railGroup, { key: "ArrowRight" });
+    await waitFor(() => {
+      expect(dataService.fetchEvents).toHaveBeenCalledWith(
+        expect.objectContaining({ tradition: "正史", dynasty: "先秦两汉", page: 1 }),
+      );
+    });
+
+    fireEvent.click(screen.getByRole("button", { name: "☽ 明 · 113" }));
+    expect(await screen.findByText("《明史》· 113")).toBeInTheDocument();
+    expect(screen.getByText("本朝收录正史")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "☽ 明 · 113" })).toHaveClass("xuanshi-ios-chip", "is-picked");
+    expect(document.querySelectorAll(".xuanshi-ios-chip-thumb").length).toBe(0);
+    expect(document.querySelectorAll(".xuanshi-ios-seg-thumb").length).toBeGreaterThanOrEqual(1);
   });
 });

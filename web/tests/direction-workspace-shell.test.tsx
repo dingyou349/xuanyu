@@ -2,15 +2,15 @@ import React from 'react';
 import {fireEvent,render,screen,within} from '@testing-library/react';
 import {afterEach,beforeEach,expect,it,vi} from 'vitest';
 import {AppShell} from '../src/shell/AppShell';
-import {isPushStackRoute} from '../src/routes/appRoute';
+import {isPushStackRoute, type AppPageId} from '../src/routes/appRoute';
 
 const viewport=vi.hoisted(()=>({desktop:true}));
 vi.mock('../src/hooks/useDesktopLayout',()=>({useDesktopLayout:()=>viewport.desktop}));
 const navigate=vi.fn(), toggle=vi.fn();
 // 与 App.tsx 同一接线：二级沉浸推栈（排盘 / 天文馆）隐藏一级根底栏。
-function shell(directionWorkspace:boolean,sidebarCollapsed=false,page='chart'){
+function shell(directionWorkspace:boolean,sidebarCollapsed=false,page:AppPageId='chart',subtab?:string){
  return <AppShell page={page} onNavigate={navigate} onMore={()=>{}} moreOpen={false} onCloseMore={()=>{}}
-  sidebarCollapsed={sidebarCollapsed} onToggleSidebar={toggle} hideBottomBar={isPushStackRoute({page,step:'input'})}
+  sidebarCollapsed={sidebarCollapsed} onToggleSidebar={toggle} hideBottomBar={isPushStackRoute({page,step:'input',subtab})}
   showFooter={false} directionWorkspace={directionWorkspace} header={<div>顶栏</div>}><div>星运内容</div></AppShell>;
 }
 beforeEach(()=>{viewport.desktop=true;navigate.mockReset();toggle.mockReset();});
@@ -66,7 +66,7 @@ it('手机二级推栈隐藏根底栏，恢复一级或桌面后显示对应导�
 });
 
 it('天象仪桌面端保留顶部空间导航与二级标识，并可直接跳转',()=>{
- render(shell(true,false,'planetarium'));
+ render(shell(true,false,'lidian','planetarium'));
  expect(screen.getByLabelText('顶部空间导航')).toBeVisible();
  const lidianBtn=within(screen.getByRole('navigation',{name:'主导航'})).getByRole('button',{name:/历典/});
  expect(lidianBtn).toHaveAttribute('aria-current','page');

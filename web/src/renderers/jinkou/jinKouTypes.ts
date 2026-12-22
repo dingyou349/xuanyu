@@ -249,7 +249,7 @@ export type JinKouBirthContext = {
 
 export const SCHOOL_CHOICES: { key: keyof JinKouSchools; label: string; choices: [string, string][] }[] = [
   { key: "schoolYueJiang", label: "月将换将", choices: [["zhongqi", "中气换将"], ["jiaojie", "交节即换"]] },
-  { key: "schoolGuiTable", label: "贵人昼夜表", choices: [["shiwu", "实务派"], ["liuren", "六壬古法"]] },
+  { key: "schoolGuiTable", label: "贵人昼夜表", choices: [["shiwu", "实务派"], ["liuren", "六壬古法"], ["gejue", "贵人歌（前支为昼）"]] },
   { key: "schoolGuiPan", label: "起贵神盘", choices: [["di", "地盘法"], ["tian", "天盘法"]] },
   { key: "panShi", label: "盘式", choices: [["yang", "传统阳盘"], ["yin", "阴盘·旺衰"]] },
   { key: "soilChangSheng", label: "土长生", choices: [["shen", "水土同宫·申"], ["yin", "火土同宫·寅"]] },

@@ -5,7 +5,11 @@ import { Icon } from "../design/icons";
 import { useSolarTerm } from "../design/useSolarTerm";
 import { prefetchCommandPalette, prefetchHelpSheet, prefetchRouteChunk, prefetchSmallTools } from "../routes/routePrefetch";
 import type { ThemeId } from "../theme";
-import type { PaperTone } from "./appearance";
+import {
+  readAppearanceMode,
+  type AppearanceMode,
+  type PaperTone,
+} from "./appearance";
 import { AppearanceSwatchPopover } from "./AppearanceSwatchPopover";
 import "./precision-rail.css";
 
@@ -15,8 +19,8 @@ const KeyboardShortcutsModal = lazy(() =>
   })),
 );
 
-export type AppearanceMode = "ink" | "xuan" | "snow";
-export type SpatialMode = "home" | "chart" | "community" | "lidian" | "profile";
+export type { AppearanceMode };
+export type SpatialMode = "home" | "chart" | "community" | "lidian" | "dianji" | "xuanshi" | "profile";
 
 interface SpatialSegment {
   id: SpatialMode;
@@ -28,15 +32,15 @@ interface SpatialSegment {
 const SPATIAL_SEGMENTS: readonly SpatialSegment[] = [
   { id: "home", label: "问策", targetPage: "home", title: "问策 · 灵枢智能体中枢 × 实时星象仪" },
   { id: "chart", label: "排盘", targetPage: "chart", title: "排盘 · 全画幅术数工作台" },
+  { id: "lidian", label: "历典", targetPage: "lidian", title: "历典 · 节气通书、名人星盘与三维星图" },
+  { id: "dianji", label: "典籍", targetPage: "dianji", title: "典籍 · 186 部术数古籍书房与全文检索" },
+  { id: "xuanshi", label: "玄学史", targetPage: "xuanshi", title: "中国玄学史 · 历代天象、名家列传与史料图谱" },
   { id: "community", label: "星社", targetPage: "community", title: "星社 · 活盘研习社、每日共鸣墙与隐私合盘" },
-  { id: "lidian", label: "历典", targetPage: "lidian", title: "历典 · 节气通书、玄史与三维星图" },
   { id: "profile", label: "档案", targetPage: "profile", title: "档案 · 命盘存档与个人设置" },
 ];
 
 const LIDIAN_SUBPAGE_LABELS: Record<string, string> = {
   verify: "验证",
-  dianji: "典籍",
-  xuanshi: "玄学史",
   planetarium: "天文馆",
   astrodata: "星盘库",
 };
@@ -53,12 +57,14 @@ export function spatialModeForPage(page: string): SpatialMode {
     case "community":
       return "community";
     case "lidian":
-    case "xuanshi":
     case "astrodata":
     case "planetarium":
-    case "dianji":
     case "verify":
       return "lidian";
+    case "dianji":
+      return "dianji";
+    case "xuanshi":
+      return "xuanshi";
     case "profile":
     case "history":
     case "member":
@@ -68,11 +74,12 @@ export function spatialModeForPage(page: string): SpatialMode {
   }
 }
 
-export function resolveAppearanceMode(theme?: ThemeId, paperTone: PaperTone = "xuan"): AppearanceMode {
-  if (theme === "paper" || theme === "suxue" || theme === "moonlit") {
-    return paperTone === "snow" ? "snow" : "xuan";
-  }
-  return "ink";
+export function resolveAppearanceMode(theme?: ThemeId, _paperTone?: PaperTone): AppearanceMode {
+  const pref = readAppearanceMode();
+  if (pref === "system") return "system";
+  if (theme === "paper") return "light";
+  if (theme === "ink") return "dark";
+  return pref;
 }
 
 export interface PrecisionTopRailProps {
@@ -229,7 +236,10 @@ export function PrecisionTopRail({
           />
           {SPATIAL_SEGMENTS.map((segment) => {
             const isActive = activeMode === segment.id;
-            const lidianSubLabel = isActive && segment.id === "lidian" ? LIDIAN_SUBPAGE_LABELS[page] : undefined;
+            const subLabel =
+              isActive && segment.id === "lidian"
+                ? LIDIAN_SUBPAGE_LABELS[page]
+                : undefined;
             return (
               <Button
                 key={segment.id}
@@ -241,15 +251,15 @@ export function PrecisionTopRail({
                 data-mode={segment.id}
                 className={`xy-rail-segment-btn ${isActive ? "is-active" : ""}`.trim()}
                 aria-current={isActive ? "page" : undefined}
-                title={lidianSubLabel ? `${segment.label} · ${lidianSubLabel}` : segment.title}
+                title={subLabel ? `${segment.label} · ${subLabel}` : segment.title}
                 onPointerEnter={() => prefetchRouteChunk(segment.targetPage)}
                 onFocus={() => prefetchRouteChunk(segment.targetPage)}
                 onClick={() => onNavigate(segment.targetPage)}
               >
                 <span className="xy-rail-segment-pip" aria-hidden="true" />
                 <span>{segment.label}</span>
-                {lidianSubLabel ? (
-                  <span className="xy-rail-segment-sub">· {lidianSubLabel}</span>
+                {subLabel ? (
+                  <span className="xy-rail-segment-sub">· {subLabel}</span>
                 ) : null}
               </Button>
             );

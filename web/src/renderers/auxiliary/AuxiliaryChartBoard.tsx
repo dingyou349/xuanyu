@@ -1,5 +1,6 @@
 import "@/styles/modules/astro/astro-styles";
 import "./auxiliary-apple-hig.css";
+import "./auxiliary-ios27.css";
 import { Button as ShadcnButton } from "@/components/ui/button";
 import { Suspense, useState, useMemo, useEffect } from "react";
 import { auxiliaryWorkspaces } from "./auxiliaryWorkspaces";

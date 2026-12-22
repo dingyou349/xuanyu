@@ -9,6 +9,7 @@ import {
 import { compatibleProviderPresets } from "../../../shared/ai/provider-setup";
 import { createAiWorkspaceId } from "./aiWorkspaceStore";
 import { isTauri } from "../platform/tauriBridge";
+import { stripAppBasepath, withAppBasepath } from "../routes/appRoute";
 
 const OPENROUTER_AUTH_ORIGIN = "https://openrouter.ai";
 export const OPENROUTER_API_BASE = "https://openrouter.ai/api/v1";
@@ -18,14 +19,14 @@ const PKCE_TTL_MS = 15 * 60 * 1000;
 export interface OpenRouterPkceSession {
   verifier: string;
   createdAt: number;
-  returnHash: string;
+  returnPath: string;
   profileId?: string;
 }
 
 export interface OpenRouterAuthCallbackData {
   code: string;
   verifier: string;
-  returnHash: string;
+  returnPath: string;
   profileId?: string;
 }
 
@@ -72,17 +73,20 @@ export async function prepareOpenRouterOAuthRedirect(options: {
   profileId?: string;
   origin?: string;
   pathname?: string;
-  hash?: string;
+  returnPath?: string;
 } = {}): Promise<string> {
   const { verifier, challenge } = await generateOpenRouterPkcePair();
   const origin = options.origin ?? window.location.origin;
   const pathname = options.pathname ?? window.location.pathname;
-  const returnHash = options.hash ?? (window.location.hash || "#ai");
+  const localPath = stripAppBasepath(pathname);
+  const returnPath =
+    options.returnPath ??
+    (localPath !== "/" && localPath !== "/index.html" ? localPath : "/ai");
 
   const session: OpenRouterPkceSession = {
     verifier,
     createdAt: Date.now(),
-    returnHash,
+    returnPath,
     ...(options.profileId ? { profileId: options.profileId } : {}),
   };
   sessionStorage.setItem(OPENROUTER_PKCE_STORAGE_KEY, JSON.stringify(session));
@@ -123,7 +127,10 @@ export function consumeOpenRouterOAuthCallback(): OpenRouterAuthCallbackData | n
         stored = {
           verifier: parsed.verifier,
           createdAt: parsed.createdAt,
-          returnHash: typeof parsed.returnHash === "string" ? parsed.returnHash : "#ai",
+          returnPath:
+            typeof parsed.returnPath === "string" && parsed.returnPath.startsWith("/")
+              ? parsed.returnPath
+              : "/ai",
           profileId: typeof parsed.profileId === "string" ? parsed.profileId : undefined,
         };
       }
@@ -141,8 +148,9 @@ export function consumeOpenRouterOAuthCallback(): OpenRouterAuthCallbackData | n
     search.delete("code");
     search.delete("openrouter_oauth");
     const nextSearch = search.toString();
-    const targetHash = stored?.returnHash || window.location.hash || "#ai";
-    const cleanUrl = `${window.location.pathname}${nextSearch ? `?${nextSearch}` : ""}${targetHash}`;
+    const targetPath = stored?.returnPath || stripAppBasepath(window.location.pathname) || "/ai";
+    const fullTarget = withAppBasepath(targetPath === "/" ? "/ai" : targetPath);
+    const cleanUrl = `${fullTarget}${nextSearch ? `?${nextSearch}` : ""}`;
     window.history.replaceState(window.history.state, "", cleanUrl);
   } catch {
     /* ignore history error in restricted environments */
@@ -154,7 +162,7 @@ export function consumeOpenRouterOAuthCallback(): OpenRouterAuthCallbackData | n
   return {
     code,
     verifier: stored.verifier,
-    returnHash: stored.returnHash,
+    returnPath: stored.returnPath,
     profileId: stored.profileId,
   };
 }

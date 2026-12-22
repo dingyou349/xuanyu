@@ -1,8 +1,13 @@
-import { useRef, type ComponentProps } from "react";
-import { MobileTechniquesPage, type TechniqueLibraryHandle } from "../../MobileTechniquesPage";
+import { useEffect, type ComponentProps } from "react";
+import { IosLargeTitleHeader } from "../../components/shared/IosLargeTitleHeader";
+import { MobileTechniquesPage } from "../../MobileTechniquesPage";
+import { usesDeviceBrowserCalculation } from "../../platform/apiTransport";
+import { warmBrowserCalculationEngine } from "../../platform/browserCalculation";
+import { scheduleProfileTop5Prewarm } from "../../techniquePrewarm";
 import type { UserProfile } from "../../profile/profileManager";
+import { prefetchQuickAccessWorkspaces } from "../../routes/routePrefetch";
 import { ChartProfileStrip } from "./ChartProfileStrip";
-import { WanxiangIntentHub } from "./WanxiangIntentHub";
+import { WanxiangQuickAccessBar } from "./WanxiangQuickAccessBar";
 import "./wanxiang.css";
 
 export function WanxiangPage({
@@ -14,10 +19,10 @@ export function WanxiangPage({
   onSwitchProfile,
   onOpenCustomInput,
   onNavigatePage: _onNavigatePage,
-  onQuickCast,
-  onOpenAi,
-  onOpenAbout,
-  onOpenLegal,
+  onQuickCast: _onQuickCast,
+  onOpenAi: _onOpenAi,
+  onOpenAbout: _onOpenAbout,
+  onOpenLegal: _onOpenLegal,
 }: {
   mobile: boolean;
   directory: Omit<ComponentProps<typeof MobileTechniquesPage>, "ref">;
@@ -32,10 +37,32 @@ export function WanxiangPage({
   onOpenAbout?: () => void;
   onOpenLegal?: () => void;
 }) {
-  const library = useRef<TechniqueLibraryHandle>(null);
+  useEffect(() => {
+    let idleId: number | undefined;
+    let timerId: number | undefined;
+    const warm = () => {
+      if (document.visibilityState === "hidden") return;
+      prefetchQuickAccessWorkspaces(4);
+      if (usesDeviceBrowserCalculation()) {
+        void warmBrowserCalculationEngine({ allowDownload: true });
+      }
+    };
+    if (typeof window.requestIdleCallback === "function") {
+      idleId = window.requestIdleCallback(warm, { timeout: 600 });
+    } else {
+      timerId = window.setTimeout(warm, 180);
+    }
+    return () => {
+      if (idleId !== undefined) window.cancelIdleCallback?.(idleId);
+      if (timerId !== undefined) window.clearTimeout(timerId);
+    };
+  }, []);
+
+  useEffect(() => scheduleProfileTop5Prewarm(activeProfile), [activeProfile]);
 
   return (
     <div className={`xy-wx-page xy-home${mobile ? " xy-mobile-home" : ""}`}>
+      <IosLargeTitleHeader title="排盘" subtitle="古今术数技法库" />
       {activeProfile && (
         <div className="xy-wx-console">
           <ChartProfileStrip
@@ -48,23 +75,9 @@ export function WanxiangPage({
         </div>
       )}
 
-      <WanxiangIntentHub
-        onSelectTarget={directory.onSelectTarget}
-        onQuickCast={onQuickCast}
-        onOpenAi={onOpenAi}
-        onBrowseLibrary={() => library.current?.browse()}
-      />
+      <WanxiangQuickAccessBar onSelectTarget={directory.onSelectTarget} />
 
-      <MobileTechniquesPage {...directory} ref={library} />
-
-      {(onOpenAbout || onOpenLegal) && (
-        <footer className="xy-footer" aria-label="关于玄语">
-          <div className="xy-footer-links">
-            {onOpenAbout && <button type="button" onClick={onOpenAbout}>开源致谢</button>}
-            {onOpenLegal && <button type="button" onClick={onOpenLegal}>法律与隐私</button>}
-          </div>
-        </footer>
-      )}
+      <MobileTechniquesPage {...directory} />
     </div>
   );
 }

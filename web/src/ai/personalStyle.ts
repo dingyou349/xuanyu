@@ -28,11 +28,19 @@ export function loadPersonalStyle(): PersonalStyleSettings {
 }
 
 export function savePersonalStyle(settings: PersonalStyleSettings): void {
-  localStorage.setItem(PERSONAL_STYLE_KEY, JSON.stringify({
-    text: settings.text.slice(0, PERSONAL_STYLE_LIMIT),
-    enabled: settings.enabled,
-  }));
+  try {
+    localStorage.setItem(PERSONAL_STYLE_KEY, JSON.stringify({
+      text: settings.text.slice(0, PERSONAL_STYLE_LIMIT),
+      enabled: settings.enabled,
+    }));
+  } catch {
+    // Restricted WebView or blocked storage must not break session transitions.
+  }
   if (typeof window !== 'undefined') {
-    window.dispatchEvent(new Event(PERSONAL_STYLE_EVENT));
+    try {
+      window.dispatchEvent(new Event(PERSONAL_STYLE_EVENT));
+    } catch {
+      /* Ignore */
+    }
   }
 }

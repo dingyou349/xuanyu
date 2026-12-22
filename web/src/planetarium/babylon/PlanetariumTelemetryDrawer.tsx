@@ -116,6 +116,7 @@ export interface PlanetariumTelemetryDrawerProps {
 	onFocusSelected: () => void;
 	onToggleTracking: () => void;
 	onAskAboutSelected: () => void;
+	onSelectBody?: (body: CelestialItem) => void;
 }
 
 export function PlanetariumTelemetryDrawer(props: PlanetariumTelemetryDrawerProps): React.ReactElement {
@@ -139,6 +140,7 @@ export function PlanetariumTelemetryDrawer(props: PlanetariumTelemetryDrawerProp
 		onFocusSelected,
 		onToggleTracking,
 		onAskAboutSelected,
+		onSelectBody,
 	} = props;
 
 	const sky = data?.sky || {};
@@ -297,6 +299,33 @@ export function PlanetariumTelemetryDrawer(props: PlanetariumTelemetryDrawerProp
 						</div>
 					) : null}
 				</div>
+				{Array.isArray(data?.bodies) && data.bodies.length > 0 ? (
+					<div className="planetarium-section">
+						<div className="planetarium-section-title">天体清单</div>
+						<ul className="m-0 flex list-none flex-wrap gap-1.5 p-0" aria-label="天体清单">
+							{data.bodies.slice(0, 16).map((body: CelestialItem) => {
+								const rawAlt = body.altitudeAppa ?? body.altitudeTrue;
+								const altNum = typeof rawAlt === "number" ? rawAlt : typeof rawAlt === "string" && rawAlt.trim() ? Number(rawAlt) : NaN;
+								const alt = Number.isFinite(altNum) ? `${Math.round(altNum)}°` : "";
+								const active = selected?.id === body.id || selected?.name === body.name;
+								return (
+									<li key={body.id || body.name}>
+										<ShadcnButton
+											variant={active ? "default" : "outline"}
+											size="xs"
+											type="button"
+											aria-pressed={active}
+											onClick={() => onSelectBody?.(body)}
+										>
+											{bodyName(body)}
+											{alt ? ` ${alt}` : ""}
+										</ShadcnButton>
+									</li>
+								);
+							})}
+						</ul>
+					</div>
+				) : null}
 				<div className="planetarium-section">
 					<div className="planetarium-section-title">观测实况</div>
 					<div className="planetarium-metrics">

@@ -1,0 +1,40 @@
+name: xuanyu-nas-storage
+
+# 本地 NAS 云盘对象存储编排模板（RustFS · S3 兼容协议）
+# 使用前请先复制 .env.example 为 .env 并填写强随机管理凭据与绑定 IP。
+# 安全原则：
+# 1. 仅将 :9000（S3 API）绑定在 NAS 的 Tailscale 网卡 IP（100.x.y.z），严禁在家庭路由器上做公网端口转发；
+# 2. :9001（Web 控制台）仅绑定在局域网 IP 或 127.0.0.1，用于初始化存储桶与最小权限 Service Account；
+# 3. ./data 目录请挂载到 NAS 的 RAID / ZFS / Btrfs 冗余卷，并开启 NAS 定时只读快照。
+
+services:
+  rustfs:
+    image: ${RUSTFS_IMAGE:-rustfs/rustfs:latest}
+    container_name: xuanyu-rustfs
+    restart: unless-stopped
+    user: "${RUSTFS_UID:-1000}:${RUSTFS_GID:-1000}"
+    environment:
+      RUSTFS_ADDRESS: ":9000"
+      RUSTFS_CONSOLE_ADDRESS: ":9001"
+      RUSTFS_CONSOLE_ENABLE: "${RUSTFS_CONSOLE_ENABLE:-true}"
+      RUSTFS_ACCESS_KEY: "${RUSTFS_ROOT_USER:?请在 .env 中设置 RUSTFS_ROOT_USER}"
+      RUSTFS_SECRET_KEY: "${RUSTFS_ROOT_PASSWORD:?请在 .env 中设置 RUSTFS_ROOT_PASSWORD}"
+      RUSTFS_VOLUMES: "/data"
+      RUSTFS_REGION: "${RUSTFS_REGION:-us-east-1}"
+    volumes:
+      - "${RUSTFS_DATA_DIR:-./data}:/data"
+      - "${RUSTFS_LOGS_DIR:-./logs}:/logs"
+    ports:
+      - "${NAS_TAILSCALE_IP:-127.0.0.1}:9000:9000"
+      - "${NAS_CONSOLE_BIND_IP:-127.0.0.1}:9001:9001"
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:9000/health >/dev/null 2>&1 || exit 1"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s

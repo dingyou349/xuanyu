@@ -2,6 +2,7 @@ import { useEffect, useId, useRef } from 'react';
 import { ChevronDown, ListTree } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
+import { isPageControlApprovalPreview, PageControlApprovalCard } from './v317/PageControlApprovalCard';
 import './ai-agent-run.css';
 
 export interface AiAgentStep {
@@ -77,18 +78,27 @@ function AiAgentRunStep({ step, onDecision }: { step: AiAgentStep; onDecision: A
         </div>
         {step.detail && <p className="ai-agent-run__step-detail">{step.detail}</p>}
         {awaitingDecision ? (
-          <>
-            {step.preview !== undefined && (
-              <div className="ai-agent-run__outbound">
-                <p>{previewLabel}</p>
-                <pre className="ai-agent-run__preview" role="region" aria-label={previewLabel} tabIndex={0}>{step.preview}</pre>
+          step.localWrite && isPageControlApprovalPreview(step.preview) ? (
+            <PageControlApprovalCard
+              label={step.label}
+              preview={step.preview ?? ''}
+              onApprove={(btn) => decide(true, btn)}
+              onDeny={(btn) => decide(false, btn)}
+            />
+          ) : (
+            <>
+              {step.preview !== undefined && (
+                <div className="ai-agent-run__outbound">
+                  <p>{previewLabel}</p>
+                  <pre className="ai-agent-run__preview" role="region" aria-label={previewLabel} tabIndex={0}>{step.preview}</pre>
+                </div>
+              )}
+              <div className="ai-agent-run__actions" role="group" aria-label={`确认${step.label}`}>
+                <Button type="button" size="sm" variant="outline" onClick={event => decide(false, event.currentTarget)}>拒绝</Button>
+                <Button type="button" size="sm" onClick={event => decide(true, event.currentTarget)}>{step.localWrite ? '允许写入' : '允许发送'}</Button>
               </div>
-            )}
-            <div className="ai-agent-run__actions" role="group" aria-label={`确认${step.label}`}>
-              <Button type="button" size="sm" variant="outline" onClick={event => decide(false, event.currentTarget)}>拒绝</Button>
-              <Button type="button" size="sm" onClick={event => decide(true, event.currentTarget)}>{step.localWrite ? '允许写入' : '允许发送'}</Button>
-            </div>
-          </>
+            </>
+          )
         ) : step.preview !== undefined && step.state !== 'preparing' && (
           <Collapsible>
             <CollapsibleTrigger render={<Button type="button" size="sm" variant="ghost" className="ai-agent-run__disclosure" />}>

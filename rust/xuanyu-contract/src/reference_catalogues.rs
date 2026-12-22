@@ -85,7 +85,7 @@ impl GuaLookup {
     }
 }
 
-static GUA: LazyLock<GuaLookup> = LazyLock::new(|| GuaLookup::from_files(&data::GUA, true));
+static GUA: LazyLock<GuaLookup> = LazyLock::new(|| GuaLookup::from_files(data::GUA, true));
 static MEIYI: LazyLock<GuaLookup> = LazyLock::new(|| GuaLookup::from_files(&data::MEIYI, false));
 
 fn java_class(value: &Value) -> &'static str {
@@ -206,9 +206,9 @@ static CLASSIC_META: LazyLock<Value> = LazyLock::new(|| {
 });
 
 static CLASSIC_SECTIONS: LazyLock<Vec<Value>> = LazyLock::new(|| {
-    data::CLASSICS
+    data::CLASSIC_KEYS
         .iter()
-        .map(|(_, source)| parse_classic(source))
+        .map(|key| parse_classic(data::classic_source(key)))
         .collect()
 });
 
@@ -248,11 +248,11 @@ fn parse_classic(source: &str) -> Value {
 
 pub(crate) fn classic(params: &Value) -> Value {
     let key = py_text(params.get("classicKey"), "huangji_jingshi_shu");
-    let index = data::CLASSICS
+    let index = data::CLASSIC_KEYS
         .iter()
-        .position(|(name, _)| *name == key)
+        .position(|name| *name == key)
         .unwrap_or(0);
-    json!({"meta": CLASSIC_META.clone(), "selectedKey": data::CLASSICS[index].0, "sections": CLASSIC_SECTIONS[index].clone()})
+    json!({"meta": CLASSIC_META.clone(), "selectedKey": data::CLASSIC_KEYS[index], "sections": CLASSIC_SECTIONS[index].clone()})
 }
 
 fn py_truthy(value: &Value) -> bool {

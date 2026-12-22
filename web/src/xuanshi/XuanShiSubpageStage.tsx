@@ -1,36 +1,46 @@
-import React from "react";
+import React, { Suspense, lazy } from "react";
+import { MotionDirectionalSwap } from "@/components/motion/MotionPrimitives";
 import type { UserProfile } from "../profile/profileManager";
 import {
   convertCelestialToProfile,
   convertEventToProfile,
   type CelestialEventItem,
   type CoreBundle,
+  type DailyPickResponse,
   type FigureItem,
   type XuanShiSummary,
   type XuanxueEventItem,
 } from "./dataService";
 import type { FacetSelection } from "./XuanShiFacetSearch";
-import XuanShiMap from "./XuanShiMap";
-import XuanShiPersons from "./XuanShiPersons";
-import XuanShiFigures from "./XuanShiFigures";
+import { XuanShiOverview } from "./XuanShiOverview";
+import { XuanShiListSkeleton } from "./XuanShiSkeleton";
+import type { SubpageKey, XuanShiChartTarget, XuanShiUiState } from "./xuanshiNavConfig";
+
+// 高频/轻量核心子馆同步保留（兼容测试同步断言），重型图谱/大数据集子馆按需懒加载（隔离 ECharts/D3/300 卡微年表/长档案包体）
 import XuanShiEvents from "./XuanShiEvents";
 import { XuanShiCelestial } from "./XuanShiCelestial";
-import { XuanShiMicro } from "./XuanShiMicro";
 import XuanShiTimeline from "./XuanShiTimeline";
-import XuanShiSearch from "./XuanShiSearch";
-import XuanShiStories from "./XuanShiStories";
-import XuanShiEncyclopedia from "./XuanShiEncyclopedia";
-import XuanShiDesk from "./XuanShiDesk";
-import { XuanShiOverview } from "./XuanShiOverview";
-import type { SubpageKey, XuanShiChartTarget, XuanShiUiState } from "./xuanshiNavConfig";
+
+const XuanShiMap = lazy(() => import("./XuanShiMap"));
+const XuanShiPersons = lazy(() => import("./XuanShiPersons"));
+const XuanShiFigures = lazy(() => import("./XuanShiFigures"));
+const XuanShiMicro = lazy(() =>
+  import("./XuanShiMicro").then((m) => ({ default: m.XuanShiMicro })),
+);
+const XuanShiSearch = lazy(() => import("./XuanShiSearch"));
+const XuanShiStories = lazy(() => import("./XuanShiStories"));
+const XuanShiEncyclopedia = lazy(() => import("./XuanShiEncyclopedia"));
+const XuanShiDesk = lazy(() => import("./XuanShiDesk"));
 
 export interface XuanShiSubpageStageProps {
   subpage: SubpageKey;
+  subpageDirection?: -1 | 0 | 1;
   uiState: XuanShiUiState;
   summary: XuanShiSummary | null;
   summaryLoading: boolean;
   summaryErr: string;
   coreBundle: CoreBundle;
+  dailyPick?: DailyPickResponse | null;
   featuredEvents: XuanxueEventItem[];
   figuresTop: FigureItem[];
   searchSelection: FacetSelection;
@@ -60,11 +70,13 @@ export interface XuanShiSubpageStageProps {
 
 export const XuanShiSubpageStage: React.FC<XuanShiSubpageStageProps> = ({
   subpage,
+  subpageDirection = 0,
   uiState,
   summary,
   summaryLoading,
   summaryErr,
   coreBundle,
+  dailyPick,
   featuredEvents,
   figuresTop,
   searchSelection,
@@ -91,7 +103,8 @@ export const XuanShiSubpageStage: React.FC<XuanShiSubpageStageProps> = ({
   onProfileImported,
   notice,
 }) => {
-  switch (subpage) {
+  const renderStage = () => {
+    switch (subpage) {
     case "events":
       return (
         <XuanShiEvents
@@ -202,6 +215,7 @@ export const XuanShiSubpageStage: React.FC<XuanShiSubpageStageProps> = ({
         <XuanShiEncyclopedia
           ui={{ ...uiState, encyclopedia: { ...(uiState.encyclopedia || {}), cat: encyclopediaTab } }}
           openEncEntry={openEncEntry}
+          onHome={() => onSetSubpage("overview")}
           onPersist={(k, p) => {
             onPersistUi(k, p);
             if (p?.cat === "techniques" || p?.cat === "dynasties" || p?.cat === "terms") {
@@ -244,6 +258,7 @@ export const XuanShiSubpageStage: React.FC<XuanShiSubpageStageProps> = ({
           summaryLoading={summaryLoading}
           summaryErr={summaryErr}
           coreBundle={coreBundle}
+          dailyPick={dailyPick}
           featuredEvents={featuredEvents}
           figuresTop={figuresTop}
           searchTradition={searchSelection.tradition || "正史"}
@@ -252,7 +267,24 @@ export const XuanShiSubpageStage: React.FC<XuanShiSubpageStageProps> = ({
           onFacetSearch={onGoFacetSearch}
           onOpenEvent={onGoEvent}
           onOpenFigure={onGoFigure}
+          onOpenBookmark={onGoBookmark}
         />
       );
-  }
+    }
+  };
+
+  return (
+    <MotionDirectionalSwap
+      contentKey={subpage}
+      direction={subpageDirection}
+      distance={22}
+      feel="smooth"
+      singleLayer
+      className="xuanshi-stage-motion"
+    >
+      <Suspense fallback={<XuanShiListSkeleton rows={6} label="载入子馆视图…" />}>
+        {renderStage()}
+      </Suspense>
+    </MotionDirectionalSwap>
+  );
 };

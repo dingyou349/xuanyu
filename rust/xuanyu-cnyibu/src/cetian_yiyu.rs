@@ -23,7 +23,9 @@ const METHODS: [&str; 11] = [
 fn table() -> &'static Value {
     static TABLE: OnceLock<Value> = OnceLock::new();
     TABLE.get_or_init(|| {
-        serde_json::from_str(include_str!(
+        serde_json::from_str(xuanyu_ephe::pack_str!(
+            "shusuan",
+            "cetian-yiyu-original-source-tables.json",
             "../resources/cetian-yiyu-original-source-tables.json"
         ))
         .expect("source-extracted original CesTianYiYu table")

@@ -1,49 +1,40 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
 import { ApiError, getEmailAuthStatus, getSessionGeneration, isSessionCurrent, sendEmailCode, subscribeSession, type EmailAuthStatus, type EmailCodePurpose } from "../api";
+import { useXuanyuQuery } from "../hooks/useXuanyuQuery";
+import { queryKeys } from "../platform/queryClient";
 
 const defaultResendSeconds = 60;
 const OTP_DELIVERY_STORAGE_KEY = "xuanyu.auth.otp.v1";
 
 export function useEmailAuthStatus(authenticated: boolean, enabled = true) {
   const generation = useSyncExternalStore(subscribeSession, getSessionGeneration, getSessionGeneration);
-  const [reloadTick, setReloadTick] = useState(0);
-  const [result, setResult] = useState<{ generation: number; tick: number; status: EmailAuthStatus | null } | null>(null);
+  const query = useXuanyuQuery<EmailAuthStatus | null>({
+    queryKey: queryKeys.auth.emailStatus(generation, authenticated),
+    queryFn: async ({ signal }) => {
+      try {
+        return await getEmailAuthStatus(authenticated, signal);
+      } catch {
+        return null;
+      }
+    },
+    enabled,
+    staleTime: 30_000,
+  });
 
   const refresh = useCallback(() => {
-    setReloadTick((value) => value + 1);
-  }, []);
+    void query.refetch();
+  }, [query]);
 
-  useEffect(() => {
-    if (!enabled) return;
-    const controller = new AbortController();
-    queueMicrotask(() => {
-      if (controller.signal.aborted || !isSessionCurrent(generation)) return;
-      void getEmailAuthStatus(authenticated, controller.signal)
-        .then((status) => {
-          if (!controller.signal.aborted && isSessionCurrent(generation)) {
-            setResult({ generation, tick: reloadTick, status });
-          }
-        })
-        .catch(() => {
-          if (!controller.signal.aborted && isSessionCurrent(generation)) {
-            setResult((prev) => (prev?.generation === generation ? prev : { generation, tick: reloadTick, status: null }));
-          }
-        });
-    });
-    return () => controller.abort();
-  }, [authenticated, enabled, generation, reloadTick]);
-
-  const matched = enabled && result?.generation === generation;
   return {
     generation,
-    status: matched ? result.status : null,
-    loaded: !enabled || matched,
+    status: enabled ? (query.data ?? null) : null,
+    loaded: !enabled || query.isFetched,
     refresh,
   };
 }
 
 export const validEmailCode = (code: string) => /^[0-9]{6}$/.test(code);
-export const validUsername = (value: string) => /^[a-zA-Z0-9][a-zA-Z0-9_-]{2,23}$/.test(value.trim());
+
 
 const COMMON_WEAK_PASSWORDS = new Set([
   "12345678",
@@ -264,7 +255,13 @@ export function useEmailAuthFlow(purpose: EmailCodePurpose | "password" | "usern
 
   function send(
     focusCode: () => void,
-    credentials?: { password?: string; turnstileToken?: string; onInvalid?: () => void; onFailure?: (failure: unknown) => void },
+    credentials?: {
+      password?: string;
+      turnstileToken?: string;
+      onSent?: () => void;
+      onInvalid?: () => void;
+      onFailure?: (failure: unknown) => void;
+    },
   ) {
     const startedAt = Date.now();
     if (purpose === "password" || purpose === "username" || (delivery && delivery.resendAt > startedAt)) return;
@@ -294,6 +291,7 @@ export function useEmailAuthFlow(purpose: EmailCodePurpose | "password" | "usern
           writeStoredDeliveries(next);
           return next;
         });
+        credentials?.onSent?.();
         focusCode();
       },
       (failure) => {

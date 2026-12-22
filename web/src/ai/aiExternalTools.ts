@@ -1,4 +1,11 @@
 import { sendApiRequest } from "../platform/apiTransport";
+import {
+  deleteNativeVaultSecret,
+  getNativeVaultSecret,
+  isNativeVaultAvailable,
+  NATIVE_VAULT_SLOTS,
+  putNativeVaultSecret,
+} from "../security/nativeVaultBridge";
 import { limitEncodedToolContent } from "./readOnlyTools";
 import { readModelEvents } from "./modelSse";
 import { modelRecord, PI_TOOL_NAME } from "./piModelMessages";
@@ -32,11 +39,80 @@ export const EMPTY_EXTERNAL_TOOLS: AiExternalToolSettings = {
   searchProvider: "tavily", searchProfiles: {},
 };
 
+interface ExternalToolSecrets {
+  mcpToken: string;
+  webToken: string;
+  profileTokens: Partial<Record<WebSearchProvider, string>>;
+}
+
+let memoryToolSecrets: ExternalToolSecrets | null = null;
+
+function extractToolSecrets(settings: AiExternalToolSettings): ExternalToolSecrets {
+  const profileTokens: Partial<Record<WebSearchProvider, string>> = {};
+  for (const [key, value] of Object.entries(settings.searchProfiles)) {
+    if (isWebSearchProvider(key) && key !== "tavily" && value?.token?.trim()) {
+      profileTokens[key] = value.token.trim();
+    }
+  }
+  return {
+    mcpToken: settings.mcpToken.trim(),
+    webToken: settings.webToken.trim(),
+    profileTokens,
+  };
+}
+
+function hasAnyToolSecret(secrets: ExternalToolSecrets): boolean {
+  return Boolean(
+    secrets.mcpToken ||
+      secrets.webToken ||
+      Object.values(secrets.profileTokens).some((token) => Boolean(token)),
+  );
+}
+
+function stripExternalToolSecrets(settings: AiExternalToolSettings): AiExternalToolSettings {
+  const strippedProfiles: AiExternalToolSettings["searchProfiles"] = {};
+  for (const [key, value] of Object.entries(settings.searchProfiles)) {
+    if (isWebSearchProvider(key) && key !== "tavily" && value) {
+      strippedProfiles[key] = { url: value.url, token: "" };
+    }
+  }
+  return {
+    ...settings,
+    mcpToken: "",
+    webToken: "",
+    searchProfiles: strippedProfiles,
+  };
+}
+
+function mergeExternalToolSecrets(
+  base: AiExternalToolSettings,
+  secrets: ExternalToolSecrets | null,
+): AiExternalToolSettings {
+  if (!secrets) return base;
+  const mergedProfiles: AiExternalToolSettings["searchProfiles"] = { ...base.searchProfiles };
+  for (const [key, token] of Object.entries(secrets.profileTokens)) {
+    if (isWebSearchProvider(key) && key !== "tavily" && token) {
+      const existing = mergedProfiles[key];
+      mergedProfiles[key] = { url: existing?.url ?? "", token: existing?.token || token };
+    }
+  }
+  return {
+    ...base,
+    mcpToken: base.mcpToken || secrets.mcpToken,
+    webToken: base.webToken || secrets.webToken,
+    searchProfiles: mergedProfiles,
+  };
+}
+
+export function resetAiExternalToolsMemorySecrets(): void {
+  memoryToolSecrets = null;
+}
+
 export function isWebSearchProvider(value: unknown): value is WebSearchProvider {
   return typeof value === "string" && Object.hasOwn(WEB_SEARCH_PROVIDERS, value);
 }
 
-export function readAiExternalTools(): AiExternalToolSettings {
+function readRawExternalToolsFromLocalStorage(): AiExternalToolSettings {
   try {
     const raw = modelRecord(JSON.parse(localStorage.getItem(STORAGE_KEY) || "null"));
     const text = (value: unknown) => typeof value === "string" ? value.trim().slice(0, 2048) : "";
@@ -57,6 +133,11 @@ export function readAiExternalTools(): AiExternalToolSettings {
   } catch { return { ...EMPTY_EXTERNAL_TOOLS }; }
 }
 
+export function readAiExternalTools(): AiExternalToolSettings {
+  const base = readRawExternalToolsFromLocalStorage();
+  return isNativeVaultAvailable() ? mergeExternalToolSecrets(base, memoryToolSecrets) : base;
+}
+
 function serviceUrl(value: string, allowLoopback = true): URL {
   const url = new URL(value);
   const loopback = ["localhost", "127.0.0.1", "[::1]"].includes(url.hostname);
@@ -71,8 +152,94 @@ export function saveAiExternalTools(settings: AiExternalToolSettings): void {
   if (settings.mcpEnabled) serviceUrl(settings.mcpUrl);
   if (settings.webSearchEnabled) webProviderConfig(settings, settings.searchProvider);
   if (settings.webReadEnabled) webProviderConfig(settings, "tavily");
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(settings));
+  if (isNativeVaultAvailable()) {
+    const secrets = extractToolSecrets(settings);
+    memoryToolSecrets = hasAnyToolSecret(secrets) ? secrets : null;
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(stripExternalToolSecrets(settings)));
+    if (memoryToolSecrets) {
+      void putNativeVaultSecret(NATIVE_VAULT_SLOTS.AI_EXTERNAL_TOOLS_SECRETS, JSON.stringify(memoryToolSecrets));
+    } else {
+      void deleteNativeVaultSecret(NATIVE_VAULT_SLOTS.AI_EXTERNAL_TOOLS_SECRETS);
+    }
+  } else {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(settings));
+  }
   window.dispatchEvent(new Event(AI_EXTERNAL_TOOLS_EVENT));
+}
+
+/**
+ * Cold-boot hydration for desktop native vault: loads OS-encrypted MCP/search tokens into memory
+ * and migrates any legacy plaintext tokens out of localStorage immediately.
+ */
+export async function hydrateAiExternalToolsFromNativeVault(): Promise<boolean> {
+  if (!isNativeVaultAvailable()) return false;
+  try {
+    const rawLocal = readRawExternalToolsFromLocalStorage();
+    const localSecrets = extractToolSecrets(rawLocal);
+    const stored = await getNativeVaultSecret(NATIVE_VAULT_SLOTS.AI_EXTERNAL_TOOLS_SECRETS);
+    let parsedVault: ExternalToolSecrets | null = null;
+    if (stored) {
+      try {
+        const obj = modelRecord(JSON.parse(stored));
+        if (obj) {
+          const profileTokens: Partial<Record<WebSearchProvider, string>> = {};
+          for (const [key, val] of Object.entries(modelRecord(obj.profileTokens) ?? {})) {
+            if (isWebSearchProvider(key) && key !== "tavily" && typeof val === "string" && val.trim()) {
+              profileTokens[key] = val.trim();
+            }
+          }
+          parsedVault = {
+            mcpToken: typeof obj.mcpToken === "string" ? obj.mcpToken.trim() : "",
+            webToken: typeof obj.webToken === "string" ? obj.webToken.trim() : "",
+            profileTokens,
+          };
+        }
+      } catch {
+        parsedVault = null;
+      }
+    }
+
+    if (hasAnyToolSecret(localSecrets)) {
+      const merged: ExternalToolSecrets = {
+        mcpToken: localSecrets.mcpToken || parsedVault?.mcpToken || "",
+        webToken: localSecrets.webToken || parsedVault?.webToken || "",
+        profileTokens: { ...(parsedVault?.profileTokens ?? {}), ...localSecrets.profileTokens },
+      };
+      memoryToolSecrets = merged;
+      const saved = await putNativeVaultSecret(NATIVE_VAULT_SLOTS.AI_EXTERNAL_TOOLS_SECRETS, JSON.stringify(merged));
+      if (saved) {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(stripExternalToolSecrets(rawLocal)));
+      }
+      window.dispatchEvent(new Event(AI_EXTERNAL_TOOLS_EVENT));
+      return true;
+    }
+
+    if (parsedVault && hasAnyToolSecret(parsedVault)) {
+      memoryToolSecrets = parsedVault;
+      window.dispatchEvent(new Event(AI_EXTERNAL_TOOLS_EVENT));
+      return true;
+    }
+    return false;
+  } catch {
+    return false;
+  }
+}
+
+/** Clears all MCP and web-search tokens from memory, localStorage, and the native OS vault. */
+export function clearAiExternalToolSecrets(): void {
+  memoryToolSecrets = null;
+  try {
+    const current = readRawExternalToolsFromLocalStorage();
+    if (localStorage.getItem(STORAGE_KEY) !== null) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(stripExternalToolSecrets(current)));
+    }
+  } catch {
+    /* Ignore restricted WebView */
+  }
+  void deleteNativeVaultSecret(NATIVE_VAULT_SLOTS.AI_EXTERNAL_TOOLS_SECRETS);
+  if (typeof window !== "undefined") {
+    window.dispatchEvent(new Event(AI_EXTERNAL_TOOLS_EVENT));
+  }
 }
 
 function webProviderConfig(settings: AiExternalToolSettings, provider: WebSearchProvider) {

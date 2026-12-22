@@ -24,7 +24,7 @@ function normalizeRoute(value: unknown): ModelRoute {
     route.temperature = value.temperature;
   }
   if (value.maxTokens !== undefined && value.maxTokens !== null && value.maxTokens !== '') {
-    if (typeof value.maxTokens !== 'number' || !Number.isInteger(value.maxTokens) || value.maxTokens < 1 || value.maxTokens > 200000) throw Error('输出上限须在 1–200000 之间');
+    if (typeof value.maxTokens !== 'number' || !Number.isInteger(value.maxTokens) || value.maxTokens < 1 || value.maxTokens > 10_000_000) throw Error('输出上限须为正整数');
     route.maxTokens = value.maxTokens;
   }
   if (value.thinkingLevel !== undefined && value.thinkingLevel !== null && value.thinkingLevel !== '') {

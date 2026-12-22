@@ -308,7 +308,7 @@ export function useProviderEditorActions({
           ...config,
           model,
           endpoint: canonical,
-          maxTokens: Math.min(config.maxTokens, 256),
+          maxTokens: config.maxTokens > 0 ? Math.min(config.maxTokens, 256) : 256,
           requestTimeoutMs: Math.min(config.requestTimeoutMs ?? 15000, 15000),
           streamStallMs: 15000,
           streamMaxMs: 15000,

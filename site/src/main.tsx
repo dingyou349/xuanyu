@@ -18,73 +18,22 @@ import "./pages/Changelog.css";
 import "./pages/Download.css";
 import "./pages/Docs.css";
 import "./pages/Features.css";
-import type { ReactNode } from "react";
+import { createBrowserHistory, RouterProvider } from "@tanstack/react-router";
 import { createRoot, hydrateRoot } from "react-dom/client";
-import type { Locale, PageId, SiteCopy } from "./content/types";
-import { resolveRoute } from "./routes";
-import { SiteShell } from "./SiteShell";
-
-async function loadLocaleCopy(locale: Locale): Promise<SiteCopy> {
-  if (locale === "en") {
-    const mod = await import("./content/en");
-    return mod.en;
-  }
-  const mod = await import("./content/zh");
-  return mod.zh;
-}
-
-type PageRenderer = (locale: Locale, copy: SiteCopy, pathname: string) => ReactNode;
-
-async function loadPageRenderer(page: PageId): Promise<PageRenderer> {
-  switch (page) {
-    case "home": {
-      const { Home } = await import("./pages/Home");
-      return (locale, copy, pathname) => <Home locale={locale} copy={copy} pathname={pathname} />;
-    }
-    case "features": {
-      const { Features } = await import("./pages/Features");
-      return (locale, copy) => <Features locale={locale} copy={copy} />;
-    }
-    case "guide": {
-      const { Guide } = await import("./pages/Guide");
-      return (locale, copy) => <Guide locale={locale} copy={copy} />;
-    }
-    case "download": {
-      const { Download } = await import("./pages/Download");
-      return (locale, copy) => <Download locale={locale} copy={copy} />;
-    }
-    case "changelog": {
-      const { Changelog } = await import("./pages/Changelog");
-      return (locale, copy) => <Changelog locale={locale} copy={copy} />;
-    }
-    case "about": {
-      const { About } = await import("./pages/About");
-      return (locale, copy) => <About locale={locale} copy={copy} />;
-    }
-    case "legal": {
-      const { Legal } = await import("./pages/Legal");
-      return (locale, copy) => <Legal locale={locale} copy={copy} />;
-    }
-    default: {
-      const { NotFound } = await import("./pages/NotFound");
-      return (locale, copy) => <NotFound locale={locale} copy={copy} />;
-    }
-  }
-}
+import { createSiteRouter } from "./router";
 
 async function mountSite() {
   const container = document.getElementById("root");
   if (!container) throw new Error("Missing #root container");
 
-  const pathname = window.location.pathname;
-  const route = resolveRoute(pathname);
-  const [copy, renderPage] = await Promise.all([
-    loadLocaleCopy(route.locale),
-    loadPageRenderer(route.page),
-  ]);
-  const page = renderPage(route.locale, copy, pathname);
+  const router = createSiteRouter(createBrowserHistory());
+  if (container.hasChildNodes()) {
+    // 静态预渲染水合时对齐服务端 <Matches> 结构（避免客户端额外包裹顶层 Suspense 引发 React #418）
+    router.ssr = { manifest: undefined };
+  }
+  await router.load();
 
-  const app = <SiteShell pathname={pathname} route={route} copy={copy} page={page} />;
+  const app = <RouterProvider router={router} />;
   if (container.hasChildNodes()) {
     hydrateRoot(container, app);
   } else {

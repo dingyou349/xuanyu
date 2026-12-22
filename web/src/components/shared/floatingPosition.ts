@@ -6,6 +6,53 @@ type Viewport = Size & { left?: number; top?: number };
 type Placement = { margin?: number; gapX?: number; gapY?: number; flipX?: boolean; flipY?: boolean; side?: "bottom" | "right" };
 export type FloatingAnchor = Element | { x: number; y: number };
 
+export interface VisualViewportBounds {
+  left: number;
+  top: number;
+  width: number;
+  height: number;
+  right: number;
+  bottom: number;
+}
+
+/** 读取当前真实可见视口（自动兼容软键盘弹出、缩放与折叠屏动态窗口）。 */
+export function readVisualViewportBounds(): VisualViewportBounds {
+  if (typeof window === "undefined") {
+    return { left: 0, top: 0, width: 1280, height: 800, right: 1280, bottom: 800 };
+  }
+  const vv = window.visualViewport;
+  const left = vv?.offsetLeft ?? 0;
+  const top = vv?.offsetTop ?? 0;
+  const width = Math.max(0, vv?.width ?? window.innerWidth);
+  const height = Math.max(0, vv?.height ?? window.innerHeight);
+  return { left, top, width, height, right: left + width, bottom: top + height };
+}
+
+/** 订阅窗口、滚动与 visualViewport 变化及元素尺寸变更，用于悬浮面板动态防溢出定位。 */
+export function subscribeVisualViewport(
+  onUpdate: () => void,
+  observed?: readonly (Element | null | undefined)[],
+): () => void {
+  if (typeof window === "undefined") return () => {};
+  const observer = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(onUpdate);
+  if (observer && observed) {
+    for (const el of observed) {
+      if (el) observer.observe(el);
+    }
+  }
+  window.addEventListener("resize", onUpdate);
+  window.addEventListener("scroll", onUpdate, true);
+  window.visualViewport?.addEventListener("resize", onUpdate);
+  window.visualViewport?.addEventListener("scroll", onUpdate);
+  return () => {
+    observer?.disconnect();
+    window.removeEventListener("resize", onUpdate);
+    window.removeEventListener("scroll", onUpdate, true);
+    window.visualViewport?.removeEventListener("resize", onUpdate);
+    window.visualViewport?.removeEventListener("scroll", onUpdate);
+  };
+}
+
 export function boundedFloatingPosition(anchor: Bounds, size: Size, viewport: Viewport, { margin = 14, gapX = 0, gapY = 0, flipX = false, flipY = false, side = "bottom" }: Placement = {}) {
   const x0 = viewport.left ?? 0, y0 = viewport.top ?? 0;
   const right = x0 + viewport.width - margin, bottom = y0 + viewport.height - margin;

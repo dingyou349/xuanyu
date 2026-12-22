@@ -53,7 +53,7 @@ describe("Sage Cases & Profile Center Integration Test Suite", () => {
     expect(converted.latitude).toBe(32.88);
   });
 
-  it("2. renders ProfileCenter with 3 distinct tabs in Archive section and defaults cleanly", () => {
+  it("2. renders ProfileCenter with 4 distinct iOS tabs in Archive section and defaults cleanly", () => {
     const activeProfile = getActiveProfile();
 
     render(
@@ -69,33 +69,30 @@ describe("Sage Cases & Profile Center Integration Test Suite", () => {
       />
     );
 
-    // Verify 3 distinct tabs
-    const userTab = screen.getByRole("tab", { name: /用户档案/ });
-    const sageTab = screen.getByRole("tab", { name: /先贤案例/ });
-    const chartTab = screen.getByRole("tab", { name: /命盘档案库/ });
+    // Verify 4 distinct iOS segmented tabs
+    const userTab = screen.getByRole("tab", { name: /^关系册$/ });
+    const chartsTab = screen.getByRole("tab", { name: /^命盘库$/ });
+    const journalTab = screen.getByRole("tab", { name: /^观象手账$/ });
+    const sageTab = screen.getByRole("tab", { name: /^先贤案例$/ });
 
     expect(userTab).toBeInTheDocument();
+    expect(chartsTab).toBeInTheDocument();
+    expect(journalTab).toBeInTheDocument();
     expect(sageTab).toBeInTheDocument();
-    expect(chartTab).toBeInTheDocument();
 
     // Default tab is profiles
-    expect(userTab).toHaveClass("active");
-    expect(sageTab).not.toHaveClass("active");
+    expect(userTab).toHaveAttribute("aria-selected", "true");
+    expect(sageTab).toHaveAttribute("aria-selected", "false");
 
     // Shows user profiles
     expect(screen.getByText("常用生辰档案")).toBeInTheDocument();
-    expect(screen.getByText("我的命盘")).toBeInTheDocument();
+    expect(screen.getAllByText("我的命盘").length).toBeGreaterThanOrEqual(1);
 
-    // Contains recommendation banner to discover sage cases
-    const banner = screen.getByRole("complementary", { name: /先贤案例探索推荐/ });
-    expect(banner).toBeInTheDocument();
+    // Switching to sage cases tab opens classic sage library
+    fireEvent.click(sageTab);
 
-    // Clicking discovery banner switches to sage cases tab
-    const discoverBtn = within(banner).getByRole("button", { name: /浏览先贤案例库/ });
-    fireEvent.click(discoverBtn);
-
-    expect(sageTab).toHaveClass("active");
-    expect(userTab).not.toHaveClass("active");
+    expect(sageTab).toHaveAttribute("aria-selected", "true");
+    expect(userTab).toHaveAttribute("aria-selected", "false");
     expect(screen.getByRole("region", { name: "先贤经典案例库" })).toBeInTheDocument();
   });
 
@@ -171,7 +168,7 @@ describe("Sage Cases & Profile Center Integration Test Suite", () => {
     expect(screen.getByText("阿尔伯特·爱因斯坦")).toBeInTheDocument();
   });
 
-  it("5. triggers chart calculation when clicking '以此先贤排盘 ↗'", () => {
+  it("5. triggers chart calculation when clicking '以此排盘'", () => {
     const activeProfile = getActiveProfile();
     const onSelectForChart = vi.fn();
     const notice = vi.fn();
@@ -193,7 +190,7 @@ describe("Sage Cases & Profile Center Integration Test Suite", () => {
 
     // Find Einstein card
     const einsteinCard = screen.getByText("阿尔伯特·爱因斯坦").closest("article")!;
-    const useChartBtn = within(einsteinCard).getByRole("button", { name: "以此先贤排盘 ↗" });
+    const useChartBtn = within(einsteinCard).getByRole("button", { name: /以此排盘/ });
 
     fireEvent.click(useChartBtn);
 
@@ -203,10 +200,10 @@ describe("Sage Cases & Profile Center Integration Test Suite", () => {
     expect(profileArg.date).toBe("1879-03-14");
     expect(profileArg.time).toBe("11:30:00");
     expect(kindArg).toBe("astrology");
-    expect(notice).toHaveBeenCalledWith(expect.stringContaining("已载入先贤【阿尔伯特·爱因斯坦】"));
+    expect(notice).toHaveBeenCalledWith(expect.stringContaining("已载入先贤「阿尔伯特·爱因斯坦」"));
   });
 
-  it("6. sets sage as active profile and imports to user profiles", async () => {
+  it("6. sets sage as active profile and imports to user profiles via detail drawer", async () => {
     const activeProfile = getActiveProfile();
     const onSwitchProfile = vi.fn();
     const notice = vi.fn();
@@ -226,20 +223,22 @@ describe("Sage Cases & Profile Center Integration Test Suite", () => {
       />
     );
 
-    // Find Wang Yangming card
+    // Open Wang Yangming detail drawer to inspect, import, and set as active
     const wangCard = screen.getByText("王阳明").closest("article")!;
-    const setActiveBtn = within(wangCard).getByRole("button", { name: "设为主档案" });
+    fireEvent.click(within(wangCard).getByRole("button", { name: "查看先贤 王阳明 格局详情" }));
 
-    fireEvent.click(setActiveBtn);
-    expect(onSwitchProfile).toHaveBeenCalledTimes(1);
-    expect(onSwitchProfile.mock.calls[0][0].name).toContain("王阳明");
-
-    // Click Import to my profiles
-    const importBtn = within(wangCard).getByRole("button", { name: "＋ 导入至我的档案" });
+    const drawer = await screen.findByTestId("sage-detail-drawer");
+    // Click Import to my profiles inside detail drawer first (drawer remains open)
+    const importBtn = within(drawer).getByRole("button", { name: /导入关系册/ });
     fireEvent.click(importBtn);
 
-    await waitFor(() => expect(notice).toHaveBeenCalledWith(expect.stringContaining("已成功将【王阳明】先贤档案导入")));
-    expect(importBtn).toHaveTextContent("✓ 已导入");
+    await waitFor(() => expect(notice).toHaveBeenCalledWith(expect.stringContaining("已将先贤「王阳明」导入你的关系册")));
+    expect(within(drawer).getByRole("button", { name: /已导入关系册/ })).toBeInTheDocument();
+
+    // Set as active profile from detail drawer
+    fireEvent.click(within(drawer).getByRole("button", { name: /设为主盘/ }));
+    expect(onSwitchProfile).toHaveBeenCalledTimes(1);
+    expect(onSwitchProfile.mock.calls[0][0].name).toContain("王阳明");
 
     // Verify localStorage now includes Wang Yangming
     const stored = getStoredProfiles();
@@ -247,11 +246,11 @@ describe("Sage Cases & Profile Center Integration Test Suite", () => {
     expect(hasWang).toBe(true);
 
     // Switch back to my user profiles
-    const backBtn = screen.getByRole("button", { name: /返回我的用户档案/ });
+    const backBtn = screen.getByRole("button", { name: /返回关系册/ });
     fireEvent.click(backBtn);
 
     // Now in user profiles tab
-    expect(screen.getByRole("tab", { name: /用户档案/ })).toHaveClass("active");
+    expect(screen.getByRole("tab", { name: /^关系册$/ })).toHaveAttribute("aria-selected", "true");
   });
 
   it("7. ProfileModal: supports dual sections ('我的档案' & '先贤案例') and selects a sage case", () => {

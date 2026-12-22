@@ -8,7 +8,7 @@ use crate::tarot_draw_engine::summarize_source;
 
 fn source()->&'static Value{
  static SOURCE:OnceLock<Value>=OnceLock::new();
- SOURCE.get_or_init(||serde_json::from_str(include_str!("tarot_etteilla_source.json"))
+ SOURCE.get_or_init(||serde_json::from_str(xuanyu_ephe::pack_str!("tarot", "tarot_etteilla_source.json", "tarot_etteilla_source.json"))
      .expect("Original Grand Etteilla source cards and metadata"))
 }
 

@@ -1,7 +1,7 @@
 @layer components {
 /* ==========================================================================
-   排盘输入页与工作台外框 · 宋刻观象台极简版
-   原则：单一实色微抬卷面 + 1px 经纬中缝线 + 单行命令顶栏 + 紧贴表单无框子技法导轨
+   排盘输入页与工作台外框 · iOS 27 精简圆角版
+   原则：同心圆角分组卡面 + 清晰层级 + 紧凑命令顶栏 + 无框圆角子技法导轨
    ========================================================================== */
 
 .xy-technique :is(.xy-panel-frame-body, .result-structured-stage, [data-table-scroll]) {
@@ -73,13 +73,13 @@
     min-height: 34px;
     padding: 6px 10px 6px 12px;
     border: 0;
-    border-radius: 0 var(--xy-radius-sm) var(--xy-radius-sm) 0;
+    border-radius: 10px;
     background: transparent;
     background-image: none;
     box-shadow: none;
     color: var(--xy-text-secondary);
     font-size: 13px;
-    font-weight: 400;
+    font-weight: 500;
   }
   @media (hover: hover) and (pointer: fine) {
     .xy-technique[data-technique-step="input"] .xy-technique-rail[data-workbench-rail="right"] .xy-technique-tab:hover:not([aria-selected="true"]) {
@@ -88,8 +88,8 @@
     }
   }
   .xy-technique[data-technique-step="input"] .xy-technique-rail[data-workbench-rail="right"] .xy-technique-tab[aria-selected="true"] {
-    background: color-mix(in oklab, var(--xy-accent-soft) 68%, transparent);
-    box-shadow: inset 2px 0 0 var(--xy-accent);
+    background: var(--xy-accent-soft);
+    box-shadow: none;
     color: var(--xy-accent);
     font-weight: 600;
   }
@@ -99,11 +99,11 @@
   }
   .xy-technique[data-technique-step="input"] .xy-technique-rail[data-workbench-rail="right"] .xy-technique-tab-list > .xy-tab-indicator,
   .xy-technique[data-technique-step="input"] .xy-technique-rail[data-workbench-rail="right"] .xy-technique-tab-list > .xy-tab-indicator > .xy-tab-indicator-surface {
-    border-radius: 0 var(--xy-radius-sm) var(--xy-radius-sm) 0;
+    border-radius: 10px;
   }
   .xy-technique[data-technique-step="input"] .xy-technique-rail[data-workbench-rail="right"] .xy-technique-tab-list > .xy-tab-indicator > .xy-tab-indicator-surface {
-    background: color-mix(in srgb, var(--xy-accent-soft) 68%, transparent);
-    box-shadow: inset 2px 0 0 var(--xy-accent);
+    background: var(--xy-accent-soft);
+    box-shadow: none;
   }
 }
 

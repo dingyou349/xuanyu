@@ -85,6 +85,8 @@ fn ctx_for(case_inputs: &Value, case_oracle: &Value) -> TaiyiCtx {
             .get("distancejq")
             .and_then(|v| v["ok"].as_i64())
             .unwrap_or(0),
+        year_bound: "pillar".into(),
+        day_const: "sync".into(),
     }
 }
 

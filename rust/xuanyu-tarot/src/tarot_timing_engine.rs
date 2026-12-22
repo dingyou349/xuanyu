@@ -9,7 +9,7 @@ use crate::tarot_shuffle_engine::source_tarot_shuffle;
 
 fn rules()->&'static Value{
  static SRC:OnceLock<Value>=OnceLock::new();
- SRC.get_or_init(||serde_json::from_str(include_str!("tarot_timing_rules_original.json"))
+ SRC.get_or_init(||serde_json::from_str(xuanyu_ephe::pack_str!("tarot", "tarot_timing_rules_original.json", "tarot_timing_rules_original.json"))
    .expect("original StarQue timing rules must be valid"))
 }
 fn range(sign:&str)->Option<&'static str>{

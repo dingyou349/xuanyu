@@ -23,6 +23,8 @@ export interface TarotCardDetailGalleryProps {
   nameCn: string;
   fullDisplayTitle: string;
   shownArtUrl: string | null;
+  artFailed?: boolean;
+  stepDir?: "prev" | "next" | "none";
   previewOrientation?: DrawOrientation;
   isReversed: boolean;
   isCrossed: boolean;
@@ -48,6 +50,8 @@ export function TarotCardDetailGallery({
   nameCn,
   fullDisplayTitle,
   shownArtUrl,
+  artFailed = false,
+  stepDir = "none",
   previewOrientation,
   isReversed,
   isCrossed,
@@ -87,20 +91,26 @@ export function TarotCardDetailGallery({
         ) : (
           <span className="tarot-detail-pos-pill">{deck?.title?.split(" ")[0] || "单卡全典"}</span>
         )}
-        <ShadcnButton
-          variant="ghost"
-          size="icon-sm"
-          type="button"
-          className="tarot-card-detail-close-btn is-mobile-close"
-          onClick={onClose}
-          aria-label="关闭单卡详情"
-        >
-          <X size={15} aria-hidden="true" />
-        </ShadcnButton>
+        {isMobileSheet ? (
+          <ShadcnButton
+            variant="ghost"
+            size="icon-sm"
+            type="button"
+            className="tarot-card-detail-close-btn is-mobile-close xy-ios-close-orb size-8 rounded-full border border-xy-border/65 bg-xy-text/[0.08] text-xy-text-secondary"
+            onClick={onClose}
+            aria-label="关闭详情面板"
+          >
+            <X size={15} aria-hidden="true" />
+          </ShadcnButton>
+        ) : null}
       </div>
 
       <div className="tarot-detail-gallery-main">
-        <div className={`tarot-detail-art-frame${isCrossed ? " is-crossed" : ""}`}>
+        <div
+          key={String(card.sid || card.id || nameCn)}
+          className={`tarot-detail-art-frame${isCrossed ? " is-crossed" : ""}`}
+          data-step-dir={stepDir}
+        >
           {shownArtUrl ? (
             <img
               src={shownArtUrl}
@@ -141,7 +151,9 @@ export function TarotCardDetailGallery({
               <span className="tarot-detail-pill is-gold">尊位 · {dignity}</span>
             ) : null}
             {tierMeta ? (
-              <span className="tarot-detail-pill is-muted">{tierMeta.badge}</span>
+              <span className="tarot-detail-pill is-muted">
+                {artFailed ? "流派矢量补面" : tierMeta.badge}
+              </span>
             ) : null}
           </div>
 

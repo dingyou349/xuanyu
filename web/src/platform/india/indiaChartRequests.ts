@@ -1,5 +1,10 @@
 import { publicApi } from '../../api';
 import { sanitizeCalculateBody } from '../calculateContractParams';
+import {
+  getPersistentChart,
+  getPersistentChartSync,
+  setPersistentChart,
+} from '../chartPersistentCache';
 import { canonicalSourceValue } from '../../ai/sourceIdentity';
 import { chartZoneCurrentCivil } from '../astro/astroOriginalRadixParams';
 import { readIndiaTableSettings } from './indiaTableSettings';
@@ -38,6 +43,14 @@ export function createIndiaChartRequestCache() {
   const values = new Map<string, Chart>();
   const inflight = new Map<string, { promise: Promise<Chart>; controller: AbortController; claimed: boolean }>();
   return {
+    peekSync(params: Data, name: string): Chart | null {
+      const request = indiaWorkspaceDefaults(params);
+      const key = indiaChartRequestKey(request);
+      const hit = values.get(key) ?? getPersistentChartSync<Chart>('india', key);
+      if (!hit) return null;
+      values.set(key, hit);
+      return { ...hit, name };
+    },
     load(params: Data, name: string, options: { prewarm?: boolean; signal?: AbortSignal; force?: boolean } = {}): Promise<Chart> {
       if (options.signal?.aborted) return Promise.reject(Error('计算已取消'));
       const request = indiaWorkspaceDefaults(params);
@@ -48,8 +61,11 @@ export function createIndiaChartRequestCache() {
         return active.promise.then((chart) => ({ ...chart, name }));
       }
       if (!options.force) {
-        const hit = values.get(key);
-        if (hit) return Promise.resolve({ ...hit, name });
+        const hit = values.get(key) ?? getPersistentChartSync<Chart>('india', key);
+        if (hit) {
+          values.set(key, hit);
+          return Promise.resolve({ ...hit, name });
+        }
       } else {
         values.delete(key);
         active?.controller.abort();
@@ -58,9 +74,17 @@ export function createIndiaChartRequestCache() {
       const task = { promise: Promise.resolve(null as unknown as Chart), controller, claimed: !options.prewarm };
       const abort = () => { if (!task.claimed) controller.abort(); };
       options.signal?.addEventListener('abort', abort, { once: true });
+      const priority = options.prewarm ? ('idle' as const) : ('high' as const);
       task.promise = Promise.resolve().then(() => {
         if (controller.signal.aborted) throw Error('计算已取消');
-        return publicApi<Chart>('/charts/calculate', 'POST', { kind: 'india', name, params: request }, controller.signal);
+        if (!options.force && typeof indexedDB !== 'undefined') {
+          return getPersistentChart<Chart>('india', key).then((l2) => {
+            if (l2) return l2;
+            if (controller.signal.aborted) throw Error('计算已取消');
+            return publicApi<Chart>('/charts/calculate', 'POST', { kind: 'india', name, params: request }, controller.signal, { priority });
+          });
+        }
+        return publicApi<Chart>('/charts/calculate', 'POST', { kind: 'india', name, params: request }, controller.signal, { priority });
       }).then((chart) => {
         if (controller.signal.aborted || (!task.claimed && options.signal?.aborted)) throw Error('计算已取消');
         const result = asRecord(chart?.result);
@@ -69,6 +93,7 @@ export function createIndiaChartRequestCache() {
           values.delete(key);
           values.set(key, chart);
           while (values.size > 24) values.delete(values.keys().next().value!);
+          setPersistentChart('india', key, chart);
         }
         return chart;
       }).finally(() => {

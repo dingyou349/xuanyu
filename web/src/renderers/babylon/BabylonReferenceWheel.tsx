@@ -41,7 +41,7 @@ export function BabylonReferenceWheel({ rows, solstice }: { rows: BabylonHorosco
   });
   const solsticeDeg = solstice === "B8" ? 8 : 10;
   const wheelStyle: CSSProperties = {
-    width: "min(100%, 700px, calc(100vh - 220px))",
+    width: "min(100%, 700px, calc(100dvh - 220px))",
     height: "auto",
     ...(isAstrolabe
       ? ({

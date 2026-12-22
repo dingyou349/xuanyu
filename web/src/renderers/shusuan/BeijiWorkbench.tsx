@@ -1,11 +1,11 @@
 import { useMemo, useState } from "react";
-import { KeyValueRow as SharedKeyValueRow } from "@/components/shared/KeyValueRow";
 import { shusuanShowValue } from "../../ai/original/shusuan/index";
 import { asRecord, type ShuSuanInfoTab } from "./shusuanConstants";
 import "./nanji-workbench.css";
 import { shusuanReferenceTabs } from "./shusuanReferenceTabs";
 import { buildShusuanInspectorItems, ShuSuanInspectorPane } from "./ShuSuanInspectorPane";
 import { ShuSuanCorpusNote, ShuSuanVerseCard } from "./ShuSuanVerseCard";
+import { ShuSuanEditorialMasthead } from "./ShuSuanEditorialMasthead";
 import { ShuSuanKeCalibrationBar, useShuSuanStageControls } from "./ShuSuanKeCalibrationBar";
 import { ShuSuanVerseToolbar } from "./ShuSuanVerseToolbar";
 import { makeShuSuanBookmarkId, useShuSuanBookmarks } from "./shusuanBookmarks";
@@ -65,12 +65,31 @@ export function BeijiWorkbench({
   return (
     <>
       <main className="xuanyu-kinastro-board nanji-board" aria-label="北极神数盘面">
-        <header className="nanji-board-heading">
-          <h2>北极神数</h2>
-          <span>
-            {show(result.dateStr)} {show(result.timeStr)}
-          </span>
-        </header>
+        <ShuSuanEditorialMasthead
+          title="北极神数"
+          badge={available ? (beiji.keMode === "manual" ? `${show(beiji.keModeLabel)}（自动：${show(beiji.autoKeLabel)}）` : show(beiji.keModeLabel)) : undefined}
+          timestamp={`${show(result.dateStr)} ${show(result.timeStr)}`}
+          pillarsAriaLabel="年时"
+          pillars={
+            available
+              ? [
+                  { label: "年干", value: show(beiji.yearStem) },
+                  { label: "年支", value: show(beiji.yearBranch) },
+                  { label: "时辰", value: beiji.hourBranch ? `${beiji.hourBranch}时` : "—" },
+                  { label: "刻分", value: show(beiji.keLabel) },
+                ]
+              : undefined
+          }
+          metrics={
+            available
+              ? [
+                  { label: "年干支 · 生肖", value: `${show(beiji.yearStem)}${show(beiji.yearBranch)}（属${show(beiji.yearShengxiao)}）`, accent: true },
+                  { label: "时辰 · 刻分", value: `${beiji.hourBranch ? `${beiji.hourBranch}时` : "—"} · ${show(beiji.keValue)}（${show(beiji.keLabel)}）` },
+                  { label: "九项条文", value: `${entries.length} 项` },
+                ]
+              : undefined
+          }
+        />
         {!available ? (
           <p role="status" className="nanji-empty">
             当前盘未取得北极神数结果，请重新起盘。
@@ -89,28 +108,6 @@ export function BeijiWorkbench({
                 hint="切换初一至正四刻立即重算九项主题条文，便于按父母、兄弟与财官核对准刻。"
               />
             ) : null}
-            <dl className="nanji-meta-grid">
-              {([
-                ["年干支 · 生肖", `${show(beiji.yearStem)}${show(beiji.yearBranch)}（属${show(beiji.yearShengxiao)}）`],
-                ["时辰 · 刻分", `${beiji.hourBranch ? `${beiji.hourBranch}时` : "—"} · ${show(beiji.keValue)}（${show(beiji.keLabel)}）`],
-                ["刻法口径", beiji.keMode === "manual" ? `${show(beiji.keModeLabel)}（自动刻：${show(beiji.autoKeLabel)}）` : beiji.keModeLabel],
-              ] as ReadonlyArray<readonly [string, unknown]>).map(([label, value]) => (
-                <SharedKeyValueRow as="div" key={label} label={<>{label}</>} value={<>{show(value)}</>} />
-              ))}
-            </dl>
-            <div className="nanji-pillars" aria-label="年时">
-              {([
-                ["年干", beiji.yearStem],
-                ["年支", beiji.yearBranch],
-                ["时辰", beiji.hourBranch ? `${beiji.hourBranch}时` : null],
-                ["刻分", beiji.keLabel],
-              ] as ReadonlyArray<readonly [string, unknown]>).map(([label, value]) => (
-                <div key={label}>
-                  <span>{label}</span>
-                  <strong>{show(value)}</strong>
-                </div>
-              ))}
-            </div>
             {entries.length > 0 && (
               <section className="shusuan-result-group" aria-label="九项条文">
                 <h3 className="shusuan-result-group-title">九项条文（{entries.length} 项）</h3>

@@ -49,16 +49,16 @@ export function DianjiSearchBar({
   return (
     <form
       onSubmit={onSubmit}
-      className="mb-4 flex flex-wrap items-center gap-2.5 rounded-lg border border-xy-border bg-xy-surface p-3"
+      className="xy-dj-search-bar-glass mb-5 flex flex-wrap items-center gap-2.5"
     >
-      <div className="relative flex-1" style={{ minWidth: 220 }}>
-        <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-xy-text-muted" />
+      <div className="xy-dj-search-input-shell relative flex-1" style={{ minWidth: 220 }}>
+        <Search className="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-xy-text-muted" />
         <Input
           aria-label="全文检索词句"
           value={input}
           onChange={(e) => onChangeInput(e.target.value)}
           placeholder="输入古籍词句（繁简互通，如：羊刃、贵人、紫微、奇门）…"
-          className="pl-9 pr-8"
+          className="h-9 rounded-full border-0 bg-transparent pl-9 pr-8 shadow-none focus-visible:ring-0"
         />
         {input && (
           <button
@@ -71,25 +71,35 @@ export function DianjiSearchBar({
           </button>
         )}
       </div>
-      <Button type="submit" disabled={loading}>
+      <Button type="submit" motionPreset="press" className="h-9 rounded-full px-4" disabled={loading}>
         {loading ? "检索中…" : "全文检索"}
       </Button>
 
-      <div className="flex flex-wrap items-center gap-3 text-xs text-xy-text-secondary">
-        <label data-slot="inline-label" className="inline-flex cursor-pointer items-center gap-1.5">
+      <div className="flex flex-wrap items-center gap-2 text-xs text-xy-text-secondary">
+        <label
+          data-slot="inline-label"
+          className={`xy-dj-toggle-chip${bodyOnly ? " is-active" : ""}`}
+        >
           <input
             type="checkbox"
+            className="sr-only"
             checked={bodyOnly}
             onChange={(e) => onChangeBodyOnly(e.target.checked)}
           />
+          <span className="xy-dj-toggle-chip-dot" aria-hidden="true" />
           <span>只搜正文（略小注）</span>
         </label>
-        <label data-slot="inline-label" className="inline-flex cursor-pointer items-center gap-1.5">
+        <label
+          data-slot="inline-label"
+          className={`xy-dj-toggle-chip${exact ? " is-active" : ""}`}
+        >
           <input
             type="checkbox"
+            className="sr-only"
             checked={exact}
             onChange={(e) => onChangeExact(e.target.checked)}
           />
+          <span className="xy-dj-toggle-chip-dot" aria-hidden="true" />
           <span>精确原词（不跨简繁）</span>
         </label>
       </div>
@@ -110,6 +120,8 @@ export function DianjiSearchBar({
           type="button"
           size="xs"
           variant={graphOpen ? "secondary" : "outline"}
+          motionPreset="press"
+          className="rounded-full"
           aria-expanded={graphOpen}
           onClick={onToggleGraph}
         >

@@ -1,4 +1,14 @@
 @layer components {
+.elasticControl {
+  transform: translate3d(var(--xy-slider-overpull-x, 0px), 0, 0) scaleX(var(--xy-slider-stretch-x, 1)) scaleY(var(--xy-slider-stretch-y, 1));
+  transform-origin: var(--xy-slider-origin, center center);
+  transition: transform 220ms var(--xy-ios-ease-snappy, ease);
+}
+
+.elasticControl[data-overpull="true"] {
+  transition: none;
+}
+
 .thumbHit {
   position: relative;
   display: inline-flex;
@@ -20,57 +30,73 @@
 .thumbLens {
   position: relative;
   display: block;
-  width: 18px;
+  width: 28px;
   height: 18px;
   border-radius: 999px;
-  border: 1.5px solid var(--xy-accent);
-  background: var(--xy-surface-raised);
-  box-shadow: var(--xy-control-shadow-thumb);
+  border: 0.5px solid rgb(0 0 0 / 0.08);
+  background: rgb(255 255 255);
+  box-shadow: 0 2px 8px rgb(0 0 0 / 0.2);
   transition: background-color 140ms var(--xy-ease-press), border-color 140ms var(--xy-ease-press), box-shadow 160ms var(--xy-ease-press);
   will-change: transform;
 }
 
-.thumbLens::before {
-  content: "";
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  width: 5px;
-  height: 5px;
-  border-radius: 999px;
-  background: var(--xy-accent);
-  transform: translate(-50%, -50%);
-  transition: width 150ms var(--xy-ease-press), height 150ms var(--xy-ease-press), opacity 140ms ease;
-}
-
 @media (hover: hover) and (pointer: fine) {
   .thumbHit:hover .thumbLens {
-    box-shadow: var(--xy-control-shadow-thumb), 0 0 0 4px var(--xy-accent-soft);
+    box-shadow: 0 3px 10px rgb(0 0 0 / 0.22), 0 0 0 4px var(--xy-accent-soft);
   }
 }
 
-/* Magnifying optical glass lens state on press / drag */
+/* iOS 27 magnifying translucent optical glass bubble on press / drag */
 .thumbLens[data-lens-active="true"] {
-  border-color: color-mix(in srgb, var(--xy-accent) 72%, var(--xy-surface-raised));
-  background: color-mix(in srgb, var(--xy-surface-raised) 36%, transparent);
-  backdrop-filter: blur(2.5px) brightness(1.08) saturate(1.16);
-  -webkit-backdrop-filter: blur(2.5px) brightness(1.08) saturate(1.16);
+  border-color: rgb(255 255 255 / 0.94);
+  background: rgb(255 255 255 / 0.46);
+  backdrop-filter: blur(4px) brightness(1.1) saturate(1.9);
+  -webkit-backdrop-filter: blur(4px) brightness(1.1) saturate(1.9);
   box-shadow:
-    inset 0 1px 1px color-mix(in srgb, var(--xy-text) 18%, transparent),
-    0 6px 18px rgb(0 0 0 / 24%),
-    0 0 0 1px color-mix(in srgb, var(--xy-accent) 34%, transparent);
+    inset 0 0 0 1px rgb(255 255 255 / 0.92),
+    0 6px 18px rgb(0 0 0 / 0.26);
 }
 
-.thumbLens[data-lens-active="true"]::before {
-  width: 1.5px;
-  height: 9px;
+.valueBubble {
+  position: absolute;
+  bottom: calc(100% + 12px);
+  left: 50%;
+  z-index: 6;
+  pointer-events: none;
+  padding: 3px 9px;
   border-radius: 999px;
-  opacity: 0.72;
+  border: 0.5px solid var(--xy-glass-rim-mid, var(--xy-border-strong));
+  background: rgb(var(--xy-glass-bg-rgb) / calc(var(--xy-glass-fill-a, 0.72) + 0.16));
+  -webkit-backdrop-filter: blur(18px) saturate(1.8);
+  backdrop-filter: blur(18px) saturate(1.8);
+  box-shadow:
+    inset 0 0.5px 0 var(--xy-glass-inset-top, rgb(255 255 255 / 0.24)),
+    0 6px 18px rgb(0 0 0 / 0.18);
+  color: var(--xy-text);
+  font-family: var(--xy-font-mono);
+  font-size: 11px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.3;
+  white-space: nowrap;
+  transform: translate3d(-50%, 0, 0) scale(1);
+  opacity: 1;
+  transition:
+    opacity 140ms var(--xy-ios-ease-smooth, ease),
+    transform 190ms var(--xy-ios-ease-snappy, ease);
+}
+
+@starting-style {
+  .valueBubble {
+    opacity: 0;
+    transform: translate3d(-50%, 6px, 0) scale(0.86);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .elasticControl,
   .thumbLens,
-  .thumbLens::before {
+  .valueBubble {
     transition: none;
   }
 }

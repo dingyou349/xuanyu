@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { RitualCard3D, useRitualMotion } from "@/components/ritual";
 import { sourceDeck } from "./starqueNativeContract";
-import { sourceCardArtUrl } from "./starqueCardArt";
+import { resolveTarotArtSrc, sourceCardArtUrl } from "./starqueCardArt";
 import { displayNameCn } from "./engine/cardSchema.js";
 import { drawOrientation, nativeCardName } from "./tarotCardFields";
 import { TarotCardBack } from "./TarotCardBack";
@@ -84,7 +84,7 @@ export function TarotSpecialCardsTray({
         const reversed = Boolean(item.holder.isReversed);
         const name = displayNameCn(card, deck) || nativeCardName(card);
         const orient = drawOrientation(item.holder);
-        const rawArt = cardStyle === "real" ? sourceCardArtUrl(deckId, card) : null;
+        const rawArt = cardStyle === "real" ? resolveTarotArtSrc(sourceCardArtUrl(deckId, card)) : null;
         const art = rawArt && !brokenArt[item.key] ? rawArt : null;
 
         return (

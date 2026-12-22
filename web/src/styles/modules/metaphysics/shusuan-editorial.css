@@ -1,0 +1,433 @@
+/* ==========================================================================
+   iOS 27 · Apple Editorial × 现代宋刻数算典藏样式层 (shusuan-editorial.css)
+   - 典藏铭牌（内联发丝四柱带 + 非换行关键指标胶囊，消除旧红杠与蓝灰块）；
+   - 静谧读本诗笺（主诗笺全宽视觉重心、聚焦浮现操作钮、Apple 胶囊搜索栏）；
+   - 河洛双卦铭牌、鬼谷朱印章、大运人生里程碑轨道与移动端首屏护航。
+   ========================================================================== */
+@layer components {
+  /* ── 1. 消除旧版红横杠、升级舞台与右栏画布呼吸感 ── */
+  .shusuan-page-root .nanji-board-heading h2::before,
+  .shusuan-page-root .shusuan-result-group h3::before,
+  .shusuan-page-root .shusuan-inspector-container h2::before { display: none; }
+
+  .shusuan-page-root .shusuan-inspector-container { border-radius: 20px; border-color: var(--xy-hairline); padding: 16px; }
+  .shusuan-page-root .shusuan-inspector-container .nanji-info-card[data-slot="card"] { border-radius: 14px; border-color: var(--xy-hairline); }
+
+  .shusuan-page-root .nanji-board {
+    gap: 16px;
+    padding: clamp(16px, 1.8vw, 24px);
+    border-radius: 20px;
+    border-color: var(--xy-hairline);
+    background: var(--xy-surface);
+  }
+  .shusuan-page-root .shusuan-result-group { gap: 10px; }
+  .shusuan-page-root .shusuan-result-group > h3,
+  .shusuan-page-root .shusuan-result-group-title {
+    margin: 2px 0 0;
+    font-size: 12.5px;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    color: var(--xy-text-secondary);
+  }
+
+  /* ── 2. Apple 典藏铭牌（ShuSuanEditorialMasthead） ── */
+  .shusuan-editorial-masthead {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding-bottom: 14px;
+    border-bottom: 1px solid var(--xy-hairline);
+  }
+  .shusuan-masthead-top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px 14px;
+  }
+  .shusuan-masthead-title-wrap {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 10px;
+    min-width: 0;
+  }
+  .shusuan-masthead-title {
+    margin: 0;
+    font-family: var(--xy-font-display);
+    font-size: clamp(20px, 2.2vw, 24px);
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    line-height: 1.25;
+    color: var(--xy-text);
+  }
+  .shusuan-masthead-badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 2px 9px;
+    border-radius: 999px;
+    border: 1px solid var(--xy-hairline);
+    background: color-mix(in srgb, var(--xy-surface-sunken) 80%, var(--xy-surface-raised));
+    color: var(--xy-text-secondary);
+    font-size: 11.5px;
+    font-weight: 500;
+    line-height: 1.35;
+    white-space: nowrap;
+  }
+  .shusuan-masthead-time { font-size: 12px; color: var(--xy-text-muted); letter-spacing: 0.01em; white-space: nowrap; }
+
+  /* 发丝分隔内联四柱书法带（取代旧版蓝灰大块） */
+  .shusuan-pillar-ribbon,
+  .shusuan-page-root .nanji-pillars {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 0;
+    padding: 9px 4px;
+    border-radius: 14px;
+    border: 1px solid var(--xy-hairline);
+    background: color-mix(in srgb, var(--xy-surface-sunken) 70%, var(--xy-surface-raised));
+    box-shadow: inset 0 1px 0 var(--xy-specular-top);
+  }
+  .shusuan-pillar-cell,
+  .shusuan-page-root .nanji-pillars > div {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    padding: 2px 6px;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    text-align: center;
+  }
+  .shusuan-pillar-cell + .shusuan-pillar-cell,
+  .shusuan-page-root .nanji-pillars > div + div { border-left: 1px solid var(--xy-hairline); }
+  .shusuan-pillar-label,
+  .shusuan-page-root .nanji-pillars span { font-size: 11px; font-weight: 500; color: var(--xy-text-muted); letter-spacing: 0.04em; }
+  .shusuan-pillar-value,
+  .shusuan-page-root .nanji-pillars strong {
+    font-family: var(--xy-font-display);
+    font-size: 17px;
+    font-weight: 700;
+    color: var(--xy-text);
+    letter-spacing: 0.08em;
+    line-height: 1.3;
+  }
+
+  /* 非换行单排关键指标胶囊带 */
+  .shusuan-telemetry-strip { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 0; }
+  .shusuan-telemetry-item {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 6px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    border: 1px solid var(--xy-hairline);
+    background: var(--xy-surface-raised);
+    min-width: 0;
+    max-width: 100%;
+  }
+  .shusuan-telemetry-item dt { margin: 0; font-size: 11px; font-weight: 500; color: var(--xy-text-muted); white-space: nowrap; }
+  .shusuan-telemetry-item dd {
+    margin: 0;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--xy-text);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .shusuan-telemetry-item[data-accent="true"] {
+    border-color: color-mix(in srgb, var(--xy-accent) 28%, var(--xy-hairline));
+    background: color-mix(in srgb, var(--xy-accent-soft) 72%, var(--xy-surface-raised));
+  }
+  .shusuan-telemetry-item[data-accent="true"] dd { color: var(--xy-accent); }
+  .shusuan-masthead-footnote { margin: 0; font-size: 12px; line-height: 1.55; color: var(--xy-text-secondary); }
+
+  /* ── 3. 主诗笺全宽视觉重心 & 静谧读本聚焦浮现操作 ── */
+  .shusuan-verse-card { gap: 8px; padding: 14px 16px; background: var(--xy-surface-raised); }
+  .shusuan-verse-card.is-featured {
+    gap: 10px;
+    padding: 18px 20px;
+    border-radius: 18px;
+    border-color: color-mix(in srgb, var(--xy-accent) 24%, var(--xy-hairline-strong, var(--xy-border)));
+    background: linear-gradient(
+      180deg,
+      color-mix(in srgb, var(--xy-accent-soft) 40%, var(--xy-surface-raised)) 0%,
+      var(--xy-surface-raised) 56%
+    );
+  }
+  .shusuan-verse-card .shusuan-verse-body { font-size: 15px; line-height: 1.84; letter-spacing: 0.02em; }
+  .shusuan-verse-card.is-featured .shusuan-verse-body {
+    font-size: clamp(16px, 1.55vw, 17.5px);
+    line-height: 1.9;
+    letter-spacing: 0.03em;
+  }
+  .shusuan-verse-card .shusuan-verse-seal {
+    border-radius: 6px;
+    padding: 1px 7px;
+    font-size: 11px;
+    border-color: color-mix(in srgb, var(--xy-accent) 28%, transparent);
+    background: color-mix(in srgb, var(--xy-accent-soft) 78%, var(--xy-surface));
+  }
+  .shusuan-verse-actions { gap: 2px; }
+  .shusuan-verse-action-btn.is-bookmark-quiet {
+    min-width: 28px;
+    min-height: 28px;
+    padding: 0;
+    justify-content: center;
+    border-color: transparent;
+    background: transparent;
+    color: var(--xy-text-muted);
+  }
+  .shusuan-verse-action-btn.is-bookmark-quiet[data-active="true"] {
+    background: color-mix(in srgb, var(--xy-accent-soft) 80%, transparent);
+    color: var(--xy-accent);
+  }
+  .shusuan-verse-card .shusuan-verse-ask-btn,
+  .heluo-gua .shusuan-verse-ask-btn {
+    min-height: 28px;
+    padding: 2px 9px;
+    border-color: transparent;
+    background: transparent;
+    color: var(--xy-text-muted);
+    font-size: 11.5px;
+  }
+  .shusuan-verse-card.is-featured .shusuan-verse-ask-btn {
+    border-color: color-mix(in srgb, var(--xy-accent) 24%, var(--xy-hairline));
+    background: color-mix(in srgb, var(--xy-accent-soft) 64%, var(--xy-surface-raised));
+    color: var(--xy-accent);
+  }
+  .shusuan-verse-action-btn.is-revealable {
+    border-color: transparent;
+    background: transparent;
+    color: var(--xy-text-muted);
+    opacity: 0;
+    pointer-events: none;
+    transform: translateX(4px);
+  }
+  .shusuan-verse-card:focus-within .shusuan-verse-action-btn.is-revealable,
+  .shusuan-verse-card[data-actions-open="true"] .shusuan-verse-action-btn.is-revealable,
+  .heluo-gua:focus-within .shusuan-verse-action-btn.is-revealable,
+  .shusuan-verse-action-btn.is-revealable[data-active="true"] {
+    opacity: 1;
+    pointer-events: auto;
+    transform: translateX(0);
+  }
+
+  .shusuan-companion-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+    gap: 12px;
+    align-items: stretch;
+  }
+  .shusuan-formula-card,
+  .shusuan-formula-strip { border-radius: 16px; border-color: var(--xy-hairline); padding: 14px 16px; }
+  .shusuan-formula-strip-row { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 6px 12px; }
+  .shusuan-result-verses { display: grid; gap: 10px; }
+  .shusuan-result-group .nanji-entries:has(.shusuan-verse-card) {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 310px), 1fr));
+    gap: 10px;
+  }
+
+  /* ── 4. Apple 胶囊搜索条 & Inset Grouped 摘录抽屉 ── */
+  .shusuan-verse-toolbar { padding: 0; border: 0; background: transparent; gap: 8px; }
+  .shusuan-verse-toolbar .shusuan-search-input {
+    min-height: 36px;
+    padding: 6px 14px 6px 32px;
+    border-radius: 999px;
+    border-color: var(--xy-hairline);
+    background: color-mix(in srgb, var(--xy-surface-sunken) 82%, var(--xy-surface-raised));
+  }
+  .shusuan-verse-toolbar .shusuan-search-icon { left: 11px; }
+  .shusuan-bookmark-drawer,
+  .shusuan-plain-bookmarks {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 12px 14px;
+    border-radius: 16px;
+    border: 1px solid color-mix(in srgb, var(--xy-accent) 26%, var(--xy-hairline));
+    background: color-mix(in srgb, var(--xy-surface-raised) 92%, var(--xy-accent-soft));
+  }
+  .shusuan-plain-deck-wrap { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+  .shusuan-plain-bookmarks-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 10px; }
+  .shusuan-plain-bookmarks-title { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; font-weight: 700; color: var(--xy-accent); }
+  .shusuan-bookmark-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    border-radius: 12px;
+    border: 1px solid var(--xy-hairline);
+    background: var(--xy-surface-raised);
+    overflow: hidden;
+  }
+  .shusuan-bookmark-row { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; padding: 9px 11px; }
+  .shusuan-bookmark-row + .shusuan-bookmark-row { border-top: 1px solid var(--xy-hairline); }
+
+  /* ── 5. 河洛双卦铭牌、分段锚点条与鬼谷朱印章 ── */
+  .shusuan-page-root .heluo-heading {
+    gap: 4px;
+    padding: 14px 16px;
+    border-radius: 18px;
+    border: 1px solid var(--xy-hairline);
+    background: linear-gradient(
+      180deg,
+      color-mix(in srgb, var(--xy-surface-sunken) 66%, var(--xy-surface-raised)) 0%,
+      var(--xy-surface-raised) 100%
+    );
+    text-align: center;
+  }
+  .heluo-twin-eyebrow { font-size: 11px; font-weight: 600; letter-spacing: 0.08em; color: var(--xy-text-muted); }
+  .shusuan-page-root .heluo-heading strong { font-size: clamp(19px, 2vw, 22px); letter-spacing: 0.06em; color: var(--xy-text); }
+  .heluo-twin-metrics { justify-content: center; margin-top: 6px; }
+  .shusuan-page-root .shusuan-reading-nav { border-bottom: 0; padding-block: 4px; background: transparent; }
+  .shusuan-reading-pill-track {
+    display: inline-flex;
+    flex-wrap: nowrap;
+    align-items: center;
+    gap: 3px;
+    max-width: 100%;
+    overflow-x: auto;
+    padding: 3px;
+    border-radius: 999px;
+    border: 1px solid var(--xy-hairline);
+    background: color-mix(in srgb, var(--xy-surface-sunken) 82%, var(--xy-surface));
+    scrollbar-width: none;
+  }
+  .shusuan-reading-pill {
+    flex: 0 0 auto;
+    min-height: 29px;
+    padding: 4px 12px;
+    border: 0;
+    border-radius: 999px;
+    background: transparent;
+    color: var(--xy-text-secondary);
+    font-size: 12px;
+    font-weight: 500;
+    white-space: nowrap;
+    cursor: pointer;
+  }
+  .shusuan-reading-pill[aria-current="location"] {
+    background: var(--xy-surface-raised);
+    color: var(--xy-accent);
+    font-weight: 600;
+    box-shadow: 0 1px 4px color-mix(in srgb, var(--xy-text) 8%, transparent);
+  }
+  .shusuan-page-root .heluo-gua { border-radius: 18px; border-color: var(--xy-hairline); padding: 16px; }
+  .shusuan-page-root .heluo-lines { border-radius: 14px; border: 1px solid var(--xy-hairline); padding: 8px; }
+  .shusuan-page-root .heluo-mark { height: 6px; border-radius: 999px; }
+  .shusuan-page-root .heluo-gua details {
+    margin-top: 8px;
+    padding: 2px 12px;
+    border: 1px solid var(--xy-hairline);
+    border-radius: 12px;
+    background: color-mix(in srgb, var(--xy-surface-sunken) 60%, var(--xy-surface));
+  }
+  .shusuan-page-root .heluo-gua details > summary {
+    list-style: none; display: flex; align-items: center; justify-content: space-between;
+    font-size: 12.5px; font-weight: 600; color: var(--xy-text-secondary);
+  }
+  .shusuan-page-root .heluo-gua details > summary::-webkit-details-marker { display: none; }
+  .shusuan-page-root .heluo-gua details > summary::after {
+    content: "›"; font-size: 15px; line-height: 1; color: var(--xy-text-muted);
+    transition: transform 160ms var(--xy-ios-ease-snappy);
+  }
+  .shusuan-page-root .heluo-gua details[open] > summary::after { transform: rotate(90deg); }
+  .shusuan-page-root .fendjing-medallion-hero {
+    border-radius: 18px;
+    padding: 16px 18px;
+    border-color: color-mix(in srgb, var(--xy-seal) 28%, var(--xy-hairline));
+    background: linear-gradient(
+      135deg,
+      color-mix(in srgb, var(--xy-seal) 7%, var(--xy-surface-raised)) 0%,
+      var(--xy-surface-raised) 62%
+    );
+  }
+  .shusuan-page-root .fendjing-medallion-seal {
+    width: 72px;
+    height: 72px;
+    border-radius: 16px;
+    border-color: color-mix(in srgb, var(--xy-seal) 78%, var(--xy-accent));
+    color: var(--xy-seal);
+    box-shadow: inset 0 0 0 3px color-mix(in srgb, var(--xy-seal) 12%, transparent);
+  }
+  .fendjing-medallion-copy { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
+  .fendjing-medallion-title-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+  .fendjing-medallion-name { margin: 0; font-family: var(--xy-font-display); font-size: 20px; font-weight: 700; letter-spacing: 0.04em; color: var(--xy-text); }
+  .fendjing-medallion-sub { margin: 0; font-size: 12.5px; color: var(--xy-text-secondary); }
+
+  /* ── 6. iOS 大运人生里程碑轨道 ── */
+  .shusuan-page-root .tieban-dayun-grid { gap: 10px; grid-template-columns: repeat(auto-fit, minmax(124px, 1fr)); }
+  .shusuan-page-root .tieban-dayun-card {
+    position: relative;
+    gap: 5px;
+    padding: 11px 12px;
+    border-radius: 15px;
+    border-color: var(--xy-hairline);
+    background: var(--xy-surface-raised);
+  }
+  .shusuan-page-root .tieban-dayun-card[data-current="true"] {
+    border-color: color-mix(in srgb, var(--xy-seal) 52%, var(--xy-accent));
+    background: color-mix(in srgb, var(--xy-seal) 8%, var(--xy-surface-raised));
+    box-shadow: 0 3px 12px color-mix(in srgb, var(--xy-seal) 12%, transparent);
+  }
+  .shusuan-page-root .tieban-dayun-num { font-family: var(--xy-font-display); font-size: 17px; color: var(--xy-text); }
+  .shusuan-page-root .tieban-dayun-card[data-current="true"] .tieban-dayun-num { color: var(--xy-seal); }
+
+  /* ── 7. 精细悬停交互 & 移动端首屏留白护航 ── */
+  @media (hover: hover) and (pointer: fine) {
+    .shusuan-verse-card:hover .shusuan-verse-action-btn.is-revealable,
+    .heluo-gua:hover .shusuan-verse-action-btn.is-revealable { opacity: 1; pointer-events: auto; transform: translateX(0); }
+    .shusuan-verse-action-btn.is-bookmark-quiet:hover,
+    .shusuan-verse-action-btn.is-revealable:hover { background: var(--xy-surface-sunken); color: var(--xy-text); }
+    .shusuan-verse-card .shusuan-verse-ask-btn:hover,
+    .heluo-gua .shusuan-verse-ask-btn:hover {
+      border-color: color-mix(in srgb, var(--xy-accent) 28%, transparent);
+      background: color-mix(in srgb, var(--xy-accent-soft) 78%, var(--xy-surface-raised));
+      color: var(--xy-accent);
+    }
+    .shusuan-reading-pill:hover:not([aria-current="location"]) { color: var(--xy-text); }
+  }
+
+  @media (max-width: 767px) {
+    .shusuan-page-root .nanji-board {
+      padding: 14px 14px calc(112px + env(safe-area-inset-bottom, 0px));
+      border-radius: 18px;
+      gap: 14px;
+    }
+    .shusuan-page-root .xy-dual-frame .xy-studio-quick-slot { padding-block: 3px; }
+    .shusuan-page-root .xy-dual-frame .xy-studio-quick-slot .shusuan-mobile-quick-bar {
+      display: inline-flex; gap: 2px; padding: 3px 4px; border-radius: 999px;
+      border: 1px solid var(--xy-hairline);
+      background: color-mix(in srgb, var(--xy-surface-sunken) 84%, var(--xy-surface-raised));
+    }
+    .shusuan-page-root .xy-dual-frame .xy-studio-quick-slot .shusuan-mobile-quick-bar .technique-quick-function {
+      height: 30px; min-height: 30px; min-width: 0; padding: 0 11px; border-radius: 999px;
+      color: var(--xy-text-secondary); font-size: 12px; font-weight: 500;
+    }
+    .shusuan-page-root .xy-dual-frame .xy-studio-quick-slot .shusuan-mobile-quick-bar .technique-quick-function[aria-pressed="true"] {
+      color: var(--xy-accent);
+      font-weight: 600;
+    }
+    .shusuan-verse-card { padding: 13px 14px; }
+    .shusuan-verse-card.is-featured { padding: 15px 16px; }
+    .shusuan-verse-action-btn.is-bookmark-quiet,
+    .shusuan-verse-card .shusuan-verse-ask-btn { min-height: 34px; }
+    .shusuan-ke-bar-hint { display: none; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .shusuan-page-root .heluo-gua details > summary::after,
+    .shusuan-verse-action-btn.is-revealable { transition: none; }
+  }
+
+  @media (prefers-reduced-transparency: reduce) {
+    .shusuan-pillar-ribbon,
+    .shusuan-school-bar,
+    .shusuan-ke-bar,
+    .shusuan-bookmark-drawer,
+    .shusuan-plain-bookmarks { background: var(--xy-surface-raised); }
+  }
+}

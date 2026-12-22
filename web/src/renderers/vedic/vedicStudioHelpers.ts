@@ -72,7 +72,7 @@ export function settingsFields(params: VedicFields, zeriMode = false): VedicFiel
 export const REQUEST_IDENTITY_FIELDS = [
   'date', 'time', 'zone', 'latitude', 'longitude', 'gender', 'chartnum', 'hsys', 'indiaHsys',
   'indiaAyanamsa', 'indiaNodeType', 'dashaSystem', 'dashaSeed', 'dashaYearLength',
-  'indiaSchool', 'karakaScheme', 'yuddhaCriterion',
+  'indiaSchool', 'karakaScheme', 'yuddhaCriterion', 'panelBasis',
 ] as const;
 
 export const PLAIN_VARGAS = [1, 9, 10].flatMap((fractal) => VARGA_LIST.filter((varga) => varga.fractal === fractal));

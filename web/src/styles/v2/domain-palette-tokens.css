@@ -25,6 +25,16 @@
     --xy-moon-rim: rgba(214, 180, 118, 0.56);
     --xy-hex-moving: #DF7A68;
 
+    /* 1b. iOS 27 App Library 分类图标系统色与画布表面 */
+    --xy-picker-canvas: #141416;
+    --xy-ios-cat-blue: #0A84FF;
+    --xy-ios-cat-rose: #FF375F;
+    --xy-ios-cat-green: #30D158;
+    --xy-ios-cat-purple: #BF5AF2;
+    --xy-ios-cat-amber: #FF9F0A;
+    --xy-ios-cat-indigo: #5E5CE6;
+    --xy-ios-cat-teal: #40C8E0;
+
     /* 2. 谷歌官方登录按钮中性品牌面 */
     --xy-google-btn-bg: #FFFFFF;
     --xy-google-btn-bg-hover: #F2F2F2;
@@ -236,6 +246,15 @@
     --xy-moon-dark: #252E2B;
     --xy-moon-rim: rgba(22, 30, 28, 0.34);
     --xy-hex-moving: #B53827;
+
+    --xy-picker-canvas: #F2F2F7;
+    --xy-ios-cat-blue: #007AFF;
+    --xy-ios-cat-rose: #FF2D55;
+    --xy-ios-cat-green: #34C759;
+    --xy-ios-cat-purple: #AF52DE;
+    --xy-ios-cat-amber: #FF9500;
+    --xy-ios-cat-indigo: #5856D6;
+    --xy-ios-cat-teal: #0D9488;
 
     --horosa-hue-brown: #85502D;
     --horosa-hue-purple: #7253A3;

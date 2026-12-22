@@ -1,5 +1,5 @@
 import { useMemo, useRef, useState, type ChangeEvent, type KeyboardEvent, type RefObject } from "react";
-import { AtSign, AudioLines, Paperclip, Send, Square, X } from "lucide-react";
+import { ArrowUp, AudioLines, Square, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -17,8 +17,7 @@ import type { PairSourceOption } from "../pairSources";
 import type { AgentTurnExecutionMode } from "../agent/types";
 import { TrialChallenge } from "../TrialChallenge";
 import { AiVoiceMicButton } from "../voice/AiVoiceMicButton";
-import { CompanionComposerTools } from "../companion/CompanionComposerTools";
-import { AgentComposerModelBar } from "./AgentComposerModelBar";
+import { ComposerToolsBar } from "./ComposerToolsBar";
 import { buildComposerSlashCandidates } from "./hubSlashCommands";
 import { MobileCapsuleComposer } from "./MobileCapsuleComposer";
 import styles from "./agent-hub.module.css";
@@ -26,7 +25,7 @@ import styles from "./agent-hub.module.css";
 export interface AttachedTextNote { name: string; content: string; }
 
 export interface ComposerMobileExtras {
-  selfProfile?: UserProfile | null; partnerProfile?: UserProfile | null; activeTechniqueCount?: number; hasLiveChart?: boolean;
+  selfProfile?: UserProfile | null; partnerProfile?: UserProfile | null; activeTechniqueCount?: number; techniquePolicyMode?: "auto" | "custom"; hasLiveChart?: boolean;
   onOpenProfileModal?: () => void; onOpenTechniqueModal?: () => void; onOpenSettings?: () => void; onOpenVoiceOrb?: () => void;
 }
 
@@ -38,7 +37,7 @@ interface AgentComposerProps {
   customProfiles: CustomApiProfile[]; customSelection: CustomModelSelection | null;
   activeModelId?: string; thinkingLevel?: ThinkingLevel;
   onThinkingChange?: (level: ThinkingLevel) => void;
-  signedIn: boolean; trialAvailable: boolean; hasSource: boolean; mountedTechniques: string[];
+  signedIn: boolean; trialAvailable: boolean; unlimited?: boolean; hasSource: boolean; mountedTechniques: string[];
   askMode?: AskMode; onAskModeChange?: (mode: AskMode) => void; onOpenCommandHelp?: () => void; onNewChat?: () => void; onOpenTaskCenter?: () => void;
   steering?: { active: boolean; pending: boolean; onSubmit: (text: string) => boolean };
   openingMinimal?: boolean;
@@ -52,11 +51,11 @@ interface AgentComposerProps {
 }
 
 export function AgentComposer({
-  value, onChange, busy, executionMode, aiMode, activeModelLabel, serverModels, activeServerModel,
-  serverProviderLabel, serverCatalogMessage, onFollowServerDefault, onRefreshServerModels,
+  value, onChange, busy, aiMode, activeModelLabel, activeServerModel,
   customProfiles, customSelection, activeModelId = "", thinkingLevel = "default", onThinkingChange,
-  signedIn, trialAvailable, hasSource, mountedTechniques, askMode, onAskModeChange, onOpenCommandHelp, onNewChat, onOpenTaskCenter, steering, openingMinimal = false, inputRef, trialProps, pairChoices = [], activeChartName, attachment, sendBlockedReason,
-  onAttachmentChange, onSelectServerModel, onSelectCustomModel, onOpenModelConfig, onOpenAuth, onSubmit, onStop, mobileExtras,
+  hasSource, mountedTechniques, askMode = "chat", onAskModeChange, onOpenCommandHelp, onNewChat, onOpenTaskCenter,
+  steering, openingMinimal = false, inputRef, trialProps, pairChoices = [], activeChartName, attachment, sendBlockedReason,
+  onAttachmentChange, onOpenModelConfig, onSubmit, onStop, mobileExtras,
 }: AgentComposerProps) {
   const isPhone = useMediaQuery("(max-width: 767px)");
   const internalRef = useRef<HTMLTextAreaElement>(null);
@@ -114,9 +113,7 @@ export function AgentComposer({
   };
 
   const handleKeyDown = (event: KeyboardEvent<HTMLTextAreaElement>) => {
-    if (composingRef.current || event.nativeEvent.isComposing || event.keyCode === 229) {
-      return;
-    }
+    if (composingRef.current || event.nativeEvent.isComposing || event.keyCode === 229) return;
     if (mentionMatch && mentionCandidates.length > 0) {
       if (event.key === "ArrowDown") {
         event.preventDefault();
@@ -155,9 +152,7 @@ export function AgentComposer({
       if (!event.shiftKey) {
         event.preventDefault();
         const canSubmitNow = (!busy || slashCommandWhileBusy) && !sendBlockedReason && value.trim();
-        if (canSubmitNow) {
-          onSubmit();
-        }
+        if (canSubmitNow) onSubmit();
       }
     }
   };
@@ -168,10 +163,7 @@ export function AgentComposer({
     if (!file) return;
     try {
       const raw = await file.text();
-      onAttachmentChange({
-        name: file.name,
-        content: raw.slice(0, 24000),
-      });
+      onAttachmentChange({ name: file.name, content: raw.slice(0, 24000) });
     } catch {
       // Ignore unreadable file gracefully
     }
@@ -237,7 +229,7 @@ export function AgentComposer({
   if (isPhone) {
     return (
       <div className={styles.composerShell}>
-        <div className="relative mx-auto w-full max-w-[720px]">
+        <div className="relative mx-auto w-full max-w-[760px]">
           {menusEl}
           {fileInputEl}
           {trialEl}
@@ -247,15 +239,16 @@ export function AgentComposer({
             busy={busy} canSubmit={canSubmitNow} steeringActive={steering?.active} steeringPending={steering?.pending}
             isCommandInput={isCommandInput} sendBlockedReason={sendBlockedReason} textareaRef={textareaRef} composingRef={composingRef}
             attachment={attachment} onAttachmentChange={onAttachmentChange} aiMode={aiMode} activeModelLabel={activeModelLabel}
+            activeModelId={activeModelId || activeServerModel} customProfiles={customProfiles} customSelection={customSelection}
             thinkingLevel={thinkingLevel} onThinkingChange={onThinkingChange}
             selfProfile={mobileExtras?.selfProfile} partnerProfile={mobileExtras?.partnerProfile}
-            activeTechniqueCount={mobileExtras?.activeTechniqueCount} hasLiveChart={mobileExtras?.hasLiveChart}
+            activeTechniqueCount={mobileExtras?.activeTechniqueCount} techniquePolicyMode={mobileExtras?.techniquePolicyMode} hasLiveChart={mobileExtras?.hasLiveChart}
             onTriggerAtMention={triggerAtMention} onTriggerFileUpload={() => fileInputRef.current?.click()}
             onOpenModelConfig={onOpenModelConfig} onOpenProfileModal={mobileExtras?.onOpenProfileModal}
             onOpenTechniqueModal={mobileExtras?.onOpenTechniqueModal} onOpenSettings={mobileExtras?.onOpenSettings}
             onOpenCommandHelp={onOpenCommandHelp} onOpenVoiceOrb={mobileExtras?.onOpenVoiceOrb}
             onCaretChange={setCaret} onKeyDown={handleKeyDown} onFocus={() => setComposerInteracted(true)}
-            onSubmit={() => onSubmit()}
+            onSubmit={(text) => onSubmit(text)}
             onSubmitSteering={steering ? () => { steering.onSubmit(value); requestAnimationFrame(() => textareaRef.current?.focus()); } : undefined}
             onStop={onStop}
           />
@@ -265,12 +258,12 @@ export function AgentComposer({
   }
 
   return (
-    <div className={styles.composerShell}>
+    <div className={`${styles.composerShell}${openingMinimal ? "" : ` ${styles.composerShellSticky}`}`}>
       <div className={styles.composerInner}>
         {menusEl}
 
         {attachment && (
-          <div className="flex items-center justify-between gap-2 rounded-md border border-xy-hairline bg-xy-surface-sunken px-2.5 py-1 text-xs">
+          <div className={styles.attachmentChip}>
             <span className="truncate text-xy-text-secondary">
               已附带参考文本：{attachment.name}（{attachment.content.length} 字）
             </span>
@@ -282,9 +275,10 @@ export function AgentComposer({
 
         <Textarea
           ref={textareaRef}
+          rows={1}
           aria-label={steering?.active ? "补充要求" : "输入研判问题"}
-          className={`${styles.composerTextarea} min-h-12 max-h-42 resize-none border-0 bg-transparent px-1 py-0.5 shadow-none focus-visible:ring-0`}
-          placeholder={steering?.active ? "补充本轮研判要求…" : "有什么想聊的？直接用平常的话问就好，也可输入 @ 指定盘面…"}
+          className={`${styles.composerTextarea} min-h-[38px] max-h-44 resize-none border-0 bg-transparent px-2 py-1 text-[15.5px] leading-[1.6] shadow-none focus-visible:ring-0`}
+          placeholder={steering?.active ? "补充本轮研判要求…" : "向玄语提问…"}
           value={value}
           onFocus={() => setComposerInteracted(true)}
           onChange={(e) => {
@@ -301,57 +295,84 @@ export function AgentComposer({
         {trialEl}
 
         <div className={styles.composerFooter}>
-          <div className={styles.composerTools}>
-            <Button type="button" variant="ghost" size="xs" aria-label="引用术数" className="px-2" title="输入 @ 引用特定术数" onClick={triggerAtMention}>
-              <AtSign className="size-3.5" aria-hidden="true" /><span>引用</span>
-            </Button>
-            <Button type="button" variant="ghost" size="xs" aria-label="附加参考文本" className="px-2" title="上传 txt / md / json 参考文本" onClick={() => fileInputRef.current?.click()}>
-              <Paperclip className="size-3.5" aria-hidden="true" /><span>参考文本</span>
-            </Button>
-            {!openingMinimal && <CompanionComposerTools onAttachNote={(note) => onAttachmentChange(note)} />}
+          <ComposerToolsBar
+            aiMode={aiMode}
+            customProfiles={customProfiles}
+            customSelection={customSelection}
+            activeModelId={activeModelId}
+            activeServerModel={activeServerModel}
+            activeModelLabel={activeModelLabel}
+            thinkingLevel={thinkingLevel}
+            onThinkingChange={onThinkingChange}
+            askMode={askMode}
+            onAskModeChange={onAskModeChange}
+            openingMinimal={openingMinimal}
+            onTriggerAtMention={triggerAtMention}
+            onTriggerFileUpload={() => fileInputRef.current?.click()}
+            onAttachNote={onAttachmentChange}
+            onOpenCommandHelp={onOpenCommandHelp}
+            onNewChat={onNewChat}
+            onOpenTaskCenter={onOpenTaskCenter}
+          />
 
-            <AgentComposerModelBar
-              executionMode={executionMode} aiMode={aiMode} activeModelLabel={activeModelLabel}
-              serverModels={serverModels} activeServerModel={activeServerModel}
-              serverProviderLabel={serverProviderLabel} serverCatalogMessage={serverCatalogMessage}
-              onFollowServerDefault={onFollowServerDefault} onRefreshServerModels={onRefreshServerModels}
-              customProfiles={customProfiles} customSelection={customSelection} activeModelId={activeModelId}
-              thinkingLevel={thinkingLevel} onThinkingChange={onThinkingChange} signedIn={signedIn} trialAvailable={trialAvailable}
-              onSelectServerModel={onSelectServerModel} onTrialInteract={() => setComposerInteracted(true)}
-              onSelectCustomModel={onSelectCustomModel} onOpenModelConfig={onOpenModelConfig} onOpenAuth={onOpenAuth}
-              askMode={askMode} onAskModeChange={onAskModeChange} onOpenCommandHelp={onOpenCommandHelp}
-              onNewChat={onNewChat} onOpenTaskCenter={onOpenTaskCenter}
-            />
-          </div>
-
-          <div className="flex shrink-0 items-center gap-1.5">
+          <div className={styles.composerActionsEnd}>
             {!busy && (
               <AiVoiceMicButton disabled={busy} onAppendText={(spoken) => onChange(value.trim() ? `${value.trim()} ${spoken}` : spoken)} />
             )}
             {!busy && !value.trim() && mobileExtras?.onOpenVoiceOrb && (
-              <Button type="button" variant="ghost" size="icon-xs" aria-label="开启语音对话" title="语音对话" onClick={mobileExtras.onOpenVoiceOrb}>
-                <AudioLines className="size-3.5" aria-hidden="true" />
+              <Button
+                type="button"
+                variant="ghost"
+                size="icon-sm"
+                motionPreset="none"
+                className={styles.composerVoiceBtn}
+                aria-label="开启语音对话"
+                title="语音对话"
+                onClick={mobileExtras.onOpenVoiceOrb}
+              >
+                <AudioLines className="size-4" aria-hidden="true" />
               </Button>
             )}
             {steering?.active && (
               <span className="text-[11px] text-xy-text-muted" role="status">
-                {steering.pending ? "补充已提交，等待下一步" : "补充将用于下一步研判"}
+                {steering.pending ? "补充已提交" : "补充将用于下一步"}
               </span>
             )}
             {busy && (
-              <Button type="button" variant="destructive" size="sm" aria-label="停止生成" onClick={onStop}>
-                <Square className="size-3.5" aria-hidden="true" /><span>停止</span>
+              <Button
+                type="button"
+                unstyled
+                className={styles.composerStopCircle}
+                aria-label="停止生成"
+                title="停止生成"
+                onClick={onStop}
+              >
+                <Square className="size-3.5 fill-current" aria-hidden="true" />
               </Button>
             )}
             {steering?.active && !isCommandInput ? (
-              <Button type="button" variant="default" size="sm" aria-label="提交补充" disabled={!value.trim() || steering.pending}
-                onClick={() => { steering.onSubmit(value); requestAnimationFrame(() => textareaRef.current?.focus()); }}>
-                <Send className="size-3.5" aria-hidden="true" /><span>提交补充</span>
+              <Button
+                type="button"
+                unstyled
+                className={styles.composerSendCircle}
+                aria-label="提交补充"
+                title="提交补充"
+                disabled={!value.trim() || steering.pending}
+                onClick={() => { steering.onSubmit(value); requestAnimationFrame(() => textareaRef.current?.focus()); }}
+              >
+                <ArrowUp className="size-[18px]" strokeWidth={2.25} aria-hidden="true" />
               </Button>
             ) : (!busy || slashCommandWhileBusy) && (
-              <Button type="button" variant="default" size="sm" className={styles.composerSendBtn} aria-label="发送消息"
-                title={sendBlockedReason || "发送消息"} disabled={!canSubmitNow} onClick={() => onSubmit()}>
-                <Send className="size-3.5" aria-hidden="true" /><span>发送</span>
+              <Button
+                type="button"
+                unstyled
+                className={styles.composerSendCircle}
+                aria-label="发送消息"
+                title={sendBlockedReason || "发送消息"}
+                disabled={!canSubmitNow}
+                onClick={() => onSubmit()}
+              >
+                <ArrowUp className="size-[18px]" strokeWidth={2.25} aria-hidden="true" />
               </Button>
             )}
           </div>

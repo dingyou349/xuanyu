@@ -9,8 +9,10 @@ import {
 } from "../design/solarTerms";
 import {
   applyPaperTone,
+  readAppearanceMode,
   readPaperTone,
-  savePaperTone,
+  resolveThemeForAppearance,
+  subscribeAppearanceMode,
   type PaperTone,
 } from "../shell/appearance";
 import { applyThemeCssVariables, getThemeTokens, type ThemeId } from "../theme";
@@ -37,51 +39,31 @@ export type ToastNotify = (
 ) => void;
 
 /**
- * Manages the active app theme (`ink` / `paper`), daytime paper tone (`xuan` / `snow`),
- * CSS variable injection, and live 24-solar-term micro-spectrum synchronization.
+ * Manages the active app theme (`ink` / `paper`) driven by `light` / `dark` / `system`
+ * appearance preference, plus live `prefers-color-scheme` listening.
  */
 export function useAppTheme() {
-  const [theme, setTheme] = useState<ThemeId>(() => {
-    if (typeof window !== "undefined") {
-      try {
-        const queryTheme = new URLSearchParams(window.location.search).get("theme");
-        if (queryTheme === "snow") return "paper";
-        if (queryTheme) return resolveThemeId(queryTheme);
-        const stored = localStorage.getItem("xuanyu-theme");
-        if (stored) return resolveThemeId(stored);
-        const siteTheme = localStorage.getItem("xuanyu-site-theme");
-        if (siteTheme === "snow" || siteTheme === "paper") return "paper";
-        if (siteTheme === "ink") return "ink";
-      } catch {
-        // Ignore storage restrictions in private browsing.
-      }
-    }
-    return "paper";
-  });
-  const [paperTone, setPaperTone] = useState<PaperTone>(() => {
-    if (typeof window !== "undefined") {
-      try {
-        const queryTheme = new URLSearchParams(window.location.search).get("theme");
-        if (queryTheme === "snow") {
-          savePaperTone("snow");
-          return "snow";
-        }
-        if (queryTheme === "paper") {
-          savePaperTone("xuan");
-          return "xuan";
-        }
-        const storedTone = localStorage.getItem("xuanyu.paper.tone");
-        if (!storedTone && localStorage.getItem("xuanyu-site-theme") === "snow") {
-          return "snow";
-        }
-      } catch {
-        // Ignore storage restrictions.
-      }
-    }
-    return readPaperTone();
-  });
+  const [theme, setTheme] = useState<ThemeId>(() => resolveThemeForAppearance(readAppearanceMode()));
+  const [paperTone, setPaperTone] = useState<PaperTone>(() => readPaperTone());
   const themeRef = useRef<ThemeId>(theme);
   themeRef.current = theme;
+
+  useEffect(() => {
+    const syncFromPref = () => setTheme(resolveThemeForAppearance(readAppearanceMode()));
+    const unsub = subscribeAppearanceMode((mode) => setTheme(resolveThemeForAppearance(mode)));
+    const mql =
+      typeof window !== "undefined" && typeof window.matchMedia === "function"
+        ? window.matchMedia("(prefers-color-scheme: dark)")
+        : null;
+    const onMedia = () => {
+      if (readAppearanceMode() === "system") syncFromPref();
+    };
+    mql?.addEventListener?.("change", onMedia);
+    return () => {
+      unsub();
+      mql?.removeEventListener?.("change", onMedia);
+    };
+  }, []);
 
   useLayoutEffect(() => {
     const root = document.documentElement;
@@ -96,11 +78,12 @@ export function useAppTheme() {
       applyPaperTone(normalized, paperTone, root);
     }
     const rafId = window.requestAnimationFrame(() => {
-      root.removeAttribute("data-theme-switching");
+      window.requestAnimationFrame(() => {
+        root.removeAttribute("data-theme-switching");
+      });
     });
     try {
       localStorage.setItem("xuanyu-theme", normalized);
-      localStorage.setItem("xuanyu-site-theme", isDark ? "ink" : paperTone === "snow" ? "snow" : "paper");
     } catch {
       // Ignore storage write errors.
     }

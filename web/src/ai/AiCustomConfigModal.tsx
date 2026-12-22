@@ -107,9 +107,11 @@ export function AiCustomConfigModal({
               <ProviderBackupPanel
                 id={id}
                 profilesCount={st.profiles.length}
+                storedSecretsCount={st.storedSecretsCount}
                 backupImportText={st.backupImportText}
                 backupError={st.backupError}
                 onDownloadBackup={st.downloadBackup}
+                onRequestWipeSecrets={() => st.setPendingConfirm("wipeSecrets")}
                 onBackupImportTextChange={(v) => {
                   st.setBackupImportText(v);
                   st.setBackupError("");
@@ -265,18 +267,33 @@ export function AiCustomConfigModal({
       </GlassFormDialog>
       <ConfirmDialog
         open={st.pendingConfirm !== null}
-        title={st.pendingConfirm === "reset" ? "重置损坏配置" : "删除供应商"}
+        title={
+          st.pendingConfirm === "reset"
+            ? "重置损坏配置"
+            : st.pendingConfirm === "wipeSecrets"
+              ? "清空全部本机密钥"
+              : "删除供应商"
+        }
         description={
           st.pendingConfirm === "reset"
             ? "确认重置损坏的供应商配置并重新开始？"
-            : "确认删除此供应商及其本机密钥？点击保存后生效。"
+            : st.pendingConfirm === "wipeSecrets"
+              ? "将立即清除你在本机保存的全部个人密钥与自定义请求头，避免他人使用此设备时误用；供应商名称、地址与模型列表会保留。"
+              : "确认删除此供应商及其本机密钥？点击保存后生效。"
         }
-        confirmLabel={st.pendingConfirm === "reset" ? "确认重置" : "确认删除"}
+        confirmLabel={
+          st.pendingConfirm === "reset"
+            ? "确认重置"
+            : st.pendingConfirm === "wipeSecrets"
+              ? "确认清空密钥"
+              : "确认删除"
+        }
         onCancel={() => st.setPendingConfirm(null)}
         onConfirm={() => {
           const action = st.pendingConfirm;
           st.setPendingConfirm(null);
           if (action === "reset") onResetCorrupted?.();
+          else if (action === "wipeSecrets") st.confirmWipeSecrets();
           else if (action === "remove") st.confirmRemoveProvider();
         }}
       />

@@ -104,7 +104,7 @@ describe("占星 InfoDeck · 解读页签", () => {
     kind: "astrology", name: "解读测试盘", params: { date: "2026-06-21", time: "12:00:00" },
     result: { chart: { objects: [{ id: "Sun", lon: 15, sign: "Aries", signlon: 15 }] } },
   };
-  beforeEach(() => { __resetAiSnapshots(); __resetTechniqueSnapshots(); window.location.hash = ""; });
+  beforeEach(() => { __resetAiSnapshots(); __resetTechniqueSnapshots(); window.history.replaceState(null, "", "/"); });
 
   it("页签存在；无快照时显式「尚未生成解读」并给出跳 AI 解读页入口（不造文本）", () => {
     render(<DeckInterpretTab chartData={chartData} />);
@@ -142,7 +142,7 @@ describe("占星 InfoDeck · 解读页签", () => {
   it("「去 AI 解读页」跳转到既有 #ai 路由", () => {
     render(<DeckInterpretTab chartData={chartData} />);
     fireEvent.click(screen.getByRole("button", { name: "去 AI 解读页" }));
-    expect(window.location.hash).toBe("#ai");
+    expect(window.location.pathname).toBe("/ai");
   });
 
   it("批注页签挂档案 memos 字段块，并使用独立批注区块", () => {

@@ -126,122 +126,124 @@ export function TarotPlainDeck({
         onSwitch: onSwitchToPro,
       }}
     >
-      {effectiveTab === "summary" ? (
-        <TarotPlainSummaryTab
-          deck={deck}
-          spreadLabel={spreadLabel}
-          question={question}
-          result={result}
-          viewResult={viewResult}
-          draws={draws}
-          selectedIdx={selectedIdx}
-          hasHiddenCards={hasHiddenCards}
-          revealedCount={revealedCount}
-          revealedIndices={revealedIndices}
-          busy={busy}
-          isTarotMethod={isTarotMethod}
-          onSelectCard={onSelectCard}
-          onRevealCard={onRevealCard}
-          onRevealAll={onRevealAll}
-          onAskAiPrompt={onAskAiPrompt}
-        />
-      ) : null}
+      <div key={effectiveTab} className="tarot-pane-swap">
+        {effectiveTab === "summary" ? (
+          <TarotPlainSummaryTab
+            deck={deck}
+            spreadLabel={spreadLabel}
+            question={question}
+            result={result}
+            viewResult={viewResult}
+            draws={draws}
+            selectedIdx={selectedIdx}
+            hasHiddenCards={hasHiddenCards}
+            revealedCount={revealedCount}
+            revealedIndices={revealedIndices}
+            busy={busy}
+            isTarotMethod={isTarotMethod}
+            onSelectCard={onSelectCard}
+            onRevealCard={onRevealCard}
+            onRevealAll={onRevealAll}
+            onAskAiPrompt={onAskAiPrompt}
+          />
+        ) : null}
 
-      {effectiveTab === "cards" ? (
-        <TarotPlainCardsTab
-          deck={deck}
-          draws={draws}
-          viewResult={viewResult}
-          cardStyle={cardStyle}
-          selectedIdx={selectedIdx}
-          revealedIndices={revealedIndices}
-          onSelectCard={onSelectCard}
-          onOpenCardDetail={onOpenCardDetail}
-        />
-      ) : null}
+        {effectiveTab === "cards" ? (
+          <TarotPlainCardsTab
+            deck={deck}
+            draws={draws}
+            viewResult={viewResult}
+            cardStyle={cardStyle}
+            selectedIdx={selectedIdx}
+            revealedIndices={revealedIndices}
+            onSelectCard={onSelectCard}
+            onOpenCardDetail={onOpenCardDetail}
+          />
+        ) : null}
 
-      {effectiveTab === "story" ? (
-        <div className="tarot-plain-stack">
-          {hasHiddenCards ? (
-            <StudioReadingCard title="等待全部揭牌">
-              <p className="tarot-inspector-pos-note">
-                还有 {draws.length - revealedCount} 张牌尚未翻开，全部揭晓后即可查看完整牌阵脉络与对读分析。
-              </p>
-              {onRevealAll ? (
-                <div className="pt-2">
-                  <ShadcnButton type="button" size="sm" variant="outline" onClick={onRevealAll}>
-                    一键全翻
-                  </ShadcnButton>
-                </div>
-              ) : null}
-            </StudioReadingCard>
-          ) : reading ? (
-            <>
-              <StarqueSpecialDraws reading={reading} />
-              {isLenormand ? (
-                <StarqueLenormand value={reading.lenormand} />
-              ) : (
-                <>
-                  <StarquePairs pairs={reading.pairs} />
-                  <StarqueSynthesis
-                    summary={structured?.summary || reading.summary}
-                    deckTitle={reading.deckTitle || deck.title}
-                  />
-                  <StudioReadingCard
-                    eyebrow="补充线索"
-                    title="澄清牌"
-                    extra={
-                      <ShadcnButton
-                        type="button"
-                        variant="outline"
-                        size="xs"
-                        disabled={busy || draws.length === 0}
-                        onClick={() => onToggleClarifier(!clarifier)}
-                      >
-                        {clarifier ? "收起澄清牌" : "抽一张澄清牌"}
-                      </ShadcnButton>
-                    }
-                  >
-                    {clarifier ? (
-                      clarifierCard ? (
-                        <div className="flex flex-col gap-1">
-                          <strong className="text-sm text-xy-text">{clarifierCard.name}</strong>
-                          <p className="tarot-inspector-meaning">{clarifierCard.meaning}</p>
-                        </div>
+        {effectiveTab === "story" ? (
+          <div className="tarot-plain-stack">
+            {hasHiddenCards ? (
+              <StudioReadingCard title="等待全部揭牌">
+                <p className="tarot-inspector-pos-note">
+                  还有 {draws.length - revealedCount} 张牌尚未翻开，全部揭晓后即可查看完整牌阵脉络与对读分析。
+                </p>
+                {onRevealAll ? (
+                  <div className="pt-2">
+                    <ShadcnButton type="button" size="sm" variant="outline" onClick={onRevealAll}>
+                      一键全翻
+                    </ShadcnButton>
+                  </div>
+                ) : null}
+              </StudioReadingCard>
+            ) : reading ? (
+              <>
+                <StarqueSpecialDraws reading={reading} />
+                {isLenormand ? (
+                  <StarqueLenormand value={reading.lenormand} />
+                ) : (
+                  <>
+                    <StarquePairs pairs={reading.pairs} />
+                    <StarqueSynthesis
+                      summary={structured?.summary || reading.summary}
+                      deckTitle={reading.deckTitle || deck.title}
+                    />
+                    <StudioReadingCard
+                      eyebrow="补充线索"
+                      title="澄清牌"
+                      extra={
+                        <ShadcnButton
+                          type="button"
+                          variant="outline"
+                          size="xs"
+                          disabled={busy || draws.length === 0}
+                          onClick={() => onToggleClarifier(!clarifier)}
+                        >
+                          {clarifier ? "收起澄清牌" : "抽一张澄清牌"}
+                        </ShadcnButton>
+                      }
+                    >
+                      {clarifier ? (
+                        clarifierCard ? (
+                          <div className="flex flex-col gap-1">
+                            <strong className="text-sm text-xy-text">{clarifierCard.name}</strong>
+                            <p className="tarot-inspector-meaning">{clarifierCard.meaning}</p>
+                          </div>
+                        ) : (
+                          <p className="tarot-inspector-pos-note">
+                            {busy ? "正在补抽澄清牌…" : "当前牌阵暂无澄清牌。"}
+                          </p>
+                        )
                       ) : (
                         <p className="tarot-inspector-pos-note">
-                          {busy ? "正在补抽澄清牌…" : "当前牌阵暂无澄清牌。"}
+                          若对当前结论仍有拿不准的细节，可从余牌中补抽一张澄清牌。
                         </p>
-                      )
-                    ) : (
-                      <p className="tarot-inspector-pos-note">
-                        若对当前结论仍有拿不准的细节，可从余牌中补抽一张澄清牌。
-                      </p>
-                    )}
-                  </StudioReadingCard>
-                </>
-              )}
-            </>
-          ) : (
-            <StudioReadingCard title="等待脉络分析">
-              <p className="tarot-inspector-pos-note">完成抽牌后，这里将汇总牌阵特殊牌位、相邻对读与综合走势。</p>
-            </StudioReadingCard>
-          )}
-        </div>
-      ) : null}
+                      )}
+                    </StudioReadingCard>
+                  </>
+                )}
+              </>
+            ) : (
+              <StudioReadingCard title="等待脉络分析">
+                <p className="tarot-inspector-pos-note">完成抽牌后，这里将汇总牌阵特殊牌位、相邻对读与综合走势。</p>
+              </StudioReadingCard>
+            )}
+          </div>
+        ) : null}
 
-      {effectiveTab === "daily" && isTarotMethod ? (
-        <div className="tarot-plain-stack">
-          <TarotDailyCard
-            deckId={deck.id}
-            baseSeed={dailySeed}
-            reversals={dailyReversals}
-            reversalMode={dailyReversalMode}
-            interactiveFlip={dailyInteractiveFlip}
-            soundEnabled={soundEnabled}
-          />
-        </div>
-      ) : null}
+        {effectiveTab === "daily" && isTarotMethod ? (
+          <div className="tarot-plain-stack">
+            <TarotDailyCard
+              deckId={deck.id}
+              baseSeed={dailySeed}
+              reversals={dailyReversals}
+              reversalMode={dailyReversalMode}
+              interactiveFlip={dailyInteractiveFlip}
+              soundEnabled={soundEnabled}
+            />
+          </div>
+        ) : null}
+      </div>
     </StudioReadingDeck>
   );
 }

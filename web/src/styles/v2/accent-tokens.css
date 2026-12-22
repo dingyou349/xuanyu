@@ -1,0 +1,211 @@
+/* ==========================================================================
+   多主题强调色覆层令牌（仅覆写强调色与交互焦点色阶，保持纯净明暗底色不变）。
+   --------------------------------------------------------------------------
+   - 默认值（陶土橙 claude）已直接内置于 tokens.css，零首屏闪烁。
+   - 全部规则带 :not([data-cosmetic-theme]) 守卫，穿戴典藏全站皮肤时由皮肤接管。
+   - 全部 8 款固定色均经过深色/浅色双模式 WCAG AA (>= 4.5:1) 对比度校验。
+   ========================================================================== */
+@layer tokens {
+  /* ── 主题色色盘圆球辅助色阶令牌（供 AccentColorPicker 消费） ── */
+  :root {
+    --xy-accent-orb-mono-bg: linear-gradient(135deg, #1D1D1F 50%, #F2F2F7 50%);
+    --xy-accent-orb-solar-stop-2: #E28768;
+    --xy-accent-orb-solar-stop-3: #F2B94B;
+    --xy-accent-orb-solar-stop-4: #3DD69C;
+    --xy-accent-orb-check-fg: #FFFFFF;
+    --xy-accent-orb-mono-check-fg: #111113;
+  }
+
+  /* ── 1. 陶土橙（默认 · Claude 暖陶） ── */
+  :root[data-theme="ink"][data-accent="claude"]:not([data-cosmetic-theme]) {
+    --xy-accent: #E28768;
+    --xy-accent-fill: #B85332;
+    --xy-accent-contrast: #FFFFFF;
+    --xy-accent-soft: rgba(217, 119, 87, 0.22);
+    --xy-accent-deep: #3B1D13;
+    --xy-accent-ink: #FFD9CC;
+    --xy-focus: #E28768;
+  }
+
+  :root[data-theme="paper"][data-accent="claude"]:not([data-cosmetic-theme]) {
+    --xy-accent: #A64625;
+    --xy-accent-fill: #B85332;
+    --xy-accent-contrast: #FFFFFF;
+    --xy-accent-soft: #FAEDE7;
+    --xy-accent-deep: #6E2C15;
+    --xy-accent-ink: #FFF2EC;
+    --xy-focus: #B85332;
+  }
+
+  /* ── 2. 系统蓝（iOS 经典湛蓝） ── */
+  :root[data-theme="ink"][data-accent="ios-blue"]:not([data-cosmetic-theme]) {
+    --xy-accent: #0A84FF;
+    --xy-accent-fill: #0071E3;
+    --xy-accent-contrast: #FFFFFF;
+    --xy-accent-soft: rgba(10, 132, 255, 0.20);
+    --xy-accent-deep: #0A1E38;
+    --xy-accent-ink: #B8DCFF;
+    --xy-focus: #0A84FF;
+  }
+
+  :root[data-theme="paper"][data-accent="ios-blue"]:not([data-cosmetic-theme]) {
+    --xy-accent: #005EC4;
+    --xy-accent-fill: #0071E3;
+    --xy-accent-contrast: #FFFFFF;
+    --xy-accent-soft: #E6F0FD;
+    --xy-accent-deep: #00306B;
+    --xy-accent-ink: #E8F2FF;
+    --xy-focus: #0071E3;
+  }
+
+  /* ── 3. 松青绿（苍松润玉） ── */
+  :root[data-theme="ink"][data-accent="pine"]:not([data-cosmetic-theme]) {
+    --xy-accent: #3DD69C;
+    --xy-accent-fill: #1A7D5A;
+    --xy-accent-contrast: #FFFFFF;
+    --xy-accent-soft: rgba(61, 214, 156, 0.20);
+    --xy-accent-deep: #0D2B20;
+    --xy-accent-ink: #C4F7E2;
+    --xy-focus: #3DD69C;
+  }
+
+  :root[data-theme="paper"][data-accent="pine"]:not([data-cosmetic-theme]) {
+    --xy-accent: #166B4E;
+    --xy-accent-fill: #1A7D5A;
+    --xy-accent-contrast: #FFFFFF;
+    --xy-accent-soft: #E4F5EE;
+    --xy-accent-deep: #0E4230;
+    --xy-accent-ink: #E7F9F2;
+    --xy-focus: #1A7D5A;
+  }
+
+  /* ── 4. 星靛紫（星夜靛蓝） ── */
+  :root[data-theme="ink"][data-accent="indigo"]:not([data-cosmetic-theme]) {
+    --xy-accent: #A58BFF;
+    --xy-accent-fill: #6747E6;
+    --xy-accent-contrast: #FFFFFF;
+    --xy-accent-soft: rgba(165, 139, 255, 0.22);
+    --xy-accent-deep: #1F1545;
+    --xy-accent-ink: #E0D6FF;
+    --xy-focus: #A58BFF;
+  }
+
+  :root[data-theme="paper"][data-accent="indigo"]:not([data-cosmetic-theme]) {
+    --xy-accent: #5635D6;
+    --xy-accent-fill: #6747E6;
+    --xy-accent-contrast: #FFFFFF;
+    --xy-accent-soft: #EFEAFE;
+    --xy-accent-deep: #331B8C;
+    --xy-accent-ink: #F2EEFF;
+    --xy-focus: #6747E6;
+  }
+
+  /* ── 5. 朱砂红（印泥朱红） ── */
+  :root[data-theme="ink"][data-accent="cinnabar"]:not([data-cosmetic-theme]) {
+    --xy-accent: #FF746D;
+    --xy-accent-fill: #C4352E;
+    --xy-accent-contrast: #FFFFFF;
+    --xy-accent-soft: rgba(255, 116, 109, 0.21);
+    --xy-accent-deep: #3D1210;
+    --xy-accent-ink: #FFD4D1;
+    --xy-focus: #FF746D;
+  }
+
+  :root[data-theme="paper"][data-accent="cinnabar"]:not([data-cosmetic-theme]) {
+    --xy-accent: #B02B24;
+    --xy-accent-fill: #C4352E;
+    --xy-accent-contrast: #FFFFFF;
+    --xy-accent-soft: #FCEAE9;
+    --xy-accent-deep: #6E1814;
+    --xy-accent-ink: #FFF0EF;
+    --xy-focus: #C4352E;
+  }
+
+  /* ── 6. 琥珀金（温厚鎏金） ── */
+  :root[data-theme="ink"][data-accent="amber"]:not([data-cosmetic-theme]) {
+    --xy-accent: #F2B94B;
+    --xy-accent-fill: #9E6404;
+    --xy-accent-contrast: #FFFFFF;
+    --xy-accent-soft: rgba(242, 185, 75, 0.20);
+    --xy-accent-deep: #362407;
+    --xy-accent-ink: #FFE9BD;
+    --xy-focus: #F2B94B;
+  }
+
+  :root[data-theme="paper"][data-accent="amber"]:not([data-cosmetic-theme]) {
+    --xy-accent: #8C5900;
+    --xy-accent-fill: #9E6404;
+    --xy-accent-contrast: #FFFFFF;
+    --xy-accent-soft: #FBF1DC;
+    --xy-accent-deep: #593800;
+    --xy-accent-ink: #FFF5E0;
+    --xy-focus: #9E6404;
+  }
+
+  /* ── 7. 蔷薇粉（轻盈绛粉） ── */
+  :root[data-theme="ink"][data-accent="rose"]:not([data-cosmetic-theme]) {
+    --xy-accent: #F87BB0;
+    --xy-accent-fill: #BE316A;
+    --xy-accent-contrast: #FFFFFF;
+    --xy-accent-soft: rgba(248, 123, 176, 0.21);
+    --xy-accent-deep: #3B1124;
+    --xy-accent-ink: #FFD6E8;
+    --xy-focus: #F87BB0;
+  }
+
+  :root[data-theme="paper"][data-accent="rose"]:not([data-cosmetic-theme]) {
+    --xy-accent: #AD265C;
+    --xy-accent-fill: #BE316A;
+    --xy-accent-contrast: #FFFFFF;
+    --xy-accent-soft: #FCEAF2;
+    --xy-accent-deep: #6E1539;
+    --xy-accent-ink: #FFF0F6;
+    --xy-focus: #BE316A;
+  }
+
+  /* ── 8. 极简黑白（单色高对比） ── */
+  :root[data-theme="ink"][data-accent="graphite"]:not([data-cosmetic-theme]) {
+    --xy-accent: #F2F2F7;
+    --xy-accent-fill: #F2F2F7;
+    --xy-accent-contrast: #111113;
+    --xy-accent-soft: rgba(255, 255, 255, 0.14);
+    --xy-accent-deep: #242426;
+    --xy-accent-ink: #FFFFFF;
+    --xy-focus: #E5E5EA;
+    --xy-control-primary-hover: #FFFFFF;
+    --xy-control-shadow-primary: inset 0 1px 0 rgba(255, 255, 255, 0.42), 0 2px 10px rgba(0, 0, 0, 0.36);
+  }
+
+  :root[data-theme="paper"][data-accent="graphite"]:not([data-cosmetic-theme]) {
+    --xy-accent: #1D1D1F;
+    --xy-accent-fill: #1D1D1F;
+    --xy-accent-contrast: #FFFFFF;
+    --xy-accent-soft: rgba(29, 29, 31, 0.09);
+    --xy-accent-deep: #000000;
+    --xy-accent-ink: #F2F2F7;
+    --xy-focus: #1D1D1F;
+    --xy-control-primary-hover: #333336;
+    --xy-control-shadow-primary: inset 0 1px 0 rgba(255, 255, 255, 0.18), 0 2px 8px rgba(0, 0, 0, 0.18);
+  }
+
+  /* ── 9. 随节气（实时联动二十四节气传统中国色） ── */
+  :root[data-theme="ink"][data-accent="solar"]:not([data-cosmetic-theme]) {
+    --xy-accent: var(--xy-term-accent, #E28768);
+    --xy-accent-fill: color-mix(in srgb, var(--xy-term-accent, #B85332) 72%, #0B0B0D);
+    --xy-accent-contrast: #FFFFFF;
+    --xy-accent-soft: color-mix(in srgb, var(--xy-term-accent, #E28768) 20%, transparent);
+    --xy-accent-deep: color-mix(in srgb, var(--xy-term-accent, #E28768) 28%, #0C0C0E);
+    --xy-accent-ink: color-mix(in srgb, var(--xy-term-accent, #E28768) 26%, #FFFFFF);
+    --xy-focus: var(--xy-term-accent, #E28768);
+  }
+
+  :root[data-theme="paper"][data-accent="solar"]:not([data-cosmetic-theme]) {
+    --xy-accent: var(--xy-term-accent, #A64625);
+    --xy-accent-fill: var(--xy-term-accent, #B85332);
+    --xy-accent-contrast: #FFFFFF;
+    --xy-accent-soft: color-mix(in srgb, var(--xy-term-accent, #B85332) 13%, #FFFFFF);
+    --xy-accent-deep: color-mix(in srgb, var(--xy-term-accent, #B85332) 60%, #000000);
+    --xy-accent-ink: color-mix(in srgb, var(--xy-term-accent, #B85332) 10%, #FFFFFF);
+    --xy-focus: var(--xy-term-accent, #B85332);
+  }
+}

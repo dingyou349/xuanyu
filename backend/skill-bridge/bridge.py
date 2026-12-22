@@ -22,6 +22,50 @@ ROOT = DIRECTORY.parents[1]
 PILOT = json.loads((ROOT / "shared/techniques/pilot.v1.json").read_text(encoding="utf-8"))
 TECHNIQUES = {row["id"]: row for row in PILOT["techniques"]}
 MAX_BODY = 2 * 1024 * 1024
+MAX_INFLIGHT_REQUESTS = 8
+MAX_STRING_VALUE_LEN = 256
+MAX_INPUT_KEYS = 32
+
+_ASTRO_BASE_KEYS = frozenset({
+    "date", "time", "zone", "lat", "lon", "gpsLat", "gpsLon", "gender", "ad", "isDst",
+    "tradition", "southchart", "hsys", "zodiacal", "siderealAyanamsa", "asporb",
+    "strongRecption", "predictive", "after23NewDay", "lateZiHourUseNextDay",
+    "doubing", "nodeType", "virtualPnt", "star", "stars", "orb", "aspectOrbs", "houseSystem",
+})
+ALLOWED_INPUT_KEYS = {
+    "astrochart": _ASTRO_BASE_KEYS,
+    "solarreturn": _ASTRO_BASE_KEYS | frozenset({
+        "datetime", "dirZone", "dirLat", "dirLon", "dirGpsLat", "dirGpsLon", "returnYear", "precessed",
+    }),
+    "bazi": frozenset({
+        "date", "time", "zone", "lat", "lon", "gpsLat", "gpsLon", "gender", "ad", "isDst",
+        "timeAlg", "phaseType", "godKeyPos", "after23NewDay", "lateZiHourUseNextDay",
+        "minggongMethod", "adjustJieqi", "fenyeVersion", "southMonth", "cangVersion",
+        "dayunPrecision", "tianyiSchool", "trueSolarTime", "sect", "school",
+    }),
+    "rizi": frozenset({
+        "event", "year", "topN", "persons", "after23NewDay", "lateZiHourUseNextDay", "selectedYmd",
+    }),
+}
+ALLOWED_RIZI_PERSON_KEYS = frozenset({
+    "id", "role", "name", "gender", "date", "time", "zone", "isDst",
+    "cityName", "lat", "lon", "latitude", "longitude",
+})
+
+
+def _validate_scalar_bounds(obj, depth=0):
+    _require(depth <= 4, "技法输入嵌套层数超限")
+    if isinstance(obj, str):
+        _require(len(obj) <= MAX_STRING_VALUE_LEN, "技法输入文本长度超限")
+    elif isinstance(obj, list):
+        _require(len(obj) <= 64, "技法输入列表长度超限")
+        for item in obj:
+            _validate_scalar_bounds(item, depth + 1)
+    elif isinstance(obj, dict):
+        _require(len(obj) <= MAX_INPUT_KEYS, "技法输入字段数量超限")
+        for k, v in obj.items():
+            _require(isinstance(k, str) and len(k) <= 64, "技法输入字段名无效")
+            _validate_scalar_bounds(v, depth + 1)
 
 
 class BridgeError(Exception):
@@ -46,6 +90,10 @@ def validate_request(value):
     _require(isinstance(value["technique"], str) and value["technique"] in TECHNIQUES, "此技法尚未接入试点")
     payload = value["input"]
     _require(isinstance(payload, dict), "技法输入须为对象")
+    allowed_keys = ALLOWED_INPUT_KEYS[value["technique"]]
+    extra_keys = set(payload) - allowed_keys
+    _require(not extra_keys, "技法输入包含未授权字段")
+    _validate_scalar_bounds(payload)
     # Non-finite JSON numbers must not enter either the engine or its identity.
     try:
         json.dumps(payload, allow_nan=False)
@@ -60,7 +108,8 @@ def validate_request(value):
         _require(isinstance(persons, list) and 1 <= len(persons) <= 20, "须提供1–20位当事人")
         ids = set()
         for person in persons:
-            _require(isinstance(person, dict) and all(_not_blank(person.get(key)) for key in ("date", "time", "zone")), "每位当事人须提供出生日期、时刻与时区")
+            _require(isinstance(person, dict) and set(person).issubset(ALLOWED_RIZI_PERSON_KEYS), "当事人信息包含未授权字段")
+            _require(all(_not_blank(person.get(key)) for key in ("date", "time", "zone")), "每位当事人须提供出生日期、时刻与时区")
             _require(person.get("role") in ("self", "spouse", "family") and type(person.get("gender")) is int and person["gender"] in (0, 1), "当事人角色或性别无效")
             person_id = person.get("id")
             _require(isinstance(person_id, str) and bool(person_id.strip()) and person_id not in ids, "当事人标识须非空且唯一")
@@ -152,6 +201,41 @@ def normalize_result(request, envelope, engine):
 
 def create_server(runtime, port):
     running = threading.Lock()
+    inflight_slots = threading.BoundedSemaphore(MAX_INFLIGHT_REQUESTS)
+
+    class BoundedThreadingHTTPServer(ThreadingHTTPServer):
+        daemon_threads = True
+        allow_reuse_address = True
+
+        def process_request(self, request, client_address):
+            if not inflight_slots.acquire(blocking=False):
+                try:
+                    body = b'{"code":"SKILL_BUSY","message":"service busy"}'
+                    resp = (
+                        b"HTTP/1.1 503 Service Unavailable\r\n"
+                        b"Content-Type: application/json; charset=utf-8\r\n"
+                        b"Cache-Control: no-store\r\n"
+                        b"Connection: close\r\n"
+                        + f"Content-Length: {len(body)}\r\n\r\n".encode("ascii")
+                        + body
+                    )
+                    request.sendall(resp)
+                except OSError:
+                    pass
+                finally:
+                    self.shutdown_request(request)
+                return
+            try:
+                super().process_request(request, client_address)
+            except Exception:
+                inflight_slots.release()
+                raise
+
+        def process_request_thread(self, request, client_address):
+            try:
+                super().process_request_thread(request, client_address)
+            finally:
+                inflight_slots.release()
 
     class Handler(BaseHTTPRequestHandler):
         protocol_version = "HTTP/1.1"
@@ -163,6 +247,7 @@ def create_server(runtime, port):
             encoded = json.dumps(body, ensure_ascii=False, allow_nan=False, separators=(",", ":")).encode("utf-8")
             self.send_response(status)
             self.send_header("Content-Type", "application/json; charset=utf-8")
+            self.send_header("X-Content-Type-Options", "nosniff")
             self.send_header("Cache-Control", "no-store")
             self.send_header("Content-Length", str(len(encoded)))
             self.send_header("Connection", "close")
@@ -199,18 +284,27 @@ def create_server(runtime, port):
                     raise BridgeError("NOT_FOUND", "接口不存在", 404)
                 if self.headers.get_content_type() != "application/json" or self.headers.get("Transfer-Encoding"):
                     raise BridgeError("INVALID_CONTENT_TYPE", "须发送定长JSON请求", 415)
-                length = self.headers.get("Content-Length", "")
-                if not length.isdigit() or not 1 <= int(length) <= MAX_BODY:
+                lengths = self.headers.get_all("Content-Length") or []
+                if len(lengths) != 1:
+                    raise BridgeError("INVALID_CONTENT_LENGTH", "请求长度头无效", 400)
+                length_raw = lengths[0].strip()
+                if not re.fullmatch(r"[0-9]{1,9}", length_raw):
+                    raise BridgeError("INVALID_CONTENT_LENGTH", "请求长度头无效", 400)
+                content_length = int(length_raw)
+                if not 1 <= content_length <= MAX_BODY:
                     raise BridgeError("BODY_LIMIT", "技法请求体积无效", 413)
                 self.connection.settimeout(10)
+                raw_body = self.rfile.read(content_length)
+                if len(raw_body) != content_length:
+                    raise BridgeError("INVALID_JSON", "请求体不完整", 400)
                 try:
-                    value = json.loads(self.rfile.read(int(length)))
+                    value = json.loads(raw_body)
                 except (ValueError, UnicodeError):
                     raise BridgeError("INVALID_JSON", "JSON请求无效") from None
                 request = validate_request(value)
                 # Automatic AI mounts issue parallel requests. Queue bounded
                 # work while protecting the Skill service's mutable state.
-                acquired = running.acquire(timeout=90)
+                acquired = running.acquire(timeout=30)
                 if not acquired:
                     raise BridgeError("SKILL_BUSY", "上一项技法仍在计算，请稍后重试", 503)
                 self.reply(200, runtime.run(request))
@@ -222,7 +316,7 @@ def create_server(runtime, port):
                 if acquired:
                     running.release()
 
-    return ThreadingHTTPServer(("127.0.0.1", port), Handler)
+    return BoundedThreadingHTTPServer(("127.0.0.1", port), Handler)
 
 
 def main():

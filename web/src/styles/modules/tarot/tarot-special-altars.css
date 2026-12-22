@@ -258,7 +258,7 @@
   color: var(--tarot-altar-text-muted);
 }
 
-.tarot-card-slot.is-gt-focus .tarot-card-body {
+.tarot-card-slot.is-gt-focus .tarot-card-face-surface {
   border-color: var(--tarot-foil-gold);
   box-shadow: 0 0 18px var(--tarot-fan-glow);
 }

@@ -138,7 +138,7 @@ export function useHubPlanAndTools(params: {
   const startPlan = useCallback(
     async (goal: string, rawText: string) => {
       if (!prefs.advancedSettings.readOnlyPlanEnabled) {
-        setErrorAlert("请先在设置的「进阶」页启用「AI 只读计划」。");
+        setErrorAlert("请先在「设置 → 进阶 → 只读工具」中开启「AI 只读计划」（允许使用 /plan 和 /tools）。");
         return;
       }
       if (!goal.trim()) {
@@ -335,7 +335,7 @@ export function useHubPlanAndTools(params: {
   const startTools = useCallback(
     (goal: string, rawText: string) => {
       if (!prefs.advancedSettings.readOnlyPlanEnabled) {
-        setErrorAlert("请先在设置的「进阶」页启用「AI 只读计划」。");
+        setErrorAlert("请先在「设置 → 进阶 → 只读工具」中开启「AI 只读计划」（允许使用 /plan 和 /tools）。");
         return;
       }
       if (!goal.trim()) {

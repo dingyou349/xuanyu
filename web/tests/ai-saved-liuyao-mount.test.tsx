@@ -65,7 +65,7 @@ describe('六爻事盘从已保存的工作台参数挂载', () => {
     listLocal.mockResolvedValue([{ id: 'case-id', name: '合成六爻', recordType: 'case', chart }]);
     getLocal.mockResolvedValue({ id: 'case-id', name: '合成六爻', recordType: 'case', chart: { ...chart, params: saved }, settings: {} });
     render(<AIPanel />);
-    const d1 = await openAiTechniqueDetails(false);
+    const d1 = await openAiTechniqueDetails(false, "source");
     await within(within(d1).getByLabelText('本人命盘')).findByRole('option', { name: /合成六爻/ });
     fireEvent.change(within(d1).getByLabelText('本人命盘'), { target: { value: 'local:case-id' } });
     await waitFor(() => expect(within(d1).getByLabelText('本人命盘')).toHaveValue('local:case-id'));

@@ -8,5 +8,6 @@ description = "Original-source StarQue tarot engines and structured reports (L1)
 
 [dependencies]
 xuanyu-core = { path = "../xuanyu-core" }
+xuanyu-ephe = { path = "../xuanyu-ephe" }
 serde_json = { workspace = true }
 sha2 = "0.11"

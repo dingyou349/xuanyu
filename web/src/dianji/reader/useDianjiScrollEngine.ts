@@ -10,6 +10,7 @@ import type { EditingParaDraft } from "../DianjiParagraphRow";
 import {
   findTopVisibleParagraph,
   prefersReducedMotion,
+  resolveDianjiScrollContainer,
   type SelectionBarState,
 } from "./dianjiReaderUtils";
 import { useDianjiPagedLayout } from "./useDianjiPagedLayout";
@@ -143,13 +144,13 @@ export function useDianjiScrollEngine({
     }
   }, [loading, chapterData, targetParagraph]);
 
-  // Helper to scroll active container smoothly (stage on desktop, window on mobile)
+  // Helper to scroll active container smoothly (mobile stack sheet, desktop stage, or window)
   const scrollReadingBy = useCallback(
     (deltaY: number) => {
       const behavior: ScrollBehavior = prefersReducedMotion() ? "auto" : "smooth";
-      const stageEl = stageRef.current;
-      if (!isCompactViewport && stageEl) {
-        stageEl.scrollBy({ top: deltaY, behavior });
+      const scrollEl = resolveDianjiScrollContainer(stageRef.current, isCompactViewport);
+      if (scrollEl) {
+        scrollEl.scrollBy({ top: deltaY, behavior });
       } else if (typeof window !== "undefined") {
         window.scrollBy({ top: deltaY, behavior });
       }
@@ -159,9 +160,9 @@ export function useDianjiScrollEngine({
 
   const scrollReadingToTop = useCallback(() => {
     const behavior: ScrollBehavior = prefersReducedMotion() ? "auto" : "smooth";
-    const stageEl = stageRef.current;
-    if (!isCompactViewport && stageEl) {
-      stageEl.scrollTo({ top: 0, behavior });
+    const scrollEl = resolveDianjiScrollContainer(stageRef.current, isCompactViewport);
+    if (scrollEl) {
+      scrollEl.scrollTo({ top: 0, behavior });
     } else if (typeof window !== "undefined") {
       window.scrollTo({ top: 0, behavior });
     }
@@ -213,8 +214,9 @@ export function useDianjiScrollEngine({
     setFocusedPara(null);
     applyProgressVisual(0);
     latestPosRef.current = { para: 0, ratio: 0 };
-    if (!isCompactViewport && stageRef.current) {
-      stageRef.current.scrollTop = 0;
+    const scrollEl = resolveDianjiScrollContainer(stageRef.current, isCompactViewport);
+    if (scrollEl) {
+      scrollEl.scrollTop = 0;
     } else if (typeof window !== "undefined") {
       window.scrollTo({ top: 0 });
     }
@@ -255,13 +257,12 @@ export function useDianjiScrollEngine({
 
     let raf = 0;
     let saveTimer: number | null = null;
-    const stageEl = stageRef.current;
-    const useStageScroll = !isCompactViewport && Boolean(stageEl);
+    const scrollEl = resolveDianjiScrollContainer(stageRef.current, isCompactViewport);
 
     const persistCurrentPosition = () => {
       saveTimer = null;
       if (!bookId) return;
-      const viewportTop = useStageScroll && stageEl ? stageEl.getBoundingClientRect().top + 28 : 112;
+      const viewportTop = scrollEl ? scrollEl.getBoundingClientRect().top + 28 : 112;
       const para = findTopVisibleParagraph(paperRef.current, viewportTop);
       const { ratio } = latestPosRef.current;
       latestPosRef.current = { para, ratio };
@@ -274,9 +275,9 @@ export function useDianjiScrollEngine({
       raf = 0;
       let scrollTop = 0;
       let scrollable = 1;
-      if (useStageScroll && stageEl) {
-        scrollTop = stageEl.scrollTop;
-        scrollable = Math.max(1, stageEl.scrollHeight - stageEl.clientHeight);
+      if (scrollEl) {
+        scrollTop = scrollEl.scrollTop;
+        scrollable = Math.max(1, scrollEl.scrollHeight - scrollEl.clientHeight);
       } else {
         const doc = document.documentElement;
         scrollTop = window.scrollY || doc.scrollTop || 0;
@@ -296,15 +297,15 @@ export function useDianjiScrollEngine({
     };
 
     update();
-    if (useStageScroll && stageEl) {
-      stageEl.addEventListener("scroll", onScroll, { passive: true });
+    if (scrollEl) {
+      scrollEl.addEventListener("scroll", onScroll, { passive: true });
     } else {
       window.addEventListener("scroll", onScroll, { passive: true });
     }
     window.addEventListener("resize", onScroll, { passive: true });
     return () => {
-      if (useStageScroll && stageEl) {
-        stageEl.removeEventListener("scroll", onScroll);
+      if (scrollEl) {
+        scrollEl.removeEventListener("scroll", onScroll);
       } else {
         window.removeEventListener("scroll", onScroll);
       }
@@ -362,16 +363,15 @@ export function useDianjiScrollEngine({
 
     if (saved.ratio <= 0.04 && saved.para <= 2) return;
     const raf = window.requestAnimationFrame(() => {
-      const stageEl = stageRef.current;
-      const useStageScroll = !isCompactViewport && Boolean(stageEl);
+      const scrollEl = resolveDianjiScrollContainer(stageRef.current, isCompactViewport);
       const targetEl = saved.para > 0 ? document.getElementById(`xy-dj-p-${saved.para}`) : null;
-      if (useStageScroll && stageEl) {
+      if (scrollEl) {
         if (targetEl) {
-          const offset = targetEl.getBoundingClientRect().top - stageEl.getBoundingClientRect().top + stageEl.scrollTop - 24;
-          stageEl.scrollTop = Math.max(0, offset);
+          const offset = targetEl.getBoundingClientRect().top - scrollEl.getBoundingClientRect().top + scrollEl.scrollTop - 24;
+          scrollEl.scrollTop = Math.max(0, offset);
         } else {
-          const scrollable = Math.max(0, stageEl.scrollHeight - stageEl.clientHeight);
-          stageEl.scrollTop = Math.round(saved.ratio * scrollable);
+          const scrollable = Math.max(0, scrollEl.scrollHeight - scrollEl.clientHeight);
+          scrollEl.scrollTop = Math.round(saved.ratio * scrollable);
         }
       } else if (typeof window !== "undefined") {
         if (targetEl && typeof targetEl.scrollIntoView === "function") {

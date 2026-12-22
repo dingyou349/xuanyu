@@ -58,19 +58,24 @@
   .xy-studio-body.is-three-col,
   .xy-studio-body.is-stage-only,
   .xy-studio-body.is-three-col.is-stage-only {
-    grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: auto;
-    align-items: start;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 12px;
+    overflow-y: auto;
+    overflow-x: hidden;
   }
 
-  .xy-studio-pinned-col,
-  .xy-studio-stage-col,
-  .xy-studio-deck-col {
+  .xy-studio-body > :is(.xy-studio-pinned-col, .xy-studio-stage-col, .xy-studio-deck-col) {
     position: static;
     top: auto;
+    flex: 0 0 auto;
+    width: 100%;
     height: auto;
+    min-height: 0;
     max-height: none;
     overflow: visible;
+    contain: none;
   }
 }
 
@@ -216,6 +221,30 @@
     min-height: 0;
     overflow-y: auto;
     overflow-x: hidden;
+  }
+
+  @container xy-studio (max-width: 919px) {
+    .xy-studio-body,
+    .xy-studio-body:is(.is-two-col, .is-three-col, .is-stage-only) {
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+      gap: 12px;
+      overflow-y: auto;
+      overflow-x: hidden;
+    }
+
+    .xy-studio-body > :is(.xy-studio-pinned-col, .xy-studio-stage-col, .xy-studio-deck-col) {
+      position: static;
+      top: auto;
+      flex: 0 0 auto;
+      width: 100%;
+      height: auto;
+      min-height: 0;
+      max-height: none;
+      overflow: visible;
+      contain: none;
+    }
   }
 
   @container xy-studio (min-width: 920px) {

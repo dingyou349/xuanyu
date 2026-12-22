@@ -4,7 +4,7 @@ import type { Session, SavedCalculation, ResultProvenance } from "../types";
 import type { UserProfile } from "./profileManager";
 import type { ProfileEditorEntry } from "./ProfileModal";
 import type { ThemeId } from "../theme";
-import { ProfilePage } from "../pages/profile/ProfilePage";
+import { ProfilePage, type ProfileTab } from "../pages/profile/ProfilePage";
 
 export interface ProfileCenterProps {
   session: Session | null;
@@ -21,7 +21,7 @@ export interface ProfileCenterProps {
   busy?: boolean;
   theme?: ThemeId;
   onThemeChange?: (theme: ThemeId) => void;
-  defaultTab?: "charts" | "profiles" | "sages";
+  defaultTab?: ProfileTab;
   onSelectForChart?: (profile: UserProfile, preferredKind?: string) => void;
   onCompareProfiles?: (primary: UserProfile, secondary: UserProfile) => void;
   onAskProfile?: (profile: UserProfile) => void;
@@ -44,7 +44,7 @@ export function ProfileCenter({
   onOpenProfileModal,
   notice,
   busy = false,
-  defaultTab = "charts",
+  defaultTab = "profiles",
   onSelectForChart,
   onCompareProfiles,
   onAskProfile,
@@ -63,7 +63,7 @@ export function ProfileCenter({
       theme={theme === "paper" ? "paper" : "ink"}
       appVersion={appVersion}
       busy={busy}
-      defaultTab={defaultTab === "sages" ? "sages" : defaultTab === "charts" ? "charts" : "profiles"}
+      defaultTab={defaultTab}
       onLogin={onLogin}
       onLogout={onLogout}
       onOpen={onOpen}

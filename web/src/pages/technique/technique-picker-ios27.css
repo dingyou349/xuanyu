@@ -1,0 +1,354 @@
+/* ==========================================================================
+   iOS 27 · macOS Tahoe Spotlight / Control Center Technique Switcher
+   (technique-picker-ios27.css)
+   - 通透液态玻璃悬浮面板 + 三大柔和分组玻璃容器 + 静默无框 4 列磁贴；
+   - 低饱和磨砂方圆图标徽章，选中态统一主色体系，收藏星标静默按需显现；
+   - 保留完整键盘导航、无障碍焦点、触屏悬停隔离与减弱动态/透明度降级。
+   ========================================================================== */
+@layer components {
+  .xy-technique-picker-overlay .xy-sheet {
+    border: 1px solid color-mix(in srgb, var(--xy-text) 12%, transparent);
+    background: color-mix(in oklab, var(--xy-surface-raised) 88%, var(--xy-bg));
+    box-shadow: inset 0 1px 0 color-mix(in srgb, var(--xy-accent-contrast) 18%, transparent), var(--xy-shadow-floating);
+  }
+  @supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
+    .xy-technique-picker-overlay .xy-sheet {
+      background: rgb(var(--xy-glass-bg-rgb) / calc(var(--xy-glass-fill-a) + 0.16));
+      -webkit-backdrop-filter: blur(36px) saturate(190%) brightness(var(--xy-glass-bright));
+      backdrop-filter: blur(36px) saturate(190%) brightness(var(--xy-glass-bright));
+      box-shadow: inset 0 1px 0.5px var(--xy-glass-inset-top), var(--xy-shadow-floating);
+    }
+  }
+  .xy-picker-shell, .xy-picker-stage { background: transparent; }
+  @media (min-width: 768px) {
+    .xy-technique-picker-overlay .xy-sheet {
+      width: min(94vw, 980px);
+      height: min(82dvh, 720px);
+      border-radius: 28px;
+    }
+  }
+
+  /* 1. 静谧 Spotlight 顶部指令区 */
+  .xy-picker-cmd-header {
+    padding: 14px 20px 11px;
+    gap: 11px;
+    background: transparent;
+    border-bottom: 1px solid color-mix(in srgb, var(--xy-text) 7%, transparent);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+  .xy-picker-brand-tag { font-size: 14px; font-weight: 600; color: var(--xy-text-secondary); }
+  .xy-picker-brand-tag svg { color: var(--xy-text-muted); }
+  .xy-picker-search-wrap {
+    height: 38px;
+    max-width: 30rem;
+    padding: 0 13px;
+    border: 1px solid color-mix(in srgb, var(--xy-text) 9%, transparent);
+    border-radius: var(--xy-radius-full, 999px);
+    background: color-mix(in srgb, var(--xy-text) 5%, transparent);
+    box-shadow: none;
+  }
+  .xy-picker-search-wrap:focus-within {
+    border-color: color-mix(in srgb, var(--xy-accent) 44%, transparent);
+    background: color-mix(in srgb, var(--xy-surface-raised) 86%, transparent);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--xy-accent) 12%, transparent);
+  }
+  .xy-picker-kbd-inline {
+    border: 0;
+    background: color-mix(in srgb, var(--xy-text) 7%, transparent);
+    color: var(--xy-text-muted);
+    border-radius: 6px;
+  }
+  .xy-picker-current-pill {
+    height: 28px;
+    padding: 0 11px;
+    border: 1px solid color-mix(in srgb, var(--xy-text) 8%, transparent);
+    background: color-mix(in srgb, var(--xy-text) 5%, transparent);
+    color: var(--xy-text-secondary);
+  }
+  .xy-picker-close-btn {
+    width: 30px;
+    height: 30px;
+    min-width: 30px;
+    min-height: 30px;
+    background: color-mix(in srgb, var(--xy-text) 6%, transparent);
+    color: var(--xy-text-secondary);
+  }
+  .xy-picker-pinned-stat { display: none; }
+  .xy-picker-cat-track {
+    padding: 3px;
+    border: 0;
+    background: color-mix(in srgb, var(--xy-text) 6%, transparent);
+    box-shadow: none;
+  }
+  .xy-picker-cat-btn { height: 28px; padding: 0 12px; font-size: 12.5px; }
+  .xy-picker-cat-btn[aria-pressed="true"],
+  .xy-picker-cat-track > .xy-tab-indicator > .xy-tab-indicator-surface {
+    border-color: color-mix(in srgb, var(--xy-text) 7%, transparent);
+    background: var(--xy-surface-raised);
+    box-shadow: 0 1px 3px color-mix(in srgb, var(--xy-text) 10%, transparent);
+  }
+  .xy-picker-cat-btn[aria-pressed="true"] { color: var(--xy-text); }
+  .xy-picker-cat-btn[aria-pressed="true"] .xy-picker-cat-icon,
+  .xy-picker-cat-btn[aria-pressed="true"] .xy-picker-cat-count { color: var(--xy-accent); }
+
+  /* 2. 单行精简「我的常用 / 最近打开」横带 */
+  .xy-picker-list {
+    padding: 14px 20px 18px;
+    scroll-padding-block: 16px;
+  }
+  .xy-picker-shell .xy-ts-quick-bar {
+    gap: 0;
+    padding-bottom: 10px;
+    border-bottom: 1px solid color-mix(in srgb, var(--xy-text) 6%, transparent);
+  }
+  .xy-picker-shell .xy-ts-quick-row { flex-wrap: nowrap; gap: 8px; }
+  .xy-picker-shell .xy-ts-quick-switch { border: 0; background: color-mix(in srgb, var(--xy-text) 6%, transparent); }
+  .xy-picker-shell .xy-ts-quick-chips {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+    padding: 1px 2px;
+    gap: 6px;
+  }
+  @supports not (scrollbar-width: none) {
+    .xy-picker-shell .xy-ts-quick-chips::-webkit-scrollbar { display: none; }
+  }
+  .xy-picker-shell .xy-ts-quick-chip {
+    height: 30px;
+    padding: 0 11px;
+    border: 1px solid color-mix(in srgb, var(--xy-text) 7%, transparent);
+    background: color-mix(in srgb, var(--xy-surface-raised) 74%, transparent);
+    color: var(--xy-text);
+    box-shadow: none;
+    font-size: 12.5px;
+  }
+  .xy-picker-shell .xy-ts-quick-chip[aria-current="page"] {
+    border-color: color-mix(in srgb, var(--xy-accent) 36%, transparent);
+    background: color-mix(in srgb, var(--xy-accent) 13%, transparent);
+    color: var(--xy-accent);
+  }
+
+  /* 3. 分组玻璃容器 + 静默无框 4 列磁贴 */
+  .xy-picker-catalog { gap: 16px; }
+  .xy-picker-section { gap: 7px; }
+  .xy-picker-section-head { gap: 7px; padding: 0 6px; }
+  .xy-picker-section-bar, .xy-picker-section-line { display: none; }
+  .xy-picker-section-title { font-size: 12.5px; font-weight: 600; letter-spacing: 0.02em; color: var(--xy-text-muted); }
+  .xy-picker-section-tagline { font-size: 11.5px; color: var(--xy-text-muted); opacity: 0.78; }
+  .xy-picker-section-count {
+    margin-inline-start: auto;
+    padding: 1px 6px;
+    border-radius: var(--xy-radius-full, 999px);
+    background: transparent;
+    font-size: 11px;
+    color: var(--xy-text-muted);
+    opacity: 0.72;
+  }
+  .xy-picker-section > .xy-picker-grid {
+    padding: 6px;
+    border-radius: 20px;
+    border: 1px solid color-mix(in srgb, var(--xy-text) 6%, transparent);
+    background: color-mix(in srgb, var(--xy-surface-raised) 54%, transparent);
+    gap: 3px;
+  }
+  :root[data-theme="paper"] .xy-picker-section > .xy-picker-grid {
+    background: color-mix(in srgb, var(--xy-surface-raised) 78%, transparent);
+    box-shadow: 0 1px 3px color-mix(in srgb, var(--xy-text) 3.5%, transparent);
+  }
+  @media (min-width: 768px) {
+    .xy-picker-section > .xy-picker-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); padding: 7px; gap: 4px; }
+  }
+  @media (min-width: 1024px) {
+    .xy-picker-section > .xy-picker-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); padding: 8px; gap: 4px 5px; }
+  }
+
+  .xy-picker-shell .xy-ts-card.xy-picker-tile {
+    gap: 2px;
+    min-height: 0;
+    padding: 9px 10px;
+    border: 1px solid transparent;
+    border-radius: 13px;
+    background: transparent;
+    box-shadow: none;
+    transition: border-color 150ms ease, background-color 150ms ease, transform 150ms var(--xy-ios-ease-snappy, ease);
+  }
+  .xy-picker-shell .xy-ts-card.xy-picker-tile[data-active] {
+    border: 1px solid color-mix(in srgb, var(--xy-accent) 30%, transparent);
+    background: color-mix(in srgb, var(--xy-accent) 12%, transparent);
+    box-shadow: none;
+  }
+  .xy-picker-shell .xy-ts-card-trigger { min-height: 32px; gap: 8px; }
+  .xy-picker-shell .xy-ts-card-actions { gap: 2px; }
+
+  /* 4. 克制低饱和磨砂图标徽章（选中项统一主色） */
+  .xy-picker-shell .xy-ts-icon-badge {
+    width: 32px;
+    height: 32px;
+    border-radius: 9px;
+    border: 1px solid color-mix(in srgb, var(--xy-cat-tint, var(--xy-accent)) 18%, transparent);
+    box-shadow: none;
+    background: color-mix(in srgb, var(--xy-cat-tint, var(--xy-accent)) 10%, transparent);
+    color: color-mix(in oklab, var(--xy-cat-tint, var(--xy-accent)) 72%, var(--xy-text));
+  }
+  .xy-picker-shell .xy-ts-icon-badge.is-compact { width: 30px; height: 30px; border-radius: 9px; }
+  .xy-picker-shell .xy-ts-icon-badge[data-icon-tone="blue"] { --xy-cat-tint: var(--xy-ios-cat-blue); }
+  .xy-picker-shell .xy-ts-icon-badge[data-icon-tone="rose"] { --xy-cat-tint: var(--xy-ios-cat-rose); }
+  .xy-picker-shell .xy-ts-icon-badge[data-icon-tone="green"] { --xy-cat-tint: var(--xy-ios-cat-green); }
+  .xy-picker-shell .xy-ts-icon-badge[data-icon-tone="purple"] { --xy-cat-tint: var(--xy-ios-cat-purple); }
+  .xy-picker-shell .xy-ts-icon-badge[data-icon-tone="amber"] { --xy-cat-tint: var(--xy-ios-cat-amber); }
+  .xy-picker-shell .xy-ts-icon-badge[data-icon-tone="indigo"] { --xy-cat-tint: var(--xy-ios-cat-indigo); }
+  .xy-picker-shell .xy-ts-icon-badge[data-icon-tone="teal"] { --xy-cat-tint: var(--xy-ios-cat-teal); }
+  .xy-picker-shell .xy-ts-icon-badge.is-active {
+    border-color: transparent;
+    background: var(--xy-accent);
+    color: var(--xy-accent-contrast);
+  }
+  .xy-picker-shell .xy-ts-card-title { font-size: 13.5px; font-weight: 600; letter-spacing: -0.01em; color: var(--xy-text); }
+  .xy-picker-shell .xy-ts-card.xy-picker-tile[data-active] .xy-ts-card-title { color: var(--xy-accent); }
+  .xy-picker-shell .xy-ts-card-foot {
+    padding-inline-start: 40px;
+    margin-top: -1px;
+    gap: 5px;
+  }
+  .xy-picker-shell .xy-ts-card-summary {
+    padding-inline-start: 40px;
+    margin-top: -1px;
+    font-size: 11.5px;
+    line-height: 1.38;
+    color: var(--xy-text-muted);
+  }
+  .xy-picker-shell .xy-ts-card-foot > .xy-ts-card-summary {
+    padding-inline-start: 0;
+    margin-top: 0;
+  }
+  .xy-picker-shell .xy-picker-pin-btn {
+    width: 22px;
+    height: 22px;
+    border-radius: var(--xy-radius-full, 999px);
+    opacity: 0;
+    transition: opacity 140ms ease, background-color 140ms ease, color 140ms ease;
+  }
+  .xy-picker-shell .xy-picker-pin-btn[aria-pressed="true"] { opacity: 0.62; color: var(--xy-gold); }
+  .xy-picker-shell .xy-ts-card.xy-picker-tile:focus-within .xy-picker-pin-btn { opacity: 0.85; }
+  .xy-picker-shell .xy-ts-active-subtab {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    max-width: 7.5rem;
+    padding: 0 6px;
+    height: 18px;
+    border-radius: var(--xy-radius-full, 999px);
+    background: color-mix(in srgb, var(--xy-accent) 14%, transparent);
+    color: var(--xy-accent);
+    font-size: 10.5px;
+    font-weight: 600;
+    line-height: 1;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .xy-picker-shell .xy-ts-active-check {
+    width: 18px;
+    height: 18px;
+    background: color-mix(in srgb, var(--xy-accent) 16%, transparent);
+    color: var(--xy-accent);
+  }
+  .xy-picker-shell .xy-ts-count-pill {
+    height: 21px;
+    padding: 0 6px 0 7px;
+    border: 0;
+    background: color-mix(in srgb, var(--xy-text) 6%, transparent);
+    color: var(--xy-text-muted);
+    font-size: 10.5px;
+    font-weight: 500;
+  }
+  .xy-picker-shell .xy-ts-count-pill[aria-expanded="true"] { background: var(--xy-accent); color: var(--xy-accent-contrast); }
+
+  /* 5. 搜索结果、子技法浮层与极简底栏 */
+  .xy-picker-result {
+    border: 1px solid transparent;
+    border-radius: 14px;
+    background: color-mix(in srgb, var(--xy-surface-raised) 64%, transparent);
+    box-shadow: none;
+  }
+  .xy-picker-drawer-floating {
+    border-radius: 22px;
+    border: 1px solid color-mix(in srgb, var(--xy-text) 12%, transparent);
+    background: color-mix(in oklab, var(--xy-surface-raised) 94%, var(--xy-bg));
+    box-shadow: var(--xy-shadow-floating);
+  }
+  .xy-picker-drawer-head { background: transparent; border-bottom-color: color-mix(in srgb, var(--xy-text) 7%, transparent); }
+  .xy-picker-drawer .xy-ts-subgroup-item {
+    border-radius: 12px;
+    border-color: transparent;
+    background: color-mix(in srgb, var(--xy-text) 4%, transparent);
+  }
+  .xy-picker-drawer-foot { background: transparent; border-top-color: color-mix(in srgb, var(--xy-text) 7%, transparent); }
+  .xy-picker-kbd-bar {
+    height: 34px;
+    padding: 0 20px;
+    border-top-color: color-mix(in srgb, var(--xy-text) 6%, transparent);
+    background: transparent;
+    font-size: 11px;
+    color: var(--xy-text-muted);
+    opacity: 0.86;
+  }
+  .xy-picker-kbd-bar kbd {
+    min-width: 17px;
+    height: 17px;
+    border: 0;
+    border-radius: 5px;
+    background: color-mix(in srgb, var(--xy-text) 7%, transparent);
+    color: var(--xy-text-secondary);
+    font-size: 10px;
+  }
+  .xy-picker-cmd-bridge {
+    border-color: color-mix(in srgb, var(--xy-text) 8%, transparent);
+    background: color-mix(in srgb, var(--xy-text) 5%, transparent);
+  }
+
+  /* 6. 细指针悬停、微物理与移动/无障碍降级 */
+  @media (hover: hover) and (pointer: fine) {
+    .xy-picker-shell .xy-ts-card.xy-picker-tile:hover:not([data-active]) {
+      border-color: transparent;
+      background: color-mix(in srgb, var(--xy-text) 6%, transparent);
+      box-shadow: none;
+    }
+    .xy-picker-shell .xy-ts-card.xy-picker-tile:hover .xy-picker-pin-btn { opacity: 0.9; }
+    .xy-picker-shell .xy-ts-card.xy-picker-tile:hover .xy-ts-icon-badge:not(.is-active) {
+      background: color-mix(in srgb, var(--xy-cat-tint, var(--xy-accent)) 16%, transparent);
+    }
+    .xy-picker-shell .xy-ts-count-pill:hover {
+      background: color-mix(in srgb, var(--xy-accent) 14%, transparent);
+      color: var(--xy-accent);
+    }
+    .xy-picker-close-btn:hover { background: color-mix(in srgb, var(--xy-text) 11%, transparent); color: var(--xy-text); }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .xy-picker-shell .xy-ts-card.xy-picker-tile:active { transform: scale(0.98); }
+  }
+  @media (max-width: 767px) {
+    .xy-picker-cmd-header { padding: 10px 14px; }
+    .xy-picker-list { padding: 12px 12px calc(20px + var(--xy-safe-bottom, 0px)); }
+    .xy-picker-shell .xy-ts-quick-row { flex-direction: column; align-items: stretch; gap: 8px; }
+    .xy-picker-section > .xy-picker-grid { grid-template-columns: minmax(0, 1fr); padding: 5px; border-radius: 18px; }
+    .xy-picker-shell .xy-ts-card.xy-picker-tile { padding: 10px; border-radius: 13px; }
+    .xy-picker-shell .xy-ts-card-foot { padding-inline-start: 38px; }
+    .xy-picker-shell .xy-ts-card-summary { padding-inline-start: 38px; }
+    .xy-picker-shell .xy-ts-card-foot > .xy-ts-card-summary { padding-inline-start: 0; }
+  }
+  @media (prefers-reduced-transparency: reduce), (prefers-contrast: more), (forced-colors: active) {
+    .xy-technique-picker-overlay .xy-sheet {
+      background: var(--xy-surface-raised);
+      -webkit-backdrop-filter: none;
+      backdrop-filter: none;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .xy-picker-shell .xy-ts-card.xy-picker-tile,
+    .xy-picker-shell .xy-picker-pin-btn { transition: background-color 140ms ease, border-color 140ms ease, opacity 140ms ease; }
+    .xy-picker-shell .xy-ts-card.xy-picker-tile:active { transform: none; }
+  }
+}

@@ -1,6 +1,7 @@
 import "@/styles/modules/profile/profile-styles";
 import { useDeferredValue, useEffect, useMemo, useRef, useState, type KeyboardEvent, type Ref } from "react";
 import { Pencil, Star } from "lucide-react";
+import { userNameClass } from "../locale/uiEnglish";
 import { ResponsiveDialog } from "@/components/ui/responsive-dialog";
 import { Icon } from "@/design/icons";
 import { haptic } from "@/mobile/mobileHaptics";
@@ -240,7 +241,7 @@ function QuickProfileList({
                 className="quick-profile-card"
                 onClick={() => selectAndClose(profile)}
               >
-                <span aria-hidden="true" className="xy-qpd-avatar" data-gender={profile.gender}>
+                <span aria-hidden="true" className="xy-qpd-avatar xuanyu-en-keep" data-gender={profile.gender}>
                   {Array.from(profile.name)[0] || <Icon name="user" size={17} />}
                 </span>
                 <span className="xy-qpd-card-copy">
@@ -248,7 +249,7 @@ function QuickProfileList({
                     {profile.pinned && (
                       <Star size={11} className="text-xy-accent shrink-0" fill="currentColor" aria-hidden="true" />
                     )}
-                    <strong className="xy-qpd-card-name">{profile.name}</strong>
+                    <strong className={`xy-qpd-card-name${userNameClass(profile.name) ? ` ${userNameClass(profile.name)}` : ""}`}>{profile.name}</strong>
                     {showChineseMeta ? <span className="xy-qpd-card-tag">{genderLabel}</span> : null}
                     {profile.category ? <span className="xy-qpd-card-tag">{profile.category}</span> : null}
                     {!profile.pinned && profile.lastUsedAt && !isCurrent ? (

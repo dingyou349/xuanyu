@@ -1,13 +1,37 @@
 import { useSyncExternalStore } from "react";
+import type { ChatSession } from "../aiModelService";
 
 export type MobileHomePane = "stage" | "oracle";
 export type MobileArtifactSnap = "half" | "full";
 export type MobileArtifactMode = "plain" | "chart" | "overview" | "dial" | "dome";
 
 export const RESTORE_ORACLE_CHAT_EVENT = "xuanyu:restore-oracle-chat";
+export const MUTATE_ORACLE_CHAT_EVENT = "xuanyu:mutate-oracle-chat";
 export const SESSIONS_UPDATED_EVENT = "xuanyu:sessions-updated";
 export const OPEN_VOICE_ORB_EVENT = "xuanyu:open-voice-orb";
 export const OPEN_MOBILE_PROFILE_PICKER_EVENT = "xuanyu:open-mobile-profile-picker";
+export const OPEN_MOBILE_MODEL_SHEET_EVENT = "xuanyu:open-mobile-model-sheet";
+
+export function requestOpenMobileModelSheet(): void {
+  if (typeof window !== "undefined") {
+    window.dispatchEvent(new CustomEvent(OPEN_MOBILE_MODEL_SHEET_EVENT));
+  }
+}
+
+export type OracleChatMutation =
+  | { action: "pin"; sessionId: string; favorite: boolean }
+  | { action: "rename"; sessionId: string; title: string }
+  | { action: "delete"; sessionId: string };
+
+export function requestMutateOracleChat(mutation: OracleChatMutation): boolean {
+  if (typeof window === "undefined") return false;
+  const ev = new CustomEvent<OracleChatMutation>(MUTATE_ORACLE_CHAT_EVENT, {
+    detail: mutation,
+    cancelable: true,
+  });
+  window.dispatchEvent(ev);
+  return ev.defaultPrevented;
+}
 
 export interface MobileHomeState {
   pane: MobileHomePane;
@@ -18,6 +42,10 @@ export interface MobileHomeState {
   artifactRequestToken: number;
   artifactChartLabel: string;
   drawerOpen: boolean;
+  activeChatId: string | null;
+  publishedSessions: ChatSession[] | null;
+  activeModelLabel: string;
+  activeThinkingLabel: string;
 }
 
 let state: MobileHomeState = {
@@ -29,6 +57,10 @@ let state: MobileHomeState = {
   artifactRequestToken: 0,
   artifactChartLabel: "",
   drawerOpen: false,
+  activeChatId: null,
+  publishedSessions: null,
+  activeModelLabel: "",
+  activeThinkingLabel: "",
 };
 
 const listeners = new Set<() => void>();
@@ -66,6 +98,24 @@ export function setMobileHomeHasLiveChart(hasLiveChart: boolean): void {
 export function setMobileArtifactChartLabel(label: string): void {
   if (state.artifactChartLabel === label) return;
   state = { ...state, artifactChartLabel: label };
+  emit();
+}
+
+export function setMobileChatHeaderMeta(meta: {
+  activeModelLabel: string;
+  activeThinkingLabel: string;
+}): void {
+  if (
+    state.activeModelLabel === meta.activeModelLabel &&
+    state.activeThinkingLabel === meta.activeThinkingLabel
+  ) {
+    return;
+  }
+  state = {
+    ...state,
+    activeModelLabel: meta.activeModelLabel,
+    activeThinkingLabel: meta.activeThinkingLabel,
+  };
   emit();
 }
 
@@ -115,6 +165,38 @@ export function notifySessionsUpdated(): void {
   if (typeof window !== "undefined") {
     window.dispatchEvent(new CustomEvent(SESSIONS_UPDATED_EVENT));
   }
+}
+
+export function setOracleSidebarSessions(
+  sessions: ChatSession[],
+  activeChatId: string | null,
+): void {
+  if (state.publishedSessions === sessions && state.activeChatId === activeChatId) return;
+  state = {
+    ...state,
+    publishedSessions: sessions,
+    activeChatId,
+  };
+  emit();
+}
+
+let pendingRestoreChatId: string | null = null;
+
+export function requestRestoreOracleChat(sessionId: string): void {
+  pendingRestoreChatId = sessionId;
+  if (typeof window !== "undefined") {
+    window.dispatchEvent(new CustomEvent(RESTORE_ORACLE_CHAT_EVENT, { detail: { sessionId } }));
+  }
+}
+
+export function consumePendingRestoreOracleChat(): string | null {
+  const id = pendingRestoreChatId;
+  pendingRestoreChatId = null;
+  return id;
+}
+
+export function getMobileHomeState(): MobileHomeState {
+  return state;
 }
 
 export function useMobileHomeState(): MobileHomeState {

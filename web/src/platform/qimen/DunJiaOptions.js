@@ -144,7 +144,7 @@ export function yinpanTimeJu(nongli, ganzhi){
 	const roll = (n.ziweiDayNum === undefined || n.ziweiDayNum === null) && n.dayBoundaryLunar ? n.dayBoundaryLunar : null;
 	const monthNum = roll ? Number(roll.monthNum || 0) : Math.abs(Number(n.ziweiMonthNum ?? n.monthNum ?? n.monthInt ?? 0));
 	const dayNum = roll ? Number(roll.dayNum || 0) : Number(n.ziweiDayNum ?? n.dayNum ?? n.dayInt ?? 0);
-	const yGz = (gzRe.test(String(g.year || '')) ? g.year : '') || n.yearGanZi || n.yearGZByLunar || (gzRe.test(String(n.year || '')) ? n.year : '') || '';
+	const yGz = (roll && roll.yearGZ) || n.ziweiYearGZByLunar || n.yearGZByLunar || (gzRe.test(String(n.year || '')) ? n.year : '') || g.year || '';
 	const y = ZHI.indexOf(String(yGz).charAt(1)) + 1;
 	const h = ZHI.indexOf(String(g.time || '').charAt(1)) + 1;
 	if(!(y > 0 && monthNum > 0 && dayNum > 0 && h > 0)){ return null; }
@@ -169,7 +169,8 @@ export const ANGAN_MODE_OPTIONS = [
 	{ value: 'dipan', label: '八门对应地盘干' },
 	{ value: 'zhishi_fei', label: '时干加值使·飞布' },
 	{ value: 'zhishi_zhuan', label: '时干加值使·转布' },
-	{ value: 'manpan_fei', label: '满盘旋转飞' },
+	{ value: 'manpan_fei', label: '满盘旋转飞(值符地盘宫起甲)', short: '满盘旋转飞·值符宫' },
+	{ value: 'manpan_fei_wu', label: '满盘旋转飞(地盘戊宫起甲)', short: '满盘旋转飞·戊宫' },
 	{ value: 'tianpan_zhuan', label: '时干加值使·按天盘干序转' },
 	{ value: 'zhishi_fei_yiqi', label: '时干加值使·六仪三奇序飞布（伏吟入中：值使宫地盘干为时干）', short: '六仪三奇序·地盘同干' },
 	{ value: 'zhishi_fei_yiqi_quan', label: '时干加值使·六仪三奇序飞布（伏吟入中：全伏吟）', short: '六仪三奇序·全伏吟' },

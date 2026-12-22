@@ -4,16 +4,43 @@ import type { PageMotionMode } from "../hooks/usePageMotion";
 import { normalizeLidianTab } from "../pages/lidian/lidianTabs";
 import { directionProfileKey as profileKey } from "../profile/profileIdentity";
 import type { UserProfile } from "../profile/profileManager";
-import { isPushStackRoute, type Route, type RouteMode } from "../routes/appRoute";
+import {
+  isPushStackRoute,
+  LIDIAN_KNOWLEDGE_SUBTABS,
+  parseRouteFromLocation,
+  routeToRouterPath,
+  withAppBasepath,
+  type AppPageId,
+  type Route,
+  type RouteMode,
+} from "../routes/appRoute";
 import type { WorkbenchSource } from "../routes/workbenchSession";
 import type { Chart } from "../types";
 
-export const MOBILE_BAR_HIDDEN_PAGES = new Set([
-  "chart", "planetarium", "xuanshi", "astrodata", "dianji", "verify", "ai",
-]);
-export const FOOTER_HIDDEN_PAGES = new Set([
-  "home", "chart", "community", "ai", "planetarium", "xuanshi", "dianji", "verify",
-]);
+/** Resolves a navigation target (`"home"`, `"dianji"`, `"xuanshi"`, `"/lidian/astrodata"`, `"/profile?tab=charts"`, etc.) into a canonical `Route`. */
+export function resolveNavigateTargetRoute(next: string, current: Route, lidianSubtab?: string): Route {
+  if (next.startsWith("/")) {
+    const [rawPath, rawSearch] = next.split("?", 2);
+    return { ...current, ...parseRouteFromLocation(rawPath, rawSearch ? `?${rawSearch}` : ""), modal: undefined, save: undefined };
+  }
+  if (next === "lidian") {
+    const subtab = lidianSubtab && LIDIAN_KNOWLEDGE_SUBTABS.has(lidianSubtab) ? undefined : lidianSubtab;
+    return { ...current, page: "lidian", subtab, modal: undefined, save: undefined };
+  }
+  if (next === "dianji") return { ...current, page: "dianji", subtab: undefined, modal: undefined, save: undefined };
+  if (next === "xuanshi") return { ...current, page: "xuanshi", subtab: undefined, modal: undefined, save: undefined };
+  if (next === "profile") return { ...current, page: "profile", tab: undefined, modal: undefined, save: undefined };
+  return { ...current, page: next as AppPageId, modal: undefined, save: undefined };
+}
+
+/** Formats a `Route` into the full history href matching the router's configured basepath. */
+export function routerHistoryHrefFor(basepath: string | undefined, route: Route): string {
+  const path = routeToRouterPath(route);
+  return basepath && basepath !== "/" ? withAppBasepath(path) : path;
+}
+
+export const MOBILE_BAR_HIDDEN_PAGES = new Set(["chart", "ai", "member", "payment-return"]);
+export const FOOTER_HIDDEN_PAGES = new Set(["home", "chart", "community", "ai", "dianji", "xuanshi"]);
 
 export function computeAppShellViewFlags(args: {
   page: string;
@@ -41,41 +68,45 @@ export function computeAppShellViewFlags(args: {
     args.mode !== "direction" && args.formSource === "temporary" && !isChartResultActive
       ? args.formDraftName?.trim() || "临时资料"
       : undefined;
+  const isLidianKnowledge = args.page === "lidian" && Boolean(args.lidianSubtab && LIDIAN_KNOWLEDGE_SUBTABS.has(args.lidianSubtab));
   const transitionKey =
     args.page === "chart"
       ? `${args.page}:${args.step}:${args.kind}:${args.activeMenuId ?? ""}:${args.mode === "direction" ? "" : (args.activeSubtabId ?? "")}`
       : args.page === "lidian"
-        ? `${args.page}:${normalizeLidianTab(args.lidianSubtab)}`
+        ? `${args.page}:${isLidianKnowledge ? args.lidianSubtab : normalizeLidianTab(args.lidianSubtab)}`
         : args.page;
   return {
     isChartResultActive,
     usingProfile,
     quickProfileName,
     transitionKey,
-    showMobileBar: !MOBILE_BAR_HIDDEN_PAGES.has(args.page),
-    showFooter: !FOOTER_HIDDEN_PAGES.has(args.page),
+    showMobileBar: !MOBILE_BAR_HIDDEN_PAGES.has(args.page) && !isLidianKnowledge,
+    showFooter: !FOOTER_HIDDEN_PAGES.has(args.page) && !isLidianKnowledge,
   };
 }
 
 export const MOBILE_PAGE_LABELS: Record<string, string> = {
-  home: "观象",
+  home: "问策",
   ai: "问策",
-  profile: "我的",
-  history: "命盘档案",
-  techniques: "万象",
+  profile: "档案",
+  techniques: "排盘",
   lidian: "历典",
-  community: "星社",
-  astrodata: "名人星盘",
-  xuanshi: "玄学史",
   dianji: "典籍",
-  verify: "验证",
-  planetarium: "天文馆",
+  xuanshi: "玄学史",
+  community: "星社",
   member: "会员与订单",
   "payment-return": "支付结果",
 };
 
-export function resolveMobilePageLabel(page: string, topBarKindLabel: string): string {
+const LIDIAN_SUBTAB_LABELS: Record<string, string> = {
+  astrodata: "名人星盘",
+  planetarium: "天文馆",
+  verify: "验证",
+};
+
+export function resolveMobilePageLabel(page: string, topBarKindLabel: string, subtab?: string): string {
   if (page === "chart") return topBarKindLabel;
+  if (page === "lidian" && subtab && LIDIAN_SUBTAB_LABELS[subtab]) return LIDIAN_SUBTAB_LABELS[subtab];
   return MOBILE_PAGE_LABELS[page] || topBarKindLabel;
 }
 

@@ -1,7 +1,11 @@
 import { validatePcOperation, validatePcOperationResult, type PcOperationRequest, type PcOperationResult } from "./pc/contract";
 import { cloneJson, sameJson } from "./archive/types";
 import { isTauri, calculateChartNative, pcOperationNative, invokeRustBackend } from "./platform/tauriBridge";
-import { apiOrigin, usesDeviceBrowserCalculation } from "./platform/apiTransport";
+import {
+  apiOrigin,
+  usesDeviceBrowserCalculation,
+  type BrowserCalculationPriority,
+} from "./platform/apiTransport";
 import { isLoopbackLocalBackendHost, wakeLocalBackend } from "./platform/localBackendStatus";
 import { COMPLETE_MODULE_DIRECTORY } from "./data/completeModuleDirectory";
 import { kindLabelForKind } from "./renderers/result-shell/menuMeta";
@@ -82,6 +86,14 @@ export {
   type OAuthEmailProof,
   type OAuthIntent,
 } from "./api/accountApi";
+export {
+  completeSmsAuth,
+  getSmsAuthStatus,
+  sendSmsCode,
+  type SmsAuthStatus,
+  type SmsCodePurpose,
+  type SmsCodeRequest,
+} from "./api/smsApi";
 
 // The transport resolves XUANYU_API_BASE_URL and XUANYU_CLOUD_API_BASE_URL consistently.
 const configured = apiOrigin("local");
@@ -170,6 +182,7 @@ export async function publicApi<T = unknown>(
   method = "GET",
   body?: unknown,
   signal?: AbortSignal,
+  options?: { priority?: BrowserCalculationPriority },
 ): Promise<T> {
   if (
     !(
@@ -257,12 +270,18 @@ export async function publicApi<T = unknown>(
         ? sanitizeCalculateBody(body)
         : body;
     const bazi = method === "POST" && path === "/charts/calculate" && calculation?.kind === "bazi";
+    const browserOpts = options?.priority || bazi
+      ? {
+          ...(options?.priority ? { priority: options.priority } : {}),
+          ...(bazi && calculation ? { enrichBaziParams: calculation.params } : {}),
+        }
+      : undefined;
     let reply = bazi && calculation
-      ? await rawApiRequest("/charts/calculate/bazi", method, null, sanitizeBaziWorkbenchBody(calculation), signal, base)
-      : await rawApiRequest(path, method, null, outgoing, signal, base);
+      ? await rawApiRequest("/charts/calculate/bazi", method, null, sanitizeBaziWorkbenchBody(calculation), signal, base, false, "omit", undefined, browserOpts)
+      : await rawApiRequest(path, method, null, outgoing, signal, base, false, "omit", undefined, browserOpts);
     // Older installed local services only provide the original Java contract.
     if (bazi && reply.response.status === 404) {
-      reply = await rawApiRequest(path, method, null, outgoing, signal, base);
+      reply = await rawApiRequest(path, method, null, outgoing, signal, base, false, "omit", undefined, browserOpts);
     }
     const { response, data } = reply;
     if (!response.ok) {

@@ -1,5 +1,6 @@
-import { requireApplicationApiBase, currentChatAccessToken, getSessionGeneration, isSessionCurrent } from "../api";
-import { requireServerAiAdmission } from "../ai/admissionMode";
+import { requireApplicationApiBase, currentChatAccessToken, getSession, getSessionGeneration, isSessionCurrent } from "../api";
+import { requireServerAiAdmission, type AiAdmissionMode } from "../ai/admissionMode";
+import { trialDeviceId } from "../ai/trialIdentity";
 import { routeForTask } from "../ai/modelRouting";
 import { buildNativeRequest, nativeProvider, readNativeStream } from "../ai/nativeProviders";
 import { readModelStreamLines, type ModelStreamControls } from "../ai/modelSse";
@@ -9,10 +10,13 @@ import {
   getModelUpstreamMetadata,
   recordProviderRateLimitHeaders,
   resolveModelReasoningSupport,
+  resolveServerReasoningEffort,
 } from "../ai/providerTelemetry";
 import {
   AiOutcomeUncertainError,
   asRecord,
+  classifyPreDispatchServerError,
+  extractServerErrorFields,
   type AiMode,
   type CustomApiProfile,
   type RemoteModelProtocol,
@@ -53,7 +57,7 @@ export async function streamRemoteModel<T>(
               ? slot.temperature!
               : baseConfig.temperature,
           maxTokens:
-            Number.isInteger(slot.maxTokens) && slot.maxTokens! >= 1 && slot.maxTokens! <= 200000
+            Number.isInteger(slot.maxTokens) && slot.maxTokens! >= 1 && slot.maxTokens! <= 10_000_000
               ? slot.maxTokens!
               : baseConfig.maxTokens,
         }
@@ -84,16 +88,18 @@ export async function streamRemoteModel<T>(
 
   const serverBase = mode === "server" ? requireApplicationApiBase() : "";
   const generation = getSessionGeneration();
-  if (mode === "server") {
-    await requireServerAiAdmission(signal, { allowCommerce: !options.trial, allowGuestTrial: Boolean(options.trial) });
-  }
+  const serverAdmission: AiAdmissionMode | null =
+    mode === "server" ? await requireServerAiAdmission(signal, { allowCommerce: !options.trial, allowGuestTrial: true }) : null;
+  const guestAllowed = Boolean(serverAdmission?.unlimited || (serverAdmission?.guestTrial?.enabled && !serverAdmission.guestTrial.requireTurnstile));
+  const hasTokenSource = Boolean(options.accessToken || options.acquireAccessToken || getSession());
   const token =
-    mode === "server" && !options.trial
+    mode === "server" && !options.trial && hasTokenSource
       ? options.accessToken || (await (options.acquireAccessToken || currentChatAccessToken)(signal))
       : undefined;
   if (mode === "server" && !isSessionCurrent(generation)) throw new Error("会话已变更，请重新操作");
   if (signal?.aborted) throw new DOMException("请求已取消", "AbortError");
-  if (mode === "server" && !token && !options.trial) throw new Error("请先登录后使用云端模型");
+  const effectiveTrial = options.trial ?? (mode === "server" && !token && guestAllowed ? { device: trialDeviceId() } : undefined);
+  if (mode === "server" && !token && !effectiveTrial) throw new Error("请先登录后使用云端模型");
   if (mode === "custom" && !customConfig) throw new Error("请先配置个人自定义模型");
   if (mode === "custom" && !customConfig!.endpoint.trim()) {
     throw new Error("请先在设置中填写自定义模型的服务地址");
@@ -166,18 +172,27 @@ export async function streamRemoteModel<T>(
     const requestUrl =
       nativeRequest?.url ?? (mode === "server" ? `${serverBase}/ai/chat/stream` : `${cleanEndpoint}/chat/completions`);
 
-    const body = JSON.stringify(
+  const serverReasoningEffort =
+    mode === "server" ? resolveServerReasoningEffort(options.serverModel || "", effort) : undefined;
+  const body = JSON.stringify(
       nativeRequest?.body ??
         (mode === "server"
           ? {
               ...protocol.serverBody,
-              ...(options.trial
-                ? { trial: { device: options.trial.device, ...(options.trial.token ? { token: options.trial.token } : {}) } }
+              ...(effectiveTrial
+                ? {
+                    trial: {
+                      device: effectiveTrial.device,
+                      ...(effectiveTrial.token ? { token: effectiveTrial.token } : {}),
+                    },
+                    ...(serverAdmission?.unlimited && options.serverModel ? { model: options.serverModel } : {}),
+                  }
                 : options.serverModel
                   ? { model: options.serverModel }
                   : {}),
               ...(temperature !== undefined ? { temperature } : {}),
               ...(topP !== undefined ? { top_p: topP } : {}),
+              ...(serverReasoningEffort ? { reasoning_effort: serverReasoningEffort } : {}),
             }
           : {
               ...protocol.customBody(customBodyForReasoning(extra.body, customConfig!.model), customConfig!),
@@ -194,9 +209,11 @@ export async function streamRemoteModel<T>(
               ...(sampling?.frequencyPenalty != null ? { frequency_penalty: sampling.frequencyPenalty } : {}),
               ...(sampling?.presencePenalty != null ? { presence_penalty: sampling.presencePenalty } : {}),
               ...(sampling?.jsonOutput ? { response_format: { type: "json_object" } } : {}),
-              ...(reasoning
-                ? { max_completion_tokens: customConfig!.maxTokens || 4096 }
-                : { max_tokens: customConfig!.maxTokens || 4096 }),
+              ...(customConfig!.maxTokens > 0
+                ? reasoning
+                  ? { max_completion_tokens: customConfig!.maxTokens }
+                  : { max_tokens: customConfig!.maxTokens }
+                : {}),
               stream: true,
             }),
     );
@@ -245,13 +262,14 @@ export async function streamRemoteModel<T>(
               : res.status >= 500
                 ? "模型服务暂时不可用，请稍后重试"
                 : "模型服务返回异常，请稍后重试";
+      let errCode = "";
       try {
-        const bodyJson: unknown = await res.json();
-        const bodyRec = asRecord(bodyJson);
-        const nestedErr = asRecord(bodyRec?.error);
-        if (typeof nestedErr?.message === "string" && nestedErr.message) errMsg = nestedErr.message;
-        else if (typeof bodyRec?.message === "string" && bodyRec.message) errMsg = bodyRec.message;
+        const parsedErr = extractServerErrorFields(await res.json());
+        errCode = parsedErr.code;
+        if (parsedErr.message) errMsg = parsedErr.message;
       } catch {}
+      const preDispatch = mode === "server" ? classifyPreDispatchServerError(errCode, res.status, errMsg) : null;
+      if (preDispatch) { serverRejected = true; throw preDispatch; }
       throw new Error(errMsg);
     }
 

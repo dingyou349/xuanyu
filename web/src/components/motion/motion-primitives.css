@@ -1,0 +1,206 @@
+@layer components {
+  .xy-motion-drawer-root {
+    position: fixed;
+    inset: 0;
+    z-index: var(--xy-z-modal, 60);
+    display: flex;
+    pointer-events: none;
+  }
+
+  .xy-motion-drawer-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    background: color-mix(in srgb, var(--xy-bg-deep, black) 56%, transparent);
+    backdrop-filter: blur(2px);
+    pointer-events: auto;
+    touch-action: none;
+  }
+
+  .xy-motion-drawer-panel {
+    position: fixed;
+    inset-block: 0;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    height: 100dvh;
+    max-height: 100dvh;
+    background: var(--xy-surface-raised, var(--xy-surface));
+    color: var(--xy-text);
+    box-shadow: var(--xy-shadow-sheet, var(--xy-shadow-floating));
+    pointer-events: auto;
+    outline: none;
+    overflow: hidden;
+    will-change: transform;
+    padding-top: var(--xy-safe-top, env(safe-area-inset-top, 0px));
+    padding-bottom: var(--xy-safe-bottom, env(safe-area-inset-bottom, 0px));
+  }
+
+  .xy-motion-drawer-panel--left {
+    left: 0;
+    border-right: 1px solid var(--xy-border-strong, var(--xy-border));
+    border-top-right-radius: var(--xy-radius-xl, 16px);
+    border-bottom-right-radius: var(--xy-radius-xl, 16px);
+  }
+
+  .xy-motion-drawer-panel--right {
+    right: 0;
+    border-left: 1px solid var(--xy-border-strong, var(--xy-border));
+    border-top-left-radius: var(--xy-radius-xl, 16px);
+    border-bottom-left-radius: var(--xy-radius-xl, 16px);
+  }
+
+  .xy-motion-rail-clip {
+    flex: 0 0 auto;
+    overflow: hidden;
+    height: 100%;
+    min-height: 0;
+  }
+
+  .xy-motion-rail-inner {
+    height: 100%;
+    min-height: 0;
+  }
+
+  .xy-motion-pill-layer {
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .xy-motion-pill-surface {
+    background: var(--xy-accent-soft);
+    border: 1px solid color-mix(in srgb, var(--xy-accent) 36%, transparent);
+  }
+
+  .xy-motion-pill-nav {
+    background: color-mix(in srgb, var(--xy-accent) 12%, var(--xy-surface-raised));
+    border: 1px solid color-mix(in srgb, var(--xy-accent) 26%, transparent);
+    box-shadow: var(--xy-shadow-instrument);
+  }
+
+  .xy-motion-pill-dock {
+    position: absolute;
+    inset: 2px 6px;
+    border-radius: var(--xy-radius-md, 10px);
+    background: var(--xy-accent-soft);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .xy-motion-pill-tab {
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    border: 1px solid color-mix(in oklab, var(--xy-accent) 36%, var(--xy-border));
+    background: var(--xy-tab-selected-fill, var(--xy-accent-soft));
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .xy-motion-collapse-clip {
+    overflow: hidden;
+  }
+
+  .xy-motion-dir-stage {
+    position: relative;
+    min-width: 0;
+    max-width: 100%;
+    overflow-x: clip;
+    transition: opacity 150ms ease;
+  }
+
+  .xy-motion-dir-stage.is-bleed {
+    margin-inline: -10px;
+    padding-inline: 10px;
+  }
+
+  .xy-motion-dir-stage.is-updating {
+    opacity: 0.78;
+    transition: opacity 180ms ease 120ms;
+  }
+
+  .xy-motion-dir-pane {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    will-change: transform, opacity;
+  }
+
+  .xy-motion-dir-pane.is-exiting {
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline: 0;
+    z-index: 0;
+    pointer-events: none;
+    user-select: none;
+  }
+
+  .xy-motion-dir-stage.is-bleed > .xy-motion-dir-pane.is-exiting {
+    inset-inline: 10px;
+    width: auto;
+  }
+
+  /* 全站 Button 零 JS 运行时 iOS 27 阻尼弹簧（精确拟合 ω=18.5, ζ=0.88） */
+  :root {
+    --xy-spring-button: linear(
+      0,
+      0.141,
+      0.422,
+      0.692,
+      0.876,
+      0.969,
+      1.003,
+      1.009,
+      1.004,
+      1.001,
+      1
+    );
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .xy-motion-drawer-panel,
+    .xy-motion-dir-pane {
+      will-change: auto;
+    }
+  }
+}
+
+/* 置于 @layer utilities 中，使高特异性的物理按压弹簧不会被基础 controlPress utility 剥离 transform 过渡 */
+@layer utilities {
+  @media (prefers-reduced-motion: no-preference) {
+    [data-slot="button"][data-motion-spring="anisotropic"],
+    [data-slot="button"][data-motion-spring="press"] {
+      transition-property: transform, background-color, border-color, color, box-shadow;
+      transition-duration: 280ms, 150ms, 150ms, 150ms, 150ms;
+      transition-timing-function:
+        var(--xy-spring-button, cubic-bezier(0.22, 1.08, 0.36, 1)),
+        var(--xy-ios-ease-smooth, ease-out),
+        var(--xy-ios-ease-smooth, ease-out),
+        var(--xy-ios-ease-smooth, ease-out),
+        var(--xy-ios-ease-smooth, ease-out);
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      [data-slot="button"][data-motion-spring="anisotropic"]:not(:disabled):hover {
+        transform: scale(1.01);
+      }
+    }
+
+    [data-slot="button"][data-motion-spring="anisotropic"]:not(:disabled):active,
+    [data-slot="button"][data-motion-spring="press"]:not(:disabled):active {
+      transform: scale(0.968);
+      transition-duration: 90ms, 110ms, 110ms, 110ms, 110ms;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    [data-slot="button"][data-motion-spring="anisotropic"],
+    [data-slot="button"][data-motion-spring="press"] {
+      transition: none;
+      transform: none;
+    }
+  }
+}

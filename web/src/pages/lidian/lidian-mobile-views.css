@@ -1,0 +1,1435 @@
+@reference "tailwindcss";
+@layer components {
+/* ==========================================================================
+   历典四栏视图（今日黄历 · 月历择吉 · 节气物候 · 日读典藏）响应式与移动端深度适配
+   遵循 DESIGN.md 与 Modern Web Guidance：--xy-* 语义令牌、零裸色值、零 !important、
+   吸顶导航同步实底、44px 触控热区、安全边距与 prefers-reduced-motion 降级。
+   ========================================================================== */
+
+.xy-lidian {
+  gap: 18px;
+}
+
+/* ---------- 1. 卷首紧凑眉题 + 吸顶四栏切换条 ---------- */
+.xy-lidian-masthead {
+  gap: 0;
+  padding: 6px 0 12px;
+  border-bottom: 0;
+}
+
+.xy-lidian-masthead-main {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.xy-lidian-masthead-eyebrow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.xy-lidian-masthead-title {
+  margin: 0;
+  font-family: var(--xy-font-display);
+  font-size: clamp(24px, 2.8vw, 32px);
+  font-weight: 500;
+  line-height: 1.18;
+  letter-spacing: 0.08em;
+  color: var(--xy-text);
+}
+
+.xy-lidian-script-mobile {
+  display: none;
+  margin-left: auto;
+}
+
+.xy-lidian-sticky-bar {
+  position: sticky;
+  top: 0;
+  z-index: var(--xy-z-sticky, 20);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 8px 0 10px;
+  border-top: 1px solid var(--xy-hairline);
+  border-bottom: 1px solid transparent;
+  background-color: transparent;
+  transition: border-color 120ms var(--xy-ease);
+}
+
+.xy-lidian .xy-lidian-sticky-bar[data-stuck="true"] {
+  border-top-color: transparent;
+  border-bottom-color: var(--xy-hairline-strong);
+  background-color: var(--xy-bg);
+}
+
+.xy-lidian-view-tabs {
+  flex: 0 1 560px;
+  min-width: 0;
+}
+
+.xy-lidian-view-tab-label {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+
+.xy-lidian-view-tab-icon {
+  flex: none;
+}
+
+.xy-lidian-stage {
+  min-width: 0;
+}
+
+/* ---------- 2. 栏一：今日黄历（桌面双栏 / 移动渐进顺流） ---------- */
+.xy-lidian-today-workspace {
+  display: grid;
+  grid-template-columns: minmax(0, 1.38fr) minmax(300px, 0.92fr);
+  gap: 18px;
+  align-items: start;
+}
+
+.xy-lidian-today-side {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+}
+
+.xy-lidian-almanac {
+  border: 1px solid var(--xy-hairline);
+  background: var(--xy-surface);
+}
+
+.xy-lidian-today-workspace .xy-lidian-pillars-band {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+}
+
+.xy-lidian-today-workspace .xy-lidian-pillars-grid {
+  min-width: 0;
+  width: 100%;
+}
+
+.xy-lidian-today-workspace .xy-lidian-almanac-actions {
+  justify-content: flex-start;
+  gap: 8px;
+}
+
+/* 可点击查白话的历注遥测芯片 */
+.xy-lidian-telemetry-chips {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.xy-lidian-telemetry-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 30px;
+  padding: 4px 10px;
+  border: 1px solid var(--xy-hairline);
+  border-radius: var(--xy-radius-full);
+  background: var(--xy-surface-sunken);
+  color: var(--xy-text);
+  font-family: var(--xy-font-ui);
+  font-size: 12px;
+  line-height: 1.2;
+  cursor: pointer;
+  transition: border-color 140ms var(--xy-ease), background-color 140ms var(--xy-ease);
+}
+
+.xy-lidian-telemetry-chip.is-static {
+  cursor: default;
+}
+
+.xy-lidian-telemetry-chip.is-selected {
+  border-color: var(--xy-accent);
+  background: var(--xy-accent-soft);
+}
+
+.xy-lidian-telemetry-chip:focus-visible {
+  outline: 2px solid var(--xy-focus);
+  outline-offset: 2px;
+}
+
+.xy-lidian-chip-k {
+  color: var(--xy-text-muted);
+  font-size: 11px;
+  font-weight: 500;
+}
+
+.xy-lidian-telemetry-chip strong {
+  font-weight: 600;
+  color: var(--xy-text);
+}
+
+.xy-lidian-telemetry-chip strong.is-good {
+  color: var(--xy-success);
+}
+
+.xy-lidian-telemetry-chip strong.is-bad {
+  color: var(--xy-seal);
+}
+
+/* 历注白话注解展开条 */
+.xy-lidian-gloss-banner {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 12px 14px;
+  border: 1px solid color-mix(in oklab, var(--xy-accent) 42%, var(--xy-hairline));
+  border-radius: var(--xy-radius-card);
+  background: color-mix(in oklab, var(--xy-accent-soft) 62%, var(--xy-surface));
+}
+
+.xy-lidian-gloss-body {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.xy-lidian-gloss-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  color: var(--xy-text);
+}
+
+.xy-lidian-gloss-cat {
+  padding: 1px 7px;
+  border-radius: var(--xy-radius-full);
+  background: var(--xy-surface);
+  border: 1px solid var(--xy-hairline);
+  font-size: 11px;
+  color: var(--xy-accent);
+  font-weight: 600;
+}
+
+.xy-lidian-gloss-brief {
+  margin: 0;
+  font-size: 12.5px;
+  line-height: 1.55;
+  color: var(--xy-text);
+}
+
+.xy-lidian-gloss-tip {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--xy-text-secondary);
+}
+
+.xy-lidian-gloss-close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 28px;
+  height: 28px;
+  border: 0;
+  border-radius: var(--xy-radius-full);
+  background: transparent;
+  color: var(--xy-text-muted);
+  cursor: pointer;
+}
+
+/* 可点击的冲煞/彭祖/胎神纳音格 */
+.xy-lidian-fact-cell {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 3px;
+  padding: 8px 10px;
+  border: 1px solid var(--xy-hairline);
+  border-radius: var(--xy-radius-md);
+  background: var(--xy-surface-sunken);
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 140ms var(--xy-ease), background-color 140ms var(--xy-ease);
+}
+
+.xy-lidian-fact-cell:focus-visible {
+  outline: 2px solid var(--xy-focus);
+  outline-offset: 2px;
+}
+
+.xy-lidian-fact-head {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 11px;
+  color: var(--xy-text-muted);
+}
+
+.xy-lidian-fact-cell strong {
+  font-size: 12.5px;
+  font-weight: 500;
+  line-height: 1.45;
+  color: var(--xy-text);
+}
+
+/* 个人流日共鸣与每日一签卡 */
+.xy-lidian-personal-card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px 18px;
+  border: 1px solid var(--xy-hairline);
+  border-radius: var(--xy-radius-lg);
+  background: var(--xy-surface);
+}
+
+.xy-lidian-personal-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.xy-lidian-personal-title-group {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.xy-lidian-personal-eyebrow {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--xy-accent);
+  letter-spacing: 0.04em;
+}
+
+.xy-lidian-personal-theme {
+  font-family: var(--xy-font-display);
+  font-size: 15.5px;
+  font-weight: 600;
+  color: var(--xy-text);
+  line-height: 1.3;
+}
+
+.xy-lidian-resonance-pill {
+  padding: 3px 9px;
+  border-radius: var(--xy-radius-full);
+  font-size: 11.5px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.xy-lidian-resonance-pill.is-good {
+  background: color-mix(in oklab, var(--xy-success) 14%, var(--xy-surface-sunken));
+  color: var(--xy-success);
+}
+
+.xy-lidian-resonance-pill.is-neutral {
+  background: var(--xy-surface-sunken);
+  color: var(--xy-text-secondary);
+}
+
+.xy-lidian-resonance-pill.is-caution {
+  background: color-mix(in oklab, var(--xy-seal) 14%, var(--xy-surface-sunken));
+  color: var(--xy-seal);
+}
+
+.xy-lidian-resonance-reasons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.xy-lidian-reason-chip {
+  padding: 2px 8px;
+  border-radius: var(--xy-radius-full);
+  font-size: 11.5px;
+  font-weight: 500;
+}
+
+.xy-lidian-reason-chip.is-good {
+  background: var(--xy-accent-soft);
+  color: var(--xy-accent);
+}
+
+.xy-lidian-reason-chip.is-bad {
+  background: color-mix(in oklab, var(--xy-seal) 12%, var(--xy-surface-sunken));
+  color: var(--xy-seal);
+}
+
+.xy-lidian-rhythm-shichen {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 8px;
+  padding: 7px 10px;
+  border-radius: var(--xy-radius-md);
+  background: var(--xy-surface-sunken);
+  font-size: 12px;
+  color: var(--xy-text-secondary);
+}
+
+.xy-lidian-rhythm-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: var(--xy-radius-full);
+  background: var(--xy-accent);
+  flex: none;
+}
+
+.xy-lidian-rhythm-tone {
+  padding: 1px 7px;
+  border-radius: var(--xy-radius-full);
+  background: var(--xy-accent-soft);
+  color: var(--xy-accent);
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.xy-lidian-rhythm-gold {
+  color: var(--xy-text-muted);
+  font-size: 11.5px;
+}
+
+.xy-lidian-rhythm-tips {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.xy-lidian-rhythm-tip {
+  margin: 0;
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  font-size: 12.5px;
+  line-height: 1.55;
+  color: var(--xy-text-secondary);
+}
+
+.xy-lidian-tip-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  border-radius: var(--xy-radius-sm);
+  font-size: 11px;
+  font-weight: 600;
+  flex: none;
+}
+
+.xy-lidian-tip-badge.is-good {
+  background: var(--xy-accent-soft);
+  color: var(--xy-accent);
+}
+
+.xy-lidian-tip-badge.is-caution,
+.xy-lidian-tip-badge.is-bad {
+  background: color-mix(in oklab, var(--xy-seal) 12%, var(--xy-surface-sunken));
+  color: var(--xy-seal);
+}
+
+.xy-lidian-personal-hint {
+  margin: 0;
+  font-size: 11.5px;
+  color: var(--xy-text-muted);
+}
+
+/* 每日一签卡 */
+.xy-lidian-daily-sign {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 12px 14px;
+  border: 1px solid var(--xy-hairline);
+  border-radius: var(--xy-radius-card);
+  background: var(--xy-surface-sunken);
+}
+
+.xy-lidian-daily-sign-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.xy-lidian-sign-badge {
+  padding: 2px 8px;
+  border-radius: var(--xy-radius-full);
+  background: var(--xy-accent-soft);
+  color: var(--xy-accent);
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.xy-lidian-sign-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.xy-lidian-sign-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 28px;
+  padding: 0 9px;
+  border: 1px solid var(--xy-hairline);
+  border-radius: var(--xy-radius-full);
+  background: var(--xy-surface);
+  color: var(--xy-text-secondary);
+  font-size: 11.5px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: border-color 140ms var(--xy-ease), color 140ms var(--xy-ease), background-color 140ms var(--xy-ease);
+}
+
+.xy-lidian-sign-btn.is-accent {
+  border-color: color-mix(in oklab, var(--xy-accent) 44%, var(--xy-hairline));
+  color: var(--xy-accent);
+}
+
+.xy-lidian-sign-title {
+  font-family: var(--xy-font-display);
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--xy-text);
+}
+
+.xy-lidian-sign-verse {
+  margin: 0;
+  font-family: var(--xy-font-prose);
+  font-size: 13px;
+  color: var(--xy-text);
+}
+
+.xy-lidian-sign-advice {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.55;
+  color: var(--xy-text-secondary);
+}
+
+.xy-lidian-daily-maxim {
+  margin: 0;
+  padding: 10px 12px;
+  border-left: 2px solid var(--xy-accent);
+  border-radius: 0 var(--xy-radius-md) var(--xy-radius-md) 0;
+  background: var(--xy-surface-sunken);
+}
+
+.xy-lidian-daily-maxim p {
+  margin: 0;
+  font-family: var(--xy-font-prose);
+  font-size: 13.5px;
+  line-height: 1.6;
+  color: var(--xy-text);
+}
+
+.xy-lidian-maxim-foot {
+  margin-top: 6px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  font-size: 11.5px;
+  color: var(--xy-text-muted);
+}
+
+/* 深度通书渐进分层栈 */
+.xy-lidian-deep-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.xy-lidian-deep-stack .xy-lidian-gods-col,
+.xy-lidian-deep-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px 16px;
+  border: 1px solid var(--xy-hairline);
+  border-radius: var(--xy-radius-lg);
+  background: var(--xy-surface);
+}
+
+.xy-lidian-deep-panel-body {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.xy-lidian-spirits-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.xy-lidian-spirit-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.xy-lidian-spirit-label {
+  flex: none;
+  padding: 2px 7px;
+  border-radius: var(--xy-radius-sm);
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.xy-lidian-spirit-label.is-good {
+  background: var(--xy-accent-soft);
+  color: var(--xy-accent);
+}
+
+.xy-lidian-spirit-label.is-bad {
+  background: color-mix(in oklab, var(--xy-seal) 12%, var(--xy-surface-sunken));
+  color: var(--xy-seal);
+}
+
+.xy-lidian-spirit-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  min-width: 0;
+}
+
+.xy-lidian-spirit-chip {
+  padding: 2px 7px;
+  border-radius: var(--xy-radius-full);
+  border: 1px solid var(--xy-hairline);
+  background: var(--xy-surface-sunken);
+  font-size: 11.5px;
+  color: var(--xy-text-secondary);
+}
+
+.xy-lidian-school-box {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 10px 12px;
+  border-radius: var(--xy-radius-md);
+  background: var(--xy-surface-sunken);
+}
+
+.xy-lidian-school-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.xy-lidian-term-help-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--xy-text);
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.xy-lidian-school-badge {
+  padding: 2px 8px;
+  border-radius: var(--xy-radius-full);
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.xy-lidian-school-badge.is-good {
+  background: color-mix(in oklab, var(--xy-success) 14%, var(--xy-surface));
+  color: var(--xy-success);
+}
+
+.xy-lidian-school-badge.is-bad {
+  background: color-mix(in oklab, var(--xy-seal) 14%, var(--xy-surface));
+  color: var(--xy-seal);
+}
+
+.xy-lidian-school-badge.is-neutral {
+  background: var(--xy-surface);
+  color: var(--xy-text-secondary);
+}
+
+.xy-lidian-school-text {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.6;
+  color: var(--xy-text-secondary);
+}
+
+/* ---------- 3. 栏二：月历择吉（桌面双栏 / 移动月历+速览+吉日） ---------- */
+.xy-lidian-calendar-workspace {
+  display: grid;
+  grid-template-columns: minmax(0, 1.18fr) minmax(300px, 0.82fr);
+  gap: 18px;
+  align-items: start;
+}
+
+.xy-lidian-calendar-main {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+}
+
+.xy-lidian-month-card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 18px 20px;
+  border: 1px solid var(--xy-hairline);
+  border-radius: var(--xy-radius-lg);
+  background: var(--xy-surface);
+}
+
+.xy-lidian-month-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.xy-lidian-month-title-group {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.xy-lidian-month-title {
+  font-family: var(--xy-font-display);
+  font-size: 20px;
+  font-weight: 600;
+  color: var(--xy-text);
+}
+
+.xy-lidian-month-gz {
+  font-size: 12px;
+  color: var(--xy-text-muted);
+}
+
+.xy-lidian-month-nav {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.xy-lidian-month-legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  font-size: 11.5px;
+  color: var(--xy-text-muted);
+}
+
+.xy-lidian-month-legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.xy-lidian-legend-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: var(--xy-radius-full);
+}
+
+.xy-lidian-legend-dot.is-good {
+  background: var(--xy-success);
+}
+
+.xy-lidian-legend-dot.is-term {
+  background: var(--xy-accent);
+}
+
+.xy-lidian-legend-dot.is-festival {
+  background: var(--xy-seal);
+}
+
+.xy-lidian-month-weekdays {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  text-align: center;
+  font-size: 11.5px;
+  font-weight: 500;
+  color: var(--xy-text-muted);
+  padding-bottom: 4px;
+  border-bottom: 1px solid var(--xy-hairline);
+}
+
+.xy-lidian-month-weekdays .is-weekend {
+  color: var(--xy-seal);
+}
+
+.xy-lidian-month-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 4px;
+}
+
+.xy-lidian-day-cell {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  min-height: 54px;
+  padding: 5px 2px;
+  border: 1px solid transparent;
+  border-radius: var(--xy-radius-md);
+  background: transparent;
+  color: var(--xy-text);
+  cursor: pointer;
+  transition: border-color 140ms var(--xy-ease), background-color 140ms var(--xy-ease);
+}
+
+.xy-lidian-day-cell.is-outside {
+  opacity: 0.35;
+}
+
+.xy-lidian-day-cell.is-today {
+  border-color: color-mix(in oklab, var(--xy-seal) 48%, var(--xy-hairline));
+  background: color-mix(in oklab, var(--xy-seal) 7%, transparent);
+}
+
+.xy-lidian-day-cell.is-selected {
+  border-color: var(--xy-accent);
+  background: var(--xy-accent-soft);
+}
+
+.xy-lidian-day-cell:focus-visible {
+  outline: 2px solid var(--xy-focus);
+  outline-offset: 1px;
+}
+
+.xy-lidian-day-num {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.15;
+}
+
+.xy-lidian-day-cell.is-weekend:not(.is-outside) .xy-lidian-day-num {
+  color: var(--xy-seal);
+}
+
+.xy-lidian-day-cell.is-selected .xy-lidian-day-num {
+  color: var(--xy-accent);
+}
+
+.xy-lidian-day-dot {
+  width: 5px;
+  height: 5px;
+  border-radius: var(--xy-radius-full);
+  background: var(--xy-success);
+  flex: none;
+}
+
+.xy-lidian-day-lunar {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 11px;
+  line-height: 1.15;
+  color: var(--xy-text-muted);
+}
+
+.xy-lidian-day-lunar.is-term {
+  color: var(--xy-accent);
+  font-weight: 600;
+}
+
+.xy-lidian-day-lunar.is-festival {
+  color: var(--xy-seal);
+  font-weight: 600;
+}
+
+.xy-lidian-day-lunar.is-month {
+  color: var(--xy-text-secondary);
+  font-weight: 600;
+}
+
+/* 月历下方所选日速览卡 */
+.xy-lidian-day-preview {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 15px 18px;
+  border: 1px solid var(--xy-hairline);
+  border-radius: var(--xy-radius-lg);
+  background: var(--xy-surface);
+}
+
+.xy-lidian-day-preview-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.xy-lidian-day-preview-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.xy-lidian-day-preview-title strong {
+  font-size: 15.5px;
+  color: var(--xy-text);
+}
+
+.xy-lidian-day-preview-title span {
+  font-size: 12.5px;
+  color: var(--xy-text-secondary);
+}
+
+.xy-lidian-day-preview-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.xy-lidian-mini-pill {
+  padding: 2px 8px;
+  border-radius: var(--xy-radius-full);
+  background: var(--xy-surface-sunken);
+  border: 1px solid var(--xy-hairline);
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--xy-text-secondary);
+}
+
+.xy-lidian-mini-pill.is-good {
+  color: var(--xy-success);
+}
+
+.xy-lidian-mini-pill.is-bad {
+  color: var(--xy-seal);
+}
+
+.xy-lidian-mini-pill.is-gold {
+  color: var(--xy-gold);
+  border-color: color-mix(in oklab, var(--xy-gold) 40%, var(--xy-hairline));
+}
+
+.xy-lidian-day-preview-yiji {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.xy-lidian-day-preview-yiji p {
+  margin: 0;
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: var(--xy-text-secondary);
+}
+
+.xy-lidian-day-preview-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding-top: 8px;
+  border-top: 1px solid var(--xy-hairline);
+}
+
+/* ---------- 4. 栏三：节气倒计时横带 + 习俗养生卡 ---------- */
+.xy-lidian-countdown-strip {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.xy-lidian-countdown-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 6px;
+  padding: 12px 14px;
+  border: 1px solid var(--xy-hairline);
+  border-radius: var(--xy-radius-card);
+  background: var(--xy-surface);
+}
+
+.xy-lidian-countdown-card.is-current {
+  border-color: color-mix(in oklab, var(--xy-accent) 40%, var(--xy-hairline));
+}
+
+.xy-lidian-countdown-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.xy-lidian-countdown-k {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 11.5px;
+  color: var(--xy-text-muted);
+}
+
+.xy-lidian-countdown-card strong {
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--xy-text);
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.xy-lidian-countdown-sub {
+  font-size: 11.5px;
+  font-weight: 400;
+  color: var(--xy-text-muted);
+}
+
+.xy-lidian-progress-track {
+  height: 5px;
+  border-radius: var(--xy-radius-full);
+  background: var(--xy-surface-sunken);
+  overflow: hidden;
+}
+
+.xy-lidian-progress-fill {
+  height: 100%;
+  border-radius: var(--xy-radius-full);
+  background: var(--xy-accent);
+}
+
+.xy-lidian-term-lore {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding-top: 10px;
+  border-top: 1px solid var(--xy-hairline);
+}
+
+.xy-lidian-lore-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.xy-lidian-lore-item {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 10px 12px;
+  border-radius: var(--xy-radius-md);
+  background: var(--xy-surface);
+}
+
+.xy-lidian-lore-item span {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--xy-accent);
+}
+
+.xy-lidian-lore-item p {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.55;
+  color: var(--xy-text-secondary);
+}
+
+.xy-lidian-lore-poem {
+  margin: 0;
+  font-family: var(--xy-font-prose);
+  font-size: 13px;
+  color: var(--xy-text);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 8px 12px;
+  border-radius: var(--xy-radius-md);
+  background: var(--xy-surface);
+}
+
+.xy-lidian-lore-poem span {
+  font-family: var(--xy-font-ui);
+  font-size: 11.5px;
+  color: var(--xy-text-muted);
+}
+
+/* ---------- 5. 栏四：典藏专题馆紧凑六卷 ---------- */
+.xy-lidian-shelf-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 20px 22px;
+  border: 1px solid var(--xy-hairline);
+  border-radius: var(--xy-radius-xl);
+  background: var(--xy-surface);
+  min-width: 0;
+}
+
+.xy-lidian-shelf-head h3 {
+  margin: 0;
+  font-size: 16.5px;
+  font-weight: 600;
+  color: var(--xy-text);
+}
+
+.xy-lidian-shelf-head p {
+  margin: 3px 0 0;
+  font-size: 12px;
+  color: var(--xy-text-muted);
+}
+
+.xy-lidian-shelf-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.xy-lidian-shelf-card {
+  min-width: 0;
+}
+
+.xy-lidian-shelf-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  width: 100%;
+  height: 100%;
+  padding: 12px 13px;
+  border: 1px solid var(--xy-hairline);
+  border-radius: var(--xy-radius-card);
+  background: var(--xy-surface-sunken);
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 140ms var(--xy-ease), background-color 140ms var(--xy-ease);
+}
+
+.xy-lidian-shelf-btn:focus-visible {
+  outline: 2px solid var(--xy-focus);
+  outline-offset: 2px;
+}
+
+.xy-lidian-shelf-top {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+}
+
+.xy-lidian-shelf-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  border-radius: var(--xy-radius-control);
+  border: 1px solid var(--xy-hairline);
+  background: var(--xy-surface);
+  color: var(--xy-accent);
+  flex: none;
+}
+
+.xy-lidian-shelf-k {
+  font-size: 11px;
+  color: var(--xy-text-muted);
+  flex: 1 1 auto;
+}
+
+.xy-lidian-shelf-arrow {
+  color: var(--xy-text-muted);
+  flex: none;
+  transition: transform 140ms var(--xy-ease), color 140ms var(--xy-ease);
+}
+
+.xy-lidian-shelf-title {
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--xy-text);
+  line-height: 1.3;
+}
+
+.xy-lidian-shelf-desc {
+  font-size: 11.5px;
+  line-height: 1.45;
+  color: var(--xy-text-secondary);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.xy-lidian-shelf-metric {
+  margin-top: auto;
+  padding-top: 4px;
+  width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 11px;
+  color: var(--xy-accent);
+}
+
+/* ---------- 6. 悬停态（仅精确指针设备） ---------- */
+@media (hover: hover) and (pointer: fine) {
+  .xy-lidian-telemetry-chip:not(.is-static):hover,
+  .xy-lidian-fact-cell:hover,
+  .xy-lidian-sign-btn:hover,
+  .xy-lidian-shelf-btn:hover {
+    border-color: color-mix(in oklab, var(--xy-accent) 44%, var(--xy-hairline));
+    background: var(--xy-surface-raised);
+  }
+
+  .xy-lidian-day-cell:not(.is-selected):hover {
+    background: var(--xy-surface-sunken);
+  }
+
+  .xy-lidian-shelf-btn:hover .xy-lidian-shelf-arrow {
+    color: var(--xy-accent);
+    transform: translateX(2px);
+  }
+
+  .xy-lidian-term-help-btn:hover {
+    color: var(--xy-accent);
+  }
+}
+
+/* ---------- 7. 平板与手机断点深度适配 ---------- */
+@media (max-width: 1023px) {
+  .xy-lidian-today-workspace,
+  .xy-lidian-calendar-workspace {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+  }
+
+  .xy-lidian-sticky-bar {
+    top: calc(var(--xy-mobile-header-h, 52px) + var(--xy-safe-top, 0px));
+    margin-inline: calc(var(--xy-gutter) * -1);
+    padding: 6px var(--xy-gutter) 8px;
+    border-bottom-color: var(--xy-hairline);
+    background-color: var(--xy-bg);
+  }
+
+  .xy-lidian-view-tabs {
+    flex: 1 1 auto;
+    width: 100%;
+  }
+
+  .xy-lidian-countdown-strip {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 767px) {
+  .xy-page.xy-lidian {
+    padding-top: 4px;
+    padding-bottom: 10px;
+    gap: 12px;
+  }
+
+  .xy-lidian-masthead {
+    padding: 4px 0 4px;
+  }
+
+  .xy-lidian-masthead-eyebrow {
+    flex-wrap: nowrap;
+    justify-content: space-between;
+    gap: 6px;
+  }
+
+  .xy-lidian-masthead-eyebrow .xy-seal-badge {
+    flex: none;
+  }
+
+  .xy-lidian-masthead-eyebrow .xy-lidian-term-telemetry {
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow: hidden;
+  }
+
+  .xy-lidian-masthead-eyebrow .xy-lidian-term-telemetry > span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .xy-lidian-masthead-title,
+  .xy-lidian-masthead-lead,
+  .xy-lidian-masthead-season,
+  .xy-lidian-script-desktop {
+    display: none;
+  }
+
+  .xy-lidian-script-toggle.xy-lidian-script-mobile {
+    display: inline-flex;
+    width: auto;
+    flex: none;
+    margin-left: auto;
+    justify-content: flex-end;
+  }
+
+  .xy-lidian-script-mobile .xy-lidian-script-label {
+    display: none;
+  }
+
+  .xy-lidian-script-mobile [data-slot="button"] {
+    padding-inline: 8px;
+  }
+
+  .xy-lidian-view-tab-btn {
+    min-height: 38px;
+    height: 38px;
+    padding-inline: 6px;
+    font-size: 12px;
+  }
+
+  .xy-lidian-view-tab-icon {
+    display: none;
+  }
+
+  .xy-lidian-personal-card,
+  .xy-lidian-month-card,
+  .xy-lidian-day-preview,
+  .xy-lidian-shelf-panel {
+    padding: 14px 12px;
+  }
+
+  .xy-lidian-deep-stack .xy-lidian-gods-col,
+  .xy-lidian-deep-panel {
+    padding: 10px 12px;
+    gap: 8px;
+  }
+
+  .xy-lidian-deep-panel:not(.is-mobile-open) .xy-lidian-deep-panel-body {
+    display: none;
+  }
+
+  .xy-lidian-deep-panel .xy-lidian-mini-heading,
+  .xy-lidian-deep-stack .xy-lidian-gods-col .xy-lidian-mini-heading {
+    display: none;
+  }
+
+  .xy-lidian-almanac-actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .xy-lidian-almanac-actions [data-slot="button"] {
+    width: 100%;
+    min-height: var(--xy-touch);
+  }
+
+  .xy-lidian-day-preview-actions [data-slot="button"] {
+    min-height: var(--xy-touch);
+  }
+
+  .xy-lidian-day-cell {
+    min-height: 48px;
+    padding: 4px 1px;
+  }
+
+  .xy-lidian-day-num {
+    font-size: 14px;
+  }
+
+  .xy-lidian-day-lunar {
+    font-size: 11px;
+  }
+
+  .xy-lidian-lore-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .xy-lidian-shelf-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .xy-lidian-shelf-btn {
+    padding: 11px 10px;
+  }
+
+  .xy-lidian-telemetry-chip {
+    min-height: 34px;
+    padding: 4px 9px;
+  }
+
+  .xy-lidian-sign-btn {
+    min-height: 36px;
+    padding: 0 10px;
+  }
+}
+
+@media (max-width: 359px) {
+  .xy-lidian-shelf-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .xy-lidian-view-tab-btn {
+    padding-inline: 3px;
+    font-size: 11.5px;
+  }
+
+  .xy-lidian-date-controls {
+    gap: 4px;
+  }
+
+  .xy-lidian-date-input {
+    padding-inline: 4px;
+  }
+
+  .xy-lidian-calendar-shortcut-btn {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .xy-lidian-sticky-bar,
+  .xy-lidian-telemetry-chip,
+  .xy-lidian-fact-cell,
+  .xy-lidian-sign-btn,
+  .xy-lidian-day-cell,
+  .xy-lidian-shelf-btn,
+  .xy-lidian-shelf-arrow {
+    transition: none;
+  }
+}
+}

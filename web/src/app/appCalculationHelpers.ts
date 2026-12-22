@@ -10,7 +10,8 @@ import {
 } from "../platform/relative/relativeOrbSession";
 import type { UserProfile } from "../profile/profileManager";
 import { preloadResultWorkspace } from "../resultWorkspaceLoaders";
-import { routeHash, type Route } from "../routes/appRoute";
+import { routeToRouterPath, type Route } from "../routes/appRoute";
+import { navigateAppPath } from "../routes/router";
 import {
   loadLatestWorkbenchView,
   loadRelativeReturnTarget,
@@ -183,9 +184,7 @@ export function runOpenMultiFromSingle(
     const nextState = isAlreadyChart
       ? { ...prevState, xuanyu: nextRoute }
       : { xuanyu: nextRoute, xuanyuCanBack: true, xuanyuOriginPage: "techniques", xuanyuChartDepth: 0 };
-    if (isAlreadyChart) history.replaceState(nextState, "", routeHash(nextRoute));
-    else history.pushState(nextState, "", routeHash(nextRoute));
-    window.dispatchEvent(new PopStateEvent("popstate"));
+    navigateAppPath(routeToRouterPath(nextRoute), { replace: isAlreadyChart, state: nextState });
     return;
   }
   const userId = getSession()?.user.id;

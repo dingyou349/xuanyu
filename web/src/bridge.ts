@@ -4,6 +4,8 @@ import { oauthProviderNames, oauthProviders, type OAuthProviderName } from "./au
 const bridgeOperations = [
   "getPlatform", "pay", "openExternal", "archiveExportStart", "archiveWrite", "archiveFinish",
   "archiveImportStart", "archiveRead", "archiveCancel",
+  "updaterGetState", "updaterSetPreferences", "updaterCheckNow",
+  "updaterDownloadAndStage", "updaterInstallStaged",
 ] as const;
 type AuthorizationOperation = (typeof oauthProviders)[OAuthProviderName]["native"];
 type MessageType = (typeof bridgeOperations)[number] | AuthorizationOperation;

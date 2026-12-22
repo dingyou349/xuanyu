@@ -4,6 +4,7 @@ import { INFO_CARD } from "@/components/shared/surfaces";
 import { SectionHeader as SharedSectionHeader } from "@/components/shared/SectionHeader";
 import { buildShusuanGapsTabItem, ShuSuanInspectorPane } from "./ShuSuanInspectorPane";
 import { ShuSuanDerivationChain } from "./ShuSuanDerivationChain";
+import { ShuSuanEditorialMasthead } from "./ShuSuanEditorialMasthead";
 import type { ShuSuanLivePlainSummary } from "./shusuanPlainInsights";
 import { useEffect, useMemo } from "react";
 import { buildZhengChuanSnapshotText } from "../../ai/original/shusuan/adapters-b";
@@ -183,34 +184,33 @@ export function LiuqinZhengchuanWorkbench({
   return (
     <>
       <main className="xuanyu-kinastro-board nanji-board zhengchuan-board" aria-label="神数正传盘面">
-        <header className="nanji-board-heading">
-          <h2>神数正传 · 六亲属相姓氏断</h2>
-          <span>{gender === "male" ? "乾造" : "坤造"}</span>
-        </header>
+        <ShuSuanEditorialMasthead
+          title="神数正传 · 六亲属相姓氏断"
+          badge={gender === "male" ? "乾造" : "坤造"}
+          pillars={
+            model
+              ? (["年柱", "月柱", "日柱", "时柱"] as const).map((label, index) => ({
+                  label,
+                  value: model.input.pillars[index],
+                }))
+              : undefined
+          }
+          metrics={
+            model
+              ? [
+                  { label: "夫妻宫旬遁", value: sx?.items?.spouse ? `${sx.items.spouse.gong}宫 → 属 ${sx.items.spouse.dun.shengxiao}` : "—", accent: true },
+                  { label: "父母宫旬遁", value: sx?.items?.parent ? `${sx.items.parent.gong}宫 → 属 ${sx.items.parent.dun.shengxiao}` : "—" },
+                  { label: "玄机卦动爻", value: xj?.dongYao ? `${show(xj.gong)} · ${xj.dongYao} 爻动` : "—" },
+                ]
+              : undefined
+          }
+        />
         {!model ? (
           <p role="status" className="nanji-empty">
             暂无数据：{calendar.error || "缺少农历月日"}
           </p>
         ) : (
           <>
-            <div className="nanji-pillars" aria-label="四柱">
-              {(["年", "月", "日", "时"] as const).map((label, index) => (
-                <div key={label}>
-                  <span>{label}柱</span>
-                  <strong>{model.input.pillars[index]}</strong>
-                </div>
-              ))}
-            </div>
-            <p className="nanji-note">{gender === "male" ? "乾造" : "坤造"}</p>
-            <dl className="nanji-meta-grid">
-              {[
-                ["夫妻宫旬遁", sx?.items?.spouse ? `${sx.items.spouse.gong}宫 → 属 ${sx.items.spouse.dun.shengxiao}` : "—"],
-                ["父母宫旬遁", sx?.items?.parent ? `${sx.items.parent.gong}宫 → 属 ${sx.items.parent.dun.shengxiao}` : "—"],
-                ["玄机卦动爻", xj?.dongYao ? `${show(xj.gong)} · ${xj.dongYao} 爻动` : "—"],
-              ].map(([label, value]) => (
-                <SharedKeyValueRow as="div" key={String(label)} label={<>{label}</>} value={<>{value}</>} />
-              ))}
-            </dl>
             <Steps title="十二宫与六亲宫" steps={sx!.steps} />
             <SharedCard as="section" size="sm" className={`${INFO_CARD} nanji-info-card`}>
               <SharedSectionHeader title={<>旬遁断属相</>} titleAs="h3" />

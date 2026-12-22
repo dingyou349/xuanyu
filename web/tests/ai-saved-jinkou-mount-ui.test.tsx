@@ -37,7 +37,7 @@ it('在 AI 页面直接选择金口诀事盘并恢复对应流派', async () => 
   const record = { id: chart.id, name: chart.name, recordType: 'case', chart, settings: {} };
   listLocal.mockResolvedValue([record]); getLocal.mockResolvedValue(record);
   render(<AIPanel />);
-  const d1 = await openAiTechniqueDetails(false);
+  const d1 = await openAiTechniqueDetails(false, "source");
   await within(within(d1).getByLabelText('本人命盘')).findByRole('option', { name: /合成金口诀事盘/ });
   fireEvent.change(within(d1).getByLabelText('本人命盘'), { target: { value: 'local:jinkou-test' } });
   await waitFor(() => expect(within(d1).getByLabelText('本人命盘')).toHaveValue('local:jinkou-test'));

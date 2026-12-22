@@ -3,6 +3,7 @@ import { Dialog, DialogOverlay, DialogPopup, DialogPortal, DialogTitle } from "@
 import { SearchField } from "@/components/ui/search-field";
 import { RESPONSIVE_QUERIES } from "../design/breakpoints";
 import { Icon } from "../design/icons";
+import { consumeSharedElementZoom } from "../design/sharedElementMorph";
 import { haptic } from "../mobile/mobileHaptics";
 import type { QuantifiedView } from "../design/techniqueMenu";
 import { getStoredProfiles } from "../profile/profileManager";
@@ -79,6 +80,14 @@ export function LingShuCommandPalette({
     setScope("all");
     setActiveIndex(0);
     setPinnedTerm(null);
+    let anim: Animation | null = null;
+    const rafId = window.requestAnimationFrame(() => {
+      anim = consumeSharedElementZoom(popupRef.current, ".xy-cmd-dialog", 280);
+    });
+    return () => {
+      window.cancelAnimationFrame(rafId);
+      anim?.cancel();
+    };
   }, [open]);
 
   const execute = useCallback(

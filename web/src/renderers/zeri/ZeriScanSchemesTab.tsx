@@ -173,7 +173,20 @@ export function ZeriScanSchemesTab({
   return (
     <div>
       <div className="zeri-scan-row">
-        <ZeriInput ariaLabel="方案名" width={150} placeholder="方案名…" value={schemeName} onChange={setSchemeName} />
+        <ZeriInput
+          ariaLabel="方案名"
+          width={150}
+          placeholder="方案名…"
+          value={schemeName}
+          onChange={setSchemeName}
+          onKeyDown={(event) => {
+            if (event.nativeEvent.isComposing || event.keyCode === 229) return;
+            if (event.key === "Enter" && schemeName.trim()) {
+              event.preventDefault();
+              onSaveCurrent();
+            }
+          }}
+        />
         <ZeriButton text="保存方案" disabled={!schemeName.trim()} onClick={onSaveCurrent} />
         <ZeriButton
           text="导出全部方案"
@@ -198,7 +211,22 @@ export function ZeriScanSchemesTab({
         <div key={s.id || s.name} className="zeri-scheme-row">
           {renameId === s.id ? (
             <>
-              <ZeriInput ariaLabel="方案新名" width={150} value={renameText} onChange={setRenameText} />
+              <ZeriInput
+                ariaLabel="方案新名"
+                width={150}
+                value={renameText}
+                onChange={setRenameText}
+                onKeyDown={(event) => {
+                  if (event.nativeEvent.isComposing || event.keyCode === 229) return;
+                  if (event.key === "Enter") {
+                    event.preventDefault();
+                    onCommitRename(s.id);
+                  } else if (event.key === "Escape") {
+                    event.preventDefault();
+                    setRenameId(null);
+                  }
+                }}
+              />
               <ZeriButton text="存" primary onClick={() => onCommitRename(s.id)} />
               <ZeriButton text="取消" onClick={() => setRenameId(null)} />
             </>

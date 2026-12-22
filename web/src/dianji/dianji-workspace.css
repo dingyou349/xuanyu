@@ -343,34 +343,23 @@
 /* Continue Reading Cards */
 .xy-dianji-continue-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
   gap: 14px;
 }
 
 .xy-dianji-continue-card {
   display: flex;
-  flex-direction: column;
   align-items: stretch;
   justify-content: space-between;
-  gap: 8px;
-  padding: 16px 18px;
-  border: 1px solid var(--xy-hairline);
   border-radius: var(--xy-radius-lg, 16px);
-  background: var(--xy-surface);
-  box-shadow: var(--xy-shadow-instrument);
   color: var(--xy-text);
   text-align: left;
   cursor: pointer;
-  transition: border-color 180ms var(--xy-ease-spring), background-color 180ms var(--xy-ease-spring), box-shadow 200ms var(--xy-ease-spring), transform 200ms var(--xy-ease-spring);
 }
 
-@media (hover: hover) and (pointer: fine) {
-  .xy-dianji-continue-card:hover {
-    border-color: var(--xy-border-strong);
-    background: var(--xy-surface-raised);
-    box-shadow: var(--xy-shadow-floating);
-    transform: translateY(-2px);
-  }
+.xy-dianji-continue-card:not(.xy-dj-continue-hero) {
+  flex-direction: column;
+  gap: 8px;
+  padding: 16px 18px;
 }
 
 .xy-dianji-continue-book {
@@ -461,30 +450,23 @@
 }
 
 .xy-dianji-curated-card {
-  flex: 0 0 236px;
   display: flex;
-  flex-direction: column;
   align-items: stretch;
   justify-content: space-between;
-  gap: 8px;
-  padding: 16px 18px 14px;
-  border: 1px solid var(--xy-hairline);
   border-radius: var(--xy-radius-lg, 16px);
-  background: var(--xy-surface);
-  box-shadow: var(--xy-shadow-instrument);
   color: var(--xy-text);
   text-align: left;
   cursor: pointer;
-  transition: border-color 180ms var(--xy-ease-spring), background-color 180ms var(--xy-ease-spring), box-shadow 200ms var(--xy-ease-spring), transform 200ms var(--xy-ease-spring);
+}
+
+.xy-dianji-curated-card:not(.xy-dj-curated-hardcover) {
+  flex: 0 0 236px;
+  flex-direction: column;
+  gap: 8px;
+  padding: 16px 18px 14px;
 }
 
 @media (hover: hover) and (pointer: fine) {
-  .xy-dianji-curated-card:hover {
-    border-color: var(--xy-border-strong);
-    background: var(--xy-surface-raised);
-    box-shadow: var(--xy-shadow-floating);
-    transform: translateY(-2px);
-  }
   .xy-dianji-curated-card:hover .xy-dianji-curated-open {
     opacity: 1;
   }
@@ -740,11 +722,9 @@
   text-align: center;
 }
 
-/* Denoised Song Book Folio Grid */
+/* Denoised Song Book Folio Grid (responsive columns driven by dianji-shelf-bookshelf.css @container) */
 .xy-dianji-spine-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(228px, 1fr));
-  gap: 12px;
 }
 
 .xy-dianji-shelf-pagination {
@@ -760,36 +740,31 @@
 .xy-dianji-book-card {
   position: relative;
   display: flex;
+  border-radius: var(--xy-radius-lg, 16px);
+  color: var(--xy-text);
+  text-align: left;
+  cursor: pointer;
+}
+
+.xy-dianji-book-card:not(.xy-dj-book-folio) {
   flex-direction: column;
   justify-content: space-between;
   gap: 12px;
   padding: 16px 16px 12px 18px;
-  border: 1px solid var(--xy-hairline);
   border-left: 2.5px solid var(--xy-accent);
-  border-radius: var(--xy-radius-lg, 16px);
-  background: var(--xy-surface);
-  box-shadow: var(--xy-shadow-instrument);
-  color: var(--xy-text);
-  text-align: left;
-  cursor: pointer;
-  transition: border-color 180ms var(--xy-ease-spring), transform 180ms var(--xy-ease-spring), background-color 180ms var(--xy-ease-spring), box-shadow 200ms var(--xy-ease-spring);
 }
 
 @media (hover: hover) and (pointer: fine) {
-  .xy-dianji-book-card:hover {
-    border-color: var(--xy-border-strong);
+  .xy-dianji-book-card:not(.xy-dj-book-folio):hover {
     border-left-color: var(--xy-accent);
-    background: var(--xy-surface-raised);
-    box-shadow: var(--xy-shadow-floating);
-    transform: translateY(-2px);
   }
-  .xy-dianji-book-card:hover .xy-dianji-book-title,
-  .xy-dianji-book-title:hover {
+  .xy-dianji-book-card:not(.xy-dj-book-folio):hover .xy-dianji-book-title,
+  .xy-dianji-book-card:not(.xy-dj-book-folio) .xy-dianji-book-title:hover {
     color: var(--xy-accent);
   }
 }
 
-.xy-dianji-book-card[data-layout="scan"] {
+.xy-dianji-book-card[data-layout="scan"]:not(.xy-dj-book-folio) {
   border-left-color: var(--xy-gold);
 }
 
@@ -831,12 +806,15 @@
 .xy-dianji-book-cat {
   display: inline-flex;
   align-items: center;
-  padding: 1.5px 7px;
   border-radius: var(--xy-radius-codex, 4px);
+  font-size: 11px;
+}
+
+.xy-dianji-book-cat:not(.xy-dj-plate-cat) {
+  padding: 1.5px 7px;
   border: 1px solid var(--xy-hairline, var(--xy-border));
   background: var(--xy-surface-sunken);
   color: var(--xy-text-muted);
-  font-size: 11px;
 }
 
 .xy-dianji-book-foot {
@@ -1269,18 +1247,18 @@
 
 .xy-dianji-reader-shell {
   display: grid;
-  grid-template-columns: 256px minmax(0, 1fr) 300px;
+  grid-template-columns: 232px minmax(0, 1fr) 328px;
   flex: 1 1 0;
   min-height: 0;
   overflow: hidden;
 }
 
 .xy-dianji-reader-shell.no-toc {
-  grid-template-columns: minmax(0, 1fr) 300px;
+  grid-template-columns: minmax(0, 1fr) 328px;
 }
 
 .xy-dianji-reader-shell.no-tools {
-  grid-template-columns: 256px minmax(0, 1fr);
+  grid-template-columns: 232px minmax(0, 1fr);
 }
 
 .xy-dianji-reader-shell.no-toc.no-tools {
@@ -2789,7 +2767,7 @@
 @media (max-width: 1023px) {
   .xy-dianji-header,
   .xy-dianji-nav-bar,
-  .xy-dianji-body {
+  .xy-dianji-body:not(.xy-dianji-body--reader) {
     padding-left: 14px;
     padding-right: 14px;
   }
@@ -2897,6 +2875,7 @@
   .xy-dianji-reader-shell,
   .xy-dianji-reader-stage {
     height: auto;
+    flex: none;
     overflow: visible;
   }
 
@@ -2908,7 +2887,7 @@
 
   .xy-dianji-reader-bar {
     position: sticky;
-    top: var(--xy-rail-h, 48px);
+    top: calc(var(--xy-mobile-header-h, 52px) + var(--xy-safe-top, 0px));
     z-index: var(--xy-z-sticky);
   }
 
@@ -2990,7 +2969,7 @@
     grid-template-columns: minmax(0, 1fr);
   }
 
-  .xy-dianji-curated-card {
+  .xy-dianji-curated-card:not(.xy-dj-curated-hardcover) {
     flex: 0 0 212px;
   }
 
@@ -3148,7 +3127,7 @@
 /* Modern Web Guidance: defer off-screen layout/paint strictly below the fold on grid/list cards (reader paragraphs use .xy-dianji-para.is-deferred) */
 .xy-dianji-spine-grid > .xy-dianji-book-card:nth-child(n + 13) {
   content-visibility: auto;
-  contain-intrinsic-block-size: auto 136px;
+  contain-intrinsic-block-size: auto 310px;
 }
 
 .xy-dianji-book-group-list > .xy-dianji-book-group-card:nth-child(n + 6) {

@@ -47,7 +47,7 @@
 }
 .uranian-settings, .uranian-readings {
   min-width: 0;
-  max-height: calc(100vh - 200px);
+  max-height: calc(100dvh - 200px);
   overflow: auto;
   padding: 8px 12px;
   border: 1px solid var(--xy-border);
@@ -514,7 +514,7 @@
 .babylon-ephemeris-card table th, .babylon-ephemeris-card table td { text-align: left; }
 .babylon-ephemeris-card table:not([data-slot="table"]) th { background: var(--xy-accent-soft); }
 .babylon-ephemeris-card table th { white-space: nowrap; }
-.babylon-mulapin-stage { min-height: calc(100vh - 205px); align-content: stretch; grid-template-rows: auto 1fr; }
+.babylon-mulapin-stage { min-height: calc(100dvh - 205px); align-content: stretch; grid-template-rows: auto 1fr; }
 .babylon-view-segment {
   display: flex;
   justify-self: center;
@@ -572,7 +572,7 @@
 .babylon-product-content { min-width: 0; }
 @media (min-width:901px) and (max-width:1023px) {
   .babylon-reference-readout, .babylon-product-content, .babylon-product-settings {
-    max-height: calc(100vh - 205px);
+    max-height: calc(100dvh - 205px);
     overflow: auto;
   }
 }
@@ -616,7 +616,7 @@
   margin: 14px auto 10px;
 }
 @media (min-width:901px) {
-  .babylon-medical-stage { min-height: calc(100vh - 205px); align-content: center; }
+  .babylon-medical-stage { min-height: calc(100dvh - 205px); align-content: center; }
   .babylon-medical-stage .babylon-medical-row { min-height: 40px; }
 }
 .babylon-medical-axis::before {
@@ -1249,7 +1249,7 @@
   .aux-divisional-mobile-overlay .aux-divisional-time button, .aux-divisional-mobile-overlay .aux-divisional-settings > button { min-height: 44px; }
 }
 .aux-subchart-stage--acg { padding: 0; border: 0; background: transparent; }
-.acg-reference-workbench { position: relative; min-width: 0; height: clamp(440px, calc(100vh - 170px), 900px); }
+.acg-reference-workbench { position: relative; min-width: 0; height: clamp(440px, calc(100dvh - 170px), 900px); }
 .acg-reference-status {
   position: absolute;
   z-index: 4;
@@ -1361,7 +1361,7 @@
 .acg-ui-drawer :is(button, input, select):focus-visible { outline: 2px solid var(--xy-focus); outline-offset: 2px; }
 .horosa-acg-page .acg-col { width: var(--acg-col-w, auto); }
 @media (max-width: 700px) {
-  .acg-reference-workbench { height: max(500px, calc(100vh - 180px)); }
+  .acg-reference-workbench { height: max(500px, calc(100dvh - 180px)); }
   .horosa-acg-page .acg-row:first-child .acg-col,
   .horosa-acg-page .acg-row:first-child .acg-col:first-child { width: 100%; flex-basis: 100%; text-align: left; }
   .acg-ui-drawer-body { padding: 12px 14px 40px; }

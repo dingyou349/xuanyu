@@ -3,18 +3,18 @@ import { APP_THEMES, hexToRgb } from "../../design/tokens";
 
 const colors = APP_THEMES.paper.colors;
 const accentRgb = hexToRgb(colors.accent).join(", ");
-const primaryLight = "#4A7D68";
+const primaryLight = "#3395FF";
 
-/** 宣纸：暖纸、松烟墨字、玄青操作与朱砂印记。 */
+/** 浅色 · iOS 27 中性浅灰与系统蓝。 */
 export const PAPER_THEME: ThemeDefinition = {
   meta: {
     id: "paper",
-    name: "宣纸",
-    enName: "Rice Paper",
-    title: "宣纸 · 玄青与朱砂",
+    name: "浅色",
+    enName: "iOS Light",
+    title: "浅色",
     icon: "○",
     isDark: false,
-    description: "暖宣纸、墨色正文、深玄青与朱砂印记，适合长文阅读与白昼使用。",
+    description: "纯净中性浅灰底色与系统蓝强调，清晰舒适。",
   },
   brand: {
     primary: colors.accent,

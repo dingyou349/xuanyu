@@ -1,6 +1,8 @@
 @layer components {
 .xy-shortcuts-dialog {
   max-width: 620px;
+  background: var(--xy-surface-raised);
+  overflow-y: auto;
 }
 
 .xy-shortcuts-intro {

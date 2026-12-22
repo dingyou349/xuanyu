@@ -23,7 +23,7 @@ describe('AI 挂载已保存太乙事盘', () => {
       settings: { schema: 'taiyi-case-v1', source: 'backend' } };
     listLocal.mockResolvedValue([record]); getLocal.mockResolvedValue(record);
     render(<AIPanel />);
-    const d1 = await openAiTechniqueDetails(false);
+    const d1 = await openAiTechniqueDetails(false, "source");
     await within(within(d1).getByLabelText('本人命盘')).findByRole('option', { name: /合成太乙事盘/ });
     fireEvent.change(within(d1).getByLabelText('本人命盘'), { target: { value: 'local:taiyi-id' } });
     await waitFor(() => expect(within(d1).getByLabelText('本人命盘')).toHaveValue('local:taiyi-id'));

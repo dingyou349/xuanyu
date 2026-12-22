@@ -3,8 +3,8 @@ import { RitualCard3D } from "@/components/ritual";
 import { useEffect, useMemo, useState } from "react";
 import { buildDailyCourse, todayStr } from "./tarotDaily";
 import { sourceCardArtUrl } from "./starqueCardArt";
+import { TarotCardArtImage } from "./TarotCardArtImage";
 import { TarotCardBack } from "./TarotCardBack";
-import { TarotVectorCardFace } from "./TarotVectorCardFace";
 import { isTrumpArcana } from "./engine/cardSchema.js";
 import {
   appendDailyLog,
@@ -104,15 +104,15 @@ export function TarotDailyCard({
     setLogVersion((v) => v + 1);
   };
 
-  const frontFace = artUrl ? (
-    <img
-      src={artUrl}
+  const frontFace = (
+    <TarotCardArtImage
+      card={course.card}
+      deckId={deckId}
+      artUrl={artUrl}
       alt={course.nameCn}
-      className={course.isReversed ? "is-reversed" : undefined}
-      loading="lazy"
+      isReversed={course.isReversed}
+      compact
     />
-  ) : (
-    <TarotVectorCardFace card={course.card} deckId={deckId} isReversed={course.isReversed} compact />
   );
 
   return (

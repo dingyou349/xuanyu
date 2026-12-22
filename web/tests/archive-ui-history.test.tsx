@@ -77,7 +77,7 @@ it("late anonymous result survives account changes but input rerun invalidates i
   await waitForResultAnchor();
   expect(await archiveRepository.listLocal()).toHaveLength(0);
   act(() => {
-    window.history.pushState({ xuanyu: { page: "chart", step: "input" } }, "", "#chart/input");
+    window.history.pushState({ xuanyu: { page: "chart", step: "input" } }, "", "/chart/input");
     window.dispatchEvent(new PopStateEvent("popstate"));
   });
   fireEvent.click(screen.getByRole("button", { name: "开始排盘" }));
@@ -280,7 +280,7 @@ it("browser history stores small routes and restores input and unknown-kind loca
   vi.stubGlobal("fetch", async () => {
     throw Error("offline");
   });
-  window.history.replaceState(null, "", `/#chart/local/${saved.id}`);
+  window.history.replaceState(null, "", `/chart/local/${saved.id}`);
   const initialRestore = delayRouteRead();
   render(<App />);
   await initialRestore.completed;
@@ -299,7 +299,7 @@ it("browser history stores small routes and restores input and unknown-kind loca
   );
   // 在输入路由编辑草稿，而不是修改结果页后方仍挂载的隐藏表单。
   act(() => {
-    window.history.pushState({ xuanyu: { page: "chart", step: "input" } }, "", "#chart/input");
+    window.history.pushState({ xuanyu: { page: "chart", step: "input" } }, "", "/chart/input");
     window.dispatchEvent(new PopStateEvent("popstate"));
   });
   fireEvent.change(screen.getByLabelText("起课日期"), {
@@ -314,7 +314,7 @@ it("browser history stores small routes and restores input and unknown-kind loca
   act(() => history.back());
   await waitFor(
     () => {
-      expect(location.hash).toBe("#chart/input");
+      expect(window.location.pathname).toBe("/chart/input");
       expect(screen.getByLabelText("起课日期")).toHaveValue("2002-03-04");
       expect(screen.getByLabelText("起课时间")).toHaveValue("15:40");
     },
@@ -373,12 +373,12 @@ it("delayed local route restoration cannot replace a newly calculated anonymous 
     coreVersion: "old-local",
   });
   const delayed = delayRouteRead();
-  window.history.replaceState(null, "", `/#chart/local/${saved.id}`);
+  window.history.replaceState(null, "", `/chart/local/${saved.id}`);
   server();
   render(<App />);
   await delayed.completed;
   act(() => {
-    window.history.pushState({ xuanyu: { page: "chart", step: "input" } }, "", "#chart/input");
+    window.history.pushState({ xuanyu: { page: "chart", step: "input" } }, "", "/chart/input");
     window.dispatchEvent(new PopStateEvent("popstate"));
   });
   fireEvent.click(screen.getByRole("button", { name: "开始排盘" }));
@@ -400,7 +400,7 @@ it("delayed local route restoration cannot change the result behind a newer page
     name: "旧路由本地记录",
   });
   const delayed = delayRouteRead();
-  window.history.replaceState(null, "", `/#chart/local/${saved.id}`);
+  window.history.replaceState(null, "", `/chart/local/${saved.id}`);
   server();
   render(<App />);
   await delayed.completed;
@@ -417,7 +417,7 @@ it("delayed local route restoration cannot change the result behind a newer page
   for (const el of screen.queryAllByText("旧路由本地记录")) {
     expect(el.closest('[data-retained-active="false"]')).not.toBeNull();
   }
-  expect(window.location.hash).toBe("#techniques");
+  expect(window.location.pathname).toBe("/techniques");
 });
 it.each(["cloud", "both"] as const)(
   "nested source settings changes create a new %s UUID while preserving the old attempted snapshot",
@@ -519,7 +519,7 @@ it.each(["logout", "account switch"] as const)(
     });
     expect((await screen.findAllByText("当前路由本地记录"))[0]).toBeVisible();
     await waitFor(() => expect(document.querySelector(".deck-provenance-tag")).toHaveTextContent(/本地档案/));
-    expect(location.hash).toBe(`#chart/local/${saved.id}`);
+    expect(location.pathname).toBe(`/chart/local/${saved.id}`);
     expect(history.state.xuanyu).toEqual(localRoute);
   },
 );

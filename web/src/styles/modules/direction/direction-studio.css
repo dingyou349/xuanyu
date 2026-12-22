@@ -34,7 +34,7 @@
   flex: 0 0 auto;
   width: 30px;
   height: 30px;
-  border-radius: var(--xy-radius-sm);
+  border-radius: var(--xy-radius-full);
   color: var(--xy-text-secondary);
   transition: color 150ms ease, background-color 150ms ease;
 }
@@ -53,7 +53,7 @@
   width: 26px;
   height: 26px;
   flex: 0 0 26px;
-  border-radius: var(--xy-radius-sm);
+  border-radius: var(--xy-radius-full);
   background: var(--xy-accent-soft);
   border: 1px solid color-mix(in srgb, var(--xy-accent) 22%, var(--xy-hairline));
   color: var(--xy-accent);
@@ -144,8 +144,8 @@
   align-items: center;
   gap: 5px;
   height: 30px;
-  padding-inline: 9px;
-  border-radius: var(--xy-radius-sm);
+  padding-inline: 10px;
+  border-radius: var(--xy-radius-full);
   color: var(--xy-text-secondary);
   font-size: 12px;
   white-space: nowrap;
@@ -156,8 +156,8 @@
   align-items: center;
   gap: 4px;
   height: 30px;
-  padding: 0 10px;
-  border-radius: var(--xy-radius-sm);
+  padding: 0 11px;
+  border-radius: var(--xy-radius-full);
   border-color: var(--xy-hairline);
   background: var(--xy-surface-raised);
   color: var(--xy-text-secondary);
@@ -314,8 +314,7 @@
 }
 
 .direction-current-row-anchor {
-  background: color-mix(in srgb, var(--xy-seal, var(--xy-accent)) 9%, transparent);
-  box-shadow: inset 3px 0 0 var(--xy-seal, var(--xy-accent));
+  background: color-mix(in srgb, var(--xy-accent) 8%, transparent);
 }
 
 .direction-current-pill {

@@ -398,8 +398,10 @@ describe("七政 Moira 圆盘 · 星阙原版 full 环层", () => {
     expect(wheel.querySelector(".moira-aspect-layer")).toBeNull();
     // 简明模式默认净盘（8 个结构圆，外层双神煞环默认收起）
     expect(wheel.querySelectorAll("circle.moira-ring-major, circle.moira-ring-minor").length).toBe(8);
-    // 切换至专业研盘恢复全环 Moira 10 圆结构
+    // 切换至专业研盘默认采用「标准」9 圆结构（收起外层流年神煞环），点「全环」恢复完整 10 圆结构
     fireEvent.click(screen.getByRole("radio", { name: "专业研盘" }));
+    expect(wheel.querySelectorAll("circle.moira-ring-major, circle.moira-ring-minor").length).toBe(9);
+    fireEvent.click(screen.getByRole("radio", { name: "全环" }));
     expect(wheel.querySelectorAll("circle.moira-ring-major, circle.moira-ring-minor").length).toBe(10);
     // 默认完整盘只显示其宿表，不混用旧契约中的神煞。
     expect(wheel.querySelector(".moira-stellar-layer")?.textContent).toContain("胃");

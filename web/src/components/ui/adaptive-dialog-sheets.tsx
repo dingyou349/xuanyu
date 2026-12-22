@@ -120,6 +120,10 @@ export interface SlideDrawerProps extends SharedBaseProps {
   open?: boolean
   visible?: boolean
   title?: ReactNode
+  subtitle?: ReactNode
+  subHeader?: ReactNode
+  headerAction?: ReactNode
+  closeLabel?: string
   "aria-label"?: string
   placement?: "left" | "right" | "top" | "bottom"
   width?: number | string
@@ -127,15 +131,20 @@ export interface SlideDrawerProps extends SharedBaseProps {
   closable?: boolean
   footer?: ReactNode
   overlayClassName?: string
+  initialFocus?: ComponentProps<typeof DialogPopup>["initialFocus"]
   finalFocus?: OverlayFinalFocus
 }
 
-const DRAWER_CLOSE_CLASS = "ml-auto min-h-(--xy-touch) min-w-(--xy-touch) rounded-full text-xy-text-muted hover:text-xy-text"
+const DRAWER_CLOSE_CLASS = "xy-ios-close-orb ml-auto size-8 rounded-full border border-xy-border/65 bg-xy-text/[0.08] text-xy-text-secondary hover:bg-xy-text/[0.14] hover:text-xy-text"
 
 export function SlideDrawer({
   open,
   visible,
   title,
+  subtitle,
+  subHeader,
+  headerAction,
+  closeLabel = "关闭抽屉",
   "aria-label": ariaLabel,
   placement = "right",
   width = 380,
@@ -143,6 +152,7 @@ export function SlideDrawer({
   closable = true,
   footer,
   overlayClassName,
+  initialFocus,
   finalFocus,
   children,
   className = "",
@@ -157,20 +167,33 @@ export function SlideDrawer({
   useBodyScrollLock(isOpen)
 
   const closeButtonElement = (
-    <Button type="button" variant="ghost" size="icon" aria-label="关闭抽屉" title="关闭抽屉" className={DRAWER_CLOSE_CLASS}>
+    <Button type="button" variant="ghost" size="icon" aria-label={closeLabel} title={closeLabel} className={DRAWER_CLOSE_CLASS}>
       <X className="size-4" aria-hidden="true" />
     </Button>
   )
+  const mobileCloseNode = headerAction || closable ? (
+    <div className="flex shrink-0 items-center gap-2">
+      {headerAction}
+      {closable ? <DrawerClose render={closeButtonElement} /> : null}
+    </div>
+  ) : null
+  const desktopCloseNode = headerAction || closable ? (
+    <div className="flex shrink-0 items-center gap-2">
+      {headerAction}
+      {closable ? <DialogClose render={closeButtonElement} /> : null}
+    </div>
+  ) : null
 
   if (!isDesktop) {
     return (
       <Drawer open={isOpen} onOpenChange={(val) => !val && onClose?.()} showSwipeHandle>
         <DrawerContent
           aria-label={effectiveAriaLabel}
+          initialFocus={initialFocus}
           finalFocus={normalizedFinalFocus}
           overlayClassName={cn("bg-black/60", overlayClassName)}
           className={cn(
-            "xy-slide-drawer-popup data-[swipe-axis=y]:[--drawer-content-max-height:85dvh] rounded-t-(--xy-r-sheet,20px)",
+            "xy-slide-drawer-popup data-[swipe-axis=y]:[--drawer-content-max-height:85dvh] rounded-t-[34px]",
             OVERLAY_PANEL,
             className,
           )}
@@ -179,7 +202,9 @@ export function SlideDrawer({
           <OverlayShell
             variant="plain"
             title={title ? (hiddenTitle ? <h2 className="text-sm font-semibold text-xy-text">{title}</h2> : <DrawerTitle className="text-sm font-semibold text-xy-text">{title}</DrawerTitle>) : null}
-            close={closable ? <DrawerClose render={closeButtonElement} /> : null}
+            subtitle={subtitle}
+            subHeader={subHeader}
+            close={mobileCloseNode}
             footer={footer}
           >
             {children}
@@ -195,15 +220,16 @@ export function SlideDrawer({
         <DialogOverlay className={cn("bg-black/50", overlayClassName)} />
         <DialogPopup
           data-solid-glass="pane"
+          initialFocus={initialFocus}
           finalFocus={normalizedFinalFocus}
           data-xy-motion={placement === "left" ? "side-left" : placement === "right" ? "side-right" : undefined}
           aria-label={effectiveAriaLabel}
           style={{ width: typeof width === "number" ? `${width}px` : width }}
           className={cn(
-            "fixed inset-y-0 z-[var(--xy-z-modal)] flex flex-col shadow-2xl overscroll-contain outline-none",
+            "xy-ios27-floating-drawer fixed inset-y-3 z-[var(--xy-z-modal)] flex max-w-[calc(100vw-24px)] flex-col overflow-hidden rounded-[24px] shadow-2xl overscroll-contain outline-none",
             OVERLAY_PANEL,
-            placement === "right" && "right-0 border-l",
-            placement === "left" && "left-0 border-r",
+            placement === "right" && "right-3",
+            placement === "left" && "left-3",
             className,
           )}
         >
@@ -212,7 +238,9 @@ export function SlideDrawer({
             variant="plain"
             headClassName="py-4"
             title={title ? (hiddenTitle ? <h2 className="text-sm font-semibold text-xy-text">{title}</h2> : <DialogTitle className="text-sm font-semibold text-xy-text">{title}</DialogTitle>) : null}
-            close={closable ? <DialogClose render={closeButtonElement} /> : null}
+            subtitle={subtitle}
+            subHeader={subHeader}
+            close={desktopCloseNode}
             footer={footer}
           >
             {children}

@@ -1,0 +1,429 @@
+/* ==========================================================================
+   iOS 27 · 我的（档案）四大板块内容区样式
+   覆盖：关系册减负卡片、单人详情玻璃抽屉、手账原地打卡/写笔记、先贤案例卡。
+   ========================================================================== */
+@layer components {
+  /* ── 1. 关系册卡片减负与 iOS 玻璃单人详情抽屉 ── */
+  .xy-prof-toolbar {
+    gap: 8px;
+  }
+
+  .xy-prof-toolbar-controls {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .xy-prof-card-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+    gap: 12px;
+    width: 100%;
+    min-width: 0;
+  }
+
+  .xy-prof-contact-card,
+  .xy-prof-sage-card {
+    display: flex;
+    flex-direction: column;
+    border-radius: 18px;
+    overflow: hidden;
+    min-width: 0;
+  }
+
+  .xy-prof-card-body-wrap {
+    position: relative;
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 14px 16px 12px;
+  }
+
+  .xy-prof-card-main-trigger {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+    flex: 1;
+    width: 100%;
+    min-width: 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    text-align: left;
+    cursor: pointer;
+    outline: none;
+  }
+
+  .xy-prof-card-main-trigger:focus-visible {
+    outline: 2px solid var(--xy-focus);
+    outline-offset: 4px;
+    border-radius: 10px;
+  }
+
+  .xy-prof-card-pin-slot {
+    flex: none;
+    margin-top: 2px;
+  }
+
+  .xy-prof-card-footer,
+  .xy-prof-sage-footer {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 14px;
+    border-top: 1px solid color-mix(in srgb, var(--xy-hairline) 85%, transparent);
+    background: color-mix(in srgb, var(--xy-surface-sunken) 48%, transparent);
+  }
+
+  .xy-prof-card-footer {
+    justify-content: space-between;
+  }
+
+  .xy-prof-card-primary-actions { display: inline-flex; align-items: center; gap: 8px; }
+  .xy-prof-more-btn { border-radius: 999px; color: var(--xy-text-secondary); }
+  .xy-prof-batch-bar { position: sticky; bottom: 12px; z-index: var(--xy-z-sticky); border-radius: 18px; }
+  .xy-prof-person-body { display: flex; flex-direction: column; gap: 16px; padding-bottom: 12px; }
+  .xy-prof-person-summary { padding: 14px; gap: 12px; }
+  .xy-prof-person-identity { display: flex; align-items: center; gap: 12px; }
+  .xy-prof-person-avatar { width: 44px; height: 44px; font-size: 16px; }
+
+  .xy-prof-person-birthday {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    padding: 8px 10px;
+    border-radius: 12px;
+    background: var(--xy-accent-soft);
+    color: var(--xy-text);
+    font-size: 12px;
+  }
+
+  .xy-prof-person-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .xy-prof-quick-tech-row {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .xy-prof-quick-tech-chip {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    min-height: 38px;
+    padding: 0 12px;
+    border-radius: 12px;
+    border: 1px solid color-mix(in srgb, var(--xy-border) 74%, transparent);
+    background: var(--xy-surface);
+    color: var(--xy-text);
+    font-size: 12.5px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background-color 140ms var(--xy-ease), border-color 140ms var(--xy-ease);
+  }
+
+  .xy-prof-list-link {
+    width: 100%;
+    border: 0;
+    background: transparent;
+    cursor: pointer;
+    text-align: left;
+    transition: background-color 140ms var(--xy-ease);
+  }
+
+  /* ── 2. 观象手账：原地打卡 + 写手账 + 复盘评语 ── */
+  .xy-prof-journal-ios {
+    border-bottom: 0;
+    margin-bottom: 0;
+    padding-bottom: 0;
+  }
+
+  .xy-prof-checkin-card,
+  .xy-prof-composer-card {
+    padding: 14px 16px;
+    gap: 12px;
+  }
+
+  .xy-prof-checkin-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .xy-prof-mood-picker {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .xy-prof-mood-pill {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 2px;
+    padding: 10px 12px;
+    border-radius: 14px;
+    color: var(--xy-text);
+    cursor: pointer;
+    text-align: left;
+    outline: none;
+  }
+
+  .xy-prof-mood-pill-title {
+    font-size: 13.5px;
+    font-weight: 600;
+    color: var(--xy-text);
+  }
+
+  .xy-prof-mood-pill.is-active .xy-prof-mood-pill-title {
+    color: var(--xy-accent);
+  }
+
+  .xy-prof-mood-pill-hint {
+    font-size: 11px;
+    color: var(--xy-text-muted);
+    line-height: 1.35;
+  }
+
+  .xy-prof-checkin-form,
+  .xy-prof-verdict-editor {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .xy-prof-verdict-note {
+    margin: 0;
+    padding: 7px 10px;
+    border-radius: 10px;
+    background: var(--xy-surface-sunken);
+    font-size: 12px;
+    line-height: 1.5;
+    color: var(--xy-text-secondary);
+  }
+
+  /* ── 3. 先贤案例 iOS 重排 ── */
+  .xy-prof-sages-root {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .xy-prof-sages-banner {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 14px 16px;
+  }
+
+  .xy-prof-sages-banner-main {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    flex: 1 1 320px;
+    min-width: 0;
+  }
+
+  .xy-prof-sages-banner-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .xy-prof-sages-controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+
+  .xy-prof-sages-pills {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .xy-prof-filter-pill {
+    min-height: 32px;
+    padding: 0 12px;
+    border-radius: 999px;
+    border: 1px solid color-mix(in srgb, var(--xy-border) 75%, transparent);
+    background: var(--xy-surface);
+    color: var(--xy-text-secondary);
+    font-size: 12.5px;
+    font-weight: 500;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: background-color 140ms var(--xy-ease), border-color 140ms var(--xy-ease), color 140ms var(--xy-ease);
+  }
+
+  .xy-prof-filter-pill.is-active {
+    border-color: var(--xy-accent);
+    background: var(--xy-accent-soft);
+    color: var(--xy-accent);
+    font-weight: 600;
+  }
+
+  .xy-prof-sages-search {
+    flex: 1 1 240px;
+    max-width: 340px;
+  }
+
+  .xy-prof-sages-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+
+  .xy-prof-sage-main {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+    width: 100%;
+    padding: 14px;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    text-align: left;
+    cursor: pointer;
+    flex: 1;
+  }
+
+  .xy-prof-sage-top {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .xy-prof-sage-seal {
+    width: 38px;
+    height: 38px;
+    flex: none;
+    border-radius: 12px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 16px;
+    font-weight: 700;
+    background: var(--xy-accent-soft);
+    color: var(--xy-accent);
+  }
+
+  .xy-prof-sage-telemetry {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    padding: 8px 10px;
+    border-radius: 12px;
+    background: var(--xy-surface-sunken);
+  }
+
+  .xy-prof-sage-desc {
+    margin: 0;
+    font-size: 12.5px;
+    line-height: 1.55;
+    color: var(--xy-text-secondary);
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  .xy-prof-sage-footer { gap: 6px; padding: 9px 14px; }
+
+  @media (hover: hover) and (pointer: fine) {
+    .xy-prof-quick-tech-chip:hover,
+    .xy-prof-list-link:hover {
+      background: var(--xy-control-hover);
+      border-color: var(--xy-border-strong);
+    }
+  }
+
+  @media (max-width: 767px) {
+    .xy-prof-card-grid {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 10px;
+    }
+
+    .xy-prof-journal-ios .xy-journal-stats {
+      display: none;
+    }
+
+    .xy-prof-mood-picker {
+      gap: 6px;
+    }
+
+    .xy-prof-mood-pill {
+      padding: 8px;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      min-height: 40px;
+    }
+
+    .xy-prof-mood-pill-hint {
+      display: none;
+    }
+
+    .xy-prof-checkin-form,
+    .xy-prof-verdict-editor {
+      flex-direction: column;
+      align-items: stretch;
+    }
+
+    .xy-prof-sages-pills {
+      flex-wrap: nowrap;
+      overflow-x: auto;
+      scrollbar-width: none;
+      width: 100%;
+      padding-bottom: 2px;
+    }
+
+    .xy-prof-sages-search {
+      max-width: none;
+      width: 100%;
+    }
+
+    .xy-prof-sages-grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .xy-prof-batch-bar {
+      bottom: calc(82px + var(--xy-safe-bottom, 0px));
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .xy-prof-contact-card,
+    .xy-prof-sage-card,
+    .xy-prof-mood-pill,
+    .xy-prof-quick-tech-chip,
+    .xy-prof-list-link,
+    .xy-prof-filter-pill {
+      transition: none;
+    }
+
+    .xy-prof-mood-pill:active {
+      transform: none;
+    }
+  }
+}

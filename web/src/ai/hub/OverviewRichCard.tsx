@@ -10,6 +10,7 @@ import {
   extractZiweiSignal,
 } from "../agent/chartFactSignals";
 import type { GroundedFact } from "../agent/types";
+import { publishChartReverseHighlight } from "../observatoryBus";
 import type { ChartAnchorRef } from "../provenanceContracts";
 import styles from "./agent-overview.module.css";
 
@@ -250,13 +251,45 @@ export function OverviewRichCard({
                 type="button"
                 variant={isActiveOnStage ? "outline" : "default"}
                 size="xs"
-                onClick={() =>
+                onClick={() => {
+                  const terms = new Set<string>([fact.label]);
+                  if (baziSig) {
+                    if (baziSig.dayMaster) terms.add(baziSig.dayMaster);
+                    if (baziSig.currentDayun?.ganzi) terms.add(baziSig.currentDayun.ganzi);
+                    terms.add("八字");
+                    terms.add("四柱");
+                    terms.add("大运");
+                    terms.add("流年");
+                  } else if (ziweiSig) {
+                    ziweiSig.lifeStars.forEach((s) => terms.add(s));
+                    ziweiSig.sihua.forEach((s) => {
+                      terms.add(`${s.star}化${s.hua}`);
+                      terms.add(s.star);
+                    });
+                    terms.add("紫微");
+                    terms.add("命宫");
+                  } else if (astroSig) {
+                    astroSig.bigThree.forEach((b) => {
+                      terms.add(b.role);
+                      terms.add(`${b.role}${b.sign}`);
+                    });
+                    terms.add("占星");
+                    terms.add("星盘");
+                  }
+                  publishChartReverseHighlight({
+                    source: "overview",
+                    label: fact.label,
+                    kind: chart.kind,
+                    terms: Array.from(terms),
+                    promptHint: `请结合「${fact.label}」实盘摘要，为我展开讲讲核心看点与可执行建议。`,
+                    updatedAt: Date.now(),
+                  });
                   onFocusStage({
                     kind: chart.kind,
                     anchor: fact.anchor,
                     switchToChart: true,
-                  })
-                }
+                  });
+                }}
               >
                 <Compass className="size-3.5" aria-hidden="true" />
                 <span>{isActiveOnStage ? "定位实盘" : isCompanionOnStage ? "查看大运" : "切到实盘"}</span>

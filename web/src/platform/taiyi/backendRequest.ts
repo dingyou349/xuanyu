@@ -26,7 +26,7 @@ export const TAIYI_PARAM_KEYS = [
   "options",
 ] as const;
 
-export const TAIYI_OPTION_KEYS = ["style", "tn", "timeBasis", "after23NewDay", "lateZiHourUseNextDay", "gameTheory", "includeDisplayMetadata"] as const;
+export const TAIYI_OPTION_KEYS = ["style", "tn", "yearBound", "dayConst", "timeBasis", "after23NewDay", "lateZiHourUseNextDay", "gameTheory", "includeDisplayMetadata"] as const;
 
 export interface TaiyiBackendRequestInput {
   /** 技法表单参数（`chart.params`）。 */
@@ -37,6 +37,8 @@ export interface TaiyiBackendRequestInput {
   tn: number;
   /** 面板性别：0 女 / 1 男（后端无 sex 键，映射到 gender）。 */
   sex: number;
+  yearBound?: "pillar" | "lunar";
+  dayConst?: "sync" | "literal";
   timeBasis?: "direct" | "trueSolar";
   after23NewDay?: boolean;
   lateZiHourUseNextDay?: boolean;
@@ -66,6 +68,8 @@ export function buildTaiyiBackendRequest(input: TaiyiBackendRequestInput): Taiyi
   // 旧服务会报错，调用方不得把默认口径的兜底盘伪装成所选口径。
   params.options = {
     style: Number(input.style), tn: Number(input.tn),
+    ...(input.yearBound === "lunar" && Number(input.style) !== 5 ? { yearBound: "lunar" } : {}),
+    ...(input.dayConst === "literal" && Number(input.style) === 2 ? { dayConst: "literal" } : {}),
     ...(input.timeBasis === "trueSolar" ? { timeBasis: "trueSolar" } : {}),
     ...(input.after23NewDay === false ? { after23NewDay: false } : {}),
     ...(input.lateZiHourUseNextDay === false ? { lateZiHourUseNextDay: false } : {}),

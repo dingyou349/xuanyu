@@ -1,20 +1,20 @@
 import { Button as ShadcnButton } from "@/components/ui/button";
-import { LiquidTabIndicator } from "@/components/ui/liquid-tab-indicator";
-import { Input as ShadcnInput } from "@/components/ui/input";
-import React, { useState, useEffect, useRef, useCallback } from "react";
+import { MotionDirectionalSwap, MotionSharedPill } from "@/components/motion/MotionPrimitives";
+import React, { useState, useEffect, useCallback, useRef, useTransition } from "react";
+import { useXuanyuQueryClient } from "../hooks/useXuanyuQuery";
 import type { UserProfile } from "../profile/profileManager";
+import type { XuanShiEventsMetaDynasty, XuanxueEventItem } from "./dataService";
 import {
-  fetchEvents,
-  fetchEvent,
-  fetchEventsMeta,
-  formatCount,
-  type XuanShiEventsMetaDynasty,
-  type XuanShiEventsMetaResponse,
-  type XuanxueEventItem,
-} from "./dataService";
-import { dynClass } from "./xuanshiDynClass";
+  useXuanShiEventsListQuery,
+  useXuanShiEventsMetaQuery,
+  xuanshiEventDetailQueryOptions,
+} from "./xuanshiQueries";
+import { scrollAnchorIfClipped, usePaintFirstSchedule, useXuanShiEventsPrefetch } from "./useXuanShiEventsPrefetch";
 import { XuanShiEventDetail, type EventDetailRecord } from "./XuanShiEventDetail";
+import { XuanShiEventsFilterDeck } from "./XuanShiEventsFilterDeck";
 import { XuanShiEventsListSection } from "./XuanShiEventsListSection";
+import { XuanShiMasterDetailSplit } from "./XuanShiMasterDetailSplit";
+import { useXuanShiMobile, XuanShiActiveFilterStrip, type ActiveFilterTag } from "./XuanShiMobileShell";
 
 export interface XuanShiEventsPersistState {
   tradition?: string;
@@ -29,120 +29,150 @@ export interface XuanShiEventsProps {
   onHome?: () => void;
   onImportProfile?: (profile: UserProfile, title?: string) => void;
   onChartLink?: (event: XuanxueEventItem, target: "astrochart" | "guolao" | "planetarium") => void;
+  onOpenBook?: (bookId: string) => void;
+  onAskAi?: (label: string, prompt: string) => void;
   onPersist?: (key: string, state: XuanShiEventsPersistState) => void;
   uiState?: {
     events?: XuanShiEventsPersistState;
   };
 }
 
-const XuanShiEvents: React.FC<XuanShiEventsProps> = ({
-  openEventId,
-  onHome,
-  onImportProfile,
-  onChartLink,
-  onPersist,
-  uiState,
-}) => {
-  const f = uiState?.events || {};
-  let initialDensity: "compact" | "medium" | "spacious" = "medium";
+const DENSITY_OPTIONS = [
+  { key: "compact", label: "密", title: "密:仅标题与朝代" },
+  { key: "medium", label: "中", title: "中:含两行白话摘要" },
+  { key: "spacious", label: "摘", title: "摘:白话译文完整展开" },
+] as const;
+
+type SwapDir = -1 | 0 | 1;
+
+interface QueryFilterState {
+  tradition: string;
+  dynasty: string;
+  history: string;
+  q: string;
+  page: number;
+  direction: SwapDir;
+}
+
+interface CommittedEventsView extends QueryFilterState {
+  key: string;
+}
+
+function resolveOrderedDirection(order: readonly string[], from: string, to: string): SwapDir {
+  if (from === to) return 0;
+  const fromIdx = order.indexOf(from);
+  const toIdx = order.indexOf(to);
+  if (fromIdx < 0 || toIdx < 0 || fromIdx === toIdx) return 0;
+  return toIdx > fromIdx ? 1 : -1;
+}
+
+function readInitialDensity(): "compact" | "medium" | "spacious" {
   try {
     const d = localStorage.getItem("xuanshi:density:events");
-    if (d === "compact" || d === "medium" || d === "spacious") {
-      initialDensity = d;
-    }
-  } catch {
-    /* noop */
-  }
+    if (d === "compact" || d === "medium" || d === "spacious") return d;
+  } catch { /* noop */ }
+  return "medium";
+}
 
-  const [tradition, setTradition] = useState<string>(f.tradition || "正史");
-  const [dynasty, setDynasty] = useState<string>(f.dynasty || "");
-  const [history, setHistory] = useState<string>(f.history || "");
-  const [q, setQ] = useState<string>(f.q || "");
-  const [searchInput, setSearchInput] = useState<string>(f.q || "");
-  const [page, setPage] = useState<number>(f.page || 1);
-  const [density, setDensity] = useState<"compact" | "medium" | "spacious">(initialDensity);
+function buildFilterKey(v: { tradition: string; dynasty: string; history: string; q: string; page: number }): string {
+  return `${v.tradition}:${v.dynasty}:${v.history}:${v.q}:${v.page}`;
+}
 
-  const [items, setItems] = useState<XuanxueEventItem[]>([]);
-  const [total, setTotal] = useState<number>(0);
-  const [pages, setPages] = useState<number>(0);
-  const [loading, setLoading] = useState<boolean>(false);
-  const [err, setErr] = useState<string>("");
+const XuanShiEvents: React.FC<XuanShiEventsProps> = ({
+  openEventId, onHome, onImportProfile, onChartLink, onOpenBook, onAskAi, onPersist, uiState,
+}) => {
+  const f = uiState?.events || {};
+  const initFilter: QueryFilterState = {
+    tradition: f.tradition || "正史", dynasty: f.dynasty || "", history: f.history || "", q: f.q || "", page: f.page || 1, direction: 0,
+  };
+  const [tradition, setTradition] = useState<string>(initFilter.tradition);
+  const [dynasty, setDynasty] = useState<string>(initFilter.dynasty);
+  const [history, setHistory] = useState<string>(initFilter.history);
+  const [q, setQ] = useState<string>(initFilter.q);
+  const [searchInput, setSearchInput] = useState<string>(initFilter.q);
+  const [page, setPage] = useState<number>(initFilter.page);
+  const [density, setDensity] = useState<"compact" | "medium" | "spacious">(readInitialDensity);
+  const [, startListTransition] = useTransition();
+  const listAnchorRef = useRef<HTMLDivElement | null>(null);
+  const refetchRef = useRef<() => unknown>(() => undefined);
+  const pageStateRef = useRef({ page: initFilter.page, committedPage: initFilter.page });
+  const scheduleAfterPaint = usePaintFirstSchedule();
 
-  const [meta, setMeta] = useState<XuanShiEventsMetaResponse | null>(null);
+  const [queryFilter, setQueryFilter] = useState<QueryFilterState>(initFilter);
+  const queryKey = buildFilterKey(queryFilter);
+  const [committed, setCommitted] = useState<CommittedEventsView>(() => ({ key: buildFilterKey(initFilter), ...initFilter }));
+
   const [selected, setSelected] = useState<EventDetailRecord | null>(null);
   const [detailLoading, setDetailLoading] = useState<boolean>(false);
+  const [splitFiltersOpen, setSplitFiltersOpen] = useState<boolean>(false);
+  const { phone, compactHeader } = useXuanShiMobile();
+  const queryClient = useXuanyuQueryClient();
 
-  const loadSeqRef = useRef<number>(0);
+  const metaQuery = useXuanShiEventsMetaQuery(tradition);
+  const eventsQuery = useXuanShiEventsListQuery({
+    tradition: queryFilter.tradition, dynasty: queryFilter.dynasty, history: queryFilter.history, q: queryFilter.q, page: queryFilter.page, pageSize: 20,
+  });
 
-  const loadMeta = useCallback(async (trad: string) => {
-    try {
-      const m = await fetchEventsMeta(trad);
-      setMeta(m);
-    } catch {
-      /* 头部统计失败不挡列表 */
-    }
-  }, []);
+  const meta = metaQuery.data ?? null;
+  if (eventsQuery.data && !eventsQuery.isPlaceholderData && committed.key !== queryKey) {
+    setCommitted({ key: queryKey, ...queryFilter });
+  }
+  const items = eventsQuery.data?.items || [];
+  const total = eventsQuery.data?.total || 0;
+  const pages = eventsQuery.data?.pages || eventsQuery.data?.total_pages || 0;
+  const loading = eventsQuery.isLoading && items.length === 0;
+  const err = eventsQuery.error instanceof Error ? eventsQuery.error.message : eventsQuery.error ? String(eventsQuery.error) : "";
 
-  const load = useCallback(
-    async (currTrad: string, currDyn: string, currHist: string, currQ: string, currPage: number) => {
-      const seq = ++loadSeqRef.current;
-      setLoading(true);
-      setErr("");
-      try {
-        const r = await fetchEvents({
-          tradition: currTrad || undefined,
-          dynasty: currDyn || undefined,
-          history: currHist || undefined,
-          q: currQ || undefined,
-          page: currPage,
-          page_size: 20,
-        });
-        if (seq !== loadSeqRef.current) return;
-        setItems(r.items || []);
-        setTotal(r.total || 0);
-        setPages(r.pages || r.total_pages || 0);
-        setLoading(false);
-      } catch (e: unknown) {
-        if (seq !== loadSeqRef.current) return;
-        setLoading(false);
-        setErr(e instanceof Error ? e.message : String(e));
-      }
-      if (onPersist) {
-        onPersist("events", {
-          tradition: currTrad,
-          dynasty: currDyn,
-          history: currHist,
-          q: currQ,
-          page: currPage,
-        });
-      }
-    },
-    [onPersist],
-  );
+  useEffect(() => {
+    refetchRef.current = eventsQuery.refetch;
+  }, [eventsQuery.refetch]);
+
+  useEffect(() => {
+    pageStateRef.current = { page, committedPage: committed.page };
+  }, [page, committed.page]);
+
+  useEffect(() => {
+    onPersist?.("events", { tradition, dynasty, history, q, page });
+  }, [tradition, dynasty, history, q, page, onPersist]);
 
   const openDetail = useCallback(async (id: string) => {
     setDetailLoading(true);
     setSelected({ event_id: id });
     try {
-      const d = await fetchEvent(id);
+      const d = await queryClient.fetchQuery(xuanshiEventDetailQueryOptions(id));
       setSelected(d);
       setDetailLoading(false);
     } catch (e: unknown) {
       setSelected({ event_id: id, _err: e instanceof Error ? e.message : String(e) });
       setDetailLoading(false);
     }
-  }, []);
-
-  useEffect(() => {
-    void loadMeta(tradition);
-    void load(tradition, dynasty, history, q, page);
-  }, []);
+  }, [queryClient]);
 
   useEffect(() => {
     if (openEventId) void openDetail(openEventId);
   }, [openEventId, openDetail]);
 
-  const setFilter = (
+  const tabs: Array<{ key: string; label: string; count?: number }> = meta?.tradition_tabs || [
+    { key: "正史", label: "正史玄学" },
+    { key: "野载", label: "野载玄学" },
+  ];
+  const allDyn: XuanShiEventsMetaDynasty[] = meta?.all_dynasties || [];
+  const selDynObj = allDyn.find((d) => d.name === dynasty);
+  const {
+    prefetchTradition,
+    prefetchDynasty,
+    prefetchHistory,
+    prefetchPage,
+  } = useXuanShiEventsPrefetch({ tradition, dynasty, history, q, allDyn });
+
+  const scheduleQueryFilter = useCallback((next: React.SetStateAction<QueryFilterState>) => {
+    scheduleAfterPaint(() => {
+      startListTransition(() => { setQueryFilter(next); });
+      scrollAnchorIfClipped(listAnchorRef.current);
+    });
+  }, [scheduleAfterPaint]);
+
+  const setFilter = useCallback((
     patch: { tradition?: string; dynasty?: string; history?: string; q?: string },
     resetPage = true,
   ) => {
@@ -159,24 +189,56 @@ const XuanShiEvents: React.FC<XuanShiEventsProps> = ({
       nextHist = "";
     }
 
+    const tabOrder = tabs.map((t) => t.key);
+    const dynOrder = ["", ...allDyn.map((d) => d.name)];
+    const histOrder = ["", ...(selDynObj?.histories ?? []).map((h) => h.name)];
+
+    let nextListDir: SwapDir = 0;
+    if (nextTrad !== committed.tradition) {
+      nextListDir = resolveOrderedDirection(tabOrder, committed.tradition, nextTrad);
+    } else if (nextDyn !== committed.dynasty) {
+      nextListDir = resolveOrderedDirection(dynOrder, committed.dynasty, nextDyn);
+    } else if (nextHist !== committed.history) {
+      nextListDir = resolveOrderedDirection(histOrder, committed.history, nextHist);
+    } else if (nextPage !== committed.page) {
+      nextListDir = nextPage > committed.page ? 1 : -1;
+    }
+
     setTradition(nextTrad);
     setDynasty(nextDyn);
     setHistory(nextHist);
     setQ(nextQ);
     if ("q" in patch) setSearchInput(nextQ);
     setPage(nextPage);
+    scheduleQueryFilter({
+      tradition: nextTrad,
+      dynasty: nextDyn,
+      history: nextHist,
+      q: nextQ,
+      page: nextPage,
+      direction: nextListDir,
+    });
+  }, [allDyn, committed.dynasty, committed.history, committed.page, committed.tradition, dynasty, history, page, q, scheduleQueryFilter, selDynObj?.histories, tabs, tradition]);
 
-    void load(nextTrad, nextDyn, nextHist, nextQ, nextPage);
-    if (tradChanged) void loadMeta(nextTrad);
-  };
+  const handleGoPage = useCallback((nextPage: number) => {
+    const { page: curPage, committedPage } = pageStateRef.current;
+    if (nextPage === curPage) return;
+    const dir: SwapDir = nextPage > committedPage ? 1 : nextPage < committedPage ? -1 : 0;
+    setPage(nextPage);
+    scheduleQueryFilter((prev) => ({ ...prev, page: nextPage, direction: dir }));
+  }, [scheduleQueryFilter]);
+
+  const handleRetry = useCallback(() => {
+    void refetchRef.current();
+  }, []);
+
+  const handleOpenDetail = useCallback((id: string) => {
+    void openDetail(id);
+  }, [openDetail]);
 
   const handleDensityChange = (d: "compact" | "medium" | "spacious") => {
     setDensity(d);
-    try {
-      localStorage.setItem("xuanshi:density:events", d);
-    } catch {
-      /* noop */
-    }
+    try { localStorage.setItem("xuanshi:density:events", d); } catch { /* noop */ }
   };
 
   const backToList = (patch?: { tradition?: string; dynasty?: string; history?: string }) => {
@@ -184,228 +246,196 @@ const XuanShiEvents: React.FC<XuanShiEventsProps> = ({
     if (patch) setFilter(patch);
   };
 
-  if (selected) {
-    return (
-      <XuanShiEventDetail
-        detail={selected}
-        loading={detailLoading}
-        onClose={() => setSelected(null)}
-        onBackToList={backToList}
-        onOpenDetail={(id) => void openDetail(id)}
-        onImportProfile={onImportProfile}
-        onChartLink={onChartLink}
-      />
-    );
-  }
+  const detailView = selected ? (
+    <XuanShiEventDetail
+      detail={selected}
+      loading={detailLoading}
+      onClose={() => setSelected(null)}
+      onBackToList={backToList}
+      onOpenDetail={(id) => void openDetail(id)}
+      onImportProfile={onImportProfile}
+      onChartLink={onChartLink}
+      onOpenBook={onOpenBook}
+      onAskAi={onAskAi}
+    />
+  ) : null;
 
   const isYezai = tradition === "野载";
+  const committedIsYezai = committed.tradition === "野载";
   const stats = meta?.stats || { total: 0, translated: 0, dynasties: 0, histories: 0 };
-  const tabs: Array<{ key: string; label: string; count?: number }> = meta?.tradition_tabs || [
-    { key: "正史", label: "正史玄学" },
-    { key: "野载", label: "野载玄学" },
+  const activeFilterCount = [dynasty, history].filter(Boolean).length;
+  const hasDetail = Boolean(selected);
+
+  const activeFilterTags: ActiveFilterTag[] = [
+    ...(dynasty ? [{ key: "dyn", label: `${isYezai ? "语料" : "朝代"}：${dynasty}`, onRemove: () => setFilter({ dynasty: "", history: "" }) }] : []),
+    ...(history ? [{ key: "hist", label: `《${history}》`, onRemove: () => setFilter({ history: "" }) }] : []),
+    ...(q ? [{ key: "q", label: `搜索：${q}`, onRemove: () => { setSearchInput(""); setFilter({ q: "" }); } }] : []),
   ];
-  const allDyn: XuanShiEventsMetaDynasty[] = meta?.all_dynasties || [];
-  const selDynObj = allDyn.find((d) => d.name === dynasty);
-  const subCap = isYezai ? 40 : 999;
 
-  return (
+  const masterView = (
     <div>
-      <div className="xuanshi-crumbs">
-        {onHome ? (
-          <ShadcnButton variant="ghost" size="compact" type="button" className="xuanshi-crumb h-auto p-0" onClick={onHome}>首页</ShadcnButton>
-        ) : (
-          <span>首页</span>
-        )}
-        <span className="xuanshi-crumb-sep">/</span>
-        <span>玄学万象</span>
-      </div>
-
-      <h1 className="xuanshi-display is-hero" style={{ fontSize: "clamp(26px, 3.4vw, 38px)" }}>
-        玄学万象
-      </h1>
-      <div className="xuanshi-stat-sub" style={{ marginTop: 8, fontSize: 13 }}>
-        正史与野载典籍玄学实录 · <b className="text-xy-text">{(stats.total || total || 0).toLocaleString()}</b> 条事件
-        · <b className="text-xy-accent">{(stats.translated || 0).toLocaleString()}</b> 条已译白话
-        {isYezai ? (
-          <> · 跨 <b>{stats.dynasties || allDyn.length || 0}</b> 类语料 · <b>{stats.histories || 0}</b> 部典籍</>
-        ) : (
-          <> · 跨 <b>{stats.dynasties || allDyn.length || 0}</b> 朝代 · <b>{stats.histories || 0}</b> 部正史</>
-        )}
-      </div>
-      <div className="xuanshi-section-sub" style={{ margin: "10px 0 18px" }}>
-        占卜 · 占梦 · 相术 · 星占 · 道术 · 僧术 · 堪舆 · 六壬 · 遁甲 · 神霄。
-        <span className="text-xy-accent">点条目查看详细。</span>
-      </div>
-
-      <div className="xuanshi-trad-tabs xy-has-tab-indicator">
-        {tabs.map((t) => (
-          <ShadcnButton
-            variant="ghost"
-            size="sm"
-            type="button"
-            key={t.key}
-            className={`xuanshi-trad-tab${tradition === t.key ? " is-active" : ""}`}
-            aria-pressed={tradition === t.key}
-            onClick={() => setFilter({ tradition: t.key })}
-          >
-            {t.label} <span className="xuanshi-trad-n">{formatCount(t.count)}</span>
-          </ShadcnButton>
-        ))}
-        <span className="xuanshi-trad-note">
-          {isYezai ? "志怪 · 笔记 · 野史 · 道经 · 释藏 · 占书" : "二十四史天象与方术"}
-        </span>
-        <LiquidTabIndicator />
-      </div>
-
-      <div className="xuanshi-facet-row" style={{ gridTemplateColumns: "auto 1fr", marginBottom: 12 }}>
-        <span className="xuanshi-facet-key" style={{ textAlign: "left", paddingTop: 5 }}>
-          {isYezai ? "语料分类" : "朝代游历"}
-        </span>
-        <div className="xuanshi-facet-chips">
-          <ShadcnButton
-            variant={!dynasty ? "default" : "pill"}
-            size="compact"
-            type="button"
-            className={`chip${!dynasty ? " chip-vermilion" : ""}`}
-            aria-pressed={!dynasty}
-            onClick={() => setFilter({ dynasty: "", history: "" })}
-          >
-            全部 · {(stats.total || total || 0).toLocaleString()}
-          </ShadcnButton>
-          {allDyn.map((d) => (
-            <ShadcnButton
-              variant={dynasty === d.name ? "default" : "pill"}
-              size="compact"
-              type="button"
-              key={d.name}
-              className={dynasty === d.name ? "chip chip-vermilion" : `chip chip-dyn chip-dyn-${dynClass(d.name)}`}
-              aria-pressed={dynasty === d.name}
-              onClick={() => setFilter({ dynasty: d.name, history: "" })}
-            >
-              {d.icon ? d.icon + " " : ""}
-              {d.name} · {d.count}
-            </ShadcnButton>
-          ))}
+      {compactHeader ? (
+        <div className="xy-xs-m-summary-bar" role="status" data-testid="xuanshi-compact-header">
+          {meta ? (
+            <span>
+              <strong>{(stats.total || total || 0).toLocaleString()}</strong> 条实录 ·{" "}
+              <strong>{(stats.translated || 0).toLocaleString()}</strong> 条白话 ·{" "}
+              {stats.dynasties || allDyn.length || 0} {isYezai ? "类语料" : "朝代"}
+            </span>
+          ) : (
+            <span>正在统计{tradition}玄学典录…</span>
+          )}
         </div>
-      </div>
-
-      {selDynObj && selDynObj.histories && selDynObj.histories.length > 1 ? (
-        <div
-          className="xuanshi-facet-row"
-          style={{ gridTemplateColumns: "auto 1fr", marginBottom: 14, paddingLeft: 10, borderLeft: "2px solid var(--line-soft)" }}
-        >
-          <span className="xuanshi-facet-key" style={{ textAlign: "left", paddingTop: 5 }}>
-            {isYezai ? "典籍" : "史书"}
-          </span>
-          <div className="xuanshi-facet-chips">
-            <ShadcnButton
-              variant={!history ? "default" : "pill"}
-              size="compact"
-              type="button"
-              className={`chip${!history ? " chip-jade" : ""}`}
-              aria-pressed={!history}
-              onClick={() => setFilter({ history: "" })}
-            >
-              全部 · {selDynObj.count}
-            </ShadcnButton>
-            {selDynObj.histories.slice(0, subCap).map((h) => (
-              <ShadcnButton
-                variant={history === h.name ? "default" : "pill"}
-                size="compact"
-                type="button"
-                key={h.name}
-                className={`chip${history === h.name ? " chip-jade" : ""}`}
-                aria-pressed={history === h.name}
-                onClick={() => setFilter({ history: h.name })}
-              >
-                《{h.name}》· {h.count}
-              </ShadcnButton>
-            ))}
-            {selDynObj.histories.length > subCap ? (
-              <span className="xuanshi-stat-sub">…等 {selDynObj.histories.length} 部(用搜索框检索其余)</span>
-            ) : null}
+      ) : (
+        <>
+          <div className="xuanshi-crumbs">
+            {onHome ? (
+              <ShadcnButton variant="ghost" size="compact" motionPreset="press" type="button" className="xuanshi-crumb h-auto p-0" onClick={onHome}>首页</ShadcnButton>
+            ) : (
+              <span>首页</span>
+            )}
+            <span className="xuanshi-crumb-sep">/</span>
+            <span>玄学万象</span>
           </div>
-        </div>
-      ) : null}
 
-      <div style={{ margin: "14px 0", display: "flex", gap: 8, maxWidth: 520 }}>
-        <ShadcnInput
-          type="text"
-          className="input flex-1"
-          placeholder="搜索标题、原文、白话译文、人物、术类…"
-          aria-label="搜索玄学事件"
-          value={searchInput}
-          onChange={(e) => setSearchInput(e.target.value)}
-          onKeyDown={(e) => {
-            if (e.nativeEvent.isComposing || e.keyCode === 229) return;
-            if (e.key === "Enter") setFilter({ q: searchInput });
+          <h1 className="xuanshi-display is-hero" style={{ fontSize: "clamp(26px, 3.4vw, 38px)" }}>
+            玄学万象
+          </h1>
+          <div className="xuanshi-stat-sub" style={{ marginTop: 8, fontSize: 13 }}>
+            正史与野载典籍玄学实录 · <b className="text-xy-text">{(stats.total || total || 0).toLocaleString()}</b> 条事件
+            · <b className="text-xy-accent">{(stats.translated || 0).toLocaleString()}</b> 条已译白话
+            {isYezai ? (
+              <> · 跨 <b>{stats.dynasties || allDyn.length || 0}</b> 类语料 · <b>{stats.histories || 0}</b> 部典籍</>
+            ) : (
+              <> · 跨 <b>{stats.dynasties || allDyn.length || 0}</b> 朝代 · <b>{stats.histories || 0}</b> 部正史</>
+            )}
+          </div>
+          <div className="xuanshi-section-sub" style={{ margin: "10px 0 18px" }}>
+            占卜 · 占梦 · 相术 · 星占 · 道术 · 僧术 · 堪舆 · 六壬 · 遁甲 · 神霄。
+            <span className="text-xy-accent">点条目查看详细。</span>
+          </div>
+        </>
+      )}
+
+      <XuanShiEventsFilterDeck
+        tradition={tradition}
+        isYezai={isYezai}
+        tabs={tabs}
+        allDyn={allDyn}
+        selDynObj={selDynObj}
+        dynasty={dynasty}
+        history={history}
+        searchInput={searchInput}
+        statsTotal={stats.total}
+        listTotal={total}
+        activeFilterCount={activeFilterCount}
+        phone={phone}
+        hasDetail={hasDetail}
+        splitFiltersOpen={splitFiltersOpen}
+        onSearchInputChange={setSearchInput}
+        onFilter={setFilter}
+        onPrefetchTradition={prefetchTradition}
+        onPrefetchDynasty={prefetchDynasty}
+        onPrefetchHistory={prefetchHistory}
+        onToggleSplitFilters={() => setSplitFiltersOpen((v) => !v)}
+      />
+
+      {(phone || (hasDetail && !splitFiltersOpen)) && activeFilterTags.length > 0 && (
+        <XuanShiActiveFilterStrip
+          tags={activeFilterTags}
+          onClearAll={() => {
+            setSearchInput("");
+            setFilter({ dynasty: "", history: "", q: "" });
           }}
         />
-        <ShadcnButton variant="default" size="sm" type="button" className="xuanshi-btn is-primary" onClick={() => setFilter({ q: searchInput })}>
-          搜索
-        </ShadcnButton>
-        {searchInput ? (
-          <ShadcnButton
-            variant="outline"
-            size="sm"
-            type="button"
-            className="xuanshi-btn"
-            onClick={() => {
-              setSearchInput("");
-              setFilter({ q: "" });
-            }}
-          >
-            清空
-          </ShadcnButton>
-        ) : null}
-      </div>
+      )}
 
-      <div className="xuanshi-evbar">
-        <span className="xuanshi-stat-sub" style={{ fontSize: 12.5 }}>
-          共 <b style={{ color: "var(--ink)" }}>{(total || 0).toLocaleString()}</b> 条 ·{" "}
-          <b style={{ color: "var(--ink)" }}>{tradition}玄学</b>
-          {dynasty ? <> · {isYezai ? "语料「" : "朝代「"}<b style={{ color: "var(--ink)" }}>{dynasty}</b>」</> : null}
-          {history ? <> · {isYezai ? "典籍《" : "史书《"}<b style={{ color: "var(--ink)" }}>{history}</b>》</> : null}
-          {q ? <> · 搜索「<b style={{ color: "var(--ink)" }}>{q}</b>」</> : null}
-        </span>
+      <div ref={listAnchorRef} className="xuanshi-evbar">
+        <MotionDirectionalSwap
+          contentKey={`${committed.tradition}:${committed.dynasty}:${committed.history}:${committed.q}:${total}`}
+          direction={0}
+          distance={0}
+          feel="snappy"
+          className="xuanshi-evbar-meta"
+        >
+          <span className="xuanshi-stat-sub" style={{ fontSize: 12.5 }}>
+            共 <b style={{ color: "var(--ink)" }}>{(total || 0).toLocaleString()}</b> 条 ·{" "}
+            <b style={{ color: "var(--ink)" }}>{committed.tradition}玄学</b>
+            {committed.dynasty ? (
+              <> · {committedIsYezai ? "语料「" : "朝代「"}<b style={{ color: "var(--ink)" }}>{committed.dynasty}</b>」</>
+            ) : null}
+            {committed.history ? (
+              <> · {committedIsYezai ? "典籍《" : "史书《"}<b style={{ color: "var(--ink)" }}>{committed.history}</b>》</>
+            ) : null}
+            {committed.q ? <> · 搜索「<b style={{ color: "var(--ink)" }}>{committed.q}</b>」</> : null}
+          </span>
+        </MotionDirectionalSwap>
         <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
-          <div className="xuanshi-density">
-            <ShadcnButton variant={density === "compact" ? "default" : "ghost"} size="compact" type="button" className={`xuanshi-density-btn${density === "compact" ? " is-active" : ""}`} title="密:仅标题与朝代" aria-pressed={density === "compact"} onClick={() => handleDensityChange("compact")}>
-              密
-            </ShadcnButton>
-            <ShadcnButton variant={density === "medium" ? "default" : "ghost"} size="compact" type="button" className={`xuanshi-density-btn${density === "medium" ? " is-active" : ""}`} title="中:含两行白话摘要" aria-pressed={density === "medium"} onClick={() => handleDensityChange("medium")}>
-              中
-            </ShadcnButton>
-            <ShadcnButton variant={density === "spacious" ? "default" : "ghost"} size="compact" type="button" className={`xuanshi-density-btn${density === "spacious" ? " is-active" : ""}`} title="摘:白话译文完整展开" aria-pressed={density === "spacious"} onClick={() => handleDensityChange("spacious")}>
-              摘
-            </ShadcnButton>
-          </div>
           {pages > 1 ? (
-            <span className="xuanshi-stat-sub" style={{ fontSize: 12 }}>
-              第 <b style={{ color: "var(--ink)" }}>{page}</b> / {pages} 页
-            </span>
+            <MotionDirectionalSwap
+              contentKey={`${committed.page}:${pages}`}
+              direction={0}
+              distance={0}
+              feel="snappy"
+              className="xuanshi-evbar-page"
+            >
+              <span className="xuanshi-stat-sub" style={{ fontSize: 12 }}>
+                第 <b style={{ color: "var(--ink)" }}>{committed.page}</b> / {pages} 页
+              </span>
+            </MotionDirectionalSwap>
           ) : null}
+          {!phone && (
+            <div className="xuanshi-density" role="group" aria-label="阅读密度">
+              {DENSITY_OPTIONS.map((opt) => {
+                const active = density === opt.key;
+                return (
+                  <ShadcnButton
+                    key={opt.key}
+                    variant="ghost"
+                    size="compact"
+                    motionPreset="none"
+                    type="button"
+                    className={`xuanshi-density-btn xuanshi-ios-seg-btn relative isolate h-auto rounded-full border-0 bg-transparent shadow-none aria-pressed:bg-transparent aria-pressed:shadow-none hover:border-transparent ${
+                      active
+                        ? "is-active font-semibold text-xy-accent hover:bg-transparent hover:text-xy-accent"
+                        : "text-xy-text-secondary hover:bg-xy-text/[0.045] hover:text-xy-text"
+                    }`}
+                    title={opt.title}
+                    aria-pressed={active}
+                    onClick={() => handleDensityChange(opt.key)}
+                  >
+                    {active && <MotionSharedPill layoutId="xuanshi-ev-density-pill" layoutDependency={density} className="xuanshi-ios-seg-thumb" />}
+                    {opt.label}
+                  </ShadcnButton>
+                );
+              })}
+            </div>
+          )}
         </div>
       </div>
 
       <XuanShiEventsListSection
         items={items}
+        listKey={committed.key}
+        direction={committed.direction}
+        isUpdating={eventsQuery.isPlaceholderData}
+        selectedEventId={selected?.event_id}
         density={density}
         loading={loading}
         err={err}
         page={page}
         pages={pages}
-        onRetry={() => void load(tradition, dynasty, history, q, page)}
-        onOpenDetail={(id) => void openDetail(id)}
-        onGoPage={(p) => {
-          setPage(p);
-          void load(tradition, dynasty, history, q, p);
-        }}
+        onRetry={handleRetry}
+        onOpenDetail={handleOpenDetail}
+        onGoPage={handleGoPage}
+        onPrefetchPage={prefetchPage}
         onImportProfile={onImportProfile}
         onChartLink={onChartLink}
       />
     </div>
   );
+
+  return <XuanShiMasterDetailSplit hasDetail={Boolean(selected)} master={masterView} detail={detailView} detailLabel="事件详情" detailKey={selected?.event_id ?? null} onCloseDetail={() => setSelected(null)} />;
 };
 
 export default XuanShiEvents;

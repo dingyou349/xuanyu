@@ -238,3 +238,36 @@ export function readLiurengFrozenCourse(rawParams: object, options: LiurenOption
     return { status: "invalid", error: "保存的六壬冻结课盘损坏，未使用旧结果" };
   }
 }
+
+interface PrefetchedAstroEntry {
+  promise: Promise<unknown>;
+  expiresAt: number;
+}
+const prefetchedLiurenAstro = new Map<string, PrefetchedAstroEntry>();
+
+/** Stores a one-shot entry-prefetched astro chart promise so mounting LiuRenStudio does not trigger a second RPC. */
+export function rememberPrefetchedLiurenAstro(request: object, promise: Promise<unknown>): void {
+  const key = canonicalSourceValue(request);
+  const now = Date.now();
+  for (const [entryKey, entry] of prefetchedLiurenAstro) {
+    if (entry.expiresAt <= now) prefetchedLiurenAstro.delete(entryKey);
+  }
+  if (prefetchedLiurenAstro.size >= 6) {
+    const oldest = prefetchedLiurenAstro.keys().next().value;
+    if (oldest !== undefined) prefetchedLiurenAstro.delete(oldest);
+  }
+  prefetchedLiurenAstro.set(key, { promise, expiresAt: now + 15_000 });
+  void promise.catch(() => {
+    const current = prefetchedLiurenAstro.get(key);
+    if (current?.promise === promise) prefetchedLiurenAstro.delete(key);
+  });
+}
+
+export function consumePrefetchedLiurenAstro<T>(request: object): Promise<T> | null {
+  const key = canonicalSourceValue(request);
+  const entry = prefetchedLiurenAstro.get(key);
+  if (!entry) return null;
+  prefetchedLiurenAstro.delete(key);
+  if (entry.expiresAt <= Date.now()) return null;
+  return entry.promise as Promise<T>;
+}

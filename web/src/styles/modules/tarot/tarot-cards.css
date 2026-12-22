@@ -6,7 +6,18 @@
  * ============================================================================ */
 
 .tarot-altar-surface .tarot-card-slot {
-  perspective: 1100px;
+  position: relative;
+}
+
+.tarot-altar-surface .tarot-card-slot.is-selected,
+.tarot-altar-surface .tarot-card-slot:focus-within {
+  z-index: 4;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .tarot-altar-surface .tarot-card-slot:hover {
+    z-index: 6;
+  }
 }
 
 .tarot-card-flip-shell {
@@ -16,7 +27,7 @@
   height: 100%;
   min-width: 0;
   min-height: 0;
-  transform-style: preserve-3d;
+  isolation: isolate;
 }
 
 .tarot-card-flip-shell > * {
@@ -25,6 +36,7 @@
 
 .tarot-altar-surface .tarot-card-body {
   position: relative;
+  z-index: 1;
   display: block;
   width: 100%;
   height: 100%;
@@ -32,12 +44,12 @@
   min-height: 0;
   padding: 0;
   border: 0;
-  border-radius: 8px;
+  border-radius: 12px;
   background: transparent;
   color: var(--tarot-altar-text);
   box-shadow: none;
   text-align: center;
-  transform-style: preserve-3d;
+  perspective: 1100px;
   transition: transform 0.24s var(--xy-ease-spring);
 }
 
@@ -107,12 +119,13 @@
   box-shadow: var(--tarot-card-shadow-selected);
 }
 
-/* PC 牌面悬浮/选中微操作按钮（贴左上角展示，避免遮挡牌画底部经典标题条） */
+/* PC 牌面悬浮/选中微操作按钮（独立前景层贴左上角展示，永不与 3D 倾斜牌面穿模） */
 .tarot-card-quick-detail-btn {
+  position: relative;
   align-self: start;
   justify-self: start;
   margin: 8px 0 0 8px;
-  z-index: var(--tarot-layer-seal);
+  z-index: 10;
   display: inline-flex;
   align-items: center;
   gap: 3px;
@@ -141,7 +154,6 @@
   margin-top: 28px;
 }
 
-.tarot-card-slot.is-selected .tarot-card-quick-detail-btn,
 .tarot-card-slot:focus-within .tarot-card-quick-detail-btn {
   opacity: 1;
   pointer-events: auto;
@@ -202,20 +214,26 @@
 }
 
 .tarot-card-corner-seal {
-  @apply pointer-events-none absolute top-1 right-1 inline-flex items-center justify-center;
+  @apply pointer-events-none absolute top-1.5 right-1.5 inline-flex items-center justify-center;
   z-index: var(--tarot-layer-seal);
   min-width: 18px;
   height: 18px;
-  padding: 0 4px;
-  border-radius: 4px;
+  padding: 0 5px;
+  border-radius: 6px;
   font-size: 10px;
   font-weight: 700;
   line-height: 1;
   letter-spacing: 0.02em;
-  box-shadow: var(--tarot-card-shadow);
+  box-shadow: 0 2px 6px color-mix(in srgb, var(--tarot-altar-edge) 45%, transparent);
 }
 
-.tarot-card-corner-seal.is-rev { background: var(--tarot-rev-seal-bg); color: var(--tarot-rev-seal-fg); }
+.tarot-card-corner-seal.is-rev {
+  top: auto;
+  bottom: 5px;
+  right: 5px;
+  background: var(--tarot-rev-seal-bg);
+  color: var(--tarot-rev-seal-fg);
+}
 .tarot-card-corner-seal.is-cross { background: var(--tarot-cross-seal-bg); color: var(--tarot-cross-seal-fg); }
 
 .tarot-card-dignity-badge {

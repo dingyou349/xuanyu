@@ -1,0 +1,192 @@
+/* ==========================================================================
+   iOS 26/27 Mobile Stack Drill-Down (Z-Depth Push / Pop & 1:1 Edge Swipe)
+   --------------------------------------------------------------------------
+   - 严格遵循 DESIGN.md：@layer components、--xy-* 语义令牌、零 raw hex、零 !important；
+   - 顶层详情卡片采用固定全屏层（z-index 高于顶栏与悬浮底栏，低于弹窗与抽屉）；
+   - 底层 .xy-shell-main 与 .xy-ios-dock-wrap 通过 --xy-mobile-stack-depth 1:1 联动。
+   ========================================================================== */
+@layer components {
+  .xy-mobile-stack-master {
+    min-width: 0;
+  }
+
+  .xy-motion-drawer-root.xy-mobile-stack-portal {
+    display: block;
+    z-index: calc(var(--xy-z-dock, 100) + 10);
+    isolation: isolate;
+  }
+
+  .xy-mobile-stack-scrim {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    pointer-events: auto;
+    background: rgb(0 0 0 / 0.34);
+    touch-action: none;
+    will-change: opacity;
+  }
+
+  :root[data-theme="paper"] .xy-mobile-stack-scrim {
+    background: rgb(0 0 0 / 0.2);
+  }
+
+  .xy-mobile-stack-sheet {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    height: 100dvh;
+    background: var(--xy-bg);
+    color: var(--xy-text);
+    pointer-events: auto;
+    outline: none;
+    overflow: hidden;
+    will-change: transform, border-radius;
+    box-shadow:
+      -18px 0 42px rgb(0 0 0 / 0.32),
+      -1px 0 0 var(--xy-border);
+  }
+
+  :root[data-theme="paper"] .xy-mobile-stack-sheet {
+    box-shadow:
+      -16px 0 36px rgb(0 0 0 / 0.14),
+      -1px 0 0 var(--xy-border);
+  }
+
+  .xy-mobile-stack-sheet[data-stack-dragging="true"] {
+    box-shadow:
+      -22px 0 48px rgb(0 0 0 / 0.36),
+      -1px 0 0 var(--xy-border-strong);
+  }
+
+  :root[data-theme="paper"] .xy-mobile-stack-sheet[data-stack-dragging="true"] {
+    box-shadow:
+      -20px 0 42px rgb(0 0 0 / 0.18),
+      -1px 0 0 var(--xy-border-strong);
+  }
+
+  .xy-mobile-stack-scroll {
+    flex: 1 1 0;
+    min-height: 0;
+    overflow-y: auto;
+    overflow-x: clip;
+    overscroll-behavior: contain;
+    overscroll-behavior-x: none;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: thin;
+    scrollbar-color: color-mix(in srgb, var(--xy-text-muted) 26%, transparent) transparent;
+  }
+
+  /* 全屏详情推入时隐藏底层根文档滚动槽，防止桌面模拟与窄屏右侧并排出现双滚动条 */
+  :root[data-mobile-stack-open="true"] {
+    scrollbar-width: none;
+  }
+
+  .xy-mobile-stack-sheet > .xy-mobile-stack-scroll > .xy-mobile-stack-scope {
+    display: block;
+    width: 100%;
+    min-height: 100%;
+    overflow: visible;
+    background: transparent;
+  }
+
+  .xy-mobile-stack-body {
+    min-height: calc(100% + 1px);
+    padding: 0 12px calc(24px + var(--xy-safe-bottom, env(safe-area-inset-bottom, 0px)));
+  }
+
+  .xy-mobile-stack-body--flush {
+    min-height: 100%;
+    padding: 0;
+  }
+
+  /* 全屏详情卡片内：玄学史吸顶返回条直接贴合屏幕顶部并避让刘海/状态栏安全区 */
+  .xy-mobile-stack-sheet .xy-xs-m-backbar {
+    top: 0;
+    margin: 0 -12px 14px;
+    padding-top: calc(8px + var(--xy-safe-top, env(safe-area-inset-top, 0px)));
+    padding-bottom: 8px;
+    padding-inline: 12px;
+  }
+
+  /* 全屏详情卡片内：底部拇指操作栏不再为已淡出的全局 Dock 留 66px 空白 */
+  .xy-mobile-stack-sheet .xy-xs-m-action-dock {
+    bottom: calc(12px + var(--xy-safe-bottom, env(safe-area-inset-bottom, 0px)));
+  }
+
+  /* 全屏详情卡片内：典籍阅读器顶栏贴顶并避让安全区，隐藏全局多余留白 */
+  .xy-mobile-stack-sheet .xy-dianji-root--reader {
+    min-height: 100dvh;
+    padding: 0;
+  }
+
+  .xy-mobile-stack-sheet .xy-dianji-reader-bar {
+    top: 0;
+    padding-top: var(--xy-safe-top, env(safe-area-inset-top, 0px));
+  }
+
+  /* ── 底层主画布 Z 轴纵深缩退与悬浮底栏联动（手机 / 窄屏） ── */
+  @media (prefers-reduced-motion: no-preference) and (max-width: 1023px) {
+    :root[data-mobile-stack-open="true"] .xy-shell {
+      background-color: var(--xy-bg-deep);
+    }
+
+    :root[data-theme="paper"][data-mobile-stack-open="true"] .xy-shell {
+      background-color: color-mix(in srgb, var(--xy-text) 14%, var(--xy-bg-deep));
+    }
+
+    :root[data-mobile-stack-open="true"] .xy-shell-main {
+      background: var(--xy-bg);
+      transform-origin: 50% calc(var(--xy-mobile-stack-origin-y, 0px) + 50dvh);
+      transform:
+        translate3d(calc(-6% * var(--xy-mobile-stack-depth, 1)), 0, 0)
+        scale(calc(1 - 0.058 * var(--xy-mobile-stack-depth, 1)));
+      border-radius: calc(24px * var(--xy-mobile-stack-depth, 1));
+      clip-path: inset(
+        var(--xy-mobile-stack-origin-y, 0px)
+        0px
+        max(0px, calc(100% - var(--xy-mobile-stack-origin-y, 0px) - 100dvh))
+        0px
+        round calc(24px * var(--xy-mobile-stack-depth, 1))
+      );
+      filter: brightness(calc(1 - 0.14 * var(--xy-mobile-stack-depth, 1)));
+      overflow-x: clip;
+      transition:
+        transform 320ms var(--xy-ios-ease-smooth),
+        border-radius 320ms var(--xy-ios-ease-smooth),
+        clip-path 320ms var(--xy-ios-ease-smooth),
+        filter 320ms var(--xy-ios-ease-smooth);
+    }
+
+    /* 详情页打开时直接隐藏悬浮底栏，避免底栏与页面底层一起被半透明透出 */
+    :root[data-mobile-stack-open="true"] .xy-ios-dock-wrap,
+    :root[data-mobile-stack-open="true"] .xy-ios-edge-bottom {
+      opacity: calc(max(0, 1 - var(--xy-mobile-stack-depth, 1) * 1.45));
+      transform: translate3d(0, calc(120% * var(--xy-mobile-stack-depth, 1)), 0);
+      pointer-events: none;
+      transition:
+        transform 280ms var(--xy-ios-ease-smooth),
+        opacity 220ms ease;
+    }
+
+    :root[data-mobile-stack-dragging="true"] .xy-shell-main,
+    :root[data-mobile-stack-dragging="true"] .xy-ios-dock-wrap,
+    :root[data-mobile-stack-dragging="true"] .xy-ios-edge-bottom {
+      transition: none;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) and (max-width: 1023px) {
+    :root[data-mobile-stack-open="true"] .xy-ios-dock-wrap,
+    :root[data-mobile-stack-open="true"] .xy-ios-edge-bottom {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .xy-mobile-stack-sheet {
+      box-shadow: none;
+    }
+  }
+}

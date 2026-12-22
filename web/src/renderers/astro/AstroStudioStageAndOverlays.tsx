@@ -1,3 +1,5 @@
+import { Button as ShadcnButton } from "@/components/ui/button";
+import { Clock, Sparkles } from "lucide-react";
 import React from "react";
 import type { Chart } from "../../types";
 import type { ThemeId } from "../../theme";
@@ -15,13 +17,14 @@ import {
 } from "../astroSettings/AstroChartSettings";
 import type { AstroSettings } from "./AstroSettingsSidebar";
 import { AstroMobilePlanetModal } from "./AstroMobilePlanetModal";
+import { AstroMobileChronometer } from "./AstroMobileChronometer";
+import { AstroLiveTransitOverlay } from "./AstroLiveTransitOverlay";
 import { requestQuickAsk } from "../../ai/quickAskBridge";
 import type { RelativeOrbSettings } from "../../platform/relative/relativeOrbSession";
 import type { UserProfile } from "../../profile/profileManager";
 import type { AstroWheelSettings } from "./astroTypes";
 import { ASTRO_SCRUBBER_UNITS, SCRUBBER_MAX, SCRUBBER_MIN } from "./astroStudioHelpers";
 import type { useAstroChronometer } from "./useAstroChronometer";
-import { AstroStudioMobileChronometer } from "./AstroStudioSections";
 
 export function AstroStudioStage({
   chart,
@@ -38,12 +41,17 @@ export function AstroStudioStage({
   readingId,
   inspectableIds,
   showChronometer,
+  mobileChronoOpen,
+  onToggleMobileChronometer,
+  liveTransitActive,
+  onToggleLiveTransit,
   calculating,
   canRecalculate,
   chronometer,
   onOpenChartSettings,
   onSelectAspectPair,
   onSelectObject,
+  onSelectReadingPlanetId,
   onStepReadingPlanet,
   onCloseReading,
   onSelectModalAspectPair,
@@ -66,12 +74,17 @@ export function AstroStudioStage({
   readingId: string | null;
   inspectableIds: string[];
   showChronometer: boolean;
+  mobileChronoOpen: boolean;
+  onToggleMobileChronometer: () => void;
+  liveTransitActive: boolean;
+  onToggleLiveTransit: () => void;
   calculating?: boolean;
   canRecalculate: boolean;
   chronometer: ReturnType<typeof useAstroChronometer>;
   onOpenChartSettings: OpenAstroChartSettings;
   onSelectAspectPair: (pair: [string, string] | null) => void;
   onSelectObject: (obj: { id?: string; name?: string }, trigger: HTMLElement | SVGElement) => boolean;
+  onSelectReadingPlanetId?: (id: string) => void;
   onStepReadingPlanet: (delta: -1 | 1) => void;
   onCloseReading: () => void;
   onSelectModalAspectPair: (pair: [string, string]) => void;
@@ -118,24 +131,66 @@ export function AstroStudioStage({
     </div>
   ) : null;
 
+  const mobileToolbarExtras = phone ? (
+    <>
+      {canRecalculate && chronometer.currentDate && chronometer.currentTime && (
+        <ShadcnButton
+          type="button"
+          size="xs"
+          variant="outline"
+          className={`rounded-full${mobileChronoOpen ? " is-toolbar-active" : ""}`}
+          aria-label="快捷校时"
+          aria-pressed={mobileChronoOpen}
+          onClick={onToggleMobileChronometer}
+        >
+          <Clock size={14} aria-hidden="true" />
+          <span>校时</span>
+        </ShadcnButton>
+      )}
+      <ShadcnButton
+        type="button"
+        size="xs"
+        variant="outline"
+        className={`rounded-full${liveTransitActive ? " is-toolbar-active" : ""}`}
+        aria-label="叠加此刻行运"
+        aria-pressed={liveTransitActive}
+        onClick={onToggleLiveTransit}
+      >
+        <Sparkles size={14} aria-hidden="true" />
+        <span>此刻行运</span>
+      </ShadcnButton>
+      <AstroChartSettingsActions onOpen={onOpenChartSettings} compactLabels />
+    </>
+  ) : (
+    <AstroChartSettingsActions onOpen={onOpenChartSettings} />
+  );
+
   const wheelStageNode = (
     <div ref={wheelStageRef} className={phone ? "astro-mobile-stage" : "astro-wheel-stage-canvas"}>
-      <AstroWheel
-        chartData={chart}
-        theme={theme}
-        settings={wheelOptions}
-        natalPresentation
-        preserveInteractionKey={`${chart.kind}:${chart.name || ""}`}
-        mobileCompact={phone}
-        panZoomEnabled
-        ariaLabel={phone ? "本命星盘" : undefined}
-        toolbarActions={<AstroChartSettingsActions onOpen={onOpenChartSettings} />}
-        selectedId={selectedPlanetName}
-        hoveredId={phone ? undefined : hoveredPlanetId}
-        highlightedAspectPair={effectiveAspectPair}
-        onSelectAspectPair={onSelectAspectPair}
-        onSelectObject={onSelectObject}
-      />
+      {phone && liveTransitActive ? (
+        <AstroLiveTransitOverlay
+          chart={chart}
+          onExit={onToggleLiveTransit}
+          onOpenDirection={onOpenDirection}
+        />
+      ) : (
+        <AstroWheel
+          chartData={chart}
+          theme={theme}
+          settings={wheelOptions}
+          natalPresentation
+          preserveInteractionKey={`${chart.kind}:${chart.name || ""}`}
+          mobileCompact={phone}
+          panZoomEnabled
+          ariaLabel={phone ? "本命星盘" : undefined}
+          toolbarActions={mobileToolbarExtras}
+          selectedId={selectedPlanetName}
+          hoveredId={phone ? undefined : hoveredPlanetId}
+          highlightedAspectPair={effectiveAspectPair}
+          onSelectAspectPair={onSelectAspectPair}
+          onSelectObject={onSelectObject}
+        />
+      )}
     </div>
   );
 
@@ -164,6 +219,7 @@ export function AstroStudioStage({
           settings={astroSettings}
           inspectableIds={inspectableIds}
           onStepPlanet={onStepReadingPlanet}
+          onSelectPlanetId={onSelectReadingPlanetId}
           onSelectAspectPair={onSelectModalAspectPair}
           onClose={onCloseReading}
         />
@@ -199,15 +255,26 @@ export function AstroStudioStage({
         </div>
       )}
 
-      {phone && isPro && canRecalculate && chronometer.currentDate && chronometer.currentTime && (
-        <AstroStudioMobileChronometer
+      {phone && !liveTransitActive && mobileChronoOpen && (
+        <AstroMobileChronometer
           scrubberLabel={chronometer.scrubberLabel}
           scrubberSubLabel={chronometer.scrubberSubLabel}
+          deltaBadge={chronometer.scrubberDeltaBadge ?? undefined}
           isMomentModified={chronometer.isMomentModified}
           scrubberUnit={chronometer.scrubberUnit}
+          scrubValue={chronometer.scrubOffset}
+          isPlaying={chronometer.isPlaying}
+          busy={Boolean(calculating)}
+          savingToProfile={chronometer.savingToProfile}
+          savedNotice={chronometer.savedNotice ? "已存入新档案" : null}
           onUnitChange={chronometer.handleScrubberUnitChange}
           onStep={chronometer.handleChronometerStep}
+          onScrub={chronometer.handleChronometerScrub}
+          onScrubEnd={chronometer.handleChronometerScrubEnd}
+          onTogglePlay={() => chronometer.setIsPlaying((prev) => !prev)}
+          onNow={chronometer.handleChronometerNow}
           onReset={chronometer.handleChronometerReset}
+          onSaveToProfile={chronometer.handleSaveChronometerToProfile}
         />
       )}
     </div>

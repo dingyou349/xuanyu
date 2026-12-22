@@ -67,6 +67,9 @@ export type EmailAuthStatus = {
   enabled: boolean;
   registrationRequiresCode: boolean;
   usernameEnabled?: boolean;
+  smsEnabled?: boolean;
+  phone?: string;
+  canChangePhone?: boolean;
   emailVerified?: boolean;
   hasPassword?: boolean;
   canChangePassword?: boolean;
@@ -77,6 +80,9 @@ export type EmailAuthStatus = {
   turnstileRequired?: boolean;
   turnstileSiteKey?: string;
 };
+
+const optBool = (v: unknown) => v === undefined || typeof v === "boolean";
+const optStr = (v: unknown) => v === undefined || typeof v === "string";
 
 export async function getEmailAuthStatus(authenticated: boolean, signal?: AbortSignal): Promise<EmailAuthStatus> {
   const result = await applicationRequest<unknown>(
@@ -92,31 +98,27 @@ export async function getEmailAuthStatus(authenticated: boolean, signal?: AbortS
     !isObject(result) ||
     typeof result.enabled !== "boolean" ||
     typeof result.registrationRequiresCode !== "boolean" ||
-    (result.usernameEnabled !== undefined && typeof result.usernameEnabled !== "boolean") ||
-    (result.emailVerified !== undefined && typeof result.emailVerified !== "boolean") ||
-    (result.hasPassword !== undefined && typeof result.hasPassword !== "boolean") ||
-    (result.canChangePassword !== undefined && typeof result.canChangePassword !== "boolean") ||
-    (result.canChangeEmail !== undefined && typeof result.canChangeEmail !== "boolean") ||
-    (result.canManageUsername !== undefined && typeof result.canManageUsername !== "boolean") ||
-    (result.accountMergeAvailable !== undefined && typeof result.accountMergeAvailable !== "boolean") ||
+    !optBool(result.usernameEnabled) || !optBool(result.smsEnabled) || !optStr(result.phone) ||
+    !optBool(result.canChangePhone) || !optBool(result.emailVerified) || !optBool(result.hasPassword) ||
+    !optBool(result.canChangePassword) || !optBool(result.canChangeEmail) || !optBool(result.canManageUsername) ||
+    !optBool(result.accountMergeAvailable) || !optBool(result.turnstileRequired) || !optStr(result.turnstileSiteKey) ||
     (result.activeSessionCount !== undefined &&
-      (typeof result.activeSessionCount !== "number" ||
-        !Number.isSafeInteger(result.activeSessionCount) ||
-        result.activeSessionCount < 0)) ||
-    (result.turnstileRequired !== undefined && typeof result.turnstileRequired !== "boolean") ||
-    (result.turnstileSiteKey !== undefined && typeof result.turnstileSiteKey !== "string")
+      (typeof result.activeSessionCount !== "number" || !Number.isSafeInteger(result.activeSessionCount) || result.activeSessionCount < 0))
   ) {
     throw new Error("账号服务返回了无效的邮箱验证状态。");
   }
   return {
     enabled: result.enabled,
     registrationRequiresCode: result.registrationRequiresCode,
-    usernameEnabled: result.usernameEnabled,
-    emailVerified: authenticated ? result.emailVerified : undefined,
-    hasPassword: authenticated ? result.hasPassword : undefined,
-    canChangePassword: authenticated ? result.canChangePassword : undefined,
-    canChangeEmail: authenticated ? result.canChangeEmail : undefined,
-    canManageUsername: authenticated ? result.canManageUsername : undefined,
+    usernameEnabled: result.usernameEnabled as boolean | undefined,
+    smsEnabled: result.smsEnabled === true,
+    phone: authenticated && typeof result.phone === "string" && result.phone ? result.phone : undefined,
+    canChangePhone: authenticated && result.canChangePhone === true,
+    emailVerified: authenticated ? (result.emailVerified as boolean | undefined) : undefined,
+    hasPassword: authenticated ? (result.hasPassword as boolean | undefined) : undefined,
+    canChangePassword: authenticated ? (result.canChangePassword as boolean | undefined) : undefined,
+    canChangeEmail: authenticated ? (result.canChangeEmail as boolean | undefined) : undefined,
+    canManageUsername: authenticated ? (result.canManageUsername as boolean | undefined) : undefined,
     accountMergeAvailable: authenticated && result.accountMergeAvailable === true,
     activeSessionCount: authenticated && typeof result.activeSessionCount === "number" ? result.activeSessionCount : undefined,
     turnstileRequired: result.turnstileRequired === true,

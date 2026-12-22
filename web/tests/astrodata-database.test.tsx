@@ -2,7 +2,7 @@ import React from "react";
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { render, screen, fireEvent, act, waitFor } from "@testing-library/react";
 import { AstrodataView } from "../src/database/AstrodataView";
-import { readRoute, routeHash, APP_PAGES } from "../src/routes/appRoute";
+import { readRouteFromWindow, routeToRouterPath, APP_PAGES } from "../src/routes/appRoute";
 import { SageCasesSection } from "../src/profile/SageCasesSection";
 import { ProfileCenter } from "../src/profile/ProfileCenter";
 import {
@@ -16,31 +16,30 @@ describe("Astrodata Celebrity Database Transplant & Integration Test Suite", () 
   beforeEach(() => {
     localStorage.clear();
     saveStoredProfiles([...DEFAULT_PROFILES]);
-    window.location.hash = "";
+    window.history.replaceState(null, "", "/");
   });
 
   afterEach(() => {
     vi.restoreAllMocks();
   });
 
-  describe("1. Route Management & Hash Resolution", () => {
-    it("recognizes astrodata in APP_PAGES set", () => {
-      expect(APP_PAGES.has("astrodata")).toBe(true);
+  describe("1. Route Management & Browser History Resolution", () => {
+    it("nests astrodata under /lidian/astrodata without legacy top-level aliases", () => {
+      expect(APP_PAGES.has("lidian")).toBe(true);
+      expect(APP_PAGES.has("astrodata")).toBe(false);
     });
 
-    it("resolves #astrodata to page 'astrodata'", () => {
-      window.location.hash = "#astrodata";
-      const route = readRoute();
-      expect(route.page).toBe("astrodata");
-      expect(route.step).toBe("input");
-      expect(routeHash(route)).toBe("#astrodata");
+    it("resolves /lidian/astrodata to page 'lidian' subtab 'astrodata'", () => {
+      window.history.replaceState(null, "", "/lidian/astrodata");
+      const route = readRouteFromWindow();
+      expect(route.page).toBe("lidian");
+      expect(route.subtab).toBe("astrodata");
+      expect(routeToRouterPath(route)).toBe("/lidian/astrodata");
     });
 
-    it("resolves #database alias to page 'astrodata'", () => {
-      window.location.hash = "#database";
-      const route = readRoute();
-      expect(route.page).toBe("astrodata");
-      expect(route.step).toBe("input");
+    it("falls back legacy /database path to /home", () => {
+      window.history.replaceState(null, "", "/database");
+      expect(readRouteFromWindow().page).toBe("home");
     });
   });
 
@@ -322,7 +321,7 @@ describe("Astrodata Celebrity Database Transplant & Integration Test Suite", () 
       expect(screen.getByRole("tab", { name: "先贤案例" })).toBeDefined();
       const dbPill = screen.getByText("名人数据库 (5.9万+) ↗");
       fireEvent.click(dbPill);
-      expect(window.location.hash).toBe("#astrodata");
+      expect(window.location.pathname).toBe("/lidian/astrodata");
     });
   });
 });

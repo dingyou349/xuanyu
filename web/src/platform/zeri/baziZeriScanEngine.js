@@ -36,6 +36,10 @@ export function computeBaziScanPan(geoParams, options, dateStr, timeStr){
 		timeAlg: options && options.timeAlg !== undefined ? options.timeAlg : 0,
 		after23NewDay: options && options.after23NewDay !== undefined ? options.after23NewDay : 1,
 		lateZiHourUseNextDay: options && options.lateZiHourUseNextDay !== undefined ? options.lateZiHourUseNextDay : 1,
+		...(options && options.jieqiFrame ? { jieqiFrame: options.jieqiFrame } : {}),
+		...(options && options.southMonth ? { southMonth: options.southMonth } : {}),
+		...(options && options.minggongMethod ? { minggongMethod: options.minggongMethod } : {}),
+		...(options && options.adjustJieqi !== undefined ? { adjustJieqi: options.adjustJieqi } : {}),
 	};
 	const lite = buildLocalNongliLite(params);
 	if(!lite || !lite.bazi || !lite.bazi.fourColumns){

@@ -4,10 +4,18 @@ import { Button as ShadcnButton } from "@/components/ui/button";
 import { RadioGroup } from "@/components/ui/radio-group";
 import type { ThemeId } from "../../design/tokens";
 import { APP_THEMES } from "../../design/tokens";
-import { applyPaperTone, getPaperToneColors, readPaperTone, savePaperTone, type PaperTone } from "../../shell/appearance";
+import {
+  applyPaperTone,
+  readAppearanceMode,
+  resolveThemeForAppearance,
+  saveAppearanceMode,
+  subscribeAppearanceMode,
+  type PaperTone,
+} from "../../shell/appearance";
 import type { AppearanceMode } from "../../shell/PrecisionTopRail";
 import { usesBrowserCalculation } from "../../platform/apiTransport";
 import { BrowserCalculationCacheSettings } from "../../shell/BrowserCalculationCacheSettings";
+import { DianjiOfflineCacheSettings } from "../../shell/DianjiOfflineCacheSettings";
 import { StudioIdentityPreferenceControl } from "../../components/workbench/StudioIdentityPreferenceControl";
 import { ReadingScalePreferenceControl } from "../../components/workbench/ReadingScalePreferenceControl";
 import { ProfileSolarTermPanel } from "./ProfileSolarTermPanel";
@@ -29,36 +37,28 @@ interface AppearanceCardOption {
 
 const APPEARANCE_CARDS: readonly AppearanceCardOption[] = [
   {
-    id: "ink",
-    name: "松墨",
-    title: "暖黑大漆 · 赤金护眼",
+    id: "light",
+    name: "浅色",
+    title: "纯净中性浅灰 · 系统蓝",
+    colors: APP_THEMES.paper.colors,
+  },
+  {
+    id: "dark",
+    name: "深色",
+    title: "纯净深黑底色 · 系统蓝",
     colors: APP_THEMES.ink.colors,
   },
   {
-    id: "xuan",
-    name: "宣纸",
-    title: "温润暖笺 · 宋瓷青黛",
-    colors: getPaperToneColors("xuan"),
-  },
-  {
-    id: "snow",
-    name: "素白",
-    title: "纯净画廊 · 清晰面差",
-    colors: getPaperToneColors("snow"),
+    id: "system",
+    name: "跟随系统",
+    title: "随当前设备明暗自动切换",
+    colors: APP_THEMES.paper.colors,
   },
 ];
 
-function readActivePaperTone(): PaperTone {
-  if (typeof document !== "undefined") {
-    const attr = document.documentElement.getAttribute("data-xuanyu-tone");
-    if (attr === "snow" || attr === "xuan") return attr;
-  }
-  return readPaperTone();
-}
-
 export function ProfileSettings({
   theme,
-  paperTone: paperToneProp,
+  paperTone: _paperToneProp,
   activeAppearance: activeAppearanceProp,
   onThemeChange,
   onSelectAppearance,
@@ -75,32 +75,22 @@ export function ProfileSettings({
   onOpenAbout: () => void;
   onOpenLegal: () => void;
 }) {
-  const [domPaperTone, setDomPaperTone] = useState<PaperTone>(readActivePaperTone);
+  const [storedMode, setStoredMode] = useState<AppearanceMode>(() => readAppearanceMode());
 
-  useEffect(() => {
-    if (typeof document === "undefined" || typeof MutationObserver === "undefined") return;
-    const root = document.documentElement;
-    const syncTone = () => setDomPaperTone(readActivePaperTone());
-    syncTone();
-    const observer = new MutationObserver(syncTone);
-    observer.observe(root, { attributes: true, attributeFilter: ["data-xuanyu-tone", "data-theme"] });
-    return () => observer.disconnect();
-  }, []);
+  useEffect(() => subscribeAppearanceMode(setStoredMode), []);
 
-  const resolvedPaperTone = paperToneProp ?? domPaperTone;
   const activeAppearance: AppearanceMode =
-    activeAppearanceProp ?? (theme === "ink" ? "ink" : resolvedPaperTone === "snow" ? "snow" : "xuan");
+    activeAppearanceProp ?? (storedMode === "system" ? "system" : theme === "ink" ? "dark" : "light");
 
   const selectAppearance = (mode: AppearanceMode) => {
+    setStoredMode(mode);
     if (onSelectAppearance) {
       onSelectAppearance(mode);
       return;
     }
-    const nextTheme: ThemeId = mode === "ink" ? "ink" : "paper";
-    const nextTone: PaperTone = mode === "snow" ? "snow" : "xuan";
-    savePaperTone(nextTone);
-    setDomPaperTone(nextTone);
-    applyPaperTone(nextTheme, nextTone);
+    saveAppearanceMode(mode);
+    const nextTheme = resolveThemeForAppearance(mode);
+    applyPaperTone(nextTheme);
     onThemeChange(nextTheme);
   };
 
@@ -175,6 +165,10 @@ export function ProfileSettings({
           <BrowserCalculationCacheSettings />
         </div>
       )}
+
+      <div className="xy-settings-group">
+        <DianjiOfflineCacheSettings />
+      </div>
 
       <div className="xy-settings-group">
         <div className="xy-profile-section-title">

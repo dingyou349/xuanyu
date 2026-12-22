@@ -1,4 +1,4 @@
-import { createContext, useContext } from "react";
+import { createContext, useContext, useEffect, useRef, useState } from "react";
 import { ChevronLeft, ChevronRight, Clock3 } from "lucide-react";
 
 export const STANDARD_KE_OPTIONS: readonly string[] = [
@@ -54,9 +54,14 @@ export interface ShuSuanKeCalibrationBarProps {
   disabled?: boolean;
 }
 
+function isMajorTick(opt: string, index: number, total: number): boolean {
+  return index === 0 || opt === "正刻" || opt === "正一刻" || index === Math.floor(total / 2);
+}
+
 /**
- * Inline stage birth-Ke calibration bar (`考时定刻刻度条`).
- * Lets users step through Ke intervals right above verses without opening the settings rail.
+ * Apple Camera / Health inspired inline precision Ke vernier dial (`考时定刻精密游标尺`).
+ * Displays calibrated vernier tick marks, optimistic immediate needle snap,
+ * tactile circular glass step controls, and automatic centering of the active Ke capsule.
  */
 export function ShuSuanKeCalibrationBar({
   title = "考时定刻",
@@ -67,56 +72,94 @@ export function ShuSuanKeCalibrationBar({
   disabled,
 }: ShuSuanKeCalibrationBarProps) {
   const ctx = useShuSuanStageControls();
-  const current = value ?? ctx?.ke ?? "";
+  const committed = value ?? ctx?.ke ?? "";
   const handleSelect = onChange ?? ctx?.onChangeKe;
-  const isDisabled = disabled ?? Boolean(ctx?.calculating);
+  const isBusy = Boolean(disabled ?? ctx?.calculating);
+  const [optimistic, setOptimistic] = useState<string | null>(null);
+  const activeBtnRef = useRef<HTMLButtonElement | null>(null);
+  const mountedRef = useRef(false);
+
+  useEffect(() => {
+    setOptimistic(null);
+  }, [committed]);
+
+  useEffect(() => {
+    if (!isBusy) setOptimistic(null);
+  }, [isBusy]);
+
+  const current = optimistic && isBusy ? optimistic : committed;
+
+  useEffect(() => {
+    if (!mountedRef.current) {
+      mountedRef.current = true;
+      return;
+    }
+    const el = activeBtnRef.current;
+    if (el && typeof el.scrollIntoView === "function") {
+      el.scrollIntoView({ inline: "center", block: "nearest", behavior: "smooth" });
+    }
+  }, [current]);
 
   if (!handleSelect) return null;
 
+  const selectKe = (next: string) => {
+    if (next === current) return;
+    setOptimistic(next);
+    handleSelect(next);
+  };
+
   const activeIdx = options.indexOf(current);
-  const canPrev = !isDisabled && activeIdx > 0;
-  const canNext = !isDisabled && activeIdx >= 0 && activeIdx < options.length - 1;
+  const canPrev = !isBusy && activeIdx > 0;
+  const canNext = !isBusy && activeIdx >= 0 && activeIdx < options.length - 1;
 
   return (
-    <section className="shusuan-ke-bar" aria-label={title}>
+    <section
+      className="shusuan-ke-bar"
+      aria-label={title}
+      data-busy={isBusy ? "true" : undefined}
+    >
       <div className="shusuan-ke-bar-head">
         <span className="shusuan-ke-bar-title">
-          <Clock3 size={14} aria-hidden="true" />
+          <Clock3 size={13} aria-hidden="true" />
           <span>{title}</span>
           {current ? <span className="shusuan-ke-bar-badge">{current}</span> : null}
         </span>
-        <p className="shusuan-ke-bar-hint">{hint}</p>
+        {hint ? <p className="shusuan-ke-bar-hint">{hint}</p> : null}
       </div>
 
-      <div className="shusuan-ke-strip" role="group" aria-label={`${title}刻度选择`}>
+      <div className="shusuan-ke-vernier-row" role="group" aria-label={`${title}刻度选择`}>
         <button
           type="button"
           className="shusuan-ke-step-btn"
           aria-label="上一刻"
           title="切换至上一刻"
           disabled={!canPrev}
-          onClick={() => canPrev && handleSelect(options[activeIdx - 1])}
+          onClick={() => canPrev && selectKe(options[activeIdx - 1])}
         >
           <ChevronLeft size={14} aria-hidden="true" />
         </button>
 
-        {options.map((opt) => {
-          const active = opt === current;
-          return (
-            <button
-              key={opt}
-              type="button"
-              className="shusuan-ke-pill"
-              aria-pressed={active}
-              disabled={isDisabled}
-              onClick={() => {
-                if (!active) handleSelect(opt);
-              }}
-            >
-              {opt}
-            </button>
-          );
-        })}
+        <div className="shusuan-ke-strip">
+          {options.map((opt, idx) => {
+            const active = opt === current;
+            const major = isMajorTick(opt, idx, options.length);
+            return (
+              <button
+                key={opt}
+                ref={active ? activeBtnRef : undefined}
+                type="button"
+                className="shusuan-ke-pill"
+                aria-pressed={active}
+                data-major={major ? "true" : undefined}
+                disabled={isBusy}
+                onClick={() => selectKe(opt)}
+              >
+                <span className="shusuan-ke-tick" aria-hidden="true" />
+                <span className="shusuan-ke-label">{opt}</span>
+              </button>
+            );
+          })}
+        </div>
 
         <button
           type="button"
@@ -124,7 +167,7 @@ export function ShuSuanKeCalibrationBar({
           aria-label="下一刻"
           title="切换至下一刻"
           disabled={!canNext}
-          onClick={() => canNext && handleSelect(options[activeIdx + 1])}
+          onClick={() => canNext && selectKe(options[activeIdx + 1])}
         >
           <ChevronRight size={14} aria-hidden="true" />
         </button>

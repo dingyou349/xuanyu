@@ -11,14 +11,12 @@ import type { ProfileEditorEntry } from "../profile/ProfileModal";
 import type { UserProfile } from "../profile/profileManager";
 import { resolveHelpKey } from "../renderers/help/helpKeys";
 import type { Route } from "../routes/appRoute";
+import type { PushStackFallbackPage } from "../routes/workbenchNavigationHistory";
 import type { PaperTone } from "../shell/appearance";
 import type { ThemeId } from "../theme";
 import type { Chart, Kind, ModuleDefinition, ResultProvenance, SavedCalculation, Session } from "../types";
 import { AppKnowledgePages } from "./AppKnowledgePages";
 import { AppProfileAndLidianPages } from "./AppProfileAndLidianPages";
-import { RetainedPage } from "./RetainedPage";
-
-export { RetainedPage };
 
 const HelpSheet = lazy(() => import("../renderers/help/HelpSheet").then((m) => ({ default: m.HelpSheet })));
 const WanxiangPage = lazy(() => import("../pages/technique/WanxiangPage").then((m) => ({ default: m.WanxiangPage })));
@@ -70,6 +68,7 @@ export interface AppSecondaryPagesProps {
   aiCaseLaunch: (CaseLaunch & { generation: number }) | null;
   quickHandoff: { id: string; chatId?: string | null; draft?: string } | null;
   lidianSubtab?: string;
+  xuanshiSubtab?: string;
   astrodataHostRef: RefObject<HTMLDivElement | null>;
   astrodataEdgeRef: RefObject<HTMLDivElement | null>;
   openedHelp: boolean;
@@ -88,7 +87,7 @@ export interface AppSecondaryPagesProps {
   push: (next: Route) => void;
   show: (view: null) => void;
   navigate: (next: string) => void;
-  navigatePushStackBack: (fallback: "lidian" | "techniques") => void;
+  navigatePushStackBack: (fallback: PushStackFallbackPage) => void;
   exitAskPage: () => void;
   openAuth: () => void;
   openProfileModal: (trigger?: HTMLElement) => void;
@@ -146,6 +145,7 @@ export function AppSecondaryPages(props: AppSecondaryPagesProps) {
     aiCaseLaunch,
     quickHandoff,
     lidianSubtab,
+    xuanshiSubtab,
     astrodataHostRef,
     astrodataEdgeRef,
     openedHelp,
@@ -183,7 +183,7 @@ export function AppSecondaryPages(props: AppSecondaryPagesProps) {
 
   return (
     <>
-      <RetainedPage active={page === "techniques"}>
+      {page === "techniques" && (
         <div>
           <WorkspaceChunk label="万象" skeleton={{ page: "techniques" }}>
             <WanxiangPage
@@ -245,7 +245,7 @@ export function AppSecondaryPages(props: AppSecondaryPagesProps) {
             />
           </WorkspaceChunk>
         </div>
-      </RetainedPage>
+      )}
 
       {directionAi && !showAiWorkspace && (
         <div className="xy-ai-transition">
@@ -332,6 +332,7 @@ export function AppSecondaryPages(props: AppSecondaryPagesProps) {
         modules={modules}
         setKind={setKind}
         lidianSubtab={lidianSubtab}
+        profileTab={route.current.tab}
         setFormDraft={setFormDraft}
         setMoreOpen={setMoreOpen}
         setProfileEditorEntry={setProfileEditorEntry}
@@ -349,10 +350,13 @@ export function AppSecondaryPages(props: AppSecondaryPagesProps) {
 
       <AppKnowledgePages
         page={page}
+        lidianSubtab={lidianSubtab}
+        xuanshiSubtab={xuanshiSubtab}
         resolvedTheme={resolvedTheme}
         paperTone={paperTone}
         activeProfile={activeProfile}
         setActiveProfile={setActiveProfile}
+        onLaunchTechnique={(tk) => autoStartTechnique(tk)}
         applyingProfile={applyingProfile}
         session={session}
         kind={kind}

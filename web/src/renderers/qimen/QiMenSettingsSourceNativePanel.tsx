@@ -12,7 +12,7 @@ type Result={darkGans:Record<string,Record<string,string>>;activeDarkGans:Record
  jiGong:string;wangShuai:null|{monthBranch:string;monthElem:string;palaces:WangShuaiPalaceItem[]};shuzi:null|{digits:string;gong:number;gua:string;direction:string};
  route:{backend:boolean;local:boolean;overrides:string[];needJieqiSeed:boolean;seedYears:number[];seedSignature:string};
  qiju:{usesJieqi:boolean;options:{value:string;label:string}[];selectValue:string}};
-const labels:Record<string,string>={off:"关闭",dipan:"八门取地盘",zhishi_fei:"值使飞布",zhishi_zhuan:"值使转布",manpan_fei:"满盘飞布"};
+const labels:Record<string,string>={off:"关闭",dipan:"八门取地盘",zhishi_fei:"值使飞布",zhishi_zhuan:"值使转布",manpan_fei:"满盘旋转飞·值符宫",manpan_fei_wu:"满盘旋转飞·戊宫"};
 const palace:Record<string,number>={"巽":1,"離":2,"离":2,"坤":3,"震":4,"中":5,"兌":6,"兑":6,"艮":7,"坎":8,"乾":9};
 const gans="甲乙丙丁戊己庚辛壬癸";
 const key="xuanyu.qimen-settings-source-options.v1";

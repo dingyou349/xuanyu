@@ -89,16 +89,18 @@ export function ZeriSaveCaseModal({
       <Button disabled={controller.busy} onClick={controller.close} variant="outline" type="button">取消</Button>
       <Button variant="default" loading={controller.busy} onClick={() => void controller.save()} type="button">{submitLabel}</Button>
     </>}>
-      <div className="tianxing-field">
-        <label htmlFor={`${idPrefix}-name`}>事件名称</label>
-        <TextInput id={`${idPrefix}-name`} aria-label="事件名称" value={controller.name} maxLength={80} onChange={event => controller.setName(event.target.value)} />
+      <div className="xy-case-modal-fields">
+        <div className="tianxing-field">
+          <label htmlFor={`${idPrefix}-name`}>事件名称</label>
+          <TextInput id={`${idPrefix}-name`} aria-label="事件名称" value={controller.name} maxLength={80} onChange={event => controller.setName(event.target.value)} />
+        </div>
+        <div className="tianxing-field">
+          <label htmlFor={`${idPrefix}-notes`}>备注</label>
+          <TextAreaField id={`${idPrefix}-notes`} aria-label="备注" value={controller.notes} maxLength={20000} onChange={event => controller.setNotes(event.target.value)} />
+        </div>
+        <p>{summary}</p>
+        {controller.error && <ResultFeedback error={<>{controller.error}</>} />}
       </div>
-      <div className="tianxing-field">
-        <label htmlFor={`${idPrefix}-notes`}>备注</label>
-        <TextAreaField id={`${idPrefix}-notes`} aria-label="备注" value={controller.notes} maxLength={20000} onChange={event => controller.setNotes(event.target.value)} />
-      </div>
-      <p>{summary}</p>
-      {controller.error && <ResultFeedback error={<>{controller.error}</>} />}
     </AppModal>
   );
 }

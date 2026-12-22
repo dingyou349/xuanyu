@@ -1,6 +1,7 @@
 import "@/styles/modules/relative/relative-studio.css";
 import "@/styles/modules/relative/relative-cards.css";
 import "@/styles/modules/relative/relative-apple-hig.css";
+import "@/styles/modules/relative/relative-ios27.css";
 import { MobileSheetScopeProvider } from "../../components/shared/MobileSheetScope";
 import { formatRelativeBodyName, pickCoreCrossAspects } from "./relativeCoreAspectLabels";
 import { Input as ShadcnInput } from "@/components/ui/input";

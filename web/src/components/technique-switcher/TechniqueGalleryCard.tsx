@@ -2,6 +2,7 @@ import type { KeyboardEvent } from "react";
 import { cn } from "../../design/cn";
 import { Icon } from "../../design/icons";
 import type { TechniqueMenuItem, TechniqueSubtab } from "../../design/techniqueMenu";
+import { prefetchTechniqueWorkspace } from "../../routes/routePrefetch";
 import {
   menuPlainSummary,
   pickInlineSubtabs,
@@ -10,6 +11,37 @@ import {
 } from "./techniqueCatalogModel";
 import "./technique-switcher-shared.css";
 import "./technique-switcher-sheet.css";
+
+export type TechniqueIconTone = "blue" | "rose" | "green" | "purple" | "amber" | "indigo" | "teal";
+
+export function iconToneForMenu(menu: TechniqueMenuItem): TechniqueIconTone {
+  switch (menu.id) {
+    case "relativechart":
+      return "rose";
+    case "auxchart":
+    case "guolao":
+    case "tarot":
+    case "planetarium":
+      return "purple";
+    case "calendar":
+    case "zeri":
+      return "amber";
+    case "aianalysis":
+    case "astrochart3D":
+      return "indigo";
+    case "fengshui":
+    case "cntradition":
+    case "xuanshi":
+    case "dianji":
+    case "verify":
+    case "astrodata":
+      return "teal";
+    default:
+      if (menu.group === "卜") return "green";
+      if (menu.group === "工具") return "indigo";
+      return "blue";
+  }
+}
 
 export interface TechniqueGalleryCardProps {
   menu: TechniqueMenuItem;
@@ -20,17 +52,16 @@ export interface TechniqueGalleryCardProps {
   isPinned: boolean;
   detailRegionId: string;
   onSelectMenu: (menu: TechniqueMenuItem) => void;
-  onSelectSubtab: (menu: TechniqueMenuItem, tab: TechniqueSubtab) => void;
+  onSelectSubtab?: (menu: TechniqueMenuItem, tab: TechniqueSubtab) => void;
   onExpandDetail: (menu: TechniqueMenuItem, trigger: HTMLElement | null, keyboard: boolean) => void;
   onToggleShortcut?: (shortcutKey: string, menuId: string) => void;
   onMainKeyDown?: (event: KeyboardEvent<HTMLButtonElement>, menu: TechniqueMenuItem) => void;
 }
 
 /**
- * Apple App Store / Launchpad-grade technique card.
- * Desktop cards surface inline featured sub-technique capsules directly on the
- * card so 85%+ of switches take a single click; larger families keep a crisp
- * "+N 全部 ›" pill that opens the grouped sub-technique overlay.
+ * iOS 27 App Library / Spotlight technique card.
+ * Keeps uniform card height across standalone and multi-subtab families;
+ * families display a crisp "N 项 ›" pill and open the concentric grouped sheet on tap.
  */
 export function TechniqueGalleryCard({
   menu,
@@ -41,35 +72,52 @@ export function TechniqueGalleryCard({
   isPinned,
   detailRegionId,
   onSelectMenu,
-  onSelectSubtab,
   onExpandDetail,
   onToggleShortcut,
   onMainKeyDown,
 }: TechniqueGalleryCardProps) {
   const inline = pickInlineSubtabs(menu, isCurrent ? currentSubtabId : undefined);
   const count = inline.total;
-  const opensChildren = compact && count > 0;
+  const opensChildren = count > 0;
+  const activeSubtab = isCurrent && currentSubtabId
+    ? menu.subtabs?.find((tab) => tab.id === currentSubtabId)
+    : undefined;
   const summary = menuPlainSummary(menu);
   const tooltipText = subtabPreviewTooltip(menu);
   const expandLabel = `${isExpanded ? "收起" : "展开"}「${menu.label}」的子技法`;
+  const iconTone = iconToneForMenu(menu);
+  const warmTarget = (tab?: TechniqueSubtab) => {
+    const resolvedTab = tab ?? menu.subtabs?.[0];
+    const targetKind = resolvedTab?.kind ?? menu.kind;
+    const targetVariant = resolvedTab?.variant ?? (targetKind === "zeri" ? resolvedTab?.id : undefined);
+    prefetchTechniqueWorkspace(targetKind, targetVariant, menu.id);
+  };
 
   return (
     <article
-      className="xy-ts-card xy-picker-tile xy-technique-card"
+      className="xy-ios-glass-card xy-ts-card xy-picker-tile xy-technique-card"
       data-active={isCurrent || (!compact && isExpanded) || undefined}
       data-current={isCurrent || undefined}
       data-expanded={(!compact && isExpanded) || undefined}
       data-has-subtabs={count > 0 || undefined}
+      data-icon-tone={iconTone}
       title={tooltipText}
+      onPointerEnter={() => warmTarget()}
     >
       <div className="xy-ts-card-head">
         <button
           type="button"
+          data-slot="card-trigger"
           className="xy-ts-card-trigger xy-menu-item"
           aria-current={isCurrent ? "page" : undefined}
-          aria-expanded={opensChildren ? isExpanded : undefined}
-          aria-controls={opensChildren && isExpanded ? detailRegionId : undefined}
-          data-picker-detail={opensChildren ? menu.id : undefined}
+          aria-expanded={compact && opensChildren ? isExpanded : undefined}
+          aria-controls={compact && opensChildren && isExpanded ? detailRegionId : undefined}
+          data-picker-detail={compact && opensChildren ? menu.id : undefined}
+          onFocus={() => warmTarget()}
+          onTouchStart={() => warmTarget()}
+          onMouseDown={(event) => {
+            if (event.button === 0) event.preventDefault();
+          }}
           onClick={(event) =>
             opensChildren ? onExpandDetail(menu, event.currentTarget, event.detail === 0) : onSelectMenu(menu)
           }
@@ -77,14 +125,15 @@ export function TechniqueGalleryCard({
         >
           <span
             className={cn("xy-ts-icon-badge xy-technique-card-icon", compact && "is-compact", isCurrent && "is-active")}
+            data-icon-tone={iconTone}
             aria-hidden="true"
           >
-            <Icon name={menu.icon} size={compact ? 16 : 17} />
+            <Icon name={menu.icon} size={compact ? 17 : 18} />
           </span>
           <span className="min-w-0 flex-1">
             <span className="xy-ts-card-title xy-menu-item-title">{menu.label}</span>
           </span>
-          {opensChildren ? (
+          {compact && opensChildren ? (
             <span className="xy-picker-mobile-subcount" aria-hidden="true">
               {count} 项
             </span>
@@ -115,7 +164,7 @@ export function TechniqueGalleryCard({
               </button>
             ) : null}
 
-            {count > 0 && inline.hiddenCount === 0 ? (
+            {count > 0 ? (
               <button
                 type="button"
                 className="xy-ts-count-pill xy-picker-toggle"
@@ -123,16 +172,15 @@ export function TechniqueGalleryCard({
                 aria-expanded={isExpanded}
                 aria-controls={isExpanded ? detailRegionId : undefined}
                 aria-label={expandLabel}
-                title="查看分组说明与全部子技法"
+                title={`展开查看「${menu.label}」全部 ${count} 个子技法`}
+                onMouseDown={(event) => {
+                  if (event.button === 0) event.preventDefault();
+                }}
                 onClick={(event) => onExpandDetail(menu, event.currentTarget, event.detail === 0)}
               >
                 <span>{count} 项</span>
                 <Icon name="chevron" size={11} aria-hidden="true" />
               </button>
-            ) : count > 0 ? (
-              <span className="xy-ts-count-pill pointer-events-none" aria-hidden="true">
-                {count} 项
-              </span>
             ) : isCurrent ? (
               <span className="xy-ts-active-check" aria-hidden="true">
                 <Icon name="check" size={12} />
@@ -142,40 +190,12 @@ export function TechniqueGalleryCard({
         ) : null}
       </div>
 
-      {summary ? <p className="xy-ts-card-summary">{summary}</p> : null}
-
-      {!compact && inline.visible.length > 0 ? (
-        <div className="xy-ts-subtabs-dock" role="group" aria-label={`${menu.label}快捷子技法`}>
-          {inline.visible.map((tab) => {
-            const tabCurrent = isCurrent && tab.id === currentSubtabId;
-            return (
-              <button
-                key={tab.id}
-                type="button"
-                className="xy-ts-subtab-pill"
-                aria-current={tabCurrent ? "page" : undefined}
-                title={tab.plainGuide ?? tab.label}
-                onClick={() => onSelectSubtab(menu, tab)}
-              >
-                {tab.label}
-              </button>
-            );
-          })}
-          {inline.hiddenCount > 0 ? (
-            <button
-              type="button"
-              className="xy-ts-subtab-more xy-picker-toggle"
-              data-picker-detail={menu.id}
-              aria-expanded={isExpanded}
-              aria-controls={isExpanded ? detailRegionId : undefined}
-              aria-label={expandLabel}
-              title={`展开查看「${menu.label}」全部 ${count} 个子技法`}
-              onClick={(event) => onExpandDetail(menu, event.currentTarget, event.detail === 0)}
-            >
-              <span>+{inline.hiddenCount} 全部</span>
-              <Icon name="chevron" size={11} aria-hidden="true" />
-            </button>
+      {activeSubtab || summary ? (
+        <div className="xy-ts-card-foot">
+          {activeSubtab ? (
+            <span className="xy-ts-active-subtab">{activeSubtab.label}</span>
           ) : null}
+          {summary ? <p className="xy-ts-card-summary">{summary}</p> : null}
         </div>
       ) : null}
     </article>

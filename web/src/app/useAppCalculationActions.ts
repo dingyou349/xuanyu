@@ -20,6 +20,7 @@ import type { RelativeOrbSettings } from "../platform/relative/relativeOrbSessio
 import { temporaryDirectionSource } from "../direction/temporaryDirectionSource";
 import { directionProfileKey as profileKey } from "../profile/profileIdentity";
 import { preloadResultWorkspace } from "../resultWorkspaceLoaders";
+import { prefetchTechniqueEntryDependencies } from "../techniquePrewarm";
 import { clearSharedTemporaryBirthDraft } from "../pages/technique/techniqueTemporaryDraft";
 import type { UserProfile } from "../profile/profileManager";
 import type { Kind } from "../types";
@@ -233,39 +234,32 @@ export function useAppCalculationActions(deps: AppCalculationActionsDeps) {
     const launchMoment = useNowLaunch ? safeZoneCurrentCivil(targetProfile.zone) : request?.moment;
     const defaultEventLabel = matchedSubtab?.label ?? selection?.menu.label ?? "起课";
     const launchName = artsBirth?.name ?? (launchCaps.defaultTimeSource === "now" ? defaultEventLabel : targetProfile.name);
-    triggerTechnique(
-      resolvedKind,
-      {
-        date: launchMoment?.date ?? targetProfile.date,
-        time: launchMoment?.time ?? targetProfile.time,
-        zone: launchMoment?.zone ?? targetProfile.zone,
-        latitude: targetProfile.latitude,
-        longitude: targetProfile.longitude,
-        ...(launchCaps.requiresGender ? { gender: targetProfile.gender } : {}),
-        cityName: targetProfile.cityName,
-        place: targetProfile.cityName,
-        ...(artsBirth?.params ?? {}),
-        ...(request?.fullAstrology
-          ? {
-              ...request.settings,
-              birth: `${targetProfile.date} ${targetProfile.time}`,
-              ad: String(targetProfile.date).startsWith("-") ? -1 : 1,
-            }
-          : {}),
-      },
-      launchName,
-      {
-        fullAstrology: request?.fullAstrology,
-        freshProfile: request?.freshProfile,
-        menuId: launchMenuId,
-        subtabId: launchSubtabId,
-        ...(artsBirth ? { profileKey: chartProfileKey ?? "" } : {}),
-      },
-    );
+    const launchParams = {
+      date: launchMoment?.date ?? targetProfile.date,
+      time: launchMoment?.time ?? targetProfile.time,
+      zone: launchMoment?.zone ?? targetProfile.zone,
+      latitude: targetProfile.latitude,
+      longitude: targetProfile.longitude,
+      ...(launchCaps.requiresGender ? { gender: targetProfile.gender } : {}),
+      cityName: targetProfile.cityName,
+      place: targetProfile.cityName,
+      ...(artsBirth?.params ?? {}),
+      ...(request?.fullAstrology
+        ? { ...request.settings, birth: `${targetProfile.date} ${targetProfile.time}`, ad: String(targetProfile.date).startsWith("-") ? -1 : 1 }
+        : {}),
+    };
+    triggerTechnique(resolvedKind, launchParams, launchName, {
+      fullAstrology: request?.fullAstrology,
+      freshProfile: request?.freshProfile,
+      menuId: launchMenuId,
+      subtabId: launchSubtabId,
+      ...(artsBirth ? { profileKey: chartProfileKey ?? "" } : {}),
+    });
     preloadResultWorkspace(
       resolvedKind,
       matchedSubtab?.variant ?? (resolvedKind === "zeri" ? (matchedSubtab?.id ?? nextSubtab) : undefined),
     );
+    prefetchTechniqueEntryDependencies(resolvedKind, launchParams, launchName);
   };
 
   function quickCastQimen() {

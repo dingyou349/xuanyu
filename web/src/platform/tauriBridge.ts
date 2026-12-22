@@ -14,6 +14,7 @@ declare global {
   }
 }
 
+import { trySendBrowserJsonRequest } from "./apiTransport";
 import {
   apiFetchWithLocalWake,
   closeWindow,
@@ -286,14 +287,35 @@ export async function invokeUniversalBackendRpc<T = unknown>(
       : method
         ? (onlyMethodAndParams ? (payloadRec?.params ?? {}) : Object.assign({}, payloadRec))
         : payload;
+    const requestInit: RequestInit = {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ endpoint, method, params }),
+      ...(typeof signal?.addEventListener === "function" ? { signal } : {}),
+    };
+    const direct = trySendBrowserJsonRequest("/predict/native", requestInit);
+    if (direct) {
+      let reply;
+      try {
+        reply = await direct;
+      } catch (reason) {
+        if (signal?.aborted) throw abortError();
+        console.error(`[TauriBridge] 本地预测服务不可达（${endpoint}）:`, reason);
+        throw new Error("本机排盘引擎暂未响应，请稍后重试", { cause: reason });
+      }
+      if (reply.status < 200 || reply.status >= 300) {
+        const data = reply.data as { message?: unknown; code?: unknown } | null;
+        const message = data && typeof data.message === "string" && data.message ? data.message : "";
+        const code = data && typeof data.code === "string" ? data.code : "";
+        console.error(`[TauriBridge] 本地预测服务返回错误（${endpoint}${method ? `·${method}` : ""}，HTTP ${reply.status}）:`, message || code);
+        throw new Error(message || "本机排盘引擎暂未响应，请稍后重试");
+      }
+      if (signal?.aborted) throw abortError();
+      return reply.data as T;
+    }
     let response: Response;
     try {
-      response = await apiFetchWithLocalWake("/predict/native", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ endpoint, method, params }),
-        ...(typeof signal?.addEventListener === "function" ? { signal } : {}),
-      });
+      response = await apiFetchWithLocalWake("/predict/native", requestInit);
     } catch (reason) {
       if (signal?.aborted) throw abortError();
       console.error(`[TauriBridge] 本地预测服务不可达（${endpoint}）:`, reason);

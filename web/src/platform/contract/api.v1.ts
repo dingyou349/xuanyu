@@ -16,7 +16,7 @@ export const CONTRACT_VERSION = "1.0.0" as const;
 /** 契约声明的本机网关地址（OpenAPI servers[0].url）。 */
 export const CONTRACT_SERVER = "http://127.0.0.1:8092" as const;
 /** /api/v1 自有路由条数（按 method+path 展开，= x-contract.counts.operations）。 */
-export const CONTRACT_OPERATION_COUNT = 81 as const;
+export const CONTRACT_OPERATION_COUNT = 84 as const;
 /** 旧 PC 核心冻结面条数（.artifacts/endpoint-coverage.json 基准）。 */
 export const CONTRACT_BASELINE_ENDPOINTS = 162 as const;
 
@@ -314,6 +314,18 @@ export const API_OPERATIONS = {
     method: "GET",
     path: "/api/v1/auth/sessions",
     summary: "查询当前账号的已登录活跃设备会话列表",
+    tags: ["auth"],
+    auth: "none",
+    body: "none",
+    response: "json",
+    successCode: "200",
+    source: "",
+  },
+  getAuthSmsStatus: {
+    id: "getAuthSmsStatus",
+    method: "GET",
+    path: "/api/v1/auth/sms/status",
+    summary: "查询阿里云短信验证码登录与手机号绑定状态",
     tags: ["auth"],
     auth: "none",
     body: "none",
@@ -897,6 +909,30 @@ export const API_OPERATIONS = {
     successCode: "200",
     source: "",
   },
+  postAuthSmsCode: {
+    id: "postAuthSmsCode",
+    method: "POST",
+    path: "/api/v1/auth/sms/code",
+    summary: "请求一次性短信验证码（登录/绑定手机号/更换手机号）",
+    tags: ["auth"],
+    auth: "none",
+    body: "json",
+    response: "json",
+    successCode: "200",
+    source: "",
+  },
+  postAuthSmsComplete: {
+    id: "postAuthSmsComplete",
+    method: "POST",
+    path: "/api/v1/auth/sms/complete",
+    summary: "校验短信验证码并完成一键登录/注册或绑定/更换手机号",
+    tags: ["auth"],
+    auth: "none",
+    body: "json",
+    response: "json",
+    successCode: "200",
+    source: "",
+  },
   postAuthUsername: {
     id: "postAuthUsername",
     method: "POST",
@@ -1058,6 +1094,7 @@ export const API_PATHS = {
   getAuthOAuthProviders: "/api/v1/auth/oauth/providers",
   getAuthOAuthQqCallback: "/api/v1/auth/oauth/qq/callback",
   getAuthSessions: "/api/v1/auth/sessions",
+  getAuthSmsStatus: "/api/v1/auth/sms/status",
   getCharts: "/api/v1/charts",
   getChartsById: "/api/v1/charts/{id}",
   getChartsSummaries: "/api/v1/charts/summaries",
@@ -1106,6 +1143,8 @@ export const API_PATHS = {
   postAuthRefresh: "/api/v1/auth/refresh",
   postAuthRegister: "/api/v1/auth/register",
   postAuthSessionsRevokeOthers: "/api/v1/auth/sessions/revoke-others",
+  postAuthSmsCode: "/api/v1/auth/sms/code",
+  postAuthSmsComplete: "/api/v1/auth/sms/complete",
   postAuthUsername: "/api/v1/auth/username",
   postCharts: "/api/v1/charts",
   postChartsCalculate: "/api/v1/charts/calculate",
@@ -1120,11 +1159,11 @@ export const API_PATHS = {
 } as const satisfies Record<ApiOperationId, `/${string}`>;
 
 /** 需要 JSON 请求体的 operationId。 */
-export type JsonBodyOperationId = "deleteAuthOAuthDiscord" | "deleteAuthOAuthGithub" | "deleteAuthOAuthGoogle" | "deleteAuthOAuthLinuxdo" | "deleteAuthOAuthQq" | "patchAdminUsersById" | "patchChartsById" | "patchMe" | "patchMeAvatar" | "postAdminProducts" | "postAiAnalyses" | "postAiChatStream" | "postAiConversationsById" | "postAiPreview" | "postAuthAccountMergeConfirm" | "postAuthAccountMergePreview" | "postAuthEmailCode" | "postAuthEmailComplete" | "postAuthLogin" | "postAuthOAuthDiscordApprove" | "postAuthOAuthDiscordFinish" | "postAuthOAuthDiscordStart" | "postAuthOAuthGithubApprove" | "postAuthOAuthGithubFinish" | "postAuthOAuthGithubStart" | "postAuthOAuthGoogleApprove" | "postAuthOAuthGoogleFinish" | "postAuthOAuthGoogleStart" | "postAuthOAuthLinuxdoApprove" | "postAuthOAuthLinuxdoFinish" | "postAuthOAuthLinuxdoStart" | "postAuthOAuthQqApprove" | "postAuthOAuthQqFinish" | "postAuthOAuthQqStart" | "postAuthPassword" | "postAuthRefresh" | "postAuthRegister" | "postAuthUsername" | "postCharts" | "postChartsCalculate" | "postOrders" | "postOrdersByIdPay" | "postPcOperations" | "postPredictNative" | "postPredictPd";
+export type JsonBodyOperationId = "deleteAuthOAuthDiscord" | "deleteAuthOAuthGithub" | "deleteAuthOAuthGoogle" | "deleteAuthOAuthLinuxdo" | "deleteAuthOAuthQq" | "patchAdminUsersById" | "patchChartsById" | "patchMe" | "patchMeAvatar" | "postAdminProducts" | "postAiAnalyses" | "postAiChatStream" | "postAiConversationsById" | "postAiPreview" | "postAuthAccountMergeConfirm" | "postAuthAccountMergePreview" | "postAuthEmailCode" | "postAuthEmailComplete" | "postAuthLogin" | "postAuthOAuthDiscordApprove" | "postAuthOAuthDiscordFinish" | "postAuthOAuthDiscordStart" | "postAuthOAuthGithubApprove" | "postAuthOAuthGithubFinish" | "postAuthOAuthGithubStart" | "postAuthOAuthGoogleApprove" | "postAuthOAuthGoogleFinish" | "postAuthOAuthGoogleStart" | "postAuthOAuthLinuxdoApprove" | "postAuthOAuthLinuxdoFinish" | "postAuthOAuthLinuxdoStart" | "postAuthOAuthQqApprove" | "postAuthOAuthQqFinish" | "postAuthOAuthQqStart" | "postAuthPassword" | "postAuthRefresh" | "postAuthRegister" | "postAuthSmsCode" | "postAuthSmsComplete" | "postAuthUsername" | "postCharts" | "postChartsCalculate" | "postOrders" | "postOrdersByIdPay" | "postPcOperations" | "postPredictNative" | "postPredictPd";
 /** 需要原始文本请求体的 operationId（第三方回调报文）。 */
 export type TextBodyOperationId = "postPaymentsWechatNotify";
 /** 无请求体的 operationId。 */
-export type NoBodyOperationId = "deleteAiAnalysesById" | "deleteAuthSessionById" | "deleteChartsById" | "getAdminOrders" | "getAdminUsers" | "getAiAnalyses" | "getAiAnalysesById" | "getAiConversations" | "getAiStatus" | "getAuthEmailStatus" | "getAuthOAuthDiscordCallback" | "getAuthOAuthGithubCallback" | "getAuthOAuthGoogleCallback" | "getAuthOAuthLinuxdoCallback" | "getAuthOAuthProviders" | "getAuthOAuthQqCallback" | "getAuthSessions" | "getCharts" | "getChartsById" | "getChartsSummaries" | "getHealth" | "getMe" | "getMeAvatar" | "getMeEntitlements" | "getModules" | "getOrders" | "getOrdersById" | "getPcSourceRelease" | "getProducts" | "postAdminOrdersByIdRefund" | "postAuthLogout" | "postAuthLogoutAll" | "postAuthSessionsRevokeOthers" | "postOrdersByIdSync" | "postPaymentsAlipayNotify";
+export type NoBodyOperationId = "deleteAiAnalysesById" | "deleteAuthSessionById" | "deleteChartsById" | "getAdminOrders" | "getAdminUsers" | "getAiAnalyses" | "getAiAnalysesById" | "getAiConversations" | "getAiStatus" | "getAuthEmailStatus" | "getAuthOAuthDiscordCallback" | "getAuthOAuthGithubCallback" | "getAuthOAuthGoogleCallback" | "getAuthOAuthLinuxdoCallback" | "getAuthOAuthProviders" | "getAuthOAuthQqCallback" | "getAuthSessions" | "getAuthSmsStatus" | "getCharts" | "getChartsById" | "getChartsSummaries" | "getHealth" | "getMe" | "getMeAvatar" | "getMeEntitlements" | "getModules" | "getOrders" | "getOrdersById" | "getPcSourceRelease" | "getProducts" | "postAdminOrdersByIdRefund" | "postAuthLogout" | "postAuthLogoutAll" | "postAuthSessionsRevokeOthers" | "postOrdersByIdSync" | "postPaymentsAlipayNotify";
 /** 返回 text/plain 的 operationId（支付宝回调回 "success"）。 */
 export type TextResponseOperationId = "getAuthOAuthDiscordCallback" | "getAuthOAuthGithubCallback" | "getAuthOAuthGoogleCallback" | "getAuthOAuthLinuxdoCallback" | "getAuthOAuthQqCallback" | "postAiChatStream" | "postPaymentsAlipayNotify";
 /** 强制要求 Authorization 的 operationId（当前实现全部 required=false，故为空集合）。 */

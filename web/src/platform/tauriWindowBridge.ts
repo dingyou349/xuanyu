@@ -4,6 +4,7 @@
  */
 import { apiFetch } from "./apiTransport";
 import { wakeLocalBackend } from "./localBackendStatus";
+import { SCRIPT_APPLIED_EVENT, toDisplayScript } from "../locale/scriptMode.js";
 
 export type PlatformType = "ios" | "android" | "harmony" | "windows" | "macos" | "linux" | "web";
 export type HapticStyle = "selection" | "light" | "medium" | "heavy";
@@ -92,20 +93,35 @@ export function triggerHaptic(style: HapticStyle = "selection"): void {
   }
 }
 
-/** Safely updates application / window title. */
-export async function setWindowTitle(title: string): Promise<void> {
+let lastRawWindowTitle = "";
+let titleSyncBound = false;
+
+async function applyResolvedWindowTitle(rawTitle: string): Promise<void> {
+  const displayTitle = toDisplayScript(rawTitle);
   if (typeof document !== "undefined") {
-    document.title = title;
+    document.title = displayTitle;
   }
   if (!isTauriRuntime()) return;
 
   try {
     const { getCurrentWindow } = await import("@tauri-apps/api/window");
     const appWindow = getCurrentWindow();
-    await appWindow.setTitle(title);
+    await appWindow.setTitle(displayTitle);
   } catch {
     // Fallback quietly if window API is not available
   }
+}
+
+/** Safely updates application / window title and keeps it synced across 简体 / 繁體 / English switches. */
+export async function setWindowTitle(title: string): Promise<void> {
+  lastRawWindowTitle = title;
+  if (!titleSyncBound && typeof window !== "undefined") {
+    titleSyncBound = true;
+    window.addEventListener(SCRIPT_APPLIED_EVENT, () => {
+      if (lastRawWindowTitle) void applyResolvedWindowTitle(lastRawWindowTitle);
+    });
+  }
+  await applyResolvedWindowTitle(title);
 }
 
 /** Safely minimizes the window in desktop Tauri environment. */

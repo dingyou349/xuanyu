@@ -34,14 +34,19 @@ export function LiuYaoShenShaOptions({ open, settings, onClose, finalFocus, setO
     return (
       <fieldset className="xy-liuyao-shensha-group" key={key}>
         <legend>{title}</legend>
-        <label className="pd-checkbox-wrap">
-          <Checkbox aria-label={`启用${title}`} checked={on} onCheckedChange={checked => setOption(key, { on: checked })} />
-          启用{title}
-        </label>
+        <div className="xy-liuyao-shensha-head-row">
+          <label className="pd-checkbox-wrap font-medium text-xy-text">
+            <Checkbox aria-label={`启用${title}`} checked={on} onCheckedChange={checked => setOption(key, { on: checked })} />
+            启用{title}
+          </label>
+          <span className="xy-ios-micro-badge tabular-nums">
+            {on ? `已选 ${selected.length} / ${all.length}` : "未启用"}
+          </span>
+        </div>
         <div className="xy-liuyao-shensha-tools">
-          <ShadcnButton type="button" variant="outline" size="sm" disabled={!on} onClick={() => setOption(key, { set: all.slice() })}>全选</ShadcnButton>
-          <ShadcnButton type="button" variant="outline" size="sm" disabled={!on} onClick={() => setOption(key, { set: [] })}>清空</ShadcnButton>
-          <ShadcnButton type="button" variant="outline" size="sm" disabled={!on} onClick={() => setOption(key, { set: defaultSelection })}>恢复默认</ShadcnButton>
+          <ShadcnButton type="button" variant="outline" size="xs" disabled={!on} onClick={() => setOption(key, { set: all.slice() })}>全选</ShadcnButton>
+          <ShadcnButton type="button" variant="outline" size="xs" disabled={!on} onClick={() => setOption(key, { set: [] })}>清空</ShadcnButton>
+          <ShadcnButton type="button" variant="outline" size="xs" disabled={!on} onClick={() => setOption(key, { set: defaultSelection })}>恢复默认</ShadcnButton>
         </div>
         <div className="xy-liuyao-shensha-list">
           {all.map(name => (
@@ -64,7 +69,15 @@ export function LiuYaoShenShaOptions({ open, settings, onClose, finalFocus, setO
     );
   };
   return (
-    <AppModal open={open} title="神煞选项" width={640} footer={null} onClose={onClose} finalFocus={finalFocus}>
+    <AppModal
+      open={open}
+      title="神煞选项"
+      subtitle="按需勾选随卦排布的基础神煞与月令扩展神煞"
+      width={660}
+      footer={null}
+      onClose={onClose}
+      finalFocus={finalFocus}
+    >
       <div className="xy-liuyao-shensha-options">
         {group("shensha", "基础神煞", baseNames, base)}
         {group("shenshaEx", "扩展神煞", extraNames, extra)}

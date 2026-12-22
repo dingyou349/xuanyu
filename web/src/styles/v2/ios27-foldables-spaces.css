@@ -1,0 +1,495 @@
+@layer components {
+  /* ==========================================================================
+     Foldables 5-Spaces Adaptation & Physical Crease Avoidance
+     --------------------------------------------------------------------------
+     Covers Technique Studios, #home AI Observatory, #techniques Hub,
+     #dianji Classics, #xuanshi History, and #lidian Almanac across:
+       - Pura X cover-square (326×326), phone-wide (440×707), landscape (707×440)
+       - iPhone Duo portrait (669×867) & landscape (951×585)
+       - Mate X dual-fold (760×820) + Book & Tabletop postures
+       - Mate XT tri-fold (1120×740)
+     ========================================================================== */
+
+  /* ── 1. Technique Studios: Smart Mid-Foldable Dual-Column Split ── */
+  :root:is(
+    [data-fold-form="fold-inner-landscape"],
+    [data-fold-form="compact-landscape"],
+    [data-bp-w="md"][data-bp-h="md"],
+    [data-fold-posture="book"],
+    [data-fold-posture="tabletop"]
+  ) .xy-shell-spatial.is-fold-rail .xy-shell-main:has(.xy-technique) {
+    height: 100dvh;
+    min-height: 0;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  :root:is(
+    [data-fold-form="fold-inner-landscape"],
+    [data-fold-form="compact-landscape"],
+    [data-bp-w="md"][data-bp-h="md"],
+    [data-fold-posture="book"],
+    [data-fold-posture="tabletop"]
+  ) .xy-shell-spatial.is-fold-rail .xy-main:has(.xy-technique) {
+    display: flex;
+    flex-direction: column;
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow: hidden;
+    padding: 4px 8px 6px;
+  }
+
+  :root:is(
+    [data-fold-form="fold-inner-landscape"],
+    [data-fold-form="compact-landscape"],
+    [data-bp-w="md"][data-bp-h="md"],
+    [data-fold-posture="book"],
+    [data-fold-posture="tabletop"]
+  ) .xy-shell-spatial.is-fold-rail .xy-technique {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  :root:is(
+    [data-fold-form="fold-inner-landscape"],
+    [data-fold-form="compact-landscape"],
+    [data-bp-w="md"][data-bp-h="md"],
+    [data-fold-posture="book"],
+    [data-fold-posture="tabletop"]
+  ) .xy-shell-spatial.is-fold-rail :is(
+    .xy-technique-rail-layout,
+    .xy-technique-body,
+    .xy-panel-frame,
+    .xy-panel-frame-body,
+    .xy-legacy-panel,
+    .card.result,
+    .result-structured-stage,
+    .xy-workbench-frame
+  ),
+  :root:is(
+    [data-fold-form="fold-inner-landscape"],
+    [data-fold-form="compact-landscape"],
+    [data-bp-w="md"][data-bp-h="md"],
+    [data-fold-posture="book"],
+    [data-fold-posture="tabletop"]
+  ) .xy-shell-spatial.is-fold-rail .result-structured-stage:has(.xy-studio-shell) > :not(.technique-quick-functions) {
+    display: flex;
+    flex-direction: column;
+    flex: 1 1 0;
+    height: 100%;
+    max-height: 100%;
+    min-height: 0;
+    padding-bottom: 0;
+    overflow: hidden;
+  }
+
+  :root:is(
+    [data-fold-form="fold-inner-landscape"],
+    [data-fold-form="compact-landscape"],
+    [data-bp-w="md"][data-bp-h="md"],
+    [data-fold-posture="book"],
+    [data-fold-posture="tabletop"]
+  ) .xy-shell-spatial.is-fold-rail .xy-technique-body[data-step="input"] {
+    overflow-y: auto;
+  }
+
+  :root:is(
+    [data-fold-form="fold-inner-landscape"],
+    [data-fold-form="compact-landscape"],
+    [data-bp-w="md"][data-bp-h="md"],
+    [data-fold-posture="book"],
+    [data-fold-posture="tabletop"]
+  ) .xy-shell-spatial.is-fold-rail .xy-studio-shell {
+    flex: 1 1 0;
+    height: 100%;
+    max-height: 100%;
+    min-height: 0;
+    overflow: hidden;
+    padding-bottom: 0;
+  }
+
+  :root:is(
+    [data-fold-form="fold-inner-landscape"],
+    [data-fold-form="compact-landscape"],
+    [data-bp-w="md"][data-bp-h="md"]
+  ):not([data-fold-posture="book"]):not([data-fold-posture="tabletop"]) .xy-shell-spatial.is-fold-rail .xy-studio-body.is-two-col:not(.is-stage-only) {
+    display: grid;
+    flex: 1 1 0;
+    height: 100%;
+    max-height: 100%;
+    min-height: 0;
+    grid-template-columns: minmax(0, 55fr) minmax(246px, 45fr);
+    grid-template-rows: minmax(0, 1fr);
+    align-items: stretch;
+    gap: 8px;
+    overflow: hidden;
+  }
+
+  :root[data-fold-form="fold-inner-landscape"]:not([data-fold-posture="book"]):not([data-fold-posture="tabletop"]) .xy-shell-spatial.is-fold-rail .xy-studio-body.is-two-col:not(.is-stage-only) {
+    grid-template-columns: minmax(0, 56fr) minmax(292px, 44fr);
+    gap: 10px;
+  }
+
+  :root:is(
+    [data-fold-form="fold-inner-landscape"],
+    [data-fold-form="compact-landscape"],
+    [data-bp-w="md"][data-bp-h="md"],
+    [data-fold-posture="book"],
+    [data-fold-posture="tabletop"]
+  ) .xy-shell-spatial.is-fold-rail :is(.xy-studio-stage-col, .xy-studio-deck-col) {
+    position: static;
+    height: 100%;
+    max-height: 100%;
+    min-height: 0;
+    overflow-y: auto;
+    overflow-x: hidden;
+    overscroll-behavior: contain;
+  }
+
+  :root:is(
+    [data-fold-form="fold-inner-landscape"],
+    [data-fold-form="compact-landscape"],
+    [data-bp-w="md"][data-bp-h="md"],
+    [data-fold-posture="book"]
+  ) .xy-shell-spatial.is-fold-rail .astro-studio-shell .pc-astro-wheel-container .wheel-svg-viewport {
+    width: min(100%, 440px);
+    aspect-ratio: 1 / 1;
+    margin-inline: auto;
+  }
+
+  /* Short landscape (Pura X 707×440): condense command bar and fit entire wheel in 1 glance */
+  :root[data-fold-short="true"] .xy-shell-spatial.is-fold-rail .xy-studio-cmdbar {
+    min-height: 36px;
+    padding: 3px 8px;
+    gap: 6px;
+  }
+
+  :root[data-fold-short="true"] .xy-shell-spatial.is-fold-rail .pc-astro-wheel-container {
+    justify-content: flex-start;
+    height: auto;
+    overflow: visible;
+    padding: 4px 6px;
+    gap: 4px;
+  }
+
+  :root[data-fold-short="true"] .xy-shell-spatial.is-fold-rail .astro-studio-shell .pc-astro-wheel-container .wheel-svg-viewport {
+    width: min(100%, calc(100dvh - 178px));
+    height: min(100%, calc(100dvh - 178px));
+    max-height: calc(100dvh - 178px);
+    aspect-ratio: 1 / 1;
+    margin: 0 auto;
+  }
+
+  :root[data-fold-short="true"] .xy-shell-spatial.is-fold-rail .xy-studio-stage-col svg {
+    max-height: calc(100dvh - 178px);
+    width: auto;
+    max-width: 100%;
+    margin-inline: auto;
+  }
+
+  :root[data-fold-short="true"] .xy-shell-spatial.is-fold-rail .ziwei-square-matrix {
+    aspect-ratio: 1 / 1;
+    max-width: min(100%, calc(100dvh - 126px));
+    margin-inline: auto;
+  }
+
+  /* Compact foldable right-hand reading deck (<= 310px): prevent planet table row clipping */
+  @container xy-deck (max-width: 310px) {
+    .mobile-deck-panel-body {
+      padding: 8px;
+      max-height: none;
+    }
+
+    .planets-table-header,
+    .planet-table-row {
+      grid-template-columns: minmax(48px, 0.85fr) minmax(0, 1.55fr) auto;
+      gap: 4px;
+      padding: 6px 8px;
+      font-size: 11.5px;
+    }
+
+    .planets-table-header > :nth-child(4),
+    .planets-table-header > :nth-child(5),
+    .planet-table-row > :nth-child(4),
+    .planet-table-row > :nth-child(5) {
+      display: none;
+    }
+  }
+
+  /* ── 2. iPhone Duo Portrait (669×867, md × lg): Centered Chart + 2-Col Deck Cards ── */
+  :root[data-bp-w="md"][data-bp-h="lg"] .xy-shell-spatial.is-fold-rail .xy-studio-stage-col {
+    width: 100%;
+    max-width: min(100%, 492px);
+    margin-inline: auto;
+  }
+
+  :root[data-bp-w="md"][data-bp-h="lg"] .xy-shell-spatial.is-fold-rail .xy-studio-shell {
+    padding-bottom: var(--xy-space-5);
+  }
+
+  /* ── 3. Mate XT Tri-Fold (1120×740): Refined 3-Col Proportions with Auto Icon Rail ── */
+  :root[data-fold-form="trifold-wide"] .xy-studio-body.is-three-col {
+    grid-template-columns: var(--xy-studio-sidebar-width, 218px) minmax(0, 1fr) minmax(276px, 316px);
+  }
+
+  /* ── 4. Physical Book Mode (Left Screen = Chart/TOC, Hinge = Gutter, Right Screen = Deck/Prose) ── */
+  :root[data-fold-posture="book"] .xy-studio-shell,
+  :root[data-fold-posture="book"] .xy-shell-spatial.is-fold-rail .xy-studio-shell {
+    flex: 1 1 0;
+    height: 100%;
+    max-height: 100%;
+    min-height: 0;
+    overflow: hidden;
+    padding-bottom: 0;
+  }
+
+  :root[data-fold-posture="book"] .xy-studio-body.is-two-col:not(.is-stage-only),
+  :root[data-fold-posture="book"] .xy-shell-spatial.is-fold-rail .xy-studio-body.is-two-col:not(.is-stage-only) {
+    display: grid;
+    flex: 1 1 0;
+    height: 100%;
+    max-height: 100%;
+    min-height: 0;
+    grid-template-columns: minmax(0, calc(var(--xy-seg-left-w, 50vw) - var(--xy-fold-rail-w, 0px) - 8px)) minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr);
+    column-gap: var(--xy-seg-hinge-w, 24px);
+    row-gap: 0;
+    align-items: stretch;
+    overflow: hidden;
+  }
+
+  :root[data-fold-posture="book"] :is(.xy-studio-stage-col, .xy-studio-deck-col) {
+    height: 100%;
+    max-height: 100%;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+
+  /* ── 5. Physical Tabletop / Hover Mode (Top Screen = Chart/Sky, Hinge = Gutter, Bottom = Deck/Controls) ── */
+  :root[data-fold-posture="tabletop"] .xy-studio-shell,
+  :root[data-fold-posture="tabletop"] .xy-shell-spatial.is-fold-rail .xy-studio-shell {
+    flex: 1 1 0;
+    height: 100%;
+    max-height: 100%;
+    min-height: 0;
+    overflow: hidden;
+    padding-bottom: 0;
+  }
+
+  :root[data-fold-posture="tabletop"] .xy-studio-body.is-two-col:not(.is-stage-only),
+  :root[data-fold-posture="tabletop"] .xy-shell-spatial.is-fold-rail .xy-studio-body.is-two-col:not(.is-stage-only) {
+    display: grid;
+    flex: 1 1 0;
+    height: 100%;
+    max-height: 100%;
+    min-height: 0;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(180px, calc(var(--xy-seg-top-h, 50dvh) - 118px)) minmax(0, 1fr);
+    column-gap: 0;
+    row-gap: var(--xy-seg-hinge-h, 24px);
+    align-items: stretch;
+    overflow: hidden;
+  }
+
+  :root[data-fold-posture="tabletop"] .xy-studio-stage-col,
+  :root[data-fold-posture="tabletop"] .xy-shell-spatial.is-fold-rail .xy-studio-stage-col {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+    height: 100%;
+    max-height: 100%;
+    min-height: 0;
+    overflow-y: auto;
+    overflow-x: hidden;
+  }
+
+  :root[data-fold-posture="tabletop"] .pc-astro-wheel-container {
+    justify-content: flex-start;
+    height: auto;
+    overflow: visible;
+    padding: 4px 8px;
+    gap: 4px;
+  }
+
+  :root[data-fold-posture="tabletop"] .astro-studio-shell .pc-astro-wheel-container .wheel-svg-viewport {
+    width: min(100%, calc(var(--xy-seg-top-h, 50dvh) - 172px));
+    height: min(100%, calc(var(--xy-seg-top-h, 50dvh) - 172px));
+    max-height: calc(var(--xy-seg-top-h, 50dvh) - 172px);
+    aspect-ratio: 1 / 1;
+    margin: 0 auto;
+  }
+
+  :root[data-fold-posture="tabletop"] .xy-studio-stage-col svg {
+    max-height: calc(var(--xy-seg-top-h, 50dvh) - 172px);
+    width: auto;
+    max-width: 100%;
+  }
+
+  :root[data-fold-posture="tabletop"] .xy-studio-deck-col,
+  :root[data-fold-posture="tabletop"] .xy-shell-spatial.is-fold-rail .xy-studio-deck-col {
+    height: 100%;
+    max-height: 100%;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+
+  /* Native W3C Viewport Segments progressive enhancement */
+  @media (horizontal-viewport-segments: 2) {
+    .xy-studio-body.is-two-col:not(.is-stage-only) {
+      grid-template-columns: minmax(0, calc(env(viewport-segment-width 0 0, 50vw) - var(--xy-fold-rail-w, 0px) - 10px)) minmax(0, 1fr);
+      column-gap: calc(env(viewport-segment-left 1 0, 50vw) - env(viewport-segment-right 0 0, 50vw));
+    }
+  }
+
+  @media (vertical-viewport-segments: 2) {
+    .xy-studio-body.is-two-col:not(.is-stage-only) {
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-rows: minmax(0, calc(env(viewport-segment-height 0 0, 50dvh) - 88px)) minmax(0, 1fr);
+      row-gap: calc(env(viewport-segment-top 0 1, 50dvh) - env(viewport-segment-bottom 0 0, 50dvh));
+    }
+  }
+
+  /* ── 6. #home AI Observatory on Foldables (Mid Rail + Landscape Split + Book/Tabletop) ── */
+  .xy-shell-spatial.is-fold-rail .xy-obs-shell {
+    height: 100dvh;
+    max-height: 100dvh;
+    min-height: 0;
+  }
+
+  /* Keep AgentContextBar visible on 600–767px foldables when MobileHeaderBar moves to the left rail */
+  .xy-shell-spatial.is-fold-rail [data-agent-context-bar="1"] {
+    display: flex;
+    min-height: 44px;
+    padding: 4px 12px;
+  }
+
+  .xy-shell-spatial.is-fold-rail .xy-obs-shell.is-dual-pane-capable {
+    flex-direction: row;
+    overflow: hidden;
+  }
+
+  .xy-shell-spatial.is-fold-rail .xy-obs-shell.is-dual-pane-capable .xy-obs-mobile-track {
+    display: contents;
+  }
+
+  .xy-shell-spatial.is-fold-rail .xy-obs-shell.is-dual-pane-capable .xy-obs-oracle-pane {
+    flex: 0 0 var(--xy-obs-split, 50%);
+    height: 100%;
+    overflow: hidden;
+  }
+
+  .xy-shell-spatial.is-fold-rail .xy-obs-shell.is-dual-pane-capable.is-oracle-focused .xy-obs-oracle-pane {
+    flex: 1 1 100%;
+  }
+
+  .xy-shell-spatial.is-fold-rail .xy-obs-shell.is-dual-pane-capable.is-oracle-focused .xy-obs-stage-pane,
+  .xy-shell-spatial.is-fold-rail .xy-obs-shell.is-dual-pane-capable.is-oracle-focused .xy-obs-divider {
+    flex: 0 0 0px;
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    overflow: hidden;
+  }
+
+  .xy-shell-spatial.is-fold-rail .xy-obs-shell.is-dual-pane-capable .xy-obs-stage-pane {
+    display: grid;
+    flex: 1 1 0;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr);
+    height: 100%;
+    min-width: 0;
+    overflow: hidden;
+  }
+
+  :root[data-fold-posture="book"] .xy-obs-shell.is-dual-pane-capable:not(.is-oracle-focused):not(.is-stage-expanded) .xy-obs-oracle-pane {
+    flex: 0 0 calc(var(--xy-seg-left-w, 50vw) - var(--xy-fold-rail-w, 0px));
+  }
+
+  :root[data-fold-posture="book"] .xy-obs-shell.is-dual-pane-capable:not(.is-oracle-focused):not(.is-stage-expanded) .xy-obs-divider {
+    display: flex;
+    flex: 0 0 var(--xy-seg-hinge-w, 24px);
+    width: var(--xy-seg-hinge-w, 24px);
+  }
+
+  :root[data-fold-posture="tabletop"] .xy-obs-shell.is-dual-pane-capable:not(.is-oracle-focused):not(.is-stage-expanded) {
+    flex-direction: column;
+    row-gap: var(--xy-seg-hinge-h, 24px);
+  }
+
+  :root[data-fold-posture="tabletop"] .xy-obs-shell.is-dual-pane-capable:not(.is-oracle-focused):not(.is-stage-expanded) .xy-obs-stage-pane {
+    order: -1;
+    flex: 0 0 var(--xy-seg-top-h, 50dvh);
+    height: var(--xy-seg-top-h, 50dvh);
+  }
+
+  :root[data-fold-posture="tabletop"] .xy-obs-shell.is-dual-pane-capable:not(.is-oracle-focused):not(.is-stage-expanded) .xy-obs-divider {
+    display: none;
+  }
+
+  :root[data-fold-posture="tabletop"] .xy-obs-shell.is-dual-pane-capable:not(.is-oracle-focused):not(.is-stage-expanded) .xy-obs-oracle-pane {
+    flex: 1 1 0;
+    height: auto;
+  }
+
+  /* ── 7. #techniques Hub, #dianji Classics, #xuanshi History & #lidian Almanac ── */
+  .xy-shell-spatial.is-fold-rail :is(.xy-dianji-workspace, .xuanshi-root) {
+    padding: 12px 16px 24px;
+  }
+
+  :root:is([data-fold-form="fold-inner-landscape"], [data-fold-posture="book"]) .xy-dianji-reader-shell {
+    display: flex;
+    flex-direction: row;
+    height: 100%;
+    min-height: 0;
+    column-gap: var(--xy-seg-hinge-w, 12px);
+  }
+
+  :root:is([data-fold-form="fold-inner-landscape"], [data-fold-posture="book"]) .xy-dianji-reader-stage {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+
+  :root[data-fold-posture="book"] .xy-lidian-today-main {
+    grid-template-columns: minmax(0, calc(var(--xy-seg-left-w, 50vw) - var(--xy-fold-rail-w, 0px) - 36px)) minmax(0, 1fr);
+    column-gap: var(--xy-seg-hinge-w, 24px);
+  }
+
+  /* ── 8. Outer Cover Square (Pura X 326×326): Zero Overflow Ultra-Compact Fit ── */
+  :root[data-fold-form="cover-square"] .xy-lidian-today-main {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+
+  :root[data-fold-form="cover-square"] .xy-lidian-today-hero,
+  :root[data-fold-form="cover-square"] :is(.xy-dianji-workspace, .xuanshi-root) {
+    padding: 10px 8px calc(var(--xy-tabbar-h, 52px) + 16px);
+  }
+
+  :root[data-fold-form="cover-square"] .xy-wx-profile-identity {
+    flex-basis: 100%;
+    gap: 10px;
+  }
+
+  :root[data-fold-form="cover-square"] .xy-studio-stage-col svg {
+    max-width: min(100%, 296px);
+    height: auto;
+    margin-inline: auto;
+  }
+
+  :root[data-fold-form="cover-square"] .ziwei-square-matrix {
+    padding: 4px;
+    gap: 3px;
+    border-radius: 14px;
+  }
+
+  :root[data-fold-form="cover-square"] .xy-obs-shell {
+    height: calc(100dvh - 44px - var(--xy-safe-top, 0px));
+    max-height: calc(100dvh - 44px - var(--xy-safe-top, 0px));
+  }
+}

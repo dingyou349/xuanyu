@@ -68,10 +68,39 @@
   outline-offset: 2px;
 }
 
-/* ---------- 专业透镜 8 页签横向栏（交由全局 tabs.css line 变体统一） + 宋刻三态细线表格 ---------- */
+/* ---------- 专业透镜 8 页签横向栏（丝滑滚动 + 左右边缘柔光渐变，绝不硬裁汉字） ---------- */
 .tarot-native-lens .tarot-lens-tabs {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  justify-content: flex-start;
   width: 100%;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
   -webkit-overflow-scrolling: touch;
+  gap: 2px;
+}
+
+.tarot-native-lens .tarot-lens-tabs[data-fade-start="true"][data-fade-end="true"] {
+  -webkit-mask-image: linear-gradient(to right, transparent 0, black 22px, black calc(100% - 22px), transparent 100%);
+  mask-image: linear-gradient(to right, transparent 0, black 22px, black calc(100% - 22px), transparent 100%);
+}
+
+.tarot-native-lens .tarot-lens-tabs[data-fade-start="true"]:not([data-fade-end="true"]) {
+  -webkit-mask-image: linear-gradient(to right, transparent 0, black 22px, black 100%);
+  mask-image: linear-gradient(to right, transparent 0, black 22px, black 100%);
+}
+
+.tarot-native-lens .tarot-lens-tabs[data-fade-end="true"]:not([data-fade-start="true"]) {
+  -webkit-mask-image: linear-gradient(to right, black 0, black calc(100% - 24px), transparent 100%);
+  mask-image: linear-gradient(to right, black 0, black calc(100% - 24px), transparent 100%);
+}
+
+.tarot-native-lens .tarot-lens-tabs > .lens-tab-btn {
+  flex: 0 0 auto;
+  white-space: nowrap;
+  padding-inline: 10px;
 }
 
 .tarot-native-lens .starque-positions-table th,

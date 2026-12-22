@@ -63,16 +63,17 @@ export function AiTechniqueMountSettingsDrawer({
   const hasRelocationOptions = isChart && key === 'relocation' && Boolean(relocationOptions);
   const hasAnyParamOptions = hasIndiaOptions || hasArtsOptions || hasGermanyOptions || hasRelocationOptions;
 
+  if (!target || !choices) return null;
+
   return (
     <AiTechniqueSheetModal
-      isOpen={Boolean(target)}
+      isOpen
       light={light}
       onClose={onClose}
-      title={target ? `${target.title} · 挂载设置` : '技法挂载设置'}
-      ariaLabel={target ? `${target.title}挂载设置` : '技法挂载设置'}
+      title={`${target.title} · 挂载设置`}
+      ariaLabel={`${target.title}挂载设置`}
     >
-      {target && choices && (
-        <div className="ai-tech-settings-drawer" data-tech-settings-key={key}>
+      <div className="ai-tech-settings-drawer" data-tech-settings-key={key}>
           <section className="ai-tech-settings-section" aria-label="该技法设置">
             <div className="ai-tech-settings-heading">
               <h4>该技法设置</h4>
@@ -171,7 +172,6 @@ export function AiTechniqueMountSettingsDrawer({
             )}
           </section>
         </div>
-      )}
     </AiTechniqueSheetModal>
   );
 }

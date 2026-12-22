@@ -1,10 +1,37 @@
-import { marked, Renderer } from "marked";
+import { Marked, Renderer, type TokenizerExtension } from "marked";
 
-// 配置 marked：开启 GFM 与换行
-marked.setOptions({
+// CommonMark 6.2 不允许汉字紧接 `**` 且内侧为中文标点（如 `比如**“外面热闹”**`）触发加粗。
+// 用自定义 inline tokenizer 返回标准 `strong` token，复用 marked 原生渲染与 escapeHtml 安全护栏。
+const CJK_OR_QUOTE_PUNCT = /[“”‘’「」『』《》〈〉（）【】〔〕—…·！？，。：；、"'()[\]]/;
+
+const cjkPunctuationStrongExtension: TokenizerExtension = {
+  name: "cjkStrong",
+  level: "inline",
+  start(src: string) {
+    return src.indexOf("**");
+  },
+  tokenizer(src: string) {
+    const match = /^\*\*(?!\s|\*)((?:(?!\*\*)[^\n])+?)(?<!\s)\*\*/.exec(src);
+    if (!match) return undefined;
+    const text = match[1];
+    if (!CJK_OR_QUOTE_PUNCT.test(text[0] ?? "") && !CJK_OR_QUOTE_PUNCT.test(text[text.length - 1] ?? "")) {
+      return undefined;
+    }
+    return {
+      type: "strong",
+      raw: match[0],
+      text,
+      tokens: this.lexer.inlineTokens(text),
+    };
+  },
+};
+
+// 独立 Marked 实例：开启 GFM、换行与中文标点加粗扩展
+const mdParser = new Marked({
   gfm: true,
   breaks: true,
 });
+mdParser.use({ extensions: [cjkPunctuationStrongExtension] });
 
 /**
  * 规整与清洗 Markdown 源文本：
@@ -79,7 +106,8 @@ export function renderMarkdown(raw?: string | null, options?: { escapeHtml?: boo
   if (!raw || !raw.trim()) return "";
   const cleaned = normalizeMarkdown(raw);
   try {
-    const renderer = options?.escapeHtml ? new Renderer() : undefined;
+    const shouldEscape = options?.escapeHtml !== false;
+    const renderer = shouldEscape ? new Renderer() : undefined;
     if (renderer) {
       renderer.html = token => escapeHtml(token.text);
       renderer.link = function (token) {
@@ -88,7 +116,7 @@ export function renderMarkdown(raw?: string | null, options?: { escapeHtml?: boo
       };
       renderer.image = token => escapeHtml(token.text);
     }
-    const html = marked.parse(cleaned, { async: false, ...(renderer ? { renderer } : {}) }) as string;
+    const html = mdParser.parse(cleaned, { async: false, ...(renderer ? { renderer } : {}) }) as string;
     return html;
   } catch (e) {
     console.warn("Markdown parse warning:", e);

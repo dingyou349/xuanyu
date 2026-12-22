@@ -1,0 +1,389 @@
+/* ==========================================================================
+   iOS 27 · Batch 2 Technique Modals, Parameter Drawers, Notes & Popovers
+   --------------------------------------------------------------------------
+   统一精修第二批各技法点击弹窗与面板（紫微整宫详情、七政资料与神煞筛选、印占视图弹层、
+   六爻神煞选项、卜卦术语速查、数算九派导览、塔罗牌阵/牌典、择日/太乙/宿占/统摄法事盘弹窗、
+   全站工作台参数抽屉、命盘批注抽屉与时间快编浮层）的 Inset Grouped 层级与交互质感。
+   ========================================================================== */
+@layer components {
+  /* ==================== 1. 全站技法参数抽屉（20+ 工作台共用） ==================== */
+  :is([data-workbench-settings="drawer"], [data-workbench-settings="sheet"]) {
+    display: grid;
+    align-content: start;
+    gap: 10px;
+  }
+
+  :is([data-workbench-settings="drawer"], [data-workbench-settings="sheet"]) .xy-side-section {
+    border-radius: 16px;
+    border-color: color-mix(in srgb, var(--xy-border) 72%, transparent);
+    background-color: color-mix(in srgb, var(--xy-surface) 84%, transparent);
+  }
+
+  :root[data-theme="paper"] :is([data-workbench-settings="drawer"], [data-workbench-settings="sheet"]) .xy-side-section {
+    background-color: color-mix(in srgb, var(--xy-surface-raised) 92%, transparent);
+    box-shadow: 0 1px 2px rgb(0 0 0 / 0.03);
+  }
+
+  :is([data-workbench-settings="drawer"], [data-workbench-settings="sheet"]) .xy-side-section-header {
+    padding: 10px 14px;
+  }
+
+  :is([data-workbench-settings="drawer"], [data-workbench-settings="sheet"]) .xy-side-section[data-open] .xy-side-section-header {
+    border-bottom: 1px solid color-mix(in srgb, var(--xy-border) 52%, transparent);
+  }
+
+  :is([data-workbench-settings="drawer"], [data-workbench-settings="sheet"]) .xy-side-section-body {
+    padding: 10px 12px 12px;
+  }
+
+  /* ==================== 2. 紫微移动端整宫详情底抽屉 ==================== */
+  .ziwei-mobile-palace-dialog .ziwei-mobile-palace-card {
+    display: grid;
+    gap: 10px;
+    padding: 6px 14px calc(14px + var(--xy-safe-bottom, 0px));
+  }
+
+  .ziwei-mobile-palace-dialog .ziwei-mobile-palace-section {
+    padding: 10px 12px;
+    border-radius: 14px;
+    border: 1px solid color-mix(in srgb, var(--xy-border) 70%, transparent);
+    background-color: color-mix(in srgb, var(--xy-surface) 84%, transparent);
+  }
+
+  :root[data-theme="paper"] .ziwei-mobile-palace-dialog .ziwei-mobile-palace-section {
+    background-color: color-mix(in srgb, var(--xy-surface-raised) 92%, transparent);
+  }
+
+  .ziwei-mobile-palace-dialog .ziwei-mobile-palace-nav-btn {
+    border-radius: 999px;
+  }
+
+  .ziwei-mobile-palace-dialog .ziwei-mobile-palace-close {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    min-width: 36px;
+    min-height: 36px;
+    padding: 0;
+    border-radius: 999px;
+  }
+
+  .ziwei-mobile-palace-dialog .ziwei-mobile-palace-actions {
+    padding-top: 8px;
+    border-top: 1px solid color-mix(in srgb, var(--xy-border) 62%, transparent);
+  }
+
+  /* ==================== 3. 七政四余神煞筛选 & 资料速查 ==================== */
+  .qizheng-orb-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 155px), 1fr));
+    gap: 8px;
+  }
+
+  .qizheng-orb-tile {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 7px 11px;
+    border-radius: 14px;
+    border: 1px solid color-mix(in srgb, var(--xy-border) 72%, transparent);
+    background-color: color-mix(in srgb, var(--xy-surface) 84%, transparent);
+    font-size: 12.5px;
+  }
+
+  :root[data-theme="paper"] .qizheng-orb-tile {
+    background-color: color-mix(in srgb, var(--xy-surface-raised) 92%, transparent);
+  }
+
+  .qizheng-orb-tile-name {
+    font-weight: 500;
+    color: var(--xy-text);
+  }
+
+  .qizheng-orb-tile-control {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .qizheng-ref-note {
+    padding: 10px 14px;
+  }
+
+  .qizheng-ref-table-wrap {
+    overflow: auto;
+  }
+
+  /* ==================== 4. 印占移动端盘式与视图浮层 ==================== */
+  .vedic-mobile-view-sheet {
+    border-radius: 20px;
+    padding: 12px 14px;
+    gap: 12px;
+  }
+
+  .vedic-mobile-view-group {
+    display: grid;
+    gap: 6px;
+  }
+
+  .vedic-mobile-view-label {
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--xy-text-secondary);
+    padding-inline: 2px;
+  }
+
+  /* ==================== 5. 六爻神煞选项弹窗 ==================== */
+  .xy-liuyao-shensha-options {
+    display: grid;
+    gap: 14px;
+  }
+
+  .xy-liuyao-shensha-group {
+    margin: 0;
+    padding: 12px 14px;
+    border-radius: 16px;
+    border: 1px solid color-mix(in srgb, var(--xy-border) 72%, transparent);
+    background-color: color-mix(in srgb, var(--xy-surface) 84%, transparent);
+    display: grid;
+    gap: 10px;
+  }
+
+  :root[data-theme="paper"] .xy-liuyao-shensha-group {
+    background-color: color-mix(in srgb, var(--xy-surface-raised) 92%, transparent);
+  }
+
+  .xy-liuyao-shensha-group > legend {
+    padding: 0 4px;
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--xy-text-secondary);
+  }
+
+  .xy-liuyao-shensha-head-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .xy-liuyao-shensha-tools {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .xy-liuyao-shensha-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(112px, 1fr));
+    gap: 6px;
+  }
+
+  .xy-liuyao-shensha-list .pd-checkbox-wrap {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 34px;
+    padding: 5px 9px;
+    border-radius: 11px;
+    border: 1px solid color-mix(in srgb, var(--xy-border) 66%, transparent);
+    background-color: color-mix(in srgb, var(--xy-surface-raised) 65%, transparent);
+    font-size: 12.5px;
+    cursor: pointer;
+  }
+
+  .xy-liuyao-shensha-list .pd-checkbox-wrap:has([data-checked]) {
+    border-color: color-mix(in srgb, var(--xy-accent) 44%, transparent);
+    background-color: color-mix(in srgb, var(--xy-accent-soft) 62%, var(--xy-surface));
+  }
+
+  .xy-liuyao-shensha-base {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding-top: 8px;
+    border-top: 1px solid color-mix(in srgb, var(--xy-border) 55%, transparent);
+    font-size: 12.5px;
+    font-weight: 500;
+    white-space: nowrap;
+  }
+
+  /* ==================== 6. 西洋卜卦 / 择时 / 世运 术语速查 ==================== */
+  .xy-glossary-body {
+    display: grid;
+    gap: 12px;
+  }
+
+  .xy-glossary-search {
+    position: relative;
+    display: flex;
+    align-items: center;
+  }
+
+  .xy-glossary-search-icon {
+    position: absolute;
+    left: 11px;
+    color: var(--xy-text-muted);
+    pointer-events: none;
+  }
+
+  .xy-glossary-list {
+    max-height: 54dvh;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+
+  .xy-glossary-row {
+    display: grid;
+    gap: 3px;
+    padding: 10px 14px;
+    font-size: 12.5px;
+    line-height: 1.62;
+    color: var(--xy-text-secondary);
+  }
+
+  .xy-glossary-row + .xy-glossary-row {
+    border-top: 1px solid color-mix(in srgb, var(--xy-border) 54%, transparent);
+  }
+
+  .xy-glossary-row strong {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--xy-text);
+  }
+
+  /* ==================== 7. 数算九派导览 & 塔罗牌阵/牌典 ==================== */
+  .shusuan-guide-body > .shusuan-search-wrap {
+    flex: none;
+    width: 100%;
+  }
+
+  .shusuan-guide-modal-popup .shusuan-guide-card {
+    border-radius: 16px;
+    transition: border-color 150ms ease, background-color 150ms ease;
+  }
+
+  .tarot-picker-dialog,
+  .tarot-card-detail-drawer {
+    border-radius: 26px;
+  }
+
+  @media (max-width: 767px) {
+    .xy-dialog.shusuan-guide-modal-popup {
+      width: 100%;
+      max-width: 100%;
+    }
+
+    .tarot-picker-dialog,
+    .tarot-card-detail-drawer {
+      border-radius: 34px 34px 0 0;
+    }
+  }
+
+  .tarot-picker-header,
+  .tarot-card-detail-header {
+    background-color: color-mix(in srgb, var(--xy-surface-raised) 62%, transparent);
+    border-bottom-color: color-mix(in srgb, var(--xy-border) 68%, transparent);
+  }
+
+  .tarot-picker-toolbar {
+    background-color: color-mix(in srgb, var(--xy-surface-sunken) 32%, transparent);
+    border-bottom-color: color-mix(in srgb, var(--xy-border) 62%, transparent);
+  }
+
+  /* ==================== 8. 全系事盘保存弹窗（择日 / 太乙 / 宿占 / 统摄法 / 卜卦 / 世运） ==================== */
+  .election-modal-content,
+  .taiyi-native-case-form,
+  .tongshefa-case-fields,
+  .xy-case-modal-fields {
+    display: grid;
+    gap: 12px;
+  }
+
+  :is(.election-modal-content, .taiyi-native-case-form, .tongshefa-case-fields, .xy-case-modal-fields) > label,
+  :is(.election-modal-content, .xy-case-modal-fields) > .tianxing-field {
+    display: grid;
+    gap: 6px;
+    font-size: 12.5px;
+    font-weight: 500;
+    color: var(--xy-text-secondary);
+  }
+
+  :is(.election-modal-content, .taiyi-native-case-form, .xy-case-modal-fields) > p:not([role="alert"]) {
+    margin: 0;
+    padding: 9px 12px;
+    border-radius: 12px;
+    border: 1px solid color-mix(in srgb, var(--xy-border) 68%, transparent);
+    background-color: color-mix(in srgb, var(--xy-surface) 82%, transparent);
+    font-size: 12px;
+    line-height: 1.5;
+    font-variant-numeric: tabular-nums;
+    color: var(--xy-text-secondary);
+  }
+
+  .uranian-school-table-scroll {
+    border-radius: 14px;
+    border: 1px solid color-mix(in srgb, var(--xy-border) 72%, transparent);
+    background-color: color-mix(in srgb, var(--xy-surface) 84%, transparent);
+    overflow: auto;
+  }
+
+  /* ==================== 9. 跨技法命盘批注、快捷设置与时间快编浮层 ==================== */
+  .xy-chart-note-card {
+    border-radius: 16px;
+    border-color: color-mix(in srgb, var(--xy-border) 72%, transparent);
+    background-color: color-mix(in srgb, var(--xy-surface) 84%, transparent);
+    padding: 14px;
+  }
+
+  :root[data-theme="paper"] .xy-chart-note-card {
+    background-color: color-mix(in srgb, var(--xy-surface-raised) 92%, transparent);
+  }
+
+  .relative-settings-popover,
+  .divination-time-popover {
+    border-radius: 18px;
+    border: 1px solid var(--xy-border-strong);
+    background-color: var(--xy-surface-raised);
+    box-shadow:
+      var(--xy-glass-shadow),
+      inset 0 1px 0.5px var(--xy-glass-inset-top);
+  }
+
+  @supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
+    .relative-settings-popover,
+    .divination-time-popover {
+      background-color: rgb(var(--xy-glass-bg-rgb) / calc(var(--xy-glass-fill-a) + 0.22));
+      border-color: var(--xy-glass-rim-mid);
+      -webkit-backdrop-filter: blur(var(--xy-glass-blur)) saturate(1.85);
+      backdrop-filter: blur(var(--xy-glass-blur)) saturate(1.85);
+    }
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .xy-liuyao-shensha-list .pd-checkbox-wrap:hover {
+      border-color: var(--xy-accent);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .shusuan-guide-modal-popup .shusuan-guide-card {
+      transition: none;
+    }
+  }
+
+  @media (prefers-reduced-transparency: reduce), (prefers-contrast: more), (forced-colors: active) {
+    .relative-settings-popover,
+    .divination-time-popover {
+      background-color: var(--xy-surface-raised);
+      border-color: var(--xy-border-strong);
+      -webkit-backdrop-filter: none;
+      backdrop-filter: none;
+    }
+  }
+}

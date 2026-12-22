@@ -7,7 +7,7 @@ use std::sync::OnceLock;
 use crate::tarot_shuffle_engine::{source_cut_index, source_tarot_shuffle, source_tarot_shuffle_prefix};
 fn source()->&'static Value{
  static DATA:OnceLock<Value>=OnceLock::new();
- DATA.get_or_init(||serde_json::from_str(include_str!("tarot_oracle52_source.json"))
+ DATA.get_or_init(||serde_json::from_str(xuanyu_ephe::pack_str!("tarot", "tarot_oracle52_source.json", "tarot_oracle52_source.json"))
   .expect("Original 52-card source rules"))
 }
 use crate::tarot_reading_envelope::spreads;

@@ -10,7 +10,7 @@ use crate::tarot_pair_engine::pair_reading;
 
 fn src()->&'static Value{
  static DATA:OnceLock<Value>=OnceLock::new();
- DATA.get_or_init(||serde_json::from_str(include_str!("tarot_etteilla_source.json"))
+ DATA.get_or_init(||serde_json::from_str(xuanyu_ephe::pack_str!("tarot", "tarot_etteilla_source.json", "tarot_etteilla_source.json"))
   .expect("Genuine original Grand Etteilla StarQue card corpus"))
 }
 fn card(cards:&[Value],id:u64)->Result<&Value,String>{

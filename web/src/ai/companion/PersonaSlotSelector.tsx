@@ -1,5 +1,6 @@
-import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from "react";
 import { Check, Plus, Sparkles, Trash2, UserRoundCog, X } from "lucide-react";
+import { readVisualViewportBounds, subscribeVisualViewport } from "@/components/shared/floatingPosition";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -37,19 +38,29 @@ export function PersonaSlotSelector({ onStatusChange }: PersonaSlotSelectorProps
   const [errorText, setErrorText] = useState("");
   const [saving, setSaving] = useState(false);
 
+  useLayoutEffect(() => {
+    if (!open || typeof window === "undefined") {
+      setPanelStyle(undefined);
+      return;
+    }
+    const update = () => {
+      const vp = readVisualViewportBounds();
+      if (vp.width < 768 || !triggerRef.current) {
+        setPanelStyle(undefined);
+        return;
+      }
+      const rect = triggerRef.current.getBoundingClientRect();
+      const panelW = Math.min(vp.width - 24, 368);
+      const clampedLeft = Math.max(vp.left + 12, Math.min(rect.left, vp.right - panelW - 12));
+      const bottomOffset = Math.max(12, vp.bottom - rect.top + 8);
+      setPanelStyle({ left: `${clampedLeft}px`, bottom: `${bottomOffset}px` });
+    };
+    update();
+    return subscribeVisualViewport(update, [triggerRef.current]);
+  }, [open]);
+
   useEffect(() => {
     if (!open) return;
-    if (triggerRef.current && typeof window !== "undefined") {
-      if (window.innerWidth < 768) {
-        setPanelStyle(undefined);
-      } else {
-        const rect = triggerRef.current.getBoundingClientRect();
-        const panelW = Math.min(window.innerWidth - 24, 368);
-        const clampedLeft = Math.max(12, Math.min(rect.left, window.innerWidth - panelW - 12));
-        const bottomOffset = Math.max(12, window.innerHeight - rect.top + 8);
-        setPanelStyle({ left: `${clampedLeft}px`, bottom: `${bottomOffset}px` });
-      }
-    }
     let active = true;
     void fetchPersonas().then((data) => {
       if (!active) return;

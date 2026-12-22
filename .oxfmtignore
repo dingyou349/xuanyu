@@ -1,0 +1,30 @@
+# Build outputs, caches, and non-frontend workspaces
+node_modules/
+dist/
+.ssr/
+.data/
+.artifacts/
+target/
+src-tauri/
+backend/
+rust/
+deploy/
+docs/
+
+# Auto-generated code artifacts
+**/routeTree.gen.ts
+web/src/platform/contract/api.v1.ts
+site/src/generated/**
+
+# SHA-256 parity-locked & verbatim vendored reference sources (NEVER reformat)
+web/src/ai/original/**
+web/src/renderers/astroClassical/*.js
+web/src/renderers/astroClassical/AstroExtraCommon.jsx
+web/src/renderers/astroEgypt/*.js
+web/src/renderers/tarot/engine/*.js
+web/src/renderers/tarot/decks/*.js
+web/src/platform/**/*.js
+web/src/platform/**/*.jsx
+web/src/locale/scriptMode.js
+web/src/locale/scriptConvert/hantConverter.js
+web/src/locale/scriptConvert/hantConverter.d.ts

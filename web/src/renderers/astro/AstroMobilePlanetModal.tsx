@@ -1,10 +1,7 @@
-import React, { useMemo, useState } from "react";
+import React, { useMemo, useRef, useState } from "react";
 import { ChevronLeft, ChevronRight, Sparkles, X } from "lucide-react";
 import { Button as ShadcnButton } from "@/components/ui/button";
-import {
-  Dialog,
-  DialogContent,
-} from "@/components/ui/dialog";
+import { Drawer, DrawerContent } from "@/components/ui/drawer";
 import { PlanetIcon } from "../../components/shared/PlanetIcon";
 import { AspectIcon, MotionIcon } from "../../components/shared/AspectIcon";
 import { ZodiacGlyph } from "./ZodiacGlyph";
@@ -21,6 +18,9 @@ import {
 } from "./astroMobileAspectModel";
 import { dispatchOracleAsk } from "../../ai/oracleBridge";
 import type { AstroWheelSettings } from "./astroTypes";
+import "../../styles/modules/astro/astro-overlays-ios27.css";
+
+const PLANET_SHEET_SNAP_POINTS = [0.54, 0.88] as const;
 
 export interface AstroMobilePlanetModalProps {
   open: boolean;
@@ -29,6 +29,7 @@ export interface AstroMobilePlanetModalProps {
   settings?: AstroWheelSettings;
   inspectableIds?: string[];
   onStepPlanet?: (delta: -1 | 1) => void;
+  onSelectPlanetId?: (id: string) => void;
   onSelectAspectPair?: (pair: [string, string]) => void;
   onClose: () => void;
 }
@@ -40,10 +41,12 @@ export function AstroMobilePlanetModal({
   settings,
   inspectableIds = [],
   onStepPlanet,
+  onSelectPlanetId,
   onSelectAspectPair,
   onClose,
 }: AstroMobilePlanetModalProps) {
   const [meaningsOpen, setMeaningsOpen] = useState(false);
+  const swipeStart = useRef<{ x: number; y: number } | null>(null);
 
   const report = useMemo(() => {
     if (!planetId) return null;
@@ -67,20 +70,41 @@ export function AstroMobilePlanetModal({
   }, [report]);
 
   return (
-    <Dialog
+    <Drawer
       open={open && Boolean(report)}
       onOpenChange={(nextOpen) => {
         if (!nextOpen) onClose();
       }}
+      snapPoints={[...PLANET_SHEET_SNAP_POINTS]}
+      defaultSnapPoint={PLANET_SHEET_SNAP_POINTS[0]}
+      showSwipeHandle
+      swipeDirection="down"
     >
-      <DialogContent
-        showCloseButton={false}
+      <DrawerContent
         aria-label="星曜判读"
-        className="astro-mobile-planet-dialog gap-0 p-0"
+        overlayClassName="astro-mobile-planet-overlay"
+        className="astro-mobile-planet-drawer"
       >
         {report && (
           <section className="astro-mobile-planet-sheet" aria-label={`${report.zh}相位与落点`}>
-            <header className="astro-mobile-planet-head">
+            <header
+              className="astro-mobile-planet-head"
+              onTouchStart={(event) => {
+                const t = event.touches[0];
+                if (t) swipeStart.current = { x: t.clientX, y: t.clientY };
+              }}
+              onTouchEnd={(event) => {
+                const start = swipeStart.current;
+                swipeStart.current = null;
+                const t = event.changedTouches[0];
+                if (!start || !t || !canStep) return;
+                const dx = t.clientX - start.x;
+                const dy = t.clientY - start.y;
+                if (Math.abs(dx) >= 48 && Math.abs(dx) > Math.abs(dy) * 1.4) {
+                  onStepPlanet?.(dx < 0 ? 1 : -1);
+                }
+              }}
+            >
               <div className="astro-mobile-planet-title-row">
                 <span
                   className="astro-mobile-planet-badge"
@@ -139,6 +163,32 @@ export function AstroMobilePlanetModal({
                 </ShadcnButton>
               </div>
             </header>
+
+            {inspectableIds.length > 2 && onSelectPlanetId && (
+              <div className="astro-mobile-planet-rail" role="group" aria-label="快速切换星体">
+                {inspectableIds.map((id) => {
+                  const active = id === report.id;
+                  return (
+                    <button
+                      key={id}
+                      type="button"
+                      className={`astro-mobile-planet-rail-pill${active ? " is-active" : ""}`}
+                      aria-pressed={active}
+                      onClick={() => onSelectPlanetId(id)}
+                    >
+                      <span aria-hidden="true">
+                        <PlanetIcon
+                          planet={id}
+                          size={13}
+                          fallback={UNICODE_FALLBACK.planets[id] || "✦"}
+                        />
+                      </span>
+                      <span>{astroBodyLabelZh(id)}</span>
+                    </button>
+                  );
+                })}
+              </div>
+            )}
 
             <div className="astro-mobile-planet-summary">
               {report.signZh && (
@@ -268,7 +318,7 @@ export function AstroMobilePlanetModal({
             </footer>
           </section>
         )}
-      </DialogContent>
-    </Dialog>
+      </DrawerContent>
+    </Drawer>
   );
 }

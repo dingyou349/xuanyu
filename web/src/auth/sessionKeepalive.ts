@@ -4,8 +4,10 @@ import {
   getSession,
   getSessionGeneration,
   getSessionSavedAt,
+  hasPersistedCookieSessionMarker,
   hydrateSessionBackup,
   refreshSessionSingleFlight,
+  restoreCookieSessionOnBoot,
 } from "../api/sessionState";
 
 const REFRESH_LEAD_MS = 120_000;
@@ -40,6 +42,7 @@ export function resolveAccessTokenExpiryMs(session: Session): number | null {
 
 /** Decode JWT `exp` claim for refresh token (milliseconds) when available. */
 export function resolveRefreshTokenExpiryMs(session: Session): number | null {
+  if (!session.refreshToken) return null;
   const parts = session.refreshToken.split(".");
   if (parts.length === 3 && parts[1]) {
     try {
@@ -81,7 +84,18 @@ export function startSessionKeepalive(): () => void {
     if (disposed) return;
     if (typeof navigator !== "undefined" && navigator.onLine === false) return;
     const session = getSession();
-    if (!session) return;
+    if (!session) {
+      if (hasPersistedCookieSessionMarker()) {
+        try {
+          await restoreCookieSessionOnBoot(requireApplicationApiBase());
+        } catch {
+          // Keep marker intact across transient network outages.
+        } finally {
+          if (!disposed) scheduleNext();
+        }
+      }
+      return;
+    }
     const expMs = resolveAccessTokenExpiryMs(session);
     if (expMs === null) return;
     if (expMs - Date.now() > leadMs) return;
@@ -145,11 +159,17 @@ export function startSessionKeepalive(): () => void {
   window.addEventListener("focus", onFocus);
   document.addEventListener("visibilitychange", onVisibilityChange);
 
-  // Hydrate IndexedDB mirror on cold boot, then schedule proactive renewal.
-  void hydrateSessionBackup().then((restored) => {
+  // Hydrate backup / OS vault / HttpOnly cookie session on cold boot, then schedule proactive renewal.
+  void hydrateSessionBackup().then(async (restored) => {
     if (disposed) return;
     if (restored) {
       void silentRefreshIfNeeded(RESUME_REFRESH_LEAD_MS);
+    } else if (hasPersistedCookieSessionMarker()) {
+      try {
+        await restoreCookieSessionOnBoot(requireApplicationApiBase());
+      } catch {
+        // Transient network outage keeps cookie marker intact until online/focus resume.
+      }
     }
     scheduleNext();
   });

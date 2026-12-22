@@ -1,5 +1,4 @@
 import { useMemo, useState } from "react";
-import { KeyValueRow as SharedKeyValueRow } from "@/components/shared/KeyValueRow";
 import { shusuanShowValue } from "../../ai/original/shusuan/index";
 import { asRecord, type ShuSuanInfoTab } from "./shusuanConstants";
 import "./nanji-workbench.css";
@@ -7,6 +6,7 @@ import { shusuanReferenceTabs } from "./shusuanReferenceTabs";
 import { ShuSuanResultGroup } from "./ShuSuanResultGroup";
 import { buildShusuanInspectorItems, ShuSuanInspectorPane } from "./ShuSuanInspectorPane";
 import { ShuSuanCorpusNote, ShuSuanVerseCard } from "./ShuSuanVerseCard";
+import { ShuSuanEditorialMasthead } from "./ShuSuanEditorialMasthead";
 import { ShuSuanKeCalibrationBar, useShuSuanStageControls } from "./ShuSuanKeCalibrationBar";
 import { ShuSuanVerseToolbar } from "./ShuSuanVerseToolbar";
 import { makeShuSuanBookmarkId, useShuSuanBookmarks } from "./shusuanBookmarks";
@@ -106,12 +106,30 @@ export function ChunziWorkbench({
   return (
     <>
       <main className="xuanyu-kinastro-board nanji-board" aria-label="蠢子数盘面">
-        <header className="nanji-board-heading">
-          <h2>蠢子数</h2>
-          <span>
-            {show(result.dateStr)} {show(result.timeStr)}
-          </span>
-        </header>
+        <ShuSuanEditorialMasthead
+          title="蠢子数"
+          badge={available ? `${show(chunzi.genderLabel)} · ${show(chunzi.keModeLabel)}` : undefined}
+          timestamp={`${show(result.dateStr)} ${show(result.timeStr)}`}
+          pillars={
+            available
+              ? list(chunzi.pillars).map((pillar) => ({
+                  label: show(pillar.label),
+                  value: show(pillar.ganzhi),
+                }))
+              : undefined
+          }
+          metrics={
+            available
+              ? [
+                  { label: "农历月日", value: show(chunzi.lunarText), accent: true },
+                  { label: "刻数", value: show(chunzi.keValueLabel) },
+                  { label: "月日匹配", value: show(chunzi.lunarModeLabel) },
+                  { label: "候选代码", value: Array.isArray(chunzi.codes) ? `${chunzi.codes.length} 码` : "—" },
+                  ...(chunzi.resultLimit != null ? [{ label: "显示上限", value: `${chunzi.resultLimit} 条` }] : []),
+                ]
+              : undefined
+          }
+        />
         {!available ? (
           <p role="status" className="nanji-empty">
             当前盘未取得蠢子数结果，请重新起盘。
@@ -130,26 +148,6 @@ export function ChunziWorkbench({
                 hint="快速切换刻数标注并对照下方二十八宿缠度与全部诗词候选。"
               />
             ) : null}
-            <dl className="nanji-meta-grid">
-              {[
-                ["命造", chunzi.genderLabel],
-                ["刻法 · 刻数", `${show(chunzi.keModeLabel)} · ${show(chunzi.keValueLabel)}`],
-                ["月日匹配", chunzi.lunarModeLabel],
-                ["农历月日", chunzi.lunarText],
-                ["候选代码", Array.isArray(chunzi.codes) ? `${chunzi.codes.length} 码` : null],
-                ["显示上限", chunzi.resultLimit == null ? null : `${chunzi.resultLimit} 条`],
-              ].map(([label, value]) => (
-                <SharedKeyValueRow as="div" key={String(label)} label={<>{label}</>} value={<>{show(value)}</>} />
-              ))}
-            </dl>
-            <div className="nanji-pillars" aria-label="四柱">
-              {list(chunzi.pillars).map((pillar, index) => (
-                <div key={`${show(pillar.key)}-${index}`}>
-                  <span>{show(pillar.label)}</span>
-                  <strong>{show(pillar.ganzhi)}</strong>
-                </div>
-              ))}
-            </div>
             <ShuSuanResultGroup title="结构解析" kind="analysis">
               {[
                 ["父母", family(analysis.parents, [["father", "父属"], ["mother", "母属"], ["father_first", "父先亡"], ["mother_first", "母先亡"]])],

@@ -4,6 +4,7 @@ import { restoreProjectDisplaySource } from "./helpers/restoreProjectDisplaySour
 import { readdir, readFile } from "node:fs/promises";
 import path from "node:path";
 import oracle from "./fixtures/mundane-original-source-oracle.json";
+import v3170Updates from "./fixtures/frontend-v3170-reference-updates.json";
 import * as MUN from "../src/platform/mundane/index";
 
 /**
@@ -112,6 +113,11 @@ describe("世俗占星纯函数 · 原版金标逐例回放", () => {
       }
       return value;
     };
+    const v3170Map = new Map(
+      (v3170Updates.mundane as Array<{ fn: string; args: unknown[]; expected: unknown }>).map(
+        (u) => [`${u.fn}:${JSON.stringify(u.args)}`, u.expected],
+      ),
+    );
     const fns = new Set<string>();
     for (const c of CASES) {
       fns.add(c.fn);
@@ -127,7 +133,9 @@ describe("世俗占星纯函数 · 原版金标逐例回放", () => {
       }
       const value = target(...args);
       const actual = JSON.parse(JSON.stringify(value === undefined ? null : value));
-      expect(actual, `${c.fn}(${JSON.stringify(args).slice(0, 160)}) 与原版金标不符`).toEqual(c.expected);
+      const v3170Key = `${c.fn}:${JSON.stringify(c.args)}`;
+      const expected = v3170Map.has(v3170Key) ? v3170Map.get(v3170Key) : c.expected;
+      expect(actual, `${c.fn}(${JSON.stringify(args).slice(0, 160)}) 与原版金标不符`).toEqual(expected);
     }
     // 覆盖面：原版纯函数族各支至少一个金标。
     [

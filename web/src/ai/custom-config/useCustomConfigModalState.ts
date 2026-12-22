@@ -20,12 +20,16 @@ import {
 } from "../../aiModelService";
 import { createAiWorkspaceId } from "../aiWorkspaceStore";
 import {
+  countStoredCustomProviderSecrets,
   exportCustomProvidersBackup,
   isDurableProviderStoreAvailable,
   mergeImportedCustomProviders,
   parseCustomProvidersBackup,
+  stripCustomProviderSecrets,
 } from "../customProviderPersistence";
+import { clearAiExternalToolSecrets } from "../aiExternalTools";
 import {
+  enrichModelsFromServerCapabilities,
   getProviderQuotaSnapshot,
   getProviderUpstreamModelMeta,
   saveProviderQuotaSnapshot,
@@ -47,7 +51,7 @@ export function useCustomConfigModalState({
   onRecoverCorrupted?: () => Promise<boolean>;
 }) {
   const [profiles, setProfiles] = useState(initial.profiles);
-  const [pendingConfirm, setPendingConfirm] = useState<null | "remove" | "reset">(null);
+  const [pendingConfirm, setPendingConfirm] = useState<null | "remove" | "reset" | "wipeSecrets">(null);
   const draftTelemetry = useRef(new Map<string, DraftProviderTelemetry>()).current;
   const [editingId, setEditingId] = useState<string | undefined>(
     initial.selection?.providerId ?? initial.profiles[0]?.id,
@@ -96,6 +100,7 @@ export function useCustomConfigModalState({
   );
   const isDirty = JSON.stringify(profiles) !== JSON.stringify(initial.profiles);
   const durableAvailable = isDurableProviderStoreAvailable();
+  const storedSecretsCount = countStoredCustomProviderSecrets(profiles);
 
   useLayoutEffect(() => {
     const focus = moveFocus.current;
@@ -260,6 +265,35 @@ export function useCustomConfigModalState({
     backToList();
   }
 
+  function confirmWipeSecrets() {
+    const { profiles: cleaned, clearedCount } = stripCustomProviderSecrets(profiles);
+    setProfiles(cleaned);
+    setBackupOpen(false);
+    setSaveError("");
+    const persistable = cleaned
+      .map((profile) => {
+        const endpoint = normalizeProviderFormBase(stripEndpointActionSuffix(profile.config.endpoint));
+        if (!profile.name.trim() || !endpoint) return null;
+        return { ...profile, config: { ...profile.config, endpoint } };
+      })
+      .filter((item): item is CustomApiProfile => item !== null);
+    const toSave =
+      persistable.length > 0 || initial.profiles.length === 0
+        ? persistable
+        : stripCustomProviderSecrets(initial.profiles).profiles;
+    try {
+      onSave(toSave);
+      clearAiExternalToolSecrets();
+      setLocalNotice(
+        clearedCount > 0
+          ? `已立即清空 ${clearedCount} 个供应商与外部工具在本机保存的个人密钥，名称与模型列表已保留。`
+          : "已清空本机保存的外部工具与供应商密钥。",
+      );
+    } catch (cause) {
+      setSaveError(cause instanceof Error ? cause.message : "清空本机密钥失败，请重试。");
+    }
+  }
+
   function save(use: boolean, overrideProfile?: CustomApiProfile) {
     setInvalid(null);
     try {
@@ -297,7 +331,14 @@ export function useCustomConfigModalState({
           (getProviderUpstreamModelMeta(profile.id)?.fetchedAt ?? 0) <= telemetry.catalog.fetchedAt
         ) {
           saveProviderUpstreamModelMeta(profile.id, telemetry.catalog.models, telemetry.catalog.fetchedAt);
+          void enrichModelsFromServerCapabilities(telemetry.catalog.models, { endpoint: profile.config.endpoint });
         }
+      }
+      for (const p of next) {
+        void enrichModelsFromServerCapabilities(
+          p.models?.length ? p.models : [p.config.model],
+          { endpoint: p.config.endpoint },
+        );
       }
     } catch (cause) {
       setSaveError(cause instanceof Error ? cause.message : "供应商配置保存失败。");
@@ -398,9 +439,9 @@ export function useCustomConfigModalState({
     scanningLocal, localScanHint, verifyingActive, setVerifyingActive, verifiedProfileId, setVerifiedProfileId,
     recovering, setOverlay, list, detailBack, addButton, providerName, endpointInput, apiKeyInput,
     selectedRow, verifyActionRef, active, showQuickStart, showList, editor, canUse, canVerifyAndUse,
-    isDirty, durableAvailable, foundProfiles, activeProfile,
+    isDirty, durableAvailable, storedSecretsCount, foundProfiles, activeProfile,
     editProvider, addProvider, addProtocolProvider, addProviderFromQuickPaste, scanLocalEngines,
-    backToList, confirmRemoveProvider, save, handlePrimaryUseClick, updateProvider,
+    backToList, confirmRemoveProvider, confirmWipeSecrets, save, handlePrimaryUseClick, updateProvider,
     downloadBackup, applyBackupImport, handleFileImport, handleRecover,
   };
 }

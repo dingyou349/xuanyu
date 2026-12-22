@@ -26,6 +26,7 @@ import { TechniqueVisibility } from "../../pages/technique/TechniqueVisibility";
 import { haptic } from "../../mobile/mobileHaptics";
 import { buildLuopanPlainModel, type FengshuiWorkspaceMode } from "./luopanPlainInsights";
 import "./fengshui-p4.css";
+import "@/styles/modules/metaphysics/metaphysics-ios27.css";
 
 type ThreeSchool = "bazhai" | "daxuankong" | "shuifa";
 type SchoolsSubView = "luopan20" | "three" | "remainder";

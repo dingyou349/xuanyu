@@ -13,7 +13,7 @@
   pointer-events: auto;
   width: 100%;
   max-width: 680px;
-  max-height: min(88vh, 88dvh);
+  max-height: 88dvh;
   background: var(--xy-surface-raised);
   border: 1px solid var(--xy-hairline-strong);
   border-radius: var(--xy-radius-xl);
@@ -946,7 +946,7 @@
   .profile-modal-container,
   .profile-modal-container.is-editor {
     max-width: 100%;
-    max-height: min(92vh, 92dvh);
+    max-height: 92dvh;
     border-radius: var(--xy-radius-xl) var(--xy-radius-xl) 0 0;
   }
   .profile-sheet-grabber {

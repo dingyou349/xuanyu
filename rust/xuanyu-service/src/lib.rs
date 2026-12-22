@@ -138,6 +138,7 @@ pub async fn serve(addr: &str) -> Result<(), String> {
     if local.ip().is_loopback() {
         app = app.layer(Extension(reference_runtime::LaunchProbe::from_environment()));
     }
+    let app = app_with_http_boundary(app, local);
     axum::serve(listener, app)
         .await
         .map_err(|error| format!("serve: {error}"))
@@ -246,8 +247,15 @@ fn write_endpoint_manifest_if_configured(
     if let Some(parent) = path.parent() {
         if !parent.as_os_str().is_empty() {
             let _ = std::fs::create_dir_all(parent);
+            storage::restrict_unix_dir_permissions(parent);
         }
     }
+    let workspace = std::env::var("XUANYU_WORKSPACE")
+        .ok()
+        .map(|s| s.trim().to_string())
+        .filter(|s| !s.is_empty())
+        .or_else(|| std::env::current_dir().ok().map(|p| p.display().to_string()))
+        .unwrap_or_default();
     let pid = std::process::id();
     let nanos = std::time::SystemTime::now()
         .duration_since(std::time::UNIX_EPOCH)
@@ -266,6 +274,7 @@ fn write_endpoint_manifest_if_configured(
         "instanceId": instance_id,
         "pid": pid,
         "startedAt": format!("{nanos}"),
+        "workspace": workspace,
         "bindAddress": local.ip().to_string(),
         "preferredPort": preferred_port,
         "port": local.port(),
@@ -284,10 +293,12 @@ fn write_endpoint_manifest_if_configured(
         let _ = std::fs::remove_file(&tmp_path);
         return None;
     }
+    storage::restrict_unix_file_permissions(&tmp_path);
     if std::fs::rename(&tmp_path, &path).is_err() {
         let _ = std::fs::remove_file(&tmp_path);
         return None;
     }
+    storage::restrict_unix_file_permissions(&path);
     Some(EndpointManifestGuard {
         path,
         instance_id,
@@ -304,6 +315,156 @@ pub fn app_with_storage(storage: storage::Storage) -> Router {
         storage: Some(storage),
         model_transport: None,
     })
+}
+
+#[derive(Clone)]
+struct HttpBoundaryConfig {
+    allowed_hosts: std::sync::Arc<std::collections::HashSet<String>>,
+    allowed_origins: std::sync::Arc<std::collections::HashSet<String>>,
+}
+
+/// Wraps a router with global HTTP Host (anti-DNS-rebinding), Origin allowlist,
+/// and cross-site Sec-Fetch-Site guards for network-exposed listeners.
+/// In-process `PortlessLocalApi` bypasses TCP and does not mount this layer.
+pub fn app_with_http_boundary(router: Router, listen_addr: std::net::SocketAddr) -> Router {
+    let mut allowed_hosts = std::collections::HashSet::from([
+        "127.0.0.1".to_string(),
+        "localhost".to_string(),
+        "::1".to_string(),
+    ]);
+    if !listen_addr.ip().is_loopback() {
+        allowed_hosts.insert(listen_addr.ip().to_string().to_ascii_lowercase());
+    }
+    if let Ok(extra_hosts) = std::env::var("XUANYU_ALLOWED_HOSTS") {
+        for raw in extra_hosts.split(',') {
+            if let Some(norm) = normalize_request_host(raw) {
+                allowed_hosts.insert(norm);
+            }
+        }
+    }
+
+    let raw_origins = std::env::var("XUANYU_CORS_ORIGINS")
+        .unwrap_or_else(|_| DEFAULT_ORIGINS.join(","));
+    let mut allowed_origins: std::collections::HashSet<String> = parse_origins(&raw_origins)
+        .into_iter()
+        .filter_map(|v| v.to_str().ok().map(ToString::to_string))
+        .collect();
+    let port = listen_addr.port();
+    if port > 0 {
+        allowed_origins.insert(format!("http://127.0.0.1:{port}"));
+        allowed_origins.insert(format!("http://localhost:{port}"));
+        allowed_origins.insert(format!("http://[::1]:{port}"));
+    }
+
+    let cfg = HttpBoundaryConfig {
+        allowed_hosts: std::sync::Arc::new(allowed_hosts),
+        allowed_origins: std::sync::Arc::new(allowed_origins),
+    };
+    router.layer(middleware::from_fn_with_state(cfg, http_boundary_middleware))
+}
+
+fn normalize_request_host(raw: &str) -> Option<String> {
+    let trimmed = raw.trim();
+    if trimmed.is_empty()
+        || trimmed
+            .bytes()
+            .any(|b| b <= 0x20 || b == 0x7f || matches!(b, b'/' | b'\\' | b'@' | b'?' | b'#'))
+    {
+        return None;
+    }
+    let host_only = if let Some(rest) = trimmed.strip_prefix('[') {
+        let (inside, after) = rest.split_once(']')?;
+        if !after.is_empty() {
+            let port_str = after.strip_prefix(':')?;
+            if port_str.is_empty() || !port_str.bytes().all(|b| b.is_ascii_digit()) {
+                return None;
+            }
+        }
+        inside
+    } else if let Some((h, port_str)) = trimmed.rsplit_once(':') {
+        if h.contains(':') {
+            trimmed
+        } else {
+            if port_str.is_empty() || !port_str.bytes().all(|b| b.is_ascii_digit()) {
+                return None;
+            }
+            h
+        }
+    } else {
+        trimmed
+    };
+    let normalized = host_only.trim_end_matches('.').to_ascii_lowercase();
+    if normalized.is_empty() {
+        None
+    } else {
+        Some(normalized)
+    }
+}
+
+fn boundary_forbidden(code: &'static str, message: &'static str) -> Response {
+    (
+        StatusCode::FORBIDDEN,
+        [
+            (header::CACHE_CONTROL, "no-store"),
+            (header::X_CONTENT_TYPE_OPTIONS, "nosniff"),
+        ],
+        Json(json!({"code": code, "message": message})),
+    )
+        .into_response()
+}
+
+async fn http_boundary_middleware(
+    State(cfg): State<HttpBoundaryConfig>,
+    req: Request,
+    next: Next,
+) -> Response {
+    // 1. Strict Host header allowlist (blocks DNS rebinding attacks against loopback).
+    let mut host_iter = req.headers().get_all(header::HOST).iter();
+    let Some(host_val) = host_iter.next() else {
+        return boundary_forbidden("HOST_FORBIDDEN", "缺少受信任的主机头");
+    };
+    if host_iter.next().is_some() {
+        return boundary_forbidden("HOST_FORBIDDEN", "不允许重复的主机头");
+    }
+    let Ok(host_str) = host_val.to_str() else {
+        return boundary_forbidden("HOST_FORBIDDEN", "主机头格式无效");
+    };
+    let Some(norm_host) = normalize_request_host(host_str) else {
+        return boundary_forbidden("HOST_FORBIDDEN", "主机头格式无效");
+    };
+    if !cfg.allowed_hosts.contains(&norm_host) {
+        return boundary_forbidden("HOST_FORBIDDEN", "拒绝未授权的主机访问本机服务");
+    }
+
+    // 2. Strict Origin allowlist (blocks cross-origin browser requests before handlers run).
+    let mut origin_iter = req.headers().get_all(header::ORIGIN).iter();
+    let mut has_trusted_origin = false;
+    if let Some(origin_val) = origin_iter.next() {
+        if origin_iter.next().is_some() {
+            return boundary_forbidden("ORIGIN_FORBIDDEN", "不允许重复的来源头");
+        }
+        let Ok(origin_str) = origin_val.to_str() else {
+            return boundary_forbidden("ORIGIN_FORBIDDEN", "来源头格式无效");
+        };
+        let origin_trimmed = origin_str.trim();
+        if !cfg.allowed_origins.contains(origin_trimmed) {
+            return boundary_forbidden("ORIGIN_FORBIDDEN", "拒绝来自未授权页面的跨源请求");
+        }
+        has_trusted_origin = true;
+    }
+
+    // 3. Block cross-site navigations / simple forms that omit a trusted Origin.
+    if let Some(fetch_site) = req
+        .headers()
+        .get("sec-fetch-site")
+        .and_then(|v| v.to_str().ok())
+    {
+        if fetch_site.trim().eq_ignore_ascii_case("cross-site") && !has_trusted_origin {
+            return boundary_forbidden("CROSS_SITE_FORBIDDEN", "拒绝跨站访问本机服务");
+        }
+    }
+
+    next.run(req).await
 }
 
 fn app_with_state(state: AppState) -> Router {

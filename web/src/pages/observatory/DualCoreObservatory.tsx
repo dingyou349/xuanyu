@@ -1,22 +1,16 @@
 import { lazy, Suspense, useCallback, useEffect, useRef, useState, type CSSProperties, type KeyboardEvent as ReactKeyboardEvent, type PointerEvent as ReactPointerEvent, type ReactNode } from "react";
-import { PanelLeftClose, PanelRightClose } from "lucide-react";
+import { AnimatePresence, m } from "motion/react";
+import { PanelRightOpen } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Icon } from "../../design/icons";
+import { MotionContentSwap } from "../../components/motion/MotionPrimitives";
+import { STUDY_PANEL_SPRING, toMotionSpring } from "../../design/motion";
 import { useOracleAskListener, useOracleProjectListener, type OracleProjectPayload } from "../../ai/oracleBridge";
 import { useObservatoryStageFocusSync } from "../../ai/observatoryBus";
 import type { TurnProvenanceRecord } from "../../ai/provenanceContracts";
 import { haptic } from "../../mobile/mobileHaptics";
-import {
-  closeMobileArtifactSheet,
-  openMobileArtifactSheet,
-  setMobileArtifactChartLabel,
-  setMobileArtifactSnap,
-  setMobileHomeHasLiveChart,
-  setMobileHomePane,
-  useMobileHomeState,
-} from "../../mobile/mobileHomeBridge";
+import { closeMobileArtifactSheet, openMobileArtifactSheet, setMobileArtifactChartLabel, setMobileArtifactSnap, setMobileHomeHasLiveChart, setMobileHomePane, useMobileHomeState } from "../../mobile/mobileHomeBridge";
 import { useDesktopLayout } from "../../hooks/useDesktopLayout";
+import { useFoldViewport } from "../../hooks/useFoldViewport";
 import { useLocalStorageState } from "../../hooks/useLocalStorageState";
 import { TechniqueVisibility } from "../technique/TechniqueVisibility";
 import type { UserProfile } from "../../profile/profileManager";
@@ -24,19 +18,16 @@ import type { ThemeId } from "../../theme";
 import { MobileArtifactSheet } from "./MobileArtifactSheet";
 import { ObservatoryFocusSyncPill } from "./ObservatoryFocusSyncPill";
 import { ObservatoryChartEmptyState, ObservatoryDomeEmptyState } from "./ObservatoryEmptyStates";
+import { ObservatoryStageHeader, type ObservatoryFocusLayoutMode } from "./ObservatoryStageHeader";
 import { PlainOverviewDrawer } from "./PlainOverviewDrawer";
 import { hasPendingReopenOnboarding, REOPEN_ONBOARDING_EVENT } from "./onboardingSignal";
 import "./dual-core-observatory.css";
 
-const LiveArmillaryDial = lazy(() =>
-  import("./LiveArmillaryDial").then((m) => ({ default: m.LiveArmillaryDial })),
-);
-const OnboardingWelcomeFlow = lazy(() =>
-  import("./OnboardingWelcomeFlow").then((m) => ({ default: m.OnboardingWelcomeFlow })),
-);
+const LiveArmillaryDial = lazy(() => import("./LiveArmillaryDial").then((m) => ({ default: m.LiveArmillaryDial })));
+const OnboardingWelcomeFlow = lazy(() => import("./OnboardingWelcomeFlow").then((m) => ({ default: m.OnboardingWelcomeFlow })));
 
 export type ObservatoryStageMode = "plain" | "chart" | "overview" | "dial" | "dome";
-type FocusLayoutMode = "oracle" | "split" | "stage";
+type FocusLayoutMode = ObservatoryFocusLayoutMode;
 
 export interface DualCoreObservatoryProps {
   activeProfile: UserProfile;
@@ -57,6 +48,7 @@ export interface DualCoreObservatoryProps {
 }
 
 const SPLIT_STORAGE_KEY = "xuanyu.observatory.split.v2";
+const RESTORE_TRANSITION = toMotionSpring(STUDY_PANEL_SPRING);
 const DEFAULT_SPLIT = 52;
 const MIN_SPLIT = 36;
 const MAX_SPLIT = 68;
@@ -79,11 +71,14 @@ export function DualCoreObservatory({
   const containerRef = useRef<HTMLDivElement>(null);
   const chartHostRef = useRef<HTMLDivElement>(null);
   const isDesktop = useDesktopLayout();
+  const fold = useFoldViewport();
+  const dualPaneCapable = isDesktop || fold.formFactor === "fold-inner-landscape" || fold.posture === "book" || fold.posture === "tabletop";
   const [splitPct, setSplitPct] = useLocalStorageState<number>(SPLIT_STORAGE_KEY, DEFAULT_SPLIT, SPLIT_STORAGE_OPTIONS);
   const [isDragging, setIsDragging] = useState(false);
   const [focusMode, setFocusMode] = useState<FocusLayoutMode>("oracle");
   const hasChart = Boolean(activeChartSlot);
   const [stageMode, setStageMode] = useState<ObservatoryStageMode>("plain");
+  const [lastOpenStageMode, setLastOpenStageMode] = useState<ObservatoryStageMode | null>(null);
   const {
     pane: mobilePane,
     artifactSheetOpen,
@@ -105,8 +100,8 @@ export function DualCoreObservatory({
     return () => window.removeEventListener(REOPEN_ONBOARDING_EVENT, onReopen);
   }, [onboardingMounted]);
 
-  const stageExpanded = isDesktop && focusMode === "stage";
-  const oracleFocused = isDesktop && focusMode === "oracle";
+  const stageExpanded = dualPaneCapable && focusMode === "stage";
+  const oracleFocused = dualPaneCapable && focusMode === "oracle";
   const prevHasChartRef = useRef(hasChart);
   const prevChartLabelRef = useRef(activeChartLabel);
   const lastStageModeTokenRef = useRef<number | null>(null);
@@ -116,7 +111,7 @@ export function DualCoreObservatory({
     if (containerRef.current) {
       containerRef.current.scrollLeft = 0;
     }
-  }, [isDesktop]);
+  }, [dualPaneCapable]);
 
   useEffect(() => {
     if (!didInitMobilePane) {
@@ -164,6 +159,7 @@ export function DualCoreObservatory({
   useEffect(() => {
     if (!stageModeRequest || lastStageModeTokenRef.current === stageModeRequest.token) return;
     lastStageModeTokenRef.current = stageModeRequest.token;
+    setLastOpenStageMode(stageModeRequest.mode);
     setStageMode(stageModeRequest.mode);
     if (stageModeRequest.mode === "chart") setChartFreshBadge(false);
     setFocusMode((curr) => (curr === "oracle" ? "split" : curr));
@@ -177,9 +173,27 @@ export function DualCoreObservatory({
 
   const handleSelectStageMode = useCallback((mode: ObservatoryStageMode) => {
     haptic("selection");
+    setLastOpenStageMode(mode);
     setStageMode(mode);
     if (mode === "chart") setChartFreshBadge(false);
   }, []);
+
+  const collapseStagePanel = useCallback(() => {
+    haptic("selection");
+    setLastOpenStageMode(stageMode);
+    setFocusMode("oracle");
+    setMobileHomePane("oracle");
+    closeMobileArtifactSheet();
+  }, [stageMode]);
+
+  const expandStagePanel = useCallback(() => {
+    haptic("selection");
+    const nextStage: ObservatoryStageMode = lastOpenStageMode ?? (hasChart ? "chart" : "plain");
+    setLastOpenStageMode(nextStage);
+    setStageMode(nextStage);
+    if (nextStage === "chart") setChartFreshBadge(false);
+    setFocusMode("split");
+  }, [hasChart, lastOpenStageMode]);
 
   useOracleAskListener(
     useCallback(() => {
@@ -195,12 +209,13 @@ export function DualCoreObservatory({
         subjectSnapshot?: NonNullable<TurnProvenanceRecord["chartPremise"]>;
       };
       haptic("light");
+      setLastOpenStageMode("chart");
       setStageMode("chart");
       setChartFreshBadge(false);
       setFocusMode("split");
       setProjectedSubject(payload.subjectSnapshot ?? null);
       if (!isDesktop) {
-        openMobileArtifactSheet({ mode: "chart", snap: "full" });
+        openMobileArtifactSheet({ mode: "chart", snap: "half" });
       }
     }, [isDesktop]),
   );
@@ -244,71 +259,87 @@ export function DualCoreObservatory({
   const stageLabelForChart = activeChartLabel
     ? `实时盘面 · ${activeChartLabel}${projectedLabelSuffix}`
     : "实时盘面";
+  const restorePanelLabel =
+    lastOpenStageMode === "plain"
+      ? "展开 · 速览"
+      : lastOpenStageMode === "overview"
+        ? "展开 · 概览"
+        : lastOpenStageMode === "dial"
+          ? "展开 · 观象"
+          : lastOpenStageMode === "dome"
+            ? "展开 · 穹顶"
+            : lastOpenStageMode === "chart"
+              ? activeChartLabel
+                ? `展开 · ${activeChartLabel}`
+                : "展开 · 盘面"
+              : hasChart && activeChartLabel
+                ? `展开 · ${activeChartLabel}`
+                : "展开技法";
 
   const stageCanvasContent = (
     <div className="xy-obs-stage-canvas">
-      {stageMode === "plain" ? (
-        <PlainOverviewDrawer
-          profile={activeProfile}
-          activeChartLabel={activeChartLabel}
-          onClose={() => {
-            setFocusMode("oracle");
-            setMobileHomePane("oracle");
-            closeMobileArtifactSheet();
-          }}
-          onExpandProChart={() => {
-            setStageMode(hasChart ? "chart" : "overview");
-            setChartFreshBadge(false);
-            if (!isDesktop) setMobileArtifactSnap("full");
-          }}
-          onEditProfile={onOpenProfile}
-        />
-      ) : null}
+      <MotionContentSwap contentKey={stageMode} offsetY={4} className="flex min-h-0 min-w-0 flex-1 flex-col">
+        {stageMode === "plain" ? (
+          <PlainOverviewDrawer
+            profile={activeProfile}
+            activeChartLabel={activeChartLabel}
+            onClose={collapseStagePanel}
+            onExpandProChart={() => {
+              const next = hasChart ? "chart" : "overview";
+              setLastOpenStageMode(next);
+              setStageMode(next);
+              setChartFreshBadge(false);
+              if (!isDesktop) setMobileArtifactSnap("full");
+            }}
+            onEditProfile={onOpenProfile}
+          />
+        ) : null}
 
-      {stageMode === "dial" ? (
-        <div className="xy-obs-dial-scroll">
-          <Suspense fallback={<div className="xy-obs-empty-state" role="status">正在加载浑天观象仪…</div>}>
-            <LiveArmillaryDial
-              activeProfile={activeProfile} theme={theme} recent={recent}
-              onContinueRecent={() => { setProjectedSubject(null); closeMobileArtifactSheet(); onContinueRecent?.(); }}
-              onOpenCommandPalette={onOpenCommandPalette}
-              onSelectTechnique={(nextKind, nextMenu, nextSubtab) => { setProjectedSubject(null); closeMobileArtifactSheet(); onSelectTechnique(nextKind, nextMenu, nextSubtab); }}
-              onOpenProfile={onOpenProfile} onNavigatePage={(p) => { closeMobileArtifactSheet(); onNavigatePage(p); }}
-            />
-          </Suspense>
-        </div>
-      ) : null}
+        {stageMode === "dial" ? (
+          <div className="xy-obs-dial-scroll">
+            <Suspense fallback={<div className="xy-obs-empty-state" role="status">正在加载浑天观象仪…</div>}>
+              <LiveArmillaryDial
+                activeProfile={activeProfile} theme={theme} recent={recent}
+                onContinueRecent={() => { setProjectedSubject(null); closeMobileArtifactSheet(); onContinueRecent?.(); }}
+                onOpenCommandPalette={onOpenCommandPalette}
+                onSelectTechnique={(nextKind, nextMenu, nextSubtab) => { setProjectedSubject(null); closeMobileArtifactSheet(); onSelectTechnique(nextKind, nextMenu, nextSubtab); }}
+                onOpenProfile={onOpenProfile} onNavigatePage={(p) => { closeMobileArtifactSheet(); onNavigatePage(p); }}
+              />
+            </Suspense>
+          </div>
+        ) : null}
 
-      {stageMode === "overview" ? (
-        <div className="xy-obs-overview-host">{overviewSlot}</div>
-      ) : null}
+        {stageMode === "overview" ? (
+          <div className="xy-obs-overview-host">{overviewSlot}</div>
+        ) : null}
 
-      {stageMode === "dome" ? (
-        <div className="xy-obs-dome-host">
-          {planetariumSlot ?? <ObservatoryDomeEmptyState onOpenPlanetarium={() => { closeMobileArtifactSheet(); onNavigatePage("planetarium"); }} />}
-        </div>
-      ) : null}
+        {stageMode === "dome" ? (
+          <div className="xy-obs-dome-host">
+            {planetariumSlot ?? <ObservatoryDomeEmptyState onOpenPlanetarium={() => { closeMobileArtifactSheet(); onNavigatePage("planetarium"); }} />}
+          </div>
+        ) : null}
 
-      {stageMode === "chart" ? (
-        <div ref={chartHostRef} className="xy-obs-chart-host">
-          {activeChartSlot ? (
-            <div className="xy-obs-chart-frame">
-              <TechniqueVisibility.Provider value={isDesktop || artifactSheetOpen}>
-                {activeChartSlot}
-              </TechniqueVisibility.Provider>
-            </div>
-          ) : (
-            <ObservatoryChartEmptyState onSelectTechnique={(k, m, s) => { closeMobileArtifactSheet(); onSelectTechnique(k, m, s); }} />
-          )}
-        </div>
-      ) : null}
+        {stageMode === "chart" ? (
+          <div ref={chartHostRef} className="xy-obs-chart-host">
+            {activeChartSlot ? (
+              <div className="xy-obs-chart-frame">
+                <TechniqueVisibility.Provider value={dualPaneCapable || artifactSheetOpen}>
+                  {activeChartSlot}
+                </TechniqueVisibility.Provider>
+              </div>
+            ) : (
+              <ObservatoryChartEmptyState onSelectTechnique={(k, m, s) => { closeMobileArtifactSheet(); onSelectTechnique(k, m, s); }} />
+            )}
+          </div>
+        ) : null}
+      </MotionContentSwap>
     </div>
   );
 
   return (
     <div
       ref={containerRef}
-      className={`xy-obs-shell${stageExpanded ? " is-stage-expanded" : ""}${oracleFocused ? " is-oracle-focused" : ""}${isDragging ? " is-resizing" : ""}`}
+      className={`xy-obs-shell${stageExpanded ? " is-stage-expanded" : ""}${oracleFocused ? " is-oracle-focused" : ""}${dualPaneCapable ? " is-dual-pane-capable" : ""}${isDragging ? " is-resizing" : ""}`}
       data-mobile-pane={mobilePane}
       data-stage-mode={stageMode}
       style={
@@ -319,20 +350,27 @@ export function DualCoreObservatory({
     >
       <div className="xy-obs-mobile-track">
         {/* 左核：灵枢智能体中枢 */}
-        <section className="xy-obs-pane xy-obs-oracle-pane" aria-label="灵枢智能体工作舱" aria-hidden={stageExpanded ? true : undefined} inert={stageExpanded ? true : undefined}>
+        <section className="xy-obs-pane xy-obs-oracle-pane" data-ai-chat-surface="1" aria-label="灵枢智能体工作舱" aria-hidden={stageExpanded ? true : undefined} inert={stageExpanded ? true : undefined}>
           <div className="xy-obs-oracle-edge" aria-hidden="true" />
-          {isDesktop && oracleFocused ? (
-            <Button type="button" variant="outline" size="xs" motionPreset="none" className="xy-obs-oracle-restore absolute top-2.5 right-6 z-20"
-              onClick={() => { setStageMode("plain"); setFocusMode("split"); }}>
-              <span>查看我的原盘</span><span aria-hidden="true">↗</span>
-            </Button>
-          ) : null}
-          {isDesktop && !oracleFocused && stageMode !== "plain" ? <ObservatoryFocusSyncPill /> : null}
+          <AnimatePresence>
+            {dualPaneCapable && oracleFocused ? (
+              <m.div key="stage-restore" initial={{ opacity: 0, x: 10 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: 10 }} transition={RESTORE_TRANSITION}>
+                <Button type="button" variant="ghost" size="xs" motionPreset="none"
+                  className="xy-obs-oracle-restore absolute top-2.5 right-4 z-20 h-8 max-w-[144px] gap-1.5 rounded-[9px] border-xy-hairline px-2.5 text-[13px] font-medium"
+                  aria-label="展开右侧技法面板" title="展开右侧技法面板"
+                  onClick={expandStagePanel}>
+                  <PanelRightOpen className="size-3.5 shrink-0" aria-hidden="true" />
+                  <span className="truncate">{restorePanelLabel}</span>
+                </Button>
+              </m.div>
+            ) : null}
+          </AnimatePresence>
+          {dualPaneCapable && !oracleFocused && stageMode !== "plain" ? <ObservatoryFocusSyncPill /> : null}
           <div className="xy-obs-oracle-body">{oracleSlot}</div>
         </section>
 
         {/* 桌面 1px 可拖拽游标分割线 */}
-        {isDesktop && focusMode === "split" ? (
+        {dualPaneCapable && focusMode === "split" ? (
           <div
             className="xy-obs-divider" role="separator" tabIndex={0}
             aria-orientation="vertical" aria-label="拖拽调整对话与实盘分屏比例，Enter 复位" aria-valuemin={MIN_SPLIT} aria-valuemax={MAX_SPLIT} aria-valuenow={Math.round(splitPct)}
@@ -344,63 +382,28 @@ export function DualCoreObservatory({
           </div>
         ) : null}
 
-        {/* 桌面右核：联动实盘舞台 */}
-        {isDesktop ? (
+        {/* 桌面/折叠屏双核：联动实盘舞台 */}
+        {dualPaneCapable ? (
           <section
             className="xy-obs-pane xy-obs-stage-pane"
+            data-home-stage-root="1"
             aria-label="实时盘面与观象舞台"
             aria-hidden={oracleFocused ? true : undefined}
             inert={oracleFocused ? true : undefined}
           >
             {stageMode !== "plain" ? (
-              <header className="xy-obs-stage-bar">
-                <Tabs value={stageMode} onValueChange={(next) => handleSelectStageMode(next as ObservatoryStageMode)} className="xy-obs-mode-switch-wrap">
-                  <TabsList variant="segmented" shape="pill" data-liquid-glass="pill" className="xy-obs-mode-switch" aria-label="实盘舞台视图">
-                    {(
-                      [
-                        { mode: "plain" as const, icon: "sparkle" as const, label: "白话速览", title: "查看普通人白话速览" },
-                        { mode: "chart" as const, icon: "technique" as const, label: stageMode === "chart" ? stageLabelForChart : "实时盘面", title: stageLabelForChart },
-                        { mode: "overview" as const, icon: "grid" as const, label: "多维概览", title: "并排浏览各术数实算摘要" },
-                        { mode: "dial" as const, icon: "solsticeDial" as const, label: "浑天观象", title: "节气星历仪" },
-                        { mode: "dome" as const, icon: "planetariumDome" as const, label: "3D 穹顶", title: "3D 天文馆" },
-                      ] as const
-                    ).map((item) => (
-                      <TabsTrigger key={item.mode} value={item.mode} title={item.title}
-                        className={`xy-obs-mode-tab${stageMode === item.mode ? " is-active" : ""}${item.mode === "chart" && hasChart ? " has-chart" : ""}`}>
-                        <Icon name={item.icon} size={14} />
-                        <span className={item.mode === "chart" ? "xy-obs-mode-tab-label" : undefined}>{item.label}</span>
-                        {item.mode === "chart" && hasChart ? <span className={`xy-obs-live-dot${chartFreshBadge ? " is-pulsing" : ""}`} aria-label="已有实时盘面" /> : null}
-                      </TabsTrigger>
-                    ))}
-                  </TabsList>
-                </Tabs>
-
-                <div className="xy-obs-stage-controls">
-                  <div className="xy-obs-focus-group" data-liquid-glass="pill" role="group" aria-label="视口布局模式">
-                    {([["oracle", "专注对话"], ["split", "同屏对照"], ["stage", "全屏星台"]] as const).map(([modeKey, label]) => (
-                      <Button key={modeKey} type="button" variant="ghost" size="xs" motionPreset="none"
-                        className={`xy-obs-focus-btn${focusMode === modeKey ? " is-active" : ""}`}
-                        aria-label={label} title={label} aria-pressed={focusMode === modeKey} onClick={() => setFocusMode(modeKey)}>
-                        {label}
-                      </Button>
-                    ))}
-                  </div>
-                  <div className="xy-obs-focus-compact" data-liquid-glass="pill" role="group" aria-label="视口布局切换">
-                    <Button type="button" variant="ghost" size="icon-xs" motionPreset="none" className="xy-obs-focus-icon-btn"
-                      aria-label="专注对话" title="专注对话（收起右侧实盘）" aria-pressed={focusMode === "oracle"} onClick={() => setFocusMode("oracle")}>
-                      <PanelRightClose className="size-3.5" aria-hidden="true" />
-                    </Button>
-                    <Button type="button" variant="ghost" size="icon-xs" motionPreset="none" className="xy-obs-focus-icon-btn"
-                      aria-label={stageExpanded ? "同屏对照" : "全屏星台"} title={stageExpanded ? "返回同屏对照" : "展开全屏星台"}
-                      aria-pressed={stageExpanded} onClick={() => setFocusMode(stageExpanded ? "split" : "stage")}>
-                      <PanelLeftClose className="size-3.5" aria-hidden="true" />
-                    </Button>
-                  </div>
-                  <Button type="button" variant="ghost" size="xs" motionPreset="none" className="xy-obs-studio-link" data-liquid-glass="pill" onClick={onOpenFullStudio}>
-                    <span>全屏精研</span><span aria-hidden="true">↗</span>
-                  </Button>
-                </div>
-              </header>
+              <ObservatoryStageHeader
+                stageMode={stageMode}
+                focusMode={focusMode}
+                stageExpanded={stageExpanded}
+                hasChart={hasChart}
+                chartFreshBadge={chartFreshBadge}
+                stageLabelForChart={stageLabelForChart}
+                onSelectStageMode={handleSelectStageMode}
+                onSelectFocusMode={setFocusMode}
+                onCollapsePanel={collapseStagePanel}
+                onOpenFullStudio={onOpenFullStudio}
+              />
             ) : null}
 
             {stageCanvasContent}
@@ -417,7 +420,7 @@ export function DualCoreObservatory({
             onOpenFullStudio={onOpenFullStudio}
             onClose={closeMobileArtifactSheet}
           >
-            {artifactSheetOpen ? stageCanvasContent : null}
+            {artifactSheetOpen ? <div data-home-stage-root="1">{stageCanvasContent}</div> : null}
           </MobileArtifactSheet>
         )}
       </div>

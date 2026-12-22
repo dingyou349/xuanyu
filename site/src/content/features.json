@@ -2,7 +2,7 @@
   "reviewedOn": "2026-11-13",
   "source": {
     "menu": "web/src/design/techniqueMenu.ts",
-    "menuSha256": "b588a7e8fc57ba970dcb487d922e5347822d727e7ebbf98a3c52f635a4c83623",
+    "menuSha256": "93c84bf9c8cdfc63e9c6eab46cae04dc9cf4cfa2881cdd72bab8b9d5b20942a3",
     "capabilities": "web/src/platform/nativeCapabilities.ts",
     "capabilitiesSha256": "91c2e0ae403678c335f2a9e695fd311b4a13353171641a4e1af058540d15dc8d",
     "meta": "site/src/content/feature-meta.json"

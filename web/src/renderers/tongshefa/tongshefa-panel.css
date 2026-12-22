@@ -87,11 +87,17 @@
 .tongshefa-readings > :not(.tongshefa-detail) { @apply shrink-0; }
 .tongshefa-detail {
   @apply m-0 min-w-0 wrap-anywhere;
-  animation: tongshefa-panel-in 180ms var(--xy-ease-spring);
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+  transition:
+    opacity 180ms var(--xy-ios-ease-smooth, ease),
+    transform 200ms var(--xy-ios-ease-snappy, var(--xy-ease-spring));
 }
-@keyframes tongshefa-panel-in {
-  from { opacity: 0.72; transform: translateY(3px); }
-  to { opacity: 1; transform: translateY(0); }
+@starting-style {
+  .tongshefa-detail {
+    opacity: 0.72;
+    transform: translate3d(0, 3px, 0);
+  }
 }
 .tongshefa-reading-sections { @apply grid min-w-0 gap-2; font-size: var(--xy-text-sm); line-height: 1.65; }
 .tongshefa-reading-sections p { margin: 0; }
@@ -160,7 +166,6 @@
   .tongshefa-matrix,
   .tongshefa-detail {
     transition: none;
-    animation: none;
   }
 }
 @media (max-width: 767px) {

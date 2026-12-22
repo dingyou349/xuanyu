@@ -7,9 +7,13 @@ use std::sync::LazyLock;
 
 use serde_json::{Map, Value};
 
-static TABLES_JSON: &str = include_str!("../data/tables.json");
 static TABLES: LazyLock<Value> = LazyLock::new(|| {
-    serde_json::from_str(TABLES_JSON).expect("kinwuzhao data/tables.json 解析失败")
+    let raw = xuanyu_ephe::pack_str!(
+        "taiyi-wangji",
+        "kinwuzhao_tables.json",
+        "../data/tables.json"
+    );
+    serde_json::from_str(raw).expect("kinwuzhao data/tables.json 解析失败")
 });
 
 /// 取某模块的常量（`"classics"` / `"duanci"` / `"leizhan"`）。

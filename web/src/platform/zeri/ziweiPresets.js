@@ -13,7 +13,7 @@
 // 一个 preset = { sihua(=ZWSchool.school), + ZWEngineOptions 字段(含亮度源 + 6 显示 overlay 开关) }。
 // 注:taiSuiRelatives(数组)不入 preset 比较(值型 === 无法比数组);由用户单独维护。
 const D = {
-	daxianSpan: 10, tianmaBasis: 'month', starSet: 'full', sanPan: 'tian', shangShi: 'fixed',
+	daxianSpan: 10, tianmaBasis: 'month', starSet: 'full', sanPan: 'tian', sanPanLifeMaster: 'tian', shangShi: 'fixed',
 	leapMonth: 'mid_split', lateZi: 'global', yearBoundary: 'lunar_1_1', huoling: 'sanhe', kongNaming: 'modern',
 	brightnessSource: 'zi_jian', lifeMasterBy: 'year_branch', liuYueBasis: 'doujun', liunianSihuaGan: 'year_gan', changshengStart: 'shui_tu', changshengDirection: 'yinyang', kuiYue: 'jia_wu_geng', kongwangStyle: 'double', xiaoxianMode: '0',
 	flowLuanXi: false, flowHuoLing: false, flowShenshaOnChart: false, childLimit: false, zhongxian: false, huoPan: false, qishuWei: false, borrowPalace: false, taiSuiRuGua: false,
@@ -36,16 +36,18 @@ export const ZIWEI_PRESET_OPTIONS = Object.keys(ZIWEI_SCHOOL_PRESETS)
 	.map((k)=>({ value: k, label: ZIWEI_SCHOOL_PRESETS[k].label }))
 	.concat([{ value: 'custom', label: '自定义…' }]);
 
-const OPT_KEYS = ['daxianSpan', 'tianmaBasis', 'starSet', 'sanPan', 'shangShi', 'leapMonth', 'lateZi', 'yearBoundary', 'huoling', 'kongNaming',
+const OPT_KEYS = ['daxianSpan', 'tianmaBasis', 'starSet', 'sanPan', 'sanPanLifeMaster', 'shangShi', 'leapMonth', 'lateZi', 'yearBoundary', 'huoling', 'kongNaming',
 	'brightnessSource', 'lifeMasterBy', 'liuYueBasis', 'liunianSihuaGan', 'changshengStart', 'changshengDirection', 'kuiYue', 'kongwangStyle', 'xiaoxianMode', 'flowLuanXi', 'flowHuoLing', 'flowShenshaOnChart', 'childLimit', 'zhongxian', 'huoPan', 'qishuWei', 'borrowPalace', 'taiSuiRuGua'];
 export const ZIWEI_PRESET_OPT_KEYS = OPT_KEYS;
+const LATE_KEY_DEFAULTS = { sanPanLifeMaster: D.sanPanLifeMaster };
+const optOf = (opts, k)=>(opts[k] === undefined && k in LATE_KEY_DEFAULTS ? LATE_KEY_DEFAULTS[k] : opts[k]);
 
 // 当前(四化 school + ZWEngineOptions)是否完全匹配某 preset。
 export function presetMatches(preset, school, opts){
 	const p = ZIWEI_SCHOOL_PRESETS[preset];
 	if(!p){ return false; }
 	if(p.sihua !== school){ return false; }
-	return OPT_KEYS.every((k)=>p[k] === opts[k]);
+	return OPT_KEYS.every((k)=>p[k] === optOf(opts, k));
 }
 
 // 给定当前 school+opts + 用户上次所选 preset(消歧三合/飞星等同源组),返回应显示的 preset key(不匹配→'custom')。

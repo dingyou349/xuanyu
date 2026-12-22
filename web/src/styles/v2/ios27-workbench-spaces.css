@@ -1,0 +1,148 @@
+/* ==========================================================================
+   iOS 27 · Workbench Space Polish (/techniques & /chart/direction)
+   --------------------------------------------------------------------------
+   与 ios27-workbench.css 配套：拆分自共享工作台基础样式以保持单文件精简。
+   ========================================================================== */
+@layer components {
+  /* ── 排盘首页（/techniques）与技法选择器 ── */
+  .xy-wx-page .xy-wx-console {
+    border: 1px solid var(--xy-hairline);
+    border-radius: 22px;
+    background: var(--xy-surface-raised);
+    box-shadow: 0 1px 3px rgb(0 0 0 / 0.03), 0 6px 18px rgb(0 0 0 / 0.025);
+  }
+
+  :root[data-theme="ink"] .xy-wx-page .xy-wx-console {
+    background: var(--xy-surface);
+    box-shadow: inset 0 0.5px 0 rgb(255 255 255 / 0.08);
+  }
+
+  .xy-wx-page .xy-wx-profile-strip {
+    padding: 14px 18px;
+  }
+
+  .xy-wx-page .xy-ts-card.xy-technique-card {
+    border-radius: var(--xy-radius-card, 20px);
+    transition:
+      background-color 180ms ease,
+      border-color 180ms ease,
+      box-shadow 220ms ease,
+      transform 240ms var(--xy-ios-ease-snappy),
+      scale 180ms var(--xy-ios-ease-snappy);
+  }
+
+  @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+    .xy-wx-page .xy-ts-card.xy-technique-card:hover {
+      transform: translate3d(0, -2px, 0);
+      box-shadow: 0 4px 14px rgb(0 0 0 / 0.06), 0 1px 3px rgb(0 0 0 / 0.03);
+    }
+
+    :root[data-theme="ink"] .xy-wx-page .xy-ts-card.xy-technique-card:hover {
+      box-shadow: inset 0 0.5px 0 rgb(255 255 255 / 0.14), 0 8px 24px rgb(0 0 0 / 0.42);
+    }
+  }
+
+  .xy-technique-picker-overlay .xy-sheet {
+    border-radius: var(--xy-radius-sheet, 34px) var(--xy-radius-sheet, 34px) 0 0;
+  }
+
+  @media (min-width: 768px) {
+    .xy-technique-picker-overlay .xy-sheet {
+      border-radius: 26px;
+    }
+  }
+
+  /* ── 星运工作台（/chart/direction） ── */
+  .xuanyu-direction-super-board .direction-context-bar {
+    min-height: 48px;
+    padding: 6px 14px;
+    border-radius: 16px;
+    border: 1px solid var(--xy-hairline);
+    background: var(--xy-surface-raised);
+  }
+
+  :root[data-theme="ink"] .xuanyu-direction-super-board .direction-context-bar {
+    background: var(--xy-surface);
+  }
+
+  .xuanyu-direction-super-board :is(
+    .direction-context-rail-toggle,
+    .direction-context-subtle-btn,
+    .direction-tools-trigger
+  ) {
+    border-radius: var(--xy-radius-full, 999px);
+  }
+
+  .xuanyu-direction-super-board .desktop-direction-tabs-sidebar.xy-ios-glass-panel {
+    border: 0;
+    border-radius: 22px;
+    padding: 10px 8px;
+    overflow: hidden;
+  }
+
+  .xuanyu-direction-super-board .desktop-direction-tabs-sidebar[data-collapsed="true"] {
+    flex-basis: 0;
+    width: 0;
+    min-width: 0;
+    padding-inline: 0;
+    opacity: 0;
+    pointer-events: none;
+    transform: translate3d(-12px, 0, 0);
+  }
+
+  .xuanyu-direction-super-board .direction-rail-search-input {
+    border-radius: var(--xy-radius-full, 999px);
+  }
+
+  .desktop-direction-tabs-sidebar .direction-rail-flat-list.xy-shared-tab-list[data-orientation="vertical"] .xy-shared-tab {
+    border-radius: 10px;
+  }
+
+  .desktop-direction-tabs-sidebar .direction-rail-flat-list.xy-shared-tab-list[data-orientation="vertical"] > .xy-tab-indicator > .xy-tab-indicator-surface {
+    border-radius: 10px;
+    border-color: color-mix(in srgb, var(--xy-accent) 18%, transparent);
+    background: color-mix(in srgb, var(--xy-accent-soft) 86%, transparent);
+  }
+
+  @media (max-width: 767px) {
+    .mobile-direction-ribbon-bar[data-phone-bar="true"] {
+      border-bottom: 0;
+      padding: 6px 0 8px;
+      gap: 8px;
+    }
+
+    .mobile-direction-ribbon-bar[data-phone-bar="true"] .all-techniques-btn[data-picker-only].xy-ios-glass-pill {
+      border: 0;
+      border-radius: var(--xy-radius-full, 999px);
+      padding: 0 14px;
+    }
+
+    .mobile-direction-ribbon-bar[data-phone-bar="true"] .direction-mobile-icon-btn.xy-ios-glass-orb {
+      border: 0;
+      border-radius: var(--xy-radius-full, 999px);
+      color: var(--xy-text);
+    }
+
+    .direction-mobile-quick-pill {
+      border-radius: var(--xy-radius-full, 999px);
+      outline: none;
+      transition:
+        background-color 180ms ease,
+        color 180ms ease,
+        border-color 180ms ease,
+        scale 160ms var(--xy-ios-ease-snappy);
+    }
+
+    .direction-mobile-quick-pill:focus-visible {
+      outline: 2px solid var(--xy-focus);
+      outline-offset: 2px;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .xy-wx-page .xy-ts-card.xy-technique-card,
+    .direction-mobile-quick-pill {
+      transition: background-color 180ms ease, border-color 180ms ease, color 180ms ease;
+    }
+  }
+}

@@ -1,0 +1,195 @@
+@layer components {
+  /* ==========================================================================
+     中国玄学史 · 总览 iOS 26/27（4/4）：全形态容器响应、细指针悬停与减弱动态
+     ========================================================================== */
+
+  /* ── 8. 容器响应（折叠屏 / 平板 / 手机） ── */
+  @container history (inline-size < 880px) {
+    .xuanshi-ov-bento {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .xuanshi-ov-bento-side {
+      grid-template-rows: none;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .xuanshi-ov-editorial-split {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 24px;
+    }
+    .xuanshi-ov-pulse-rail {
+      display: flex;
+      overflow-x: auto;
+      overscroll-behavior-x: contain;
+      scrollbar-width: none;
+      gap: 6px;
+      padding-inline-end: 18px;
+      -webkit-mask-image: linear-gradient(to right, black 0%, black 90%, transparent 100%);
+      mask-image: linear-gradient(to right, black 0%, black 90%, transparent 100%);
+    }
+    .xuanshi-ov-pulse-item {
+      flex: 0 0 58px;
+    }
+  }
+  @supports not (scrollbar-width: none) {
+    .xuanshi-ov-pulse-rail::-webkit-scrollbar,
+    .xuanshi-ov-presets::-webkit-scrollbar {
+      display: none;
+    }
+  }
+  @container history (inline-size < 680px) {
+    .xuanshi-ov-spotlight {
+      flex-wrap: wrap;
+      border-radius: 22px;
+      padding: 10px;
+      gap: 8px;
+    }
+    .xuanshi-ov-spotlight-div {
+      display: none;
+    }
+    .xuanshi-ov-trad-seg {
+      width: 100%;
+      justify-content: space-between;
+    }
+    .xuanshi-ov-trad-btn {
+      flex: 1 1 0%;
+      justify-content: center;
+    }
+    .xuanshi-ov-spotlight-field {
+      flex: 1 1 100%;
+      min-height: 40px;
+      padding: 0 12px;
+      border-radius: 14px;
+      background: var(--xy-glass-search-well, var(--xy-surface-sunken));
+    }
+    .xuanshi-ov-spotlight-actions {
+      width: 100%;
+    }
+    .xuanshi-ov-search-submit,
+    .xuanshi-ov-filter-toggle {
+      flex: 1 1 0%;
+      justify-content: center;
+      min-height: 40px;
+    }
+    .xuanshi-ov-tool-bento {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .xuanshi-ov-tool-card,
+    .xuanshi-ov-tool-card.is-featured {
+      grid-column: span 1;
+      min-height: 112px;
+    }
+    .xuanshi-ov-tool-card.is-featured {
+      grid-column: 1 / -1;
+      min-height: 126px;
+    }
+    .xuanshi-ov-tool-card:last-child:nth-child(odd) {
+      grid-column: 1 / -1;
+    }
+    .xuanshi-ov-tool-art.is-compact {
+      width: 110px;
+      height: 70px;
+      opacity: 0.42;
+    }
+  }
+  @container history (inline-size < 640px) {
+    .xuanshi-root .xuanshi-ov-collection {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .xuanshi-root .xuanshi-ov-collection .xuanshi-coll-cell:last-child:nth-child(odd) {
+      grid-column: 1 / -1;
+    }
+  }
+  @container history (inline-size < 520px) {
+    .xuanshi-ov-bento-side {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  @media (max-width: 639px) {
+    .xuanshi-overview-root {
+      gap: 20px;
+    }
+    .xuanshi-ov-cover-card {
+      min-height: 236px;
+      padding: 18px 18px 14px;
+      border-radius: 24px;
+    }
+    .xuanshi-ov-presets {
+      flex-wrap: nowrap;
+      overflow-x: auto;
+      overscroll-behavior-x: contain;
+      scrollbar-width: none;
+      padding-inline: 2px 18px;
+      -webkit-mask-image: linear-gradient(to right, black 88%, transparent);
+      mask-image: linear-gradient(to right, black 88%, transparent);
+    }
+    .xuanshi-ov-presets > * {
+      flex: none;
+    }
+    .xuanshi-ov-figure-grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .xuanshi-ov-list-row {
+      padding: 14px;
+    }
+    .xuanshi-ov-list-item + .xuanshi-ov-list-item::before {
+      inset-inline-start: 44px;
+      inset-inline-end: 14px;
+    }
+  }
+
+  /* ── 9. 细指针悬停与减弱动态 ── */
+  @media (hover: hover) and (pointer: fine) {
+    .xuanshi-ov-cover-nav:hover {
+      background: rgb(255 255 255 / 0.2);
+    }
+    .xuanshi-ov-cover-cta:hover {
+      background: rgb(255 255 255 / 1);
+    }
+    .xuanshi-ov-preset-chip:hover {
+      background: color-mix(in srgb, var(--xy-accent) 12%, transparent);
+      color: var(--xy-accent);
+    }
+    .xuanshi-ov-filter-toggle:hover {
+      border-color: color-mix(in srgb, var(--xy-accent) 36%, var(--xy-hairline));
+      color: var(--xy-text);
+    }
+    .xuanshi-ov-pulse-col:hover {
+      background: color-mix(in srgb, var(--xy-accent) 8%, transparent);
+    }
+    .xuanshi-ov-pulse-col:hover .xuanshi-ov-pulse-bar {
+      opacity: 1;
+      transform: scaleY(1.06);
+      transform-origin: bottom;
+    }
+    .xuanshi-ov-pulse-col:hover .xuanshi-ov-pulse-name,
+    .xuanshi-ov-pulse-col:hover .xuanshi-ov-pulse-num {
+      color: var(--xy-accent);
+    }
+    .xuanshi-ov-list-row:hover {
+      background: color-mix(in srgb, var(--xy-text) 3.5%, transparent);
+    }
+    .xuanshi-ov-list-row:hover .xuanshi-ov-list-chev,
+    .xuanshi-ov-side-card:hover .xuanshi-ov-mini-arrow,
+    .xuanshi-ov-figure-card:hover .xuanshi-ov-fig-chev {
+      opacity: 1;
+      transform: translateX(2px);
+    }
+    .xuanshi-ov-tool-card:hover .xuanshi-ov-tool-arrow {
+      opacity: 1;
+      color: var(--xy-accent);
+      transform: translate(1.5px, -1.5px);
+    }
+    .xuanshi-ov-tool-card:hover .xuanshi-ov-tool-art {
+      opacity: 0.86;
+      transform: translate3d(-2px, -2px, 0) scale(1.03);
+    }
+    :root[data-theme="paper"] :is(.xuanshi-ov-side-card, .xuanshi-ov-figure-card, .xuanshi-ov-tool-card):hover {
+      border-color: color-mix(in srgb, var(--xy-accent) 26%, var(--xy-hairline));
+      box-shadow: 0 10px 24px rgb(15 18 24 / 0.07), 0 2px 6px rgb(15 18 24 / 0.04);
+    }
+    .xuanshi-root .xuanshi-ov-collection .xuanshi-ov-coll-btn:hover {
+      background: color-mix(in srgb, var(--xy-accent) 6%, var(--xy-surface-raised));
+    }
+  }
+}

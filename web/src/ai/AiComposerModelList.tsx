@@ -187,7 +187,9 @@ export function AiComposerModelList(props: AiComposerModelListProps) {
             <strong>云端模型</strong>
             <div className="xy-model-group-meta">
               {quotaSummary && (
-                <span className="xy-telemetry-num">余 {quotaSummary.totalRemaining} 点</span>
+                <span className="xy-telemetry-num">
+                  {quotaSummary.unlimited ? "不限次数" : `余 ${quotaSummary.totalRemaining} 点`}
+                </span>
               )}
               {serverCatalogState && serverCatalogState !== "signed-out" && onRefreshServerModels && (
                 <ShadcnButton
@@ -232,7 +234,9 @@ export function AiComposerModelList(props: AiComposerModelListProps) {
                   {serverCatalogState === "loading"
                     ? "加载中…"
                     : serverCatalogState === "signed-out"
-                      ? `未登录每日可免费调用 ${trialDailyLimit} 次`
+                      ? trialDailyLimit >= 1_000_000
+                        ? "免登录可直接不限次数使用"
+                        : `未登录每日可免费调用 ${trialDailyLimit} 次`
                       : serverCatalogMessage || "加载失败"}
                 </p>
               )}

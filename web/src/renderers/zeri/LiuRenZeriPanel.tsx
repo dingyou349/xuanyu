@@ -93,7 +93,7 @@ export function LiuRenZeriPanel(props: ZeriPanelProps & { compact?: boolean; ini
   const loadScheme = (rec: ZeriScanSchemeRecord) => {
     const incoming = rec?.config?.options || {};
     const restored = validSavedNatal(incoming._natal);
-    setOptions(previous => ({ ...previous, ...incoming, _natal: restored }));
+    setOptions(() => ({ ...LIURENG_DEFAULT_OPTIONS, ...incoming, _natal: restored }));
     setNatalInput(restored?.birth ? { date: restored.birth.date, time: restored.birth.time.slice(0, 5), gender: restored.male ? "male" : "female" }
       : { date: "", time: "12:00", gender: "male" });
     setNatalError("");

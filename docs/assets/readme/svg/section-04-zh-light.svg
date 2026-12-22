@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="108" viewBox="0 0 1200 108" fill="none" role="img" aria-labelledby="section-04-zh-l-t section-04-zh-l-d">
+  <title id="section-04-zh-l-t">04 五大核心能力全景</title>
+  <desc id="section-04-zh-l-d">29 门中西体系、186 部离线古籍、三千年玄学史、名人库与灵枢 AI</desc>
+  <defs>
+    <linearGradient id="section-04-zh-l-bg" x1="0" y1="0" x2="1200" y2="108" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FCFBF8" />
+      <stop offset="72%" stop-color="#FCFBF8" />
+      <stop offset="100%" stop-color="#F5EBE4" />
+    </linearGradient>
+    <clipPath id="section-04-zh-l-clip">
+      <rect x="0.5" y="0.5" width="1199" height="107" rx="18" />
+    </clipPath>
+  </defs>
+  <g clip-path="url(#section-04-zh-l-clip)">
+    <rect x="0.5" y="0.5" width="1199" height="107" rx="18" fill="url(#section-04-zh-l-bg)" stroke="#E3DCD1" />
+    <!-- subtle armillary arcs on the right -->
+    <circle cx="1142" cy="54" r="108" stroke="rgba(28,28,30,0.08)" stroke-width="1.2" />
+    <circle cx="1142" cy="54" r="82" stroke="rgba(184,83,50,0.22)" stroke-width="1.3" stroke-dasharray="4 5" />
+    <circle cx="1142" cy="54" r="52" stroke="rgba(28,28,30,0.08)" stroke-width="1" />
+    <line x1="1018" y1="54" x2="1188" y2="54" stroke="rgba(28,28,30,0.08)" stroke-width="1" />
+    <circle cx="1062" cy="36" r="3.5" fill="#B85332" opacity="0.8" />
+    <circle cx="1095" cy="79" r="2.8" fill="#9A6716" opacity="0.85" />
+    <!-- left terracotta seal pillar -->
+    <rect x="26" y="24" width="6" height="60" rx="3" fill="#B85332" />
+    <!-- section number -->
+    <text x="50" y="66" fill="#B85332" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="34" font-weight="700" letter-spacing="-1">04</text>
+    <line x1="108" y1="28" x2="108" y2="80" stroke="#E3DCD1" stroke-width="1.2" />
+    <!-- title & subtitle -->
+    <text x="130" y="51" fill="#18171A" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei UI', 'Segoe UI', sans-serif" font-size="27" font-weight="700">五大核心能力全景</text>
+    <text x="130" y="80" fill="#6D6872" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei UI', 'Segoe UI', sans-serif" font-size="16" font-weight="500">29 门中西体系、186 部离线古籍、三千年玄学史、名人库与灵枢 AI</text>
+    <!-- right tag badge -->
+    <rect x="920" y="36" width="246" height="36" rx="18" fill="#FBF1EC" stroke="#DFB8A8" />
+    <text x="1043" y="59" fill="#B85332" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="14" font-weight="700" text-anchor="middle" letter-spacing="0.8">29 SYSTEMS · 66 VIEWS</text>
+  </g>
+</svg>

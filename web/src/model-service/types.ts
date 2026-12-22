@@ -276,6 +276,57 @@ export class AiOutcomeUncertainError extends Error {
   }
 }
 
+/** The backend deterministically rejected the request before touching upstream or charging quota. */
+export class AiPreDispatchError extends Error {
+  readonly code: string;
+  readonly status: number;
+  readonly retryable: boolean;
+
+  constructor(code: string, status: number, message: string, retryable: boolean) {
+    super(message);
+    this.name = "AiPreDispatchError";
+    this.code = code;
+    this.status = status;
+    this.retryable = retryable;
+  }
+}
+
+const PRE_DISPATCH_SERVER_ERRORS: Readonly<Record<string, boolean>> = {
+  AI_MODEL_CATALOG_UNAVAILABLE: true,
+  AI_QUOTA_UNAVAILABLE: true,
+  AI_TRIAL_UNAVAILABLE: true,
+  AI_THROTTLED: true,
+  AI_NOT_CONFIGURED: false,
+  AI_TRIAL_DISABLED: false,
+};
+
+export function extractServerErrorFields(bodyJson: unknown): { code: string; message: string } {
+  const bodyRec = asRecord(bodyJson);
+  const nestedErr = asRecord(bodyRec?.error);
+  const code =
+    typeof nestedErr?.code === "string" && nestedErr.code
+      ? nestedErr.code
+      : typeof bodyRec?.code === "string" && bodyRec.code
+        ? bodyRec.code
+        : "";
+  const message =
+    typeof nestedErr?.message === "string" && nestedErr.message
+      ? nestedErr.message
+      : typeof bodyRec?.message === "string" && bodyRec.message
+        ? bodyRec.message
+        : "";
+  return { code, message };
+}
+
+export function classifyPreDispatchServerError(
+  code: string,
+  status: number,
+  message: string,
+): AiPreDispatchError | null {
+  if (!code || !(code in PRE_DISPATCH_SERVER_ERRORS)) return null;
+  return new AiPreDispatchError(code, status, message, PRE_DISPATCH_SERVER_ERRORS[code]);
+}
+
 export interface RemoteModelRequestOptions {
   mode: "custom" | "server";
   serverModel?: string;

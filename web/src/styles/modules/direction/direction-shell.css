@@ -129,10 +129,12 @@
 .desktop-direction-tabs-sidebar {
   flex: 0 0 var(--xy-workbench-rail);
   @apply w-(--xy-workbench-rail) relative flex flex-col;
+  border-radius: 22px;
+  overflow: hidden;
+}
+.desktop-direction-tabs-sidebar:not(.xy-ios-glass-panel) {
   background: var(--xy-surface);
   border: 1px solid var(--xy-border);
-  border-radius: var(--xy-radius-md);
-  overflow: hidden;
   box-shadow: none;
 }
 .tabs-list-vertical {
@@ -356,7 +358,7 @@
 .technique-sub-panel { display: flex; flex-direction: column; gap: 14px; width: 100%; }
 .reference-fill-desktop-canvas { aspect-ratio: 1 / 1; }
 @media (min-width: 1024px) {
-  .reference-fill-desktop-canvas { height: calc(100vh - 76px); aspect-ratio: auto; }
+  .reference-fill-desktop-canvas { height: calc(100dvh - 76px); aspect-ratio: auto; }
 }
 .sub-panel-banner { padding: 16px 20px; background: var(--xy-surface); border: 1px solid var(--xy-border); border-radius: var(--xy-radius-lg); }
 .sub-panel-banner h3 { margin: 0 0 4px; font-size: 16px; font-weight: 700; color: var(--xy-accent); }

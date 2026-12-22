@@ -11,7 +11,7 @@ import { TECHNIQUE_METADATA } from "../src/domainRegistry";
 describe("Technique Icons Vector Design & Multi-Theme Color Adaptation", () => {
   beforeEach(() => {
     localStorage.clear();
-    window.location.hash = "#chart/input";
+    window.history.replaceState(null, "", "/chart/input");
   });
 
   afterEach(() => {
@@ -78,7 +78,7 @@ describe("Technique Icons Vector Design & Multi-Theme Color Adaptation", () => {
   });
 
   it("home quick technique cards render SVG icons", async () => {
-    window.location.hash = "#home";
+    window.history.replaceState(null, "", "/home");
     vi.stubGlobal("fetch", async (url: string) => {
       if (url.endsWith("/modules")) {
         return Response.json([

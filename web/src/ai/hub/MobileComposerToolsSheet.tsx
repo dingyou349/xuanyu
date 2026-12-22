@@ -5,28 +5,37 @@ import {
   HelpCircle,
   Paperclip,
   SlidersHorizontal,
-  Sparkles,
   User,
   Users,
 } from "lucide-react";
 import { BottomSheet } from "@/components/ui/adaptive-dialog";
 import { Button } from "@/components/ui/button";
 import { hostedCloudAiEnabled } from "../../cloudCapabilities";
-import type { AiMode, ThinkingLevel } from "../../aiModelService";
+import type { AiMode, CustomApiProfile, CustomModelSelection, ThinkingLevel } from "../../aiModelService";
 import { haptic } from "../../mobile/mobileHaptics";
 import { openMobileArtifactSheet } from "../../mobile/mobileHomeBridge";
 import type { UserProfile } from "../../profile/profileManager";
+import { ChatGPTReasoningSelector } from "../ChatGPTReasoningSelector";
+import {
+  getModelUpstreamMetadata,
+  rememberModelThinkingLevel,
+  resolveModelReasoningSupport,
+} from "../providerTelemetry";
 
 export interface MobileComposerToolsSheetProps {
   open: boolean;
   onClose: () => void;
   aiMode: AiMode;
   activeModelLabel: string;
+  activeModelId?: string;
+  customProfiles?: CustomApiProfile[];
+  customSelection?: CustomModelSelection | null;
   thinkingLevel?: ThinkingLevel;
   onThinkingChange?: (level: ThinkingLevel) => void;
   selfProfile?: UserProfile | null;
   partnerProfile?: UserProfile | null;
   activeTechniqueCount?: number;
+  techniquePolicyMode?: "auto" | "custom";
   hasLiveChart?: boolean;
   onTriggerAtMention: () => void;
   onTriggerFileUpload: () => void;
@@ -37,12 +46,6 @@ export interface MobileComposerToolsSheetProps {
   onOpenCommandHelp?: () => void;
 }
 
-const THINKING_OPTIONS: readonly { value: ThinkingLevel; label: string }[] = [
-  { value: "default", label: "自动" },
-  { value: "low", label: "简明" },
-  { value: "high", label: "深入" },
-];
-
 /**
  * Mobile `+` Action Sheet for the single-capsule composer (Claude / ChatGPT mobile pattern).
  * Keeps the main chat screen spotless while keeping every pro tool one tap away.
@@ -52,11 +55,15 @@ export function MobileComposerToolsSheet({
   onClose,
   aiMode,
   activeModelLabel,
+  activeModelId = "",
+  customProfiles = [],
+  customSelection = null,
   thinkingLevel = "default",
   onThinkingChange,
   selfProfile,
   partnerProfile,
   activeTechniqueCount = 0,
+  techniquePolicyMode = "auto",
   hasLiveChart = false,
   onTriggerAtMention,
   onTriggerFileUpload,
@@ -66,6 +73,22 @@ export function MobileComposerToolsSheet({
   onOpenSettings,
   onOpenCommandHelp,
 }: MobileComposerToolsSheetProps) {
+  const activeProf = customProfiles.find((p) => p.id === customSelection?.providerId);
+  const modelForSupport = activeModelId || activeProf?.config.model || "";
+  const upstreamMeta =
+    aiMode === "custom" && activeProf && modelForSupport
+      ? getModelUpstreamMetadata(activeProf.id, modelForSupport)
+      : undefined;
+  const reasoningSupport = modelForSupport
+    ? aiMode === "custom"
+      ? resolveModelReasoningSupport(
+          modelForSupport,
+          activeProf?.config.providerPreset || "custom",
+          upstreamMeta,
+          activeProf?.config.endpoint,
+        )
+      : resolveModelReasoningSupport(modelForSupport, "server")
+    : null;
   const runAndClose = (action?: () => void) => {
     haptic("selection");
     onClose();
@@ -136,34 +159,20 @@ export function MobileComposerToolsSheet({
           </button>
 
           {onThinkingChange ? (
-            <div className="flex items-center justify-between gap-2 border-t border-xy-hairline pt-2.5">
-              <span className="inline-flex items-center gap-2 px-1 text-xs text-xy-text-secondary">
-                <Sparkles className="size-3.5" aria-hidden="true" />
-                <span>推演深度</span>
-              </span>
-              <div className="inline-flex items-center gap-1" role="group" aria-label="推演深度">
-                {THINKING_OPTIONS.map((opt) => {
-                  const active = thinkingLevel === opt.value;
-                  return (
-                    <button
-                      key={opt.value}
-                      type="button"
-                      aria-pressed={active}
-                      className={`min-h-9 rounded-full border px-3 text-xs font-medium transition-colors ${
-                        active
-                          ? "border-xy-accent bg-xy-accent-soft text-xy-accent"
-                          : "border-xy-hairline bg-transparent text-xy-text-secondary"
-                      }`}
-                      onClick={() => {
-                        haptic("selection");
-                        onThinkingChange(opt.value);
-                      }}
-                    >
-                      {opt.label}
-                    </button>
-                  );
-                })}
-              </div>
+            <div className="border-t border-xy-hairline pt-2.5">
+              <ChatGPTReasoningSelector
+                variant="inline"
+                thinkingLevel={thinkingLevel}
+                reasoningSupport={reasoningSupport}
+                modelLabel={ossLocalLabel}
+                onChange={(lvl) => {
+                  haptic("selection");
+                  if (modelForSupport) {
+                    rememberModelThinkingLevel(aiMode === "server" ? "server" : activeProf?.id, modelForSupport, lvl);
+                  }
+                  onThinkingChange(lvl);
+                }}
+              />
             </div>
           ) : null}
         </section>
@@ -198,7 +207,11 @@ export function MobileComposerToolsSheet({
                 <span className="text-sm">选择参看术数</span>
               </span>
               <span className="shrink-0 text-xs text-xy-text-muted">
-                {activeTechniqueCount > 0 ? `已选 ${activeTechniqueCount} 项` : "自动合参"}
+                {techniquePolicyMode === "custom"
+                  ? `手动固定 ${activeTechniqueCount} 项`
+                  : activeTechniqueCount > 0
+                    ? `自动合参 · ${activeTechniqueCount} 项`
+                    : "自动合参"}
               </span>
             </button>
           ) : null}

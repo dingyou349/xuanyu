@@ -75,6 +75,7 @@ const STEMS = '甲乙丙丁戊己庚辛壬癸';
 const OPTION_CHOICES: Record<string, Array<{ value: unknown }>> = {
   daxianSpan: referenceOptions.DAXIAN_SPAN_OPTIONS, tianmaBasis: referenceOptions.TIANMA_BASIS_OPTIONS,
   starSet: referenceOptions.STAR_SET_OPTIONS, sanPan: referenceOptions.SANPAN_OPTIONS,
+  sanPanLifeMaster: referenceOptions.SANPAN_LIFE_MASTER_OPTIONS,
   shangShi: referenceOptions.SHANGSHI_OPTIONS, leapMonth: referenceOptions.LEAP_MONTH_OPTIONS,
   lateZi: referenceOptions.LATE_ZI_OPTIONS, yearBoundary: referenceOptions.YEAR_BOUNDARY_OPTIONS,
   huoling: referenceOptions.HUOLING_OPTIONS, kongNaming: referenceOptions.KONG_NAMING_OPTIONS,
@@ -179,7 +180,9 @@ export async function calculateZiweiMountChart(source: DataRecord, signal?: Abor
     }
     const birth = { ...params, lat: params.lat ?? params.latitude, lon: params.lon ?? params.longitude, gender };
     let local = calcZiwei(birth, { ...params, includeBazi: true });
-    if (['di', 'ren'].includes(String(params.sanPan || ''))) local = deriveSanPan(local, params.sanPan);
+    if (['di', 'ren'].includes(String(params.sanPan || ''))) {
+      local = deriveSanPan(local, params.sanPan, referenceOptions.sanPanLifeMasterOf(params));
+    }
     if (!Array.isArray(local?.houses) || local.houses.length !== 12 || !local?.bazi?.bazi) {
       throw Error('紫微传本重排未返回完整十二宫与四柱');
     }
@@ -228,7 +231,9 @@ export function buildZiWeiAutomaticSnapshot(params: DataRecord, result: unknown)
   // deriveSanPan only transforms the primary chart; dualAlt remains a heavenly
   // chart. Transform the alternate independently using the same observation.
   const pan = String(params.sanPan || '');
-  const selected = ['di', 'ren'].includes(pan) ? deriveSanPan(alternate, pan) : alternate;
+  const selected = ['di', 'ren'].includes(pan)
+    ? deriveSanPan(alternate, pan, referenceOptions.sanPanLifeMasterOf(params))
+    : alternate;
   const birth = resChart.birth || `${params.date} ${params.time}`;
   const chart = { ...selected, birth };
   const secondary = annotateStarLunarDate(buildZiWeiVerbatimGuarded(params, {

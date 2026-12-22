@@ -18,13 +18,17 @@ const SECTION_META: Record<SpatialMode, SectionMeta> = {
   chart: { label: "排盘", caption: "万象术数" },
   community: { label: "星社", caption: "活盘研习" },
   lidian: { label: "历典", caption: "节气通书" },
+  dianji: { label: "典籍", caption: "古籍书房" },
+  xuanshi: { label: "玄学史", caption: "中华玄史" },
   profile: { label: "档案", caption: "命盘典藏" },
 };
 
-const MIN_HOLD_MS = 280;
-const REDUCED_HOLD_MS = 90;
-const EXIT_DURATION_MS = 220;
-const REDUCED_EXIT_MS = 100;
+const DEFER_SHOW_MS = 120;
+const REDUCED_DEFER_SHOW_MS = 60;
+const MIN_VISIBLE_MS = 180;
+const REDUCED_VISIBLE_MS = 80;
+const EXIT_DURATION_MS = 160;
+const REDUCED_EXIT_MS = 80;
 const MAX_WAIT_MS = 12_000;
 
 type VeilPhase = "idle" | "active" | "exiting";
@@ -35,13 +39,13 @@ export interface RouteTransitionVeilProps {
 }
 
 /**
- * Ceremonial star-orbit / solar-eclipse buffer layer shown when switching
- * between the 5 primary spatial sections (`问策 / 排盘 / 星社 / 历典 / 档案`).
+ * Adaptive star-orbit / solar-eclipse buffer layer shown when switching
+ * between primary spatial sections (`问策 / 排盘 / 历典 / 典籍 / 玄学史 / 星社 / 档案`).
  *
- * - Sits strictly below the persistent top rail & floating dock so navigation
- *   stays clickable and rapid tab switching interrupts cleanly.
- * - Holds for a crisp ~280ms ritual beat on warm switches, and automatically
- *   extends if the destination route's lazy `<WorkspaceChunk>` is still loading.
+ * - Warm / already-loaded destinations switch immediately with zero blocking veil.
+ * - Only when a lazy route chunk genuinely stays pending past ~120ms does the
+ *   veil appear, holding briefly (~180ms) to avoid 1-frame flicker and exiting
+ *   cleanly as soon as the destination chunk settles.
  */
 export function RouteTransitionVeil({ page, isDesktop }: RouteTransitionVeilProps) {
   const mode = spatialModeForPage(page);
@@ -51,6 +55,8 @@ export function RouteTransitionVeil({ page, isDesktop }: RouteTransitionVeilProp
   const lastStatusRef = useRef("");
 
   const [phase, setPhase] = useState<VeilPhase>("idle");
+  const phaseRef = useRef<VeilPhase>("idle");
+  phaseRef.current = phase;
   const [targetMode, setTargetMode] = useState<SpatialMode>(mode);
   const [waitingChunk, setWaitingChunk] = useState(false);
   const [statusMessage, setStatusMessage] = useState("");
@@ -60,13 +66,21 @@ export function RouteTransitionVeil({ page, isDesktop }: RouteTransitionVeilProp
     prevModeRef.current = mode;
 
     const token = ++tokenRef.current;
-    const holdMs = reducedMotion ? REDUCED_HOLD_MS : MIN_HOLD_MS;
+    const deferMs = reducedMotion ? REDUCED_DEFER_SHOW_MS : DEFER_SHOW_MS;
+    const minVisibleMs = reducedMotion ? REDUCED_VISIBLE_MS : MIN_VISIBLE_MS;
     const exitMs = reducedMotion ? REDUCED_EXIT_MS : EXIT_DURATION_MS;
     const meta = SECTION_META[mode];
+    const pendingNow = getPendingRouteChunkCount() > 0;
+    const alreadyVisible = phaseRef.current !== "idle";
 
     setTargetMode(mode);
-    setPhase("active");
-    setWaitingChunk(getPendingRouteChunkCount() > 0);
+    setWaitingChunk(pendingNow);
+    // 若遮罩正处于展示或退场半途，且新路由也在加载 chunk，直接无缝拉回 active 避免闪断重建
+    if (alreadyVisible && pendingNow) {
+      setPhase("active");
+    } else {
+      setPhase("idle");
+    }
 
     let nextAnnouncement = `正在前往${meta.label}`;
     if (nextAnnouncement === lastStatusRef.current) {
@@ -75,11 +89,14 @@ export function RouteTransitionVeil({ page, isDesktop }: RouteTransitionVeilProp
     lastStatusRef.current = nextAnnouncement;
     setStatusMessage(nextAnnouncement);
 
-    let minHoldDone = false;
-    let firstFrameChecked = false;
-    let exited = false;
+    let shown = alreadyVisible && pendingNow;
+    let minVisibleDone = false;
+    let settled = false;
+    let showTimer: number | undefined;
+    let visibleTimer: number | undefined;
     let exitTimer: number | undefined;
     let maxWaitTimer: number | undefined;
+    let announceClearTimer: number | undefined;
 
     const finishExit = () => {
       if (tokenRef.current !== token) return;
@@ -89,46 +106,91 @@ export function RouteTransitionVeil({ page, isDesktop }: RouteTransitionVeilProp
     };
 
     const beginExit = () => {
-      if (exited || tokenRef.current !== token) return;
-      exited = true;
+      if (settled || tokenRef.current !== token) return;
+      settled = true;
+      if (showTimer !== undefined) window.clearTimeout(showTimer);
+      if (visibleTimer !== undefined) window.clearTimeout(visibleTimer);
       if (maxWaitTimer !== undefined) window.clearTimeout(maxWaitTimer);
       setWaitingChunk(false);
+      if (!shown && !alreadyVisible) {
+        setPhase("idle");
+        announceClearTimer = window.setTimeout(() => {
+          if (tokenRef.current === token) setStatusMessage("");
+        }, 60);
+        return;
+      }
       setPhase("exiting");
       exitTimer = window.setTimeout(finishExit, exitMs);
     };
 
-    const tryComplete = () => {
-      if (exited || tokenRef.current !== token) return;
+    if (shown) {
+      visibleTimer = window.setTimeout(() => {
+        minVisibleDone = true;
+        if (getPendingRouteChunkCount() === 0) beginExit();
+      }, minVisibleMs);
+      maxWaitTimer = window.setTimeout(() => {
+        beginExit();
+      }, MAX_WAIT_MS);
+    }
+
+    const revealVeil = () => {
+      if (settled || shown || tokenRef.current !== token) return;
+      if (getPendingRouteChunkCount() === 0) {
+        beginExit();
+        return;
+      }
+      shown = true;
+      setWaitingChunk(true);
+      setPhase("active");
+      visibleTimer = window.setTimeout(() => {
+        minVisibleDone = true;
+        if (getPendingRouteChunkCount() === 0) beginExit();
+      }, minVisibleMs);
+      maxWaitTimer = window.setTimeout(() => {
+        beginExit();
+      }, MAX_WAIT_MS);
+    };
+
+    const syncPending = () => {
+      if (settled || tokenRef.current !== token) return;
       const pending = getPendingRouteChunkCount();
       setWaitingChunk(pending > 0);
-      if (minHoldDone && firstFrameChecked && pending === 0) {
+      if (pending > 0) {
+        if (!shown && showTimer === undefined) {
+          showTimer = window.setTimeout(revealVeil, deferMs);
+        }
+        return;
+      }
+      if (showTimer !== undefined) {
+        window.clearTimeout(showTimer);
+        showTimer = undefined;
+      }
+      if (!shown) {
+        beginExit();
+      } else if (minVisibleDone) {
         beginExit();
       }
     };
 
     const unsubscribe = subscribePendingRouteChunks(() => {
-      tryComplete();
+      syncPending();
     });
+
+    if (getPendingRouteChunkCount() > 0) {
+      showTimer = window.setTimeout(revealVeil, deferMs);
+    }
 
     const checkFrame = requestAnimationFrame(() => {
-      firstFrameChecked = true;
-      tryComplete();
+      syncPending();
     });
-
-    const holdTimer = window.setTimeout(() => {
-      minHoldDone = true;
-      tryComplete();
-    }, holdMs);
-
-    maxWaitTimer = window.setTimeout(() => {
-      beginExit();
-    }, MAX_WAIT_MS);
 
     return () => {
       cancelAnimationFrame(checkFrame);
-      window.clearTimeout(holdTimer);
+      if (showTimer !== undefined) window.clearTimeout(showTimer);
+      if (visibleTimer !== undefined) window.clearTimeout(visibleTimer);
       if (exitTimer !== undefined) window.clearTimeout(exitTimer);
       if (maxWaitTimer !== undefined) window.clearTimeout(maxWaitTimer);
+      if (announceClearTimer !== undefined) window.clearTimeout(announceClearTimer);
       unsubscribe();
     };
   }, [mode, reducedMotion]);

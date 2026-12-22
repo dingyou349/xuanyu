@@ -75,6 +75,7 @@ export function computeTaiyiScanPan(geoParams, options, dateStr, timeStr){
 		after23NewDay: o.after23NewDay !== undefined ? o.after23NewDay : 0,
 		lateZiHourUseNextDay: o.lateZiHourUseNextDay !== undefined ? o.lateZiHourUseNextDay : 1,
 		gameTheory: 0,
+		yearBound: o.yearBound,
 	});
 	if(!pan){
 		return null;

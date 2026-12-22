@@ -25,7 +25,7 @@ vi.mock("../src/direction/AstroDirectBoard", async () => {
 
 beforeEach(() => {
   sessionStorage.clear(); localStorage.clear();
-  history.replaceState(null, "", "/#chart/direction");
+  history.replaceState(null, "", "/chart/direction");
   vi.stubGlobal("fetch", async (input: string) => String(input).endsWith("/modules")
     ? Response.json(COMPLETE_MODULE_DIRECTORY) : Response.json([]));
 });

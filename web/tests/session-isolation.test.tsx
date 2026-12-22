@@ -80,7 +80,7 @@ it("A刷新失败后在原档案页登录B不会显示A缓存", async () => {
       return Response.json({ message: "会话已过期" }, { status: 401 });
     return Response.json({ coreConfigured: true });
   });
-  window.location.hash = "#chart/input";
+  window.history.replaceState(null, "", "/chart/input");
   render(<App />);
   fireEvent.click(screen.getByRole("button", { name: "命盘" }));
   fireEvent.click(await screen.findByRole("tab", { name: "云端" }));
@@ -112,7 +112,7 @@ it("自动过期保留匿名计算结果", async () => {
       ? Response.json(chart)
       : Response.json({ coreConfigured: true }),
   );
-  window.location.hash = "#chart/input";
+  window.history.replaceState(null, "", "/chart/input");
   render(<App />);
   fireEvent.click(screen.getByRole("button", { name: "开始排盘" }));
   await screen.findByText(chart.name);
@@ -134,7 +134,7 @@ it("同身份刷新保留档案缓存", async () => {
       return Response.json({}, { status: 401 });
     return Response.json({ coreConfigured: true });
   });
-  window.location.hash = "#chart/input";
+  window.history.replaceState(null, "", "/chart/input");
   render(<App />);
   fireEvent.click(screen.getByRole("button", { name: "命盘" }));
   fireEvent.click(await screen.findByRole("tab", { name: "云端" }));
@@ -161,7 +161,7 @@ it("账户更换后迟到档案响应不能恢复旧档案", async () => {
       isCloudSummaries(url) ? [] : { coreConfigured: true },
     );
   });
-  window.location.hash = "#chart/input";
+  window.history.replaceState(null, "", "/chart/input");
   render(<App />);
   fireEvent.click(screen.getByRole("button", { name: "命盘" }));
   fireEvent.click(await screen.findByRole("tab", { name: "云端" }));

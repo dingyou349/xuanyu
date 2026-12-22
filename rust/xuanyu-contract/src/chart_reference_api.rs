@@ -418,7 +418,10 @@ fn main_chart(params: &Value) -> Result<Value, String> {
         || {
             let pc = kinperchart::PerChart::new(&input)?;
             let computed = pc.chart();
-            let chart = pc.chart_obj()?;
+            let mut chart = pc.chart_obj()?;
+            if let Ok(alm) = xuanyu_western::astroextra_engine::chart_almuten_figuris(computed, &input) {
+                chart["almutenFiguris"] = alm;
+            }
             let mut out = perchart_sections(&pc, computed).map_err(|error| format!("{error:?}"))?;
             out.insert(
                 "params".into(),

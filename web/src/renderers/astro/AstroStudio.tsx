@@ -92,6 +92,8 @@ export function AstroStudio({
 
   const [simpleTab, setSimpleTab] = useState<AstroPlainTab>("overview");
   const [showSimpleChronometer, setShowSimpleChronometer] = useState(false);
+  const [hideProMobileChrono, setHideProMobileChrono] = useState(false);
+  const [liveTransitActive, setLiveTransitActive] = useState(false);
   const [notesOpen, setNotesOpen] = useState(false);
 
   const focus = useAstroStudioFocus({ chart, shown, phone, isPro, setSimpleTab });
@@ -151,14 +153,18 @@ export function AstroStudio({
   };
 
   const [mobileAstroView, setMobileAstroView] = useState<MobileAstroView>(() =>
-    readSessionChoice(MOBILE_VIEW_SESSION_KEY, ["wheel_deck", "data_focus", "pc_classic", "more"], "wheel_deck"),
+    readSessionChoice(
+      MOBILE_VIEW_SESSION_KEY,
+      ["wheel_deck", "data_focus", "planets", "aspects", "houses", "elements", "classical", "pc_classic", "more"],
+      "planets",
+    ),
   );
   const selectMobileView = (value: MobileAstroView) => {
     setMobileAstroView(value);
     saveSessionChoice(MOBILE_VIEW_SESSION_KEY, value);
   };
   const mobileProSection: MobileProTab =
-    mobileAstroView === "pc_classic" || mobileAstroView === "more" ? mobileAstroView : "data_focus";
+    mobileAstroView === "wheel_deck" || mobileAstroView === "data_focus" ? "planets" : mobileAstroView;
 
   const chronometer = useAstroChronometer({
     chart,
@@ -189,6 +195,13 @@ export function AstroStudio({
   const showChronometer = Boolean(
     onRecalculate && chronometer.currentDate && chronometer.currentTime && (isPro || showSimpleChronometer),
   );
+  const mobileChronoOpen = Boolean(
+    onRecalculate && chronometer.currentDate && chronometer.currentTime && (isPro ? !hideProMobileChrono : showSimpleChronometer),
+  );
+  const toggleMobileChronometer = () => {
+    if (isPro) setHideProMobileChrono((prev) => !prev);
+    else setShowSimpleChronometer((prev) => !prev);
+  };
 
   const peekSummary = useMemo(
     () => buildAstroPeekSummary(rawChart, shown, chart.name || "本命星盘"),
@@ -310,6 +323,10 @@ export function AstroStudio({
             readingId={focus.readingId}
             inspectableIds={focus.inspectableIds}
             showChronometer={showChronometer}
+            mobileChronoOpen={mobileChronoOpen}
+            onToggleMobileChronometer={toggleMobileChronometer}
+            liveTransitActive={liveTransitActive}
+            onToggleLiveTransit={() => setLiveTransitActive((prev) => !prev)}
             calculating={calculating}
             canRecalculate={Boolean(onRecalculate)}
             chronometer={chronometer}
@@ -325,6 +342,7 @@ export function AstroStudio({
               focus.setSelectedPlanetName((prev) => (prev === id ? null : id));
               return false;
             }}
+            onSelectReadingPlanetId={(id) => focus.openReading(id)}
             onStepReadingPlanet={focus.stepReadingPlanet}
             onCloseReading={focus.closeReading}
             onSelectModalAspectPair={(pair) => {

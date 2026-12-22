@@ -224,6 +224,20 @@ export function useVerifyWorkspaceActions({
       setClearToken((x) => x + 1);
     });
 
+  const handleQuickTryPreset = (name: string, claim: VerifyClaimSpec) => {
+    if (runningId) return;
+    let target: VerifyClaimEntry | null = null;
+    saveClaimChange(() => {
+      const created = createClaimEntry({ title: name, claim: structuredClone(claim) });
+      refreshClaims(created.id);
+      setClearToken((x) => x + 1);
+      target = created;
+    });
+    if (target) {
+      void executeRun(target, true);
+    }
+  };
+
   const handleLockNow = () => {
     if (!selected) return;
     saveClaimChange(() => {
@@ -287,7 +301,7 @@ export function useVerifyWorkspaceActions({
     handleRunRequest, handleConfirmRevision, handleConfirmExclude,
     handleImportFile, handleVerifyCertificate, handleSampleFile,
     handleOpenCase, handleCreateFromVersion, handleOpenSource,
-    handleCreateBlank, handleCreateExample, handleCreatePreset,
+    handleCreateBlank, handleCreateExample, handleCreatePreset, handleQuickTryPreset,
     handleLockNow, handleDuplicate, handleDelete,
     handleRestoreTrash, handleConfirmPermanentDelete,
   };

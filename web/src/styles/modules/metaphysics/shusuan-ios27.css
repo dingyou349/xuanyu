@@ -1,0 +1,196 @@
+/* ==========================================================================
+   iOS 27 · ShuSuan Liquid Transitions, Vernier Dial & Motion (shusuan-ios27.css)
+   - 9 派液态滑动指示胶囊 + 正传子派栏弹簧展开 + 零闪空景深微退与流光进度条；
+   - Apple Camera/Health 精密游标考刻刻度尺、诗笺分阶入场与触觉弹簧按压；
+   - 严格遵守语义令牌、250 行预算、悬停隔离与降动效协议。
+   ========================================================================== */
+@layer components {
+  /* ── 1. 低噪 9 派液态滑块顶轨与正传弹簧子派栏 ── */
+  .shusuan-school-bar {
+    border-radius: 14px;
+    border-color: var(--xy-hairline);
+    background: color-mix(in srgb, var(--xy-surface-sunken) 78%, var(--xy-surface-raised));
+    padding: 3px;
+  }
+  .shusuan-school-bar [role="tab"] { border-radius: 10px; min-height: 29px; padding: 3px 10px; font-size: 12px; letter-spacing: 0.01em; }
+  .shusuan-school-bar .xy-tab-indicator > .xy-tab-indicator-surface {
+    border-radius: 10px;
+    background: var(--xy-surface-raised);
+    border: 1px solid color-mix(in srgb, var(--xy-hairline-strong, var(--xy-border)) 72%, transparent);
+    box-shadow: 0 2px 7px color-mix(in srgb, var(--xy-text) 7%, transparent), inset 0 1px 0 var(--xy-specular-top);
+  }
+  .shusuan-zhengchuan-subbar-motion { overflow: hidden; }
+  .shusuan-zhengchuan-subbar {
+    border-radius: 14px;
+    border-color: var(--xy-hairline);
+    background: color-mix(in srgb, var(--xy-surface-sunken) 64%, var(--xy-surface));
+    padding: 5px 10px;
+  }
+  .shusuan-zhengchuan-segmented { flex: 0 1 auto; max-width: 100%; }
+
+  /* ── 2. 零闪空景深微退 & 顶部细微流光进度条 ── */
+  .shusuan-stage-motion-shell > .shusuan-stage-motion-grid,
+  .shusuan-plain-deck-wrap {
+    transition: opacity 180ms var(--xy-ios-ease-smooth), transform 220ms var(--xy-ios-ease-smooth);
+  }
+  .shusuan-stage-motion-shell[data-shusuan-switching="true"] > .shusuan-stage-motion-grid {
+    opacity: 0.72;
+    transform: scale(0.992);
+    pointer-events: none;
+  }
+  .shusuan-plain-deck-wrap[data-shusuan-switching="true"] { opacity: 0.72; }
+  .shusuan-stage-shimmer {
+    position: absolute;
+    top: 0;
+    left: 14px;
+    right: 14px;
+    height: 2px;
+    border-radius: 999px;
+    overflow: hidden;
+    z-index: 4;
+    pointer-events: none;
+    background: color-mix(in srgb, var(--xy-accent) 14%, transparent);
+  }
+  .shusuan-stage-shimmer::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    width: 42%;
+    border-radius: 999px;
+    background: linear-gradient(90deg, transparent, var(--xy-accent), transparent);
+  }
+  .shusuan-page-root .xy-dual-frame-deck { scrollbar-gutter: stable; }
+
+  /* ── 3. Apple Precision Vernier Ke Dial（考时定刻游标尺） ── */
+  .shusuan-ke-bar {
+    gap: 10px;
+    padding: 12px 14px 13px;
+    border-radius: 18px;
+    border: 1px solid var(--xy-hairline);
+    background: color-mix(in srgb, var(--xy-surface-sunken) 62%, var(--xy-surface-raised));
+    box-shadow: inset 0 1px 0 var(--xy-specular-top);
+  }
+  .shusuan-ke-bar[data-busy="true"] .shusuan-ke-bar-badge { opacity: 0.78; }
+  .shusuan-ke-bar-badge {
+    padding: 2px 9px;
+    background: color-mix(in srgb, var(--xy-accent) 13%, var(--xy-surface-raised));
+    border: 1px solid color-mix(in srgb, var(--xy-accent) 26%, transparent);
+    font-size: 11px;
+    font-weight: 700;
+  }
+  .shusuan-ke-vernier-row { display: flex; align-items: center; gap: 8px; min-width: 0; }
+  .shusuan-ke-strip {
+    flex: 1 1 0;
+    min-width: 0;
+    gap: 4px;
+    padding: 4px 6px;
+    border-radius: 14px;
+    background: color-mix(in srgb, var(--xy-surface) 84%, var(--xy-surface-sunken));
+    border: 1px solid var(--xy-hairline);
+  }
+  .shusuan-ke-pill {
+    flex-direction: column;
+    gap: 3px;
+    min-height: 36px;
+    min-width: 52px;
+    padding: 4px 10px 5px;
+    border: 1px solid transparent;
+    border-radius: 10px;
+    background: transparent;
+    color: var(--xy-text-secondary);
+    font-size: 11.5px;
+    font-weight: 500;
+  }
+  .shusuan-ke-tick {
+    width: 1.5px;
+    height: 6px;
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--xy-text-muted) 42%, transparent);
+    transition: height 160ms var(--xy-ios-ease-snappy), background-color 160ms var(--xy-ios-ease-snappy);
+  }
+  .shusuan-ke-pill[data-major="true"] .shusuan-ke-tick { height: 9px; background: color-mix(in srgb, var(--xy-text-secondary) 58%, transparent); }
+  .shusuan-ke-pill[aria-pressed="true"] {
+    border-color: color-mix(in srgb, var(--xy-accent) 44%, var(--xy-hairline));
+    background: var(--xy-surface-raised);
+    color: var(--xy-accent);
+    font-weight: 700;
+    box-shadow: 0 2px 8px color-mix(in srgb, var(--xy-text) 8%, transparent);
+  }
+  .shusuan-ke-pill[aria-pressed="true"] .shusuan-ke-tick { width: 2px; height: 11px; background: var(--xy-accent); }
+  .shusuan-ke-step-btn {
+    width: 32px;
+    height: 32px;
+    border-radius: 999px;
+    border-color: var(--xy-hairline-strong, var(--xy-border));
+    background: var(--xy-surface-raised);
+    color: var(--xy-text-secondary);
+    box-shadow: 0 1px 3px color-mix(in srgb, var(--xy-text) 5%, transparent);
+  }
+
+  /* ── 4. 诗笺圆角、标星细环与精细交互 ── */
+  .shusuan-verse-card { border-radius: 16px; border-color: var(--xy-hairline); }
+  .shusuan-verse-card[data-bookmarked="true"] {
+    border-color: color-mix(in srgb, var(--xy-accent) 48%, var(--xy-hairline));
+    background: color-mix(in srgb, var(--xy-surface-raised) 94%, var(--xy-accent-soft));
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--xy-accent) 22%, transparent);
+  }
+  .shusuan-verse-action-btn,
+  .shusuan-zhengchuan-subbtn { border-radius: var(--xy-radius-full, 999px); }
+  :root[data-theme="paper"] .shusuan-ke-bar,
+  :root[data-theme="paper"] .shusuan-verse-card { box-shadow: 0 1px 3px color-mix(in srgb, var(--xy-text) 4%, transparent); }
+  :root[data-theme="ink"] .shusuan-ke-bar,
+  :root[data-theme="ink"] .shusuan-verse-card { box-shadow: inset 0 0.5px 0 color-mix(in srgb, var(--xy-text) 10%, transparent); }
+
+  .shusuan-ke-pill,
+  .shusuan-ke-step-btn,
+  .shusuan-zhengchuan-subbtn,
+  .shusuan-verse-action-btn,
+  .shusuan-reading-pill {
+    transition:
+      background-color 160ms var(--xy-ios-ease-snappy),
+      border-color 160ms var(--xy-ios-ease-snappy),
+      color 160ms var(--xy-ios-ease-snappy),
+      opacity 160ms var(--xy-ios-ease-snappy),
+      transform 160ms var(--xy-ios-ease-snappy);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .shusuan-ke-pill:hover:not([aria-pressed="true"]) { background: color-mix(in srgb, var(--xy-surface-raised) 76%, transparent); color: var(--xy-text); }
+    .shusuan-ke-step-btn:hover:not(:disabled) { border-color: color-mix(in srgb, var(--xy-accent) 48%, var(--xy-hairline)); color: var(--xy-accent); }
+    .shusuan-verse-card:hover { border-color: var(--xy-hairline-strong, var(--xy-border-strong)); }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    @keyframes xy-shusuan-shimmer {
+      from { transform: translateX(-110%); }
+      to { transform: translateX(260%); }
+    }
+    @keyframes xy-shusuan-verse-in {
+      from { opacity: 0; translate: 0 5px; }
+      to { opacity: 1; translate: 0 0; }
+    }
+    .shusuan-stage-shimmer::after { animation: xy-shusuan-shimmer 1.05s cubic-bezier(0.4, 0, 0.2, 1) infinite; }
+    .shusuan-verse-card { animation: xy-shusuan-verse-in 200ms var(--xy-ios-ease-smooth) both; }
+    .shusuan-verse-card:nth-child(2) { animation-delay: 24ms; }
+    .shusuan-verse-card:nth-child(3) { animation-delay: 48ms; }
+    .shusuan-verse-card:nth-child(4) { animation-delay: 72ms; }
+    .shusuan-ke-pill:active,
+    .shusuan-ke-step-btn:active:not(:disabled),
+    .shusuan-zhengchuan-subbtn:active,
+    .shusuan-verse-action-btn:active,
+    .shusuan-reading-pill:active { transform: scale(0.97); }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .shusuan-stage-shimmer::after { width: 100%; animation: none; }
+    .shusuan-stage-motion-shell > .shusuan-stage-motion-grid,
+    .shusuan-plain-deck-wrap,
+    .shusuan-verse-card,
+    .shusuan-ke-pill,
+    .shusuan-ke-tick,
+    .shusuan-ke-step-btn,
+    .shusuan-zhengchuan-subbtn,
+    .shusuan-verse-action-btn,
+    .shusuan-reading-pill { animation: none; transition: none; }
+  }
+}

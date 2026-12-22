@@ -3,6 +3,7 @@ import { Icon } from "@/design/icons";
 import React from "react";
 import { Dialog, DialogOverlay, DialogPopup, DialogPortal } from "../components/ui/dialog";
 import { useBodyScrollLock } from "../hooks/useBodyScrollLock";
+import "./ai-technique-sheet-modal.css";
 
 export interface AiTechniqueSheetModalProps {
   isOpen: boolean;
@@ -27,7 +28,7 @@ export const AiTechniqueSheetModal: React.FC<AiTechniqueSheetModalProps> = ({
   return (
     <Dialog open={isOpen} onOpenChange={(open) => { if (!open) onClose(); }}>
       <DialogPortal>
-        <DialogOverlay unstyled className="xy-overlay-backdrop ai-mobile-sheet-backdrop-layer" />
+        <DialogOverlay unstyled className="ai-mobile-sheet-backdrop-layer" />
         <div className="ai-mobile-sheet-backdrop">
           <DialogPopup className={`ai-mobile-sheet-card${light ? " wm-sheet" : ""}`} data-xy-motion="sheet" aria-label={ariaLabel}>
         {/* iOS 抓手条 */}

@@ -4,6 +4,7 @@ import { INFO_CARD } from "@/components/shared/surfaces";
 import { SectionHeader as SharedSectionHeader } from "@/components/shared/SectionHeader";
 import { buildShusuanGapsTabItem, ShuSuanInspectorPane } from "./ShuSuanInspectorPane";
 import { ShuSuanKeCalibrationBar, useShuSuanStageControls } from "./ShuSuanKeCalibrationBar";
+import { ShuSuanEditorialMasthead } from "./ShuSuanEditorialMasthead";
 import type { ShuSuanLivePlainSummary } from "./shusuanPlainInsights";
 import { useEffect, useMemo } from "react";
 import { buildZhengChuanSnapshotText } from "../../ai/original/shusuan/adapters-b";
@@ -117,10 +118,15 @@ export function XinyiZhengchuanWorkbench({ gender, settings, activeTab, setActiv
   return (
     <>
       <main className="xuanyu-kinastro-board nanji-board zhengchuan-board" aria-label="神数正传盘面">
-        <header className="nanji-board-heading">
-          <h2>神数正传 · 铁算心易（查询）</h2>
-          <span>{gender === "male" ? "乾造" : "坤造"}</span>
-        </header>
+        <ShuSuanEditorialMasthead
+          title="神数正传 · 铁算心易（查询）"
+          badge={gender === "male" ? "乾造" : "坤造"}
+          metrics={[
+            { label: "八刻本命卦", value: model.bake?.gua || "—", accent: true },
+            { label: "当前刻宫", value: `${settings.ke} × ${settings.gong}宫` },
+            { label: "查询项 · 声", value: `${settings.item}项 · ${settings.sound}声` },
+          ]}
+        />
         {stageControls ? (
           <>
             <ShuSuanKeCalibrationBar

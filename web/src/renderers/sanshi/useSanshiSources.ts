@@ -5,7 +5,7 @@ import type { QimenCalendarSource } from "../../platform/qimen/qimenAdapter";
 import { requestQimenWorkspacePan, resolveQimenCalendar } from "../../platform/qimen/qimenWorkspace";
 import { resolveQimenRoute } from "../../platform/qimen/route";
 import { buildTaiyiBackendRequest } from "../../platform/taiyi/backendRequest";
-import { extractTaiyiEpochRefusal } from "../../platform/taiyi/compute";
+import { extractTaiyiEpochRefusal, resolveTaiyiDayConst, resolveTaiyiYearBound } from "../../platform/taiyi/compute";
 import { calculateChartNative } from "../../platform/tauriBridge";
 import type { DivinationMoment } from "../shared/DivinationTimeField";
 import { decimalCoordinate, isRecord, type SanshiSourceChart } from "./sanshiTypes";
@@ -191,6 +191,8 @@ export function useSanshiSources({
     taiyiStyle,
     taiyiAccum,
     taiyiTimeBasis,
+    extras.taiyiYearBound,
+    extras.taiyiDayConst,
     extras.gameTheory,
     boundary.after23NewDay,
     boundary.lateZiHourUseNextDay,
@@ -218,6 +220,8 @@ export function useSanshiSources({
       params: { ...moment, latitude: latNum, longitude: lonNum },
       style: taiyiStyle,
       tn: taiyiAccum,
+      yearBound: resolveTaiyiYearBound(extras.taiyiYearBound),
+      dayConst: resolveTaiyiDayConst(extras.taiyiDayConst),
       sex,
       timeBasis: taiyiTimeBasis,
       after23NewDay: boundary.after23NewDay === 1,

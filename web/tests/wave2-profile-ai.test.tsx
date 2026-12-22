@@ -54,7 +54,16 @@ describe("Wave 2 AGENTS.md copy hygiene across Profile, Auth & AI", () => {
     "web/src/pages/profile/ProfileSettings.tsx",
     "web/src/ai/AiPromptComposer.tsx",
     "web/src/ai/AiConversationHistory.tsx",
-    "web/src/ai/hub/AgentHubSettingsTabs.tsx",
+    "web/src/settings/ChatGptSettingsModal.tsx",
+    "web/src/settings/SettingsGeneralSection.tsx",
+    "web/src/settings/SettingsAppearanceSection.tsx",
+    "web/src/settings/SettingsModelSection.tsx",
+    "web/src/settings/SettingsPersonalizationSection.tsx",
+    "web/src/settings/SettingsSpeechSection.tsx",
+    "web/src/settings/SettingsChartSection.tsx",
+    "web/src/settings/SettingsChartExtras.tsx",
+    "web/src/settings/SettingsDataSection.tsx",
+    "web/src/settings/SettingsAccountSection.tsx",
     "web/src/ai/hub/AgentHubDialogs.tsx",
     "web/src/ai/QuickAskSheet.tsx",
     "web/src/ai/AiBundlePanel.tsx",
@@ -215,7 +224,7 @@ describe("Wave 2 Profile, Account & Device Management upgrades", () => {
 
 describe("Wave 2 AI 问策 ergonomics, ZenOracleOpening & QuickAskSheet", () => {
   it("ZenOracleOpening routes profile pill to QuickProfileDrawer instead of onboarding and hides desktop shortcut hint on touch", async () => {
-    window.location.hash = "#home";
+    window.history.replaceState(null, "", "/home");
     vi.stubGlobal("matchMedia", (query: string) => ({
       matches: false,
       media: query,

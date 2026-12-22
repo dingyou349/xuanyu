@@ -8,6 +8,7 @@ import type { ModuleDefinition } from "../src/types";
 import { WanxiangAlmanacBar } from "../src/pages/technique/WanxiangAlmanacBar";
 import { WanxiangIntentHub } from "../src/pages/technique/WanxiangIntentHub";
 import { WanxiangPage } from "../src/pages/technique/WanxiangPage";
+import { SiteFooter } from "../src/shell/SiteFooter";
 
 afterEach(() => {
   vi.restoreAllMocks();
@@ -74,21 +75,16 @@ describe("WanxiangIntentHub", () => {
     expect(onBrowseLibrary).toHaveBeenCalledOnce();
 
     fireEvent.click(within(hub).getByRole("button", { name: "八字" }));
-    fireEvent.click(within(hub).getByRole("button", { name: "占星" }));
     fireEvent.click(within(hub).getByRole("button", { name: "比较盘" }));
     fireEvent.click(within(hub).getByRole("button", { name: "塔罗" }));
     fireEvent.click(within(hub).getByRole("button", { name: "老黄历" }));
     fireEvent.click(within(hub).getByRole("button", { name: "天文馆" }));
 
     expect(onSelectTarget).toHaveBeenCalledWith("bazi", undefined);
-    expect(onSelectTarget).toHaveBeenCalledWith("astrochart", undefined);
     expect(onSelectTarget).toHaveBeenCalledWith("relativechart", "Comp");
     expect(onSelectTarget).toHaveBeenCalledWith("tarot", undefined);
     expect(onSelectTarget).toHaveBeenCalledWith("calendar", "huangli");
     expect(onSelectTarget).toHaveBeenCalledWith("planetarium", undefined);
-
-    fireEvent.click(within(hub).getByRole("button", { name: "奇门起局" }));
-    expect(onQuickCast).toHaveBeenCalledOnce();
 
     fireEvent.click(within(hub).getByRole("button", { name: "进入智能问策" }));
     expect(onOpenAi).toHaveBeenCalledOnce();
@@ -237,10 +233,10 @@ describe("MobileTechniquesPage beginner redesign", () => {
     externalInput.remove();
   });
 
-  it("assembles the 4 clean WanxiangPage stages including slim footer links", () => {
+  it("assembles WanxiangPage with all technique cards immediately visible and delegates footer to global SiteFooter", () => {
     const onOpenAbout = vi.fn();
     const onOpenLegal = vi.fn();
-    render(
+    const { container } = render(
       <WanxiangPage
         mobile={false}
         directory={{
@@ -258,13 +254,31 @@ describe("MobileTechniquesPage beginner redesign", () => {
     );
 
     expect(screen.queryByRole("region", { name: "今日时令与宜忌" })).toBeNull();
-    expect(screen.getByRole("region", { name: "择象启盘" })).toBeVisible();
+    expect(screen.queryByRole("region", { name: "择象启盘" })).toBeNull();
     expect(screen.getByRole("region", { name: "技法库" })).toBeVisible();
-    const footer = screen.getByRole("contentinfo", { name: "关于玄语" });
-    fireEvent.click(within(footer).getByRole("button", { name: "开源致谢" }));
-    fireEvent.click(within(footer).getByRole("button", { name: "法律与隐私" }));
-    expect(onOpenAbout).toHaveBeenCalledOnce();
-    expect(onOpenLegal).toHaveBeenCalledOnce();
+    expect(container.querySelectorAll(".catalog-tile-slot")).toHaveLength(TECHNIQUE_MENU.length);
+    // WanxiangPage no longer renders a duplicate internal footer stacked above SiteFooter.
+    expect(screen.queryByRole("contentinfo", { name: "关于玄语" })).toBeNull();
+  });
+
+  it("renders unified SiteFooter with 4 archive resource cards and legal actions", () => {
+    const onNavigate = vi.fn();
+    const onOpenAbout = vi.fn();
+    const { container } = render(<SiteFooter onNavigate={onNavigate} onOpenAbout={onOpenAbout} />);
+
+    const footer = screen.getByRole("contentinfo");
+    expect(within(footer).getByText("玄语 · 以星为镜，知时而行")).toBeVisible();
+    const cards = container.querySelectorAll(".xy-footer-resource-card");
+    expect(cards).toHaveLength(4);
+    fireEvent.click(within(footer).getByRole("link", { name: "名人星盘数据库" }));
+    fireEvent.click(within(footer).getByRole("link", { name: "典籍书库" }));
+    expect(onNavigate).toHaveBeenNthCalledWith(1, "astrodata");
+    expect(onNavigate).toHaveBeenNthCalledWith(2, "dianji");
+
+    fireEvent.click(within(footer).getByRole("button", { name: "关于玄语" }));
+    fireEvent.click(within(footer).getByRole("button", { name: "隐私与条款" }));
+    expect(onOpenAbout).toHaveBeenNthCalledWith(1, "about");
+    expect(onOpenAbout).toHaveBeenNthCalledWith(2, "legal");
   });
 
   it("renders compact ChartProfileStrip when activeProfile is supplied and wires actions", () => {

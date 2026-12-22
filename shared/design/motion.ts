@@ -45,6 +45,40 @@ export const LIQUID_Y_SPRING: SpringSpec = springSpec(12, 0.34);
 /** Decisive segmented-tab slider spring (ω=18, ζ=0.72): clean glide with zero rim ghosting. */
 export const TAB_SLIDE_SPRING: SpringSpec = springSpec(18, 0.72);
 
+/**
+ * Apple Study critical-damping motion specs (ζ ≈ 0.92–0.96):
+ * Smooth, decisive 220–280ms settle with zero rubbery overshoot for long-form reading & study.
+ */
+export const STUDY_DRAWER_SPRING: SpringSpec = springSpec(20, 0.96);
+export const STUDY_PANEL_SPRING: SpringSpec = springSpec(19, 0.95);
+export const STUDY_PILL_SPRING: SpringSpec = springSpec(21, 0.92);
+export const STUDY_CONTENT_EASE = [0.22, 1, 0.36, 1] as const;
+
+/**
+ * iOS 27 critically-damped & ultra-gentle liquid spring presets (m = 1):
+ *   - IOS_SMOOTH_SPRING      (ω=14.5, ζ=0.94): dialogs, sidebars, page parallax (zero wobble)
+ *   - IOS_SNAPPY_SPRING      (ω=18.5, ζ=0.88): popovers, menus, buttons, chips
+ *   - IOS_SHEET_SPRING       (ω=13.5, ζ=0.96): weighted UISheetPresentationController rise
+ *   - IOS_LIQUID_PILL_SPRING (ω=20.0, ζ=0.78): ~2% fluid overshoot for TabBar lens & scrubbing
+ *   - IOS_DOCK_MORPH_SPRING  (ω=17.5, ζ=0.86): cohesive liquid-glass dock collapse/expand morph
+ */
+export const IOS_SMOOTH_SPRING: SpringSpec = springSpec(14.5, 0.94);
+export const IOS_SNAPPY_SPRING: SpringSpec = springSpec(18.5, 0.88);
+export const IOS_SHEET_SPRING: SpringSpec = springSpec(13.5, 0.96);
+export const IOS_LIQUID_PILL_SPRING: SpringSpec = springSpec(20, 0.78);
+export const IOS_DOCK_MORPH_SPRING: SpringSpec = springSpec(17.5, 0.86);
+
+/** Isotropic iOS 27 button feedback (zero horizontal text stretch). */
+export const IOS_BUTTON_HOVER = {
+  scale: 1.01,
+  transition: toMotionSpring(IOS_SNAPPY_SPRING),
+} as const;
+
+export const IOS_BUTTON_TAP = {
+  scale: 0.968,
+  transition: toMotionSpring(IOS_SNAPPY_SPRING),
+} as const;
+
 /** Strict three-tier Apple control heights (px). */
 export const CONTROL_HEIGHTS = {
   sm: 32,

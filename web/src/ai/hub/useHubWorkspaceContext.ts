@@ -331,6 +331,35 @@ export function useHubWorkspaceContext(params: {
     setActionFeedback?.("已回退到所选轮次");
   }, [effectiveSelfProfile?.id, rewindTarget, runtime, setActionFeedback, setRestoredTurns]);
 
+  const prepareEditRewind = useCallback(
+    (turnId: string): boolean => {
+      if (activeStoredSession) {
+        const cleanId = turnId.replace(/-u$/, "");
+        const idx = activeStoredSession.messages.findIndex(
+          (m) => m.id === turnId || m.id === cleanId || m.id === `${cleanId}-u`,
+        );
+        if (idx >= 0) {
+          const res = runtime.rewindActiveSession(
+            idx,
+            activeStoredSession.messages.map((m) => m.id),
+            activeStoredSession.updatedAt,
+          );
+          if (res.ok) {
+            setRestoredTurns?.(turnsFromChatSession(res.updatedMain, effectiveSelfProfile?.id || "rewound"));
+            return true;
+          }
+        }
+      }
+      const turnIdx = turns.findIndex((t) => t.id === turnId);
+      if (turnIdx >= 0) {
+        setRestoredTurns?.(turns.slice(0, turnIdx));
+        return true;
+      }
+      return false;
+    },
+    [activeStoredSession, effectiveSelfProfile?.id, runtime, setRestoredTurns, turns],
+  );
+
   const handleForkTurn = useCallback(
     (turnId?: string) => {
       const res = runtime.forkActiveSession(turnId);
@@ -364,6 +393,7 @@ export function useHubWorkspaceContext(params: {
     compactReminder,
     handleDismissCompactReminder,
     handleManualCompact,
+    prepareEditRewind,
     handleForkTurn,
     openRewindForTurn,
     rewindState: {

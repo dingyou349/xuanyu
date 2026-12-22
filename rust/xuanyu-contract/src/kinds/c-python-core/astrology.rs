@@ -202,9 +202,12 @@ fn python_chart_sections(args: &Value) -> Result<(Map<String, Value>, Value), Co
     if let Some(vulcan) = pc.vulcan().map_err(engine_err)? {
         out.insert("vulcan".into(), vulcan);
     }
-    // [`chart`] 26 键（`kinperchart::chart_obj()`）+ Java DTO 追加 `nongli`（金标 27 键）； // astro chart 26+nongli
+    // [`chart`] 26 键（`kinperchart::chart_obj()`）+ `almutenFiguris` + Java DTO 追加 `nongli`；
     let mut chart = pc.chart_obj().map_err(engine_err)?;
     apply_via_combusta(&mut chart, pc.initial_lons(), args);
+    if let Ok(alm) = xuanyu_western::astroextra_engine::chart_almuten_figuris(computed, args) {
+        chart["almutenFiguris"] = alm;
+    }
     out.insert("predictives".into(), western_predictives(computed, args)?);
     let objects = computed
         .pointer("/chart/objects")

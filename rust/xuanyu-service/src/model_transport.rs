@@ -78,13 +78,42 @@ fn is_forwardable_ratelimit_header(name: &str) -> bool {
             || lower == "retry-after")
 }
 
-fn allowed_path(url: &reqwest::Url, list: bool) -> bool {
+const BLOCKED_LOOPBACK_PORTS: &[u16] = &[5173, 5199, 5432, 6379, 8091, 8766];
+const CONNECT_TIMEOUT_SECS: u64 = 15;
+const READ_IDLE_TIMEOUT_SECS: u64 = 60;
+const TOTAL_REQUEST_TIMEOUT_SECS: u64 = 600;
+
+fn has_unsafe_path_traversal(raw_url: &str, parsed: &reqwest::Url) -> bool {
+    let lower = raw_url.to_ascii_lowercase();
+    if lower.contains("%2e") || lower.contains("%2f") || lower.contains("%5c") || lower.contains('\\') {
+        return true;
+    }
+    if let Some((_, after_scheme)) = raw_url.split_once("://") {
+        let authority_and_path = after_scheme.split(['?', '#']).next().unwrap_or("");
+        if let Some((_, raw_path)) = authority_and_path.split_once('/') {
+            if raw_path.split('/').any(|seg| seg == ".." || seg == ".") {
+                return true;
+            }
+        }
+    }
+    parsed.path().split('/').any(|seg| seg == ".." || seg == ".")
+}
+
+fn allowed_path(raw_url: &str, url: &reqwest::Url, list: bool, loopback: bool) -> bool {
+    if has_unsafe_path_traversal(raw_url, url) {
+        return false;
+    }
     let path = url.path();
     if list {
         let query: Vec<_> = url.query_pairs().collect();
         if path.ends_with("/models") {
             return query.is_empty() || (query.len() == 1 && matches!(query[0].0.as_ref(), "after_id" | "pageToken")
                 && !query[0].1.is_empty() && query[0].1.len() <= 512 && !query[0].1.chars().any(char::is_control));
+        }
+        // Loopback targets are restricted to local inference model-listing endpoints;
+        // cloud billing/account paths must never probe localhost services.
+        if loopback {
+            return false;
         }
         if path == "/api/monitor/usage/quota/limit" {
             return query.is_empty()
@@ -119,7 +148,7 @@ fn allowed_path(url: &reqwest::Url, list: bool) -> bool {
         }
         return false;
     }
-    if path == "/api/show" && url.host_str().is_some_and(is_explicit_loopback) && url.query().is_none() {
+    if path == "/api/show" && loopback && url.query().is_none() {
         return true;
     }
     let openai = path.ends_with("/chat/completions") || path.ends_with("/responses");
@@ -159,19 +188,28 @@ pub(crate) fn is_public_address(address: IpAddr) -> bool {
     }
 }
 
-async fn destination(url: &str, list: bool) -> Result<(reqwest::Url, Vec<SocketAddr>), ()> {
+async fn destination(url: &str, list: bool, self_port: u16) -> Result<(reqwest::Url, Vec<SocketAddr>), ()> {
     if url.len() > 2048 { return Err(()); }
     let parsed = reqwest::Url::parse(url).map_err(|_| ())?;
     if !matches!(parsed.scheme(), "http" | "https") || !parsed.username().is_empty() || parsed.password().is_some()
-        || parsed.fragment().is_some() || !allowed_path(&parsed, list) { return Err(()); }
+        || parsed.fragment().is_some() { return Err(()); }
     let host = parsed.host_str().ok_or(())?;
+    let loopback = is_explicit_loopback(host);
+    if !allowed_path(url, &parsed, list, loopback) { return Err(()); }
     let port = parsed.port_or_known_default().filter(|port| *port != 0).ok_or(())?;
-    if is_explicit_loopback(host) {
+    if loopback {
+        if port == self_port || BLOCKED_LOOPBACK_PORTS.contains(&port) {
+            return Err(());
+        }
         let addresses = if host.eq_ignore_ascii_case("localhost") {
             vec![SocketAddr::new(IpAddr::V4(Ipv4Addr::LOCALHOST), port), SocketAddr::new(IpAddr::V6(Ipv6Addr::LOCALHOST), port)]
         } else if host.contains(':') { vec![SocketAddr::new(IpAddr::V6(Ipv6Addr::LOCALHOST), port)] }
         else { vec![SocketAddr::new(IpAddr::V4(Ipv4Addr::LOCALHOST), port)] };
         return Ok((parsed, addresses));
+    }
+    // Public destinations must use HTTPS to prevent cleartext API key and chart exfiltration.
+    if parsed.scheme() != "https" {
+        return Err(());
     }
     let plain_host = host.trim_start_matches('[').trim_end_matches(']');
     if let Ok(ip) = plain_host.parse::<IpAddr>() {
@@ -212,7 +250,8 @@ pub(crate) async fn send(State(state): State<AppState>, headers: HeaderMap, Json
     let Ok(outgoing_headers) = request_headers(input.headers) else {
         return failure(StatusCode::BAD_REQUEST, "MODEL_TRANSPORT_INVALID", "模型请求头无效");
     };
-    let Ok((url, addresses)) = destination(&input.url, list).await else {
+    let self_port = state.model_transport.as_ref().map(|(port, _)| *port).unwrap_or(0);
+    let Ok((url, addresses)) = destination(&input.url, list, self_port).await else {
         let mut response = failure(StatusCode::BAD_REQUEST, "MODEL_TRANSPORT_DESTINATION", "模型地址不可用于本机转发");
         response.headers_mut().insert("x-xuanyu-transport-not-sent", HeaderValue::from_static("1"));
         return response;
@@ -222,7 +261,9 @@ pub(crate) async fn send(State(state): State<AppState>, headers: HeaderMap, Json
     };
     let Some(host) = url.host_str() else { return failure(StatusCode::BAD_REQUEST, "MODEL_TRANSPORT_DESTINATION", "模型地址无效"); };
     let client = match reqwest::Client::builder().no_proxy().redirect(reqwest::redirect::Policy::none())
-        .connect_timeout(Duration::from_secs(15)).timeout(Duration::from_secs(3600))
+        .connect_timeout(Duration::from_secs(CONNECT_TIMEOUT_SECS))
+        .read_timeout(Duration::from_secs(READ_IDLE_TIMEOUT_SECS))
+        .timeout(Duration::from_secs(TOTAL_REQUEST_TIMEOUT_SECS))
         .resolve_to_addrs(host, &addresses).build() {
         Ok(client) => client,
         Err(_) => return failure(StatusCode::BAD_GATEWAY, "MODEL_TRANSPORT_UNAVAILABLE", "本机模型转发不可用"),
@@ -266,7 +307,8 @@ pub(crate) async fn send(State(state): State<AppState>, headers: HeaderMap, Json
     let mut builder = Response::builder()
         .status(status)
         .header(header::CONTENT_TYPE, content_type)
-        .header(header::CACHE_CONTROL, "no-store");
+        .header(header::CACHE_CONTROL, "no-store")
+        .header(header::X_CONTENT_TYPE_OPTIONS, "nosniff");
     if !rate_limit_headers.is_empty() {
         let exposed = rate_limit_headers
             .iter()

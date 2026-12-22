@@ -354,7 +354,6 @@ export function useSolarLunarReturnState({
       if (!main) throw Error("返照计算暂未返回完整星盘");
       const second = type === "lunar" ? wheelOfReturnSide(result.secLuneReturn) : null;
       setCommitted({ params, chart, sourceKey, moment: result, wheel: main, secondWheel: second, orb: applied.orb, variant, zone: returnZone, requestKey });
-      if (!second) setView((prev) => (prev === "secsinglechart" || prev === "secdoublechart" ? "singlechart" : prev));
     })()
       .catch((e) => { if (!gone) setError({ key: requestKey, chart, params, message: e instanceof Error ? e.message : String(e) }); })
       .finally(() => { if (!gone) setBusy(false); });

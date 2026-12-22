@@ -1,0 +1,30 @@
+{
+  "printWidth": 120,
+  "tabWidth": 2,
+  "useTabs": false,
+  "semi": true,
+  "singleQuote": false,
+  "trailingComma": "all",
+  "arrowParens": "always",
+  "ignorePatterns": [
+    "node_modules/**",
+    "dist/**",
+    ".ssr/**",
+    ".data/**",
+    "src-tauri/**",
+    "**/routeTree.gen.ts",
+    "web/src/platform/contract/api.v1.ts",
+    "site/src/generated/**",
+    "web/src/ai/original/**",
+    "web/src/renderers/astroClassical/*.js",
+    "web/src/renderers/astroClassical/AstroExtraCommon.jsx",
+    "web/src/renderers/astroEgypt/*.js",
+    "web/src/renderers/tarot/engine/*.js",
+    "web/src/renderers/tarot/decks/*.js",
+    "web/src/platform/**/*.js",
+    "web/src/platform/**/*.jsx",
+    "web/src/locale/scriptMode.js",
+    "web/src/locale/scriptConvert/hantConverter.js",
+    "web/src/locale/scriptConvert/hantConverter.d.ts"
+  ]
+}

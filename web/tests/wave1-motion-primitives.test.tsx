@@ -134,7 +134,7 @@ describe("Wave 1: runViewTransition resilience & focus routing", () => {
     }
   });
 
-  it("bypasses startViewTransition under prefers-reduced-motion or compact mobile route switches", () => {
+  it("bypasses startViewTransition under prefers-reduced-motion while running on compact mobile", () => {
     const startViewTransition = vi.fn((cb: () => void) => {
       cb();
       return { finished: Promise.resolve() };
@@ -154,20 +154,20 @@ describe("Wave 1: runViewTransition resilience & focus routing", () => {
     expect(startViewTransition).not.toHaveBeenCalled();
     expect(reducedUpdate).toHaveBeenCalledTimes(1);
 
-    // 2. Compact mobile route bypass (handled by usePageMotion instead)
+    // 2. Compact mobile route switch uses View Transitions (with pinned glass chrome)
     Object.defineProperty(window, "matchMedia", {
       configurable: true,
       value: vi.fn((query: string) => ({ matches: query.includes("1023px") })),
     });
     const mobileRouteUpdate = vi.fn();
-    runViewTransition(mobileRouteUpdate, { type: "route" });
-    expect(startViewTransition).not.toHaveBeenCalled();
+    runViewTransition(mobileRouteUpdate, { type: "push" });
+    expect(startViewTransition).toHaveBeenCalledTimes(1);
     expect(mobileRouteUpdate).toHaveBeenCalledTimes(1);
 
     // 3. Lightweight theme transition still runs on mobile when reduced motion is off
     const mobileThemeUpdate = vi.fn();
     runViewTransition(mobileThemeUpdate, { type: "theme" });
-    expect(startViewTransition).toHaveBeenCalledTimes(1);
+    expect(startViewTransition).toHaveBeenCalledTimes(2);
     expect(mobileThemeUpdate).toHaveBeenCalledTimes(1);
   });
 

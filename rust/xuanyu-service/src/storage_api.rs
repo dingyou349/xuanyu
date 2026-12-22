@@ -1,6 +1,6 @@
 //! HTTP surface for the SQLite archive/profile store.
 
-use crate::storage::archives::{ArchiveListQuery, DEFAULT_PAGE, MAX_PAGE};
+use crate::storage::archives::{ArchiveListQuery, DEFAULT_PAGE, MAX_PAGE, MAX_TAG_FILTERS};
 use crate::storage::backup_xlsx;
 use crate::storage::import::parse_envelope;
 use crate::storage::validate::{is_uuid, MAX_IMPORT_BYTES};
@@ -20,6 +20,7 @@ use tokio::sync::Semaphore;
 // A timed-out probe may still be waiting for the native lock. Allow only one
 // such worker at a time so repeated health checks cannot accumulate threads.
 static EPHEMERIS_HEALTH_PROBE: Semaphore = Semaphore::const_new(1);
+const MAX_TAG_LEN: usize = 64;
 
 #[cfg(test)]
 #[path = "engine_readiness_tests.rs"]
@@ -104,17 +105,18 @@ pub fn storage_error(error: StoreError) -> Response {
         )
             .into_response(),
         StoreError::Db(error) => {
-            let message = error.to_string();
-            if message.contains("database is locked") || message.contains("database is busy") {
+            let raw = error.to_string();
+            eprintln!("xuanyu-service storage db error: {raw}");
+            if raw.contains("database is locked") || raw.contains("database is busy") {
                 (
                     StatusCode::SERVICE_UNAVAILABLE,
-                    Json(json!({"code": "DB_BUSY", "message": message})),
+                    Json(json!({"code": "DB_BUSY", "message": "本地存储正忙，请稍后重试"})),
                 )
                     .into_response()
             } else {
                 (
                     StatusCode::INTERNAL_SERVER_ERROR,
-                    Json(json!({"code": "DB_ERROR", "message": message})),
+                    Json(json!({"code": "DB_ERROR", "message": "本地存储操作失败，请稍后重试"})),
                 )
                     .into_response()
             }
@@ -129,16 +131,42 @@ pub(crate) fn storage(state: &AppState) -> Result<&crate::storage::Storage, Resp
         .ok_or_else(|| storage_error(StoreError::StorageNotReady))
 }
 
+fn has_json_content_type(headers: &axum::http::HeaderMap) -> bool {
+    let Some(raw) = headers.get(header::CONTENT_TYPE).and_then(|v| v.to_str().ok()) else {
+        return false;
+    };
+    let essence = raw.split(';').next().unwrap_or("").trim();
+    essence.eq_ignore_ascii_case("application/json")
+        || essence.to_ascii_lowercase().ends_with("+json")
+}
+
 async fn read_json(request: Request, limit: usize) -> Result<Value, Response> {
-    let bytes = axum::body::to_bytes(request.into_body(), limit)
-        .await
-        .map_err(|_| {
-            (
-                StatusCode::PAYLOAD_TOO_LARGE,
-                Json(json!({"code": "IMPORT_LIMIT_EXCEEDED", "message": "backup exceeds 50 MiB"})),
-            )
-                .into_response()
-        })?;
+    if !has_json_content_type(request.headers()) {
+        return Err((
+            StatusCode::UNSUPPORTED_MEDIA_TYPE,
+            Json(json!({"code": "UNSUPPORTED_MEDIA_TYPE", "message": "Content-Type must be application/json"})),
+        )
+            .into_response());
+    }
+    let bytes = tokio::time::timeout(
+        Duration::from_secs(30),
+        axum::body::to_bytes(request.into_body(), limit),
+    )
+    .await
+    .map_err(|_| {
+        (
+            StatusCode::REQUEST_TIMEOUT,
+            Json(json!({"code": "REQUEST_TIMEOUT", "message": "request body read timed out"})),
+        )
+            .into_response()
+    })?
+    .map_err(|_| {
+        (
+            StatusCode::PAYLOAD_TOO_LARGE,
+            Json(json!({"code": "IMPORT_LIMIT_EXCEEDED", "message": "backup exceeds 50 MiB"})),
+        )
+            .into_response()
+    })?;
     serde_json::from_slice(&bytes).map_err(|error| {
         (
             StatusCode::BAD_REQUEST,
@@ -253,7 +281,13 @@ pub async fn list_archives(
     let mut tags: Vec<String> = Vec::new();
     if let Some(raw) = query.tags.as_deref() {
         for tag in raw.split(',').map(str::trim).filter(|tag| !tag.is_empty()) {
+            if tag.chars().count() > MAX_TAG_LEN {
+                return error_body("INVALID_INPUT", "单个标签长度超出限制");
+            }
             if !tags.iter().any(|seen| seen == tag) {
+                if tags.len() >= MAX_TAG_FILTERS {
+                    return error_body("INVALID_INPUT", "一次最多按 20 个标签筛选");
+                }
                 tags.push(tag.to_string());
             }
         }
@@ -436,6 +470,13 @@ pub async fn import_archives(State(state): State<AppState>, request: Request) ->
         Ok(storage) => storage,
         Err(response) => return response,
     };
+    let Ok(_permit) = storage.bulk_io_gate.try_acquire() else {
+        return (
+            StatusCode::TOO_MANY_REQUESTS,
+            Json(json!({"code": "STORAGE_IO_BUSY", "message": "正在执行导入或导出，请稍后重试"})),
+        )
+            .into_response();
+    };
     let body = match read_json(request, MAX_IMPORT_BYTES).await {
         Ok(body) => body,
         Err(response) => return response,
@@ -496,6 +537,13 @@ pub async fn import_backup(State(state): State<AppState>, request: Request) -> R
         Ok(storage) => storage,
         Err(response) => return response,
     };
+    let Ok(_permit) = storage.bulk_io_gate.try_acquire() else {
+        return (
+            StatusCode::TOO_MANY_REQUESTS,
+            Json(json!({"code": "STORAGE_IO_BUSY", "message": "正在执行导入或导出，请稍后重试"})),
+        )
+            .into_response();
+    };
     let body = match read_json(request, MAX_IMPORT_BYTES).await {
         Ok(body) => body,
         Err(response) => return response,
@@ -525,6 +573,13 @@ pub async fn export_backup(State(state): State<AppState>, Query(query): Query<Ex
     let storage = match storage(&state) {
         Ok(storage) => storage,
         Err(response) => return response,
+    };
+    let Ok(_permit) = storage.bulk_io_gate.try_acquire() else {
+        return (
+            StatusCode::TOO_MANY_REQUESTS,
+            Json(json!({"code": "STORAGE_IO_BUSY", "message": "正在执行导入或导出，请稍后重试"})),
+        )
+            .into_response();
     };
     if query.format.as_deref() == Some("xlsx") {
         let rows = match storage.archive_workbook_rows().await {

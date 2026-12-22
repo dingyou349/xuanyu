@@ -6,6 +6,7 @@ import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { cn } from "../../design/cn";
 import type { StudioViewMode } from "../../hooks/useStudioPreferences";
 import { useWorkbenchChrome, useIsEmbeddedPreview } from "./WorkbenchChromeContext";
+import { SameSubjectSwitchBar } from "./SameSubjectSwitchBar";
 import "./studio-command-bar.css";
 
 export interface StudioSegmentOption<T extends string> {
@@ -308,6 +309,14 @@ export function StudioCommandBar({
         {desktopChrome && !desktopChrome.hideTechniqueButton ? (
           <>
             <StudioTechniqueSwitcherButton />
+            {desktopChrome.natalQuickSwitch && !isEmbeddedPreview ? (
+              <SameSubjectSwitchBar
+                activeMenuId={desktopChrome.natalQuickSwitch.activeMenuId}
+                activeKind={desktopChrome.natalQuickSwitch.activeKind}
+                profileName={desktopChrome.natalQuickSwitch.profileName}
+                onSwitch={desktopChrome.natalQuickSwitch.onSwitch}
+              />
+            ) : null}
             <StudioCommandDivider />
           </>
         ) : null}

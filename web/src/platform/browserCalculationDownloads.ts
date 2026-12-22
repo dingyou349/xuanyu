@@ -1,3 +1,6 @@
+import { clearAgentChartCache } from "../ai/agent/chartResultCache";
+import { resolveAppRootUrl } from "./appBaseUrl";
+import { clearChartPersistentCache } from "./chartPersistentCache";
 import { browserCalculationAssets, type BrowserAssetGroup, type BrowserCalculationAssets } from "./browserCalculationAssets";
 import {
   inspectBrowserAssetCache,
@@ -144,7 +147,7 @@ export function reportBrowserDownload(
 
 function resources() {
   if (!browserCalculationAssets) throw new Error("此网页未启用浏览器计算。");
-  return { root: new URL(".", document.baseURI).href, assets: browserCalculationAssets };
+  return { root: resolveAppRootUrl(), assets: browserCalculationAssets };
 }
 
 export async function inspectBrowserCalculationCache(): Promise<BrowserCalculationCacheSummary> {
@@ -169,7 +172,7 @@ export async function checkBrowserEngineUpdate(signal?: AbortSignal): Promise<Br
   if (!browserCalculationAssets || typeof document === "undefined") {
     return { kind: "unavailable", reason: "unconfigured" };
   }
-  const root = new URL(".", document.baseURI);
+  const root = new URL(resolveAppRootUrl());
   const localVersion = readWebRelease(document);
   if (!localVersion) {
     return { kind: "unavailable", reason: "unconfigured" };
@@ -192,7 +195,7 @@ export async function prepareBrowserEngineUpdate(
   remoteAssets: BrowserCalculationAssets,
   signal?: AbortSignal,
 ): Promise<void> {
-  const root = new URL(".", document.baseURI).href;
+  const root = resolveAppRootUrl();
   const key = "settings:core";
   try {
     await loadBrowserAssetGroup(root, remoteAssets, "core", {
@@ -235,5 +238,9 @@ export async function downloadBrowserCalculationCache(group: BrowserAssetGroup, 
 export async function removeBrowserCalculationCache(group: BrowserAssetGroup | "obsolete"): Promise<void> {
   const { root, assets } = resources();
   reportBrowserCacheWarning(null);
-  return removeBrowserAssetCache(root, assets, group);
+  clearAgentChartCache();
+  await Promise.all([
+    removeBrowserAssetCache(root, assets, group),
+    clearChartPersistentCache(),
+  ]);
 }

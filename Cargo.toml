@@ -16,8 +16,10 @@ members = [
   "rust/xuanyu-qizheng",
   "rust/xuanyu-secondary",
   "rust/xuanyu-service",
+  "rust/xuanyu-mcp",
   # 跨平台 C ABI 门面（task-72）：只做 JSON in/out，复用 xuanyu-service 的 calculate 分派。
   "rust/xuanyu-core-abi",
+  "rust/xuanyu-archive-wasm",
   "rust/xuanyu-shusuan",
   "rust/xuanyu-tarot",
   "rust/xuanyu-western",

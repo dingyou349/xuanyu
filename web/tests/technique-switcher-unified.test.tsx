@@ -34,8 +34,8 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-describe("Launchpad TechniquePicker 全览画布与内联子技法胶囊", () => {
-  it("小族（黄历 4 项）直接平铺全部子技法胶囊，大族（辅盘 14 项）内联前 4 项并保证激活子项可见", () => {
+describe("App Library TechniquePicker 全览画布与分组子技法浮层", () => {
+  it("多子项家族统一卡高并保留当前子项标识，点击项数角标或卡片流畅展开分组浮层", () => {
     stubViewport(false);
     const onSelect = vi.fn();
     render(
@@ -48,22 +48,30 @@ describe("Launchpad TechniquePicker 全览画布与内联子技法胶囊", () =>
       />,
     );
 
-    const calendarDock = screen.getByRole("group", { name: "黄历快捷子技法" });
-    expect(within(calendarDock).getAllByRole("button").map((b) => b.textContent)).toEqual([
-      "农历",
-      "老黄历",
-      "通书择日",
-      "日子馆",
-    ]);
-    fireEvent.click(within(calendarDock).getByRole("button", { name: "老黄历" }));
+    // 卡片上直接显示当前所在子项标签，同时展开「黄历」子面板可一键直达老黄历
+    const calendarExpand = screen.getByRole("button", { name: "展开「黄历」的子技法" });
+    expect(calendarExpand).toHaveTextContent("4 项");
+    fireEvent.click(calendarExpand);
+    const calendarPanel = screen.getByRole("region", { name: "黄历的子技法" });
+    fireEvent.click(within(calendarPanel).getByRole("button", { name: /老黄历/ }));
     expect(onSelect).toHaveBeenCalledWith("calendar", "calendar", "huangli");
 
-    // 辅盘 has 14 subtabs; active late tab "黄道制" must appear in the 4 inline pills alongside "+10 全部"
-    const auxDock = screen.getByRole("group", { name: "辅盘快捷子技法" });
-    const activePill = within(auxDock).getByRole("button", { name: "黄道制" });
-    expect(activePill).toHaveAttribute("aria-current", "page");
-    const expandAll = within(auxDock).getByRole("button", { name: "展开「辅盘」的子技法" });
-    expect(expandAll).toHaveTextContent("+10 全部");
+    // 辅盘 14 项在次行展示当前子项「黄道制」，避免挤压主标题「辅盘」截断
+    const auxBtn = screen.getByRole("button", { name: "辅盘" });
+    const auxCard = auxBtn.closest(".xy-ts-card") as HTMLElement;
+    expect(auxCard.querySelector(".xy-ts-card-title")?.textContent).toBe("辅盘");
+    expect(auxCard.querySelector(".xy-ts-card-foot .xy-ts-active-subtab")?.textContent).toBe("黄道制");
+    expect(screen.getByText("黄道制")).toBeVisible();
+    const expandAll = screen.getByRole("button", { name: "展开「辅盘」的子技法" });
+    expect(expandAll).toHaveTextContent("14 项");
+
+    // 底部卡片左键 mousedown 阻止默认焦点滚动，避免靠近视口边缘首击失效
+    const taiyiBtn = screen.getByRole("button", { name: "太乙" });
+    const downEvent = new MouseEvent("mousedown", { bubbles: true, cancelable: true, button: 0 });
+    taiyiBtn.dispatchEvent(downEvent);
+    expect(downEvent.defaultPrevented).toBe(true);
+    fireEvent.click(taiyiBtn);
+    expect(onSelect).toHaveBeenLastCalledWith("taiyi", "taiyi", undefined);
 
     fireEvent.click(expandAll);
     const panel = screen.getByRole("region", { name: "辅盘的子技法" });
@@ -76,7 +84,7 @@ describe("Launchpad TechniquePicker 全览画布与内联子技法胶囊", () =>
     expect(onSelect).toHaveBeenLastCalledWith("germany", "auxchart", "babylon");
   });
 
-  it("支持生活场景快筛、QuantifiedView 子视图搜索与灵枢指令盘桥接", () => {
+  it("顶部精简去除冗余场景胶囊行，保留 QuantifiedView 子视图搜索与灵枢指令盘桥接", () => {
     stubViewport(false);
     const onSelect = vi.fn();
     const onClose = vi.fn();
@@ -90,12 +98,7 @@ describe("Launchpad TechniquePicker 全览画布与内联子技法胶囊", () =>
       />,
     );
 
-    const scenes = screen.getByRole("group", { name: "按生活场景快筛" });
-    const timingBtn = within(scenes).getByRole("button", { name: "挑好日子" });
-    fireEvent.click(timingBtn);
-    expect(timingBtn).toHaveAttribute("aria-pressed", "true");
-    expect(screen.getByRole("button", { name: "择日" })).toBeVisible();
-    expect(screen.queryByRole("button", { name: "塔罗" })).toBeNull();
+    expect(screen.queryByRole("group", { name: "按生活场景快筛" })).toBeNull();
 
     // Search nested quantified view directly
     const search = screen.getByRole("searchbox", { name: "搜索技法" });

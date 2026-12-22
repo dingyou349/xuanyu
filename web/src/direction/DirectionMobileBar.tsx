@@ -1,10 +1,10 @@
-import { useRef, useState, type RefObject } from "react";
-import { CalendarClock, MoreHorizontal, SlidersHorizontal } from "lucide-react";
+import { useMemo, useRef, useState, type RefObject } from "react";
+import { CalendarClock, Compass, LayoutGrid, MoreHorizontal, Sparkles } from "lucide-react";
 import { Icon } from "@/design/icons";
 import { Button as ShadcnButton } from "@/components/ui/button";
 import { haptic } from "../mobile/mobileHaptics";
 import { TechniqueTabList } from "../components/workbench/TechniqueTabList";
-import { ORDERED_DIRECTION_TECHNIQUES } from "./directionConstants";
+import { DIRECTION_TECHNIQUES, ORDERED_DIRECTION_TECHNIQUES } from "./directionConstants";
 import { renderDirectionTechniqueIcon } from "./directionIcons";
 
 export interface DirectionMobileBarProps {
@@ -13,6 +13,8 @@ export interface DirectionMobileBarProps {
   compactTechniqueRail: boolean;
   techniquePickerOnly: boolean;
   autoLoading?: boolean;
+  hasChart?: boolean;
+  favorites?: readonly string[];
   techniqueDrawerOpen: boolean;
   techniqueDrawerTrigger: RefObject<HTMLButtonElement | null>;
   onSelectTechnique: (tab: string) => void;
@@ -21,6 +23,7 @@ export interface DirectionMobileBarProps {
   onOpenDisplay: () => void;
   onOpenRadixEditor: () => void;
   onOpenToolsDrawer: () => void;
+  onAskAi?: () => void;
 }
 
 const SWIPE_LOCK_PX = 10;
@@ -32,14 +35,16 @@ export function DirectionMobileBar({
   compactTechniqueRail,
   techniquePickerOnly,
   autoLoading = false,
+  hasChart = false,
+  favorites = [],
   techniqueDrawerOpen,
   techniqueDrawerTrigger,
   onSelectTechnique,
   onPrepare,
   onOpenTechniqueDrawer,
-  onOpenDisplay,
   onOpenRadixEditor,
   onOpenToolsDrawer,
+  onAskAi,
 }: DirectionMobileBarProps) {
   const swipeState = useRef<{
     pointerId: number;
@@ -51,6 +56,21 @@ export function DirectionMobileBar({
   } | null>(null);
   const suppressNextClick = useRef(false);
   const [swipeOffset, setSwipeOffset] = useState(0);
+
+  const quickRibbonItems = useMemo(() => {
+    const byKey = new Map(DIRECTION_TECHNIQUES.map((t) => [t.key, t]));
+    const keys: string[] = [];
+    if (currentTab !== "overview" && byKey.has(currentTab) && !favorites.includes(currentTab)) {
+      keys.push(currentTab);
+    }
+    for (const fav of favorites) {
+      if (byKey.has(fav) && !keys.includes(fav)) keys.push(fav);
+    }
+    return keys
+      .slice(0, 8)
+      .map((key) => byKey.get(key))
+      .filter((item): item is NonNullable<typeof item> => Boolean(item));
+  }, [currentTab, favorites]);
 
   const stepTechnique = (delta: 1 | -1) => {
     const idx = ORDERED_DIRECTION_TECHNIQUES.findIndex((t) => t.key === currentTab);
@@ -113,110 +133,181 @@ export function DirectionMobileBar({
     }
   };
 
+  const displayName = currentTab === "overview" ? "此刻运势" : currentTechniqueName;
+
   return (
-    <div className="mobile-direction-ribbon-bar" data-phone-bar={techniquePickerOnly ? "true" : undefined}>
-      {compactTechniqueRail && !techniquePickerOnly && (
-        <TechniqueTabList
-          value={currentTab}
-          label="推运技法列表"
-          className="mobile-ribbon-scroll"
-          tabClassName="ribbon-tab-chip"
-          activeClassName="active"
-          onPrepare={onPrepare}
-          density="compact"
-          items={ORDERED_DIRECTION_TECHNIQUES.map((t) => ({
-            value: t.key,
-            label: <span className="chip-name">{t.name}</span>,
-            title: t.desc,
-          }))}
-        />
-      )}
-      <ShadcnButton
-        variant="outline"
-        size="compact"
-        ref={techniqueDrawerTrigger}
-        type="button"
-        className="all-techniques-btn"
-        data-picker-only={techniquePickerOnly ? "" : undefined}
-        data-swiping={swipeOffset !== 0 ? "true" : undefined}
-        aria-haspopup="dialog"
-        aria-expanded={techniqueDrawerOpen}
-        aria-description={techniquePickerOnly ? "轻触展开全部技法，左右轻扫切换相邻技法" : undefined}
-        style={swipeOffset !== 0 ? { transform: `translate3d(${swipeOffset}px, 0, 0)` } : undefined}
-        onPointerDown={handlePillPointerDown}
-        onPointerMove={handlePillPointerMove}
-        onPointerUp={(e) => finishPillSwipe(e, false)}
-        onPointerCancel={(e) => finishPillSwipe(e, true)}
-        onClick={() => {
-          if (suppressNextClick.current) {
-            suppressNextClick.current = false;
-            return;
-          }
-          haptic("selection");
-          onOpenTechniqueDrawer();
-        }}
-        title={`展开全部${ORDERED_DIRECTION_TECHNIQUES.length}项推运技法`}
-      >
+    <div className="mobile-direction-ribbon-wrap" data-phone-bar={techniquePickerOnly ? "true" : undefined}>
+      <div className="mobile-direction-ribbon-bar" data-phone-bar={techniquePickerOnly ? "true" : undefined}>
+        {compactTechniqueRail && !techniquePickerOnly && (
+          <TechniqueTabList
+            value={currentTab}
+            label="推运技法列表"
+            className="mobile-ribbon-scroll"
+            tabClassName="ribbon-tab-chip"
+            activeClassName="active"
+            onPrepare={onPrepare}
+            density="compact"
+            items={ORDERED_DIRECTION_TECHNIQUES.map((t) => ({
+              value: t.key,
+              label: <span className="chip-name">{t.name}</span>,
+              title: t.desc,
+            }))}
+          />
+        )}
+        <ShadcnButton
+          variant={techniquePickerOnly ? "glass-pill" : "outline"}
+          size="compact"
+          ref={techniqueDrawerTrigger}
+          type="button"
+          className={`all-techniques-btn${techniquePickerOnly ? " rounded-full border-0" : ""}`}
+          data-picker-only={techniquePickerOnly ? "" : undefined}
+          data-swiping={swipeOffset !== 0 ? "true" : undefined}
+          aria-haspopup="dialog"
+          aria-expanded={techniqueDrawerOpen}
+          aria-description={techniquePickerOnly ? "轻触展开全部技法，左右轻扫切换相邻技法" : undefined}
+          style={swipeOffset !== 0 ? { transform: `translate3d(${swipeOffset}px, 0, 0)` } : undefined}
+          onPointerDown={handlePillPointerDown}
+          onPointerMove={handlePillPointerMove}
+          onPointerUp={(e) => finishPillSwipe(e, false)}
+          onPointerCancel={(e) => finishPillSwipe(e, true)}
+          onClick={() => {
+            if (suppressNextClick.current) {
+              suppressNextClick.current = false;
+              return;
+            }
+            haptic("selection");
+            onOpenTechniqueDrawer();
+          }}
+          title={`展开全部${ORDERED_DIRECTION_TECHNIQUES.length}项推运技法`}
+        >
+          {techniquePickerOnly ? (
+            <>
+              <span className="direction-current-technique-icon" aria-hidden="true">
+                {currentTab === "overview" ? (
+                  <Compass size={16} aria-hidden="true" />
+                ) : (
+                  renderDirectionTechniqueIcon(currentTab, 16)
+                )}
+              </span>
+              <span className="direction-current-technique">
+                <span className="xy-sr-only">推运技法 </span>
+                <strong>{displayName}</strong>
+                <small aria-hidden="true">33 项</small>
+              </span>
+              <Icon name="down" size={14} />
+            </>
+          ) : (
+            <>全部技法 ({ORDERED_DIRECTION_TECHNIQUES.length}) ▾</>
+          )}
+        </ShadcnButton>
         {techniquePickerOnly ? (
           <>
-            <span className="direction-current-technique-icon" aria-hidden="true">
-              {renderDirectionTechniqueIcon(currentTab, 16)}
-            </span>
-            <span className="direction-current-technique">
-              <span className="xy-sr-only">推运技法 </span>
-              <strong>{currentTechniqueName}</strong>
-              <small aria-hidden="true">轻扫切技法</small>
-            </span>
-            <Icon name="down" size={14} />
+            {onAskAi && (
+              <ShadcnButton
+                variant="glass-orb"
+                size="icon"
+                type="button"
+                className="direction-mobile-icon-btn direction-mobile-ai-btn rounded-full border-0"
+                aria-label="在灵枢中追问当前运限"
+                title="问 AI 解读当前运限"
+                disabled={!hasChart || autoLoading}
+                onClick={() => {
+                  haptic("selection");
+                  onAskAi();
+                }}
+              >
+                <Sparkles size={16} aria-hidden="true" />
+              </ShadcnButton>
+            )}
+            <ShadcnButton
+              variant="glass-orb"
+              size="icon"
+              type="button"
+              className="direction-mobile-icon-btn rounded-full border-0"
+              aria-label="查看或编辑本命基准"
+              title="查看或编辑本命基准"
+              disabled={autoLoading}
+              onClick={() => {
+                haptic("selection");
+                onOpenRadixEditor();
+              }}
+            >
+              <CalendarClock size={16} aria-hidden="true" />
+            </ShadcnButton>
+            <ShadcnButton
+              variant="glass-orb"
+              size="icon"
+              type="button"
+              className="direction-mobile-icon-btn rounded-full border-0"
+              aria-label="星运工具（移动）"
+              title="星运工具与盘面显示"
+              onClick={() => {
+                haptic("selection");
+                onOpenToolsDrawer();
+              }}
+            >
+              <MoreHorizontal size={16} aria-hidden="true" />
+            </ShadcnButton>
           </>
         ) : (
-          <>全部技法 ({ORDERED_DIRECTION_TECHNIQUES.length}) ▾</>
+          <ShadcnButton
+            variant="outline"
+            size="compact"
+            type="button"
+            className="direction-tools-trigger"
+            aria-label="星运工具（移动）"
+            onClick={onOpenToolsDrawer}
+          >
+            <MoreHorizontal size={15} aria-hidden="true" />
+            <span>工具</span>
+          </ShadcnButton>
         )}
-      </ShadcnButton>
-      {techniquePickerOnly ? (
-        <>
-          <ShadcnButton
-            variant="outline"
-            size="icon"
+      </div>
+
+      {techniquePickerOnly && (
+        <div className="direction-mobile-quick-strip" role="group" aria-label="快捷推运切换">
+          <button
             type="button"
-            className="direction-mobile-icon-btn"
-            aria-label="打开盘面显示与样式"
-            title="盘面显示与样式"
+            className={`direction-mobile-quick-pill${currentTab === "overview" ? " is-active" : ""}`}
+            aria-pressed={currentTab === "overview"}
             onClick={() => {
               haptic("selection");
-              onOpenDisplay();
+              onSelectTechnique("overview");
             }}
           >
-            <SlidersHorizontal size={16} aria-hidden="true" />
-          </ShadcnButton>
-          <ShadcnButton
-            variant="outline"
-            size="icon"
+            <Compass size={13} aria-hidden="true" />
+            <span>此刻总览</span>
+          </button>
+          {quickRibbonItems.map((tech) => {
+            const active = currentTab === tech.key;
+            return (
+              <button
+                key={tech.key}
+                type="button"
+                className={`direction-mobile-quick-pill${active ? " is-active" : ""}`}
+                aria-pressed={active}
+                onPointerDown={() => onPrepare(tech.key, "press")}
+                onClick={() => {
+                  haptic("selection");
+                  onSelectTechnique(tech.key);
+                }}
+              >
+                <span>{tech.name}</span>
+              </button>
+            );
+          })}
+          <button
             type="button"
-            className="direction-mobile-icon-btn"
-            aria-label="查看或编辑本命基准"
-            title="查看或编辑本命基准"
-            disabled={autoLoading}
+            className="direction-mobile-quick-pill direction-mobile-quick-all"
             onClick={() => {
               haptic("selection");
-              onOpenRadixEditor();
+              onOpenTechniqueDrawer();
             }}
           >
-            <CalendarClock size={16} aria-hidden="true" />
-          </ShadcnButton>
-        </>
-      ) : (
-        <ShadcnButton
-          variant="outline"
-          size="compact"
-          type="button"
-          className="direction-tools-trigger"
-          aria-label="星运工具（移动）"
-          onClick={onOpenToolsDrawer}
-        >
-          <MoreHorizontal size={15} aria-hidden="true" />
-          <span>工具</span>
-        </ShadcnButton>
+            <LayoutGrid size={13} aria-hidden="true" />
+            <span>全部 33 项</span>
+          </button>
+        </div>
       )}
     </div>
   );

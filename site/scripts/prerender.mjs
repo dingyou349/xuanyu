@@ -89,7 +89,7 @@ function headFor(page, locale) {
 }
 
 async function writeRoute(page, locale, pagePath) {
-  const result = render(pagePath);
+  const result = await render(pagePath);
   if (result.route.page !== page || result.route.locale !== locale) {
     throw new Error(`Route mismatch for ${pagePath}: ${result.route.page}/${result.route.locale}`);
   }
@@ -115,7 +115,7 @@ for (const page of INDEXABLE_PAGES) {
   }
 }
 
-const notFound = render("/404.html");
+const notFound = await render("/404.html");
 const notFoundHead = PAGE_SEO["not-found"].zh;
 const notFoundHtml = template
   .replace('<html lang="zh-CN" data-theme="ink"', '<html lang="zh-CN" data-theme="ink"')

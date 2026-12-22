@@ -88,23 +88,30 @@ pub const TABLE_SHA256: &str = "b62951d8952e5c3175e6f65a0264f08bad840304a779a57f
 const TABLE: &[u8] = include_bytes!("../data/sxtwl-jieqi.bin");
 // v3.12 historical extension (v3.16.0 v2: 8 bytes/slot with second): true sxtwl day cursors, preserving 1900..2399
 // in the original table above. Civil years can contain 23, 24 or 25 terms.
-const HISTORICAL: &[u8] = include_bytes!("../data/sxtwl-historical-terms.bin");
+fn historical_terms() -> &'static [u8] {
+    xuanyu_ephe::pack_bytes!(
+        "bazi-history",
+        "sxtwl-historical-terms.bin",
+        "../data/sxtwl-historical-terms.bin"
+    )
+}
 
 pub fn terms_for_year(year: i32) -> Result<Vec<TermInstant>, String> {
     if (BASE_YEAR..=END_YEAR).contains(&year) {
         return (0..24).map(|index| term(year, index)).collect();
     }
     if !(1..=9999).contains(&year) { return Err(format!("sxtwl source year outside 1..9999: {year}")); }
+    let historical = historical_terms();
     let offset = 10 + (year as usize - 1) * 201;
-    let count = HISTORICAL[offset] as usize;
+    let count = historical[offset] as usize;
     if !(23..=25).contains(&count) { return Err(format!("sxtwl historical table incomplete: {year}")); }
     (0..count).map(|i| {
         let at = offset + 1 + i * 8;
-        let jdn = i32::from_le_bytes(HISTORICAL[at..at+4].try_into().unwrap());
-        let minute = u16::from_le_bytes(HISTORICAL[at+4..at+6].try_into().unwrap());
-        let second = HISTORICAL[at+6];
+        let jdn = i32::from_le_bytes(historical[at..at+4].try_into().unwrap());
+        let minute = u16::from_le_bytes(historical[at+4..at+6].try_into().unwrap());
+        let second = historical[at+6];
         let (ay,m,d,_) = xuanyu_ephe::civil_calendar::revjul(jdn as f64 - 0.5);
-        Ok(TermInstant { index:HISTORICAL[at+7] as usize,
+        Ok(TermInstant { index:historical[at+7] as usize,
             date:xuanyu_ephe::civil_calendar::format_display_date(xuanyu_ephe::civil_calendar::display_year(ay),m,d,'-'), minute, second })
     }).collect()
 }

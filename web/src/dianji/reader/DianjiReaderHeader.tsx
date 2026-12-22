@@ -3,22 +3,25 @@ import {
   ArrowLeft,
   BookOpen,
   CheckCircle2,
-  ChevronLeft,
   ChevronRight,
   Download,
+  Image as ImageIcon,
   Maximize2,
   Minimize2,
   PanelLeft,
   PanelRight,
+  Sparkles,
+  Star,
 } from "lucide-react";
 import { Button } from "../../components/ui/button";
 import { Popover, PopoverContent, PopoverTrigger } from "../../components/ui/popover";
 import { SegmentedControl } from "../../components/ui/segmented-control";
 import type { DianjiExportFormat, DianjiExportScope } from "../dianjiExport";
 import type { DianjiOfflineStatus } from "../dianjiOffline";
+import { resolveDianjiCategoryPlate } from "../dianjiPlate";
 import type { DianjiScriptDisplay, DianjiUiState } from "../dianjiState";
 import { DianjiTypographyPopover } from "../DianjiTypographyPopover";
-import { DianjiFigurePackButton } from "../DianjiFigures";
+import { useDianjiFigurePack } from "../DianjiFigures";
 import type { DianjiBookDetail, DianjiChapterResponse, DianjiLayer } from "../dianjiTypes";
 import { SCRIPT_SHORT_LABEL } from "./dianjiReaderUtils";
 import { DIANJI_SCRIPT_OPTIONS } from "./useDianjiScriptDisplay";
@@ -37,8 +40,12 @@ export interface DianjiReaderHeaderProps {
   exportBusy: string;
   autoScrollOn: boolean;
   canAutoScroll: boolean;
+  isFavorite?: boolean;
+  onToggleFavorite?: () => void;
+  onAskChapter?: () => void;
   chapterNoteCount: number;
   noteCount: number;
+  entityCount?: number;
   offlineStatus: DianjiOfflineStatus | null;
   progressFillRef: RefObject<HTMLDivElement | null>;
   displayText: (s: string) => string;
@@ -71,8 +78,12 @@ export function DianjiReaderHeader({
   exportBusy,
   autoScrollOn,
   canAutoScroll,
+  isFavorite = false,
+  onToggleFavorite,
+  onAskChapter,
   chapterNoteCount,
   noteCount,
+  entityCount = 0,
   offlineStatus,
   progressFillRef,
   displayText,
@@ -90,25 +101,31 @@ export function DianjiReaderHeader({
   onOpenOfflineManager,
   onToggleFocusMode,
 }: DianjiReaderHeaderProps) {
+  const figurePack = useDianjiFigurePack();
+  const plate = resolveDianjiCategoryPlate(book?.category);
+  const auxBadgeCount = chapterNoteCount || noteCount || entityCount;
+
   return (
-    <div className="xy-dianji-reader-bar">
+    <div className="xy-dianji-reader-bar xy-dj-reader-bar-glass" data-plate={plate.key}>
       <div className="xy-dianji-reader-bar-row">
         <div className="xy-dianji-reader-bar-left">
-          <Button variant="ghost" size="xs" onClick={onBackToShelf}>
-            <ArrowLeft className="size-3.5" /> 书架
+          <Button variant="ghost" size="xs" motionPreset="press" className="xy-dj-bar-back rounded-full" onClick={onBackToShelf}>
+            <ArrowLeft className="size-3.5" aria-hidden="true" /> 书架
           </Button>
           <Button
             variant="ghost"
             size="icon-xs"
-            className={`max-md:hidden${tocVisible ? " border-xy-accent/35 bg-xy-accent-soft text-xy-accent hover:bg-xy-accent-soft" : ""}`}
+            motionPreset="press"
+            className={`max-md:hidden rounded-full${tocVisible ? " border-xy-accent/35 bg-xy-accent-soft text-xy-accent hover:bg-xy-accent-soft" : ""}`}
             aria-label="切换目录栏"
             aria-pressed={tocVisible}
             title="卷目目录 (快捷键 [)"
             onClick={onToggleToc}
           >
-            <PanelLeft className="size-3.5" />
+            <PanelLeft className="size-3.5" aria-hidden="true" />
           </Button>
           <div className="xy-dianji-reader-crumb">
+            {book && <span className="xy-dj-bar-plate-dot" data-plate={plate.key} aria-hidden="true" />}
             <span className="xy-dianji-reader-book xuanyu-script-keep">
               {book ? `《${displayText(book.title)}》` : "加载中…"}
             </span>
@@ -117,16 +134,50 @@ export function DianjiReaderHeader({
                 · {displayText(chapterData.title || `第 ${chapter + 1} 卷`)}
               </span>
             )}
+            {book && book.chapters.length > 1 && (
+              <span className="xy-dj-reader-vol-badge xy-telemetry-num max-lg:hidden">
+                {chapter + 1}/{book.chapters.length}
+              </span>
+            )}
           </div>
         </div>
 
-        <div className="xy-dianji-reader-bar-right">
-          <div className="max-md:hidden"><DianjiFigurePackButton /></div>
+        <div className="xy-dianji-reader-bar-right" role="toolbar" aria-label="阅读器工具栏">
+          {book && onToggleFavorite && (
+            <Button
+              variant="ghost"
+              size="icon-xs"
+              motionPreset="press"
+              className={`xy-dj-bar-fav rounded-full${isFavorite ? " is-fav" : ""}`}
+              aria-label={isFavorite ? "取消收藏本书" : "收藏本书到我的藏书"}
+              aria-pressed={isFavorite}
+              title={isFavorite ? "已收入「我的藏书」（点此取消）" : "收入「我的藏书」"}
+              onClick={onToggleFavorite}
+            >
+              <Star className="size-3.5" fill={isFavorite ? "currentColor" : "none"} aria-hidden="true" />
+            </Button>
+          )}
+
+          {onAskChapter && (
+            <Button
+              variant="outline"
+              size="xs"
+              motionPreset="press"
+              className="xy-dj-bar-ask max-md:hidden rounded-full"
+              aria-label="灵枢伴读问本章"
+              title="结合本卷原文向灵枢提问或白话释读"
+              onClick={onAskChapter}
+            >
+              <Sparkles className="size-3.5 text-xy-accent" aria-hidden="true" />
+              <span className="hidden lg:inline">问本章</span>
+            </Button>
+          )}
           {book && book.layout !== "scan" && (
             <>
               <div className="max-md:hidden">
                 <SegmentedControl<DianjiLayer>
                   ariaLabel="正文层切换"
+                  size="xs"
                   value={state.layer}
                   onValueChange={(layer) => onPatchState({ layer })}
                   options={[
@@ -137,33 +188,7 @@ export function DianjiReaderHeader({
                 />
               </div>
 
-              <div className="flex items-center gap-0.5 max-md:hidden">
-                <Button
-                  variant="outline"
-                  size="icon-xs"
-                  aria-label="上一卷"
-                  title="上一卷 (快捷键 ←)"
-                  disabled={chapter <= 0}
-                  onClick={() => onNavigateChapter(chapter - 1, null)}
-                >
-                  <ChevronLeft className="size-3.5" />
-                </Button>
-                <span className="xy-telemetry-num px-1.5 text-xs text-xy-text-muted">
-                  {chapter + 1}/{Math.max(1, book.chapters.length)}
-                </span>
-                <Button
-                  variant="outline"
-                  size="icon-xs"
-                  aria-label="下一卷"
-                  title="下一卷 (快捷键 →)"
-                  disabled={chapter + 1 >= book.chapters.length}
-                  onClick={() => onNavigateChapter(chapter + 1, null)}
-                >
-                  <ChevronRight className="size-3.5" />
-                </Button>
-              </div>
-
-              <div className="max-md:hidden xuanyu-script-keep" data-testid="dianji-reader-script-toggle">
+              <div className="max-lg:hidden xuanyu-script-keep" data-testid="dianji-reader-script-toggle">
                 <SegmentedControl<DianjiScriptDisplay>
                   ariaLabel="正文简繁字形切换"
                   size="xs"
@@ -176,7 +201,7 @@ export function DianjiReaderHeader({
               <Button
                 variant="outline"
                 size="xs"
-                className={`md:hidden xuanyu-script-keep${
+                className={`lg:hidden xuanyu-script-keep${
                   state.scriptDisplay !== "original"
                     ? " border-xy-accent/35 bg-xy-accent-soft text-xy-accent font-medium shadow-none hover:border-xy-accent/55 hover:bg-xy-accent-soft"
                     : ""
@@ -265,8 +290,28 @@ export function DianjiReaderHeader({
                     </div>
                   )}
 
+                  {figurePack.available && (
+                    <div className="border-t border-xy-border pt-2">
+                      <Button
+                        size="xs"
+                        variant="ghost"
+                        className="w-full justify-between"
+                        onClick={() => {
+                          onChangeExportOpen(false);
+                          figurePack.open();
+                        }}
+                      >
+                        <span className="inline-flex items-center gap-1.5">
+                          <ImageIcon className="size-3.5 text-xy-accent" />
+                          原书图版扩展包
+                        </span>
+                        <ChevronRight className="size-3.5" />
+                      </Button>
+                    </div>
+                  )}
+
                   {onOpenOfflineManager && (
-                    <div className="border-t border-xy-border pt-2.5">
+                    <div className="border-t border-xy-border pt-2">
                       <Button
                         size="xs"
                         variant="ghost"
@@ -308,17 +353,18 @@ export function DianjiReaderHeader({
           <Button
             variant="outline"
             size="xs"
-            className={toolsVisible ? "border-xy-accent/35 bg-xy-accent-soft text-xy-accent shadow-none hover:bg-xy-accent-soft" : undefined}
+            motionPreset="press"
+            className={`rounded-full${toolsVisible ? " border-xy-accent/35 bg-xy-accent-soft text-xy-accent shadow-none hover:bg-xy-accent-soft" : ""}`}
             aria-label="切换书目与笔记栏"
             aria-pressed={toolsVisible}
-            title="辅助栏 (快捷键 ])"
+            title="研读辅助栏 (快捷键 ])"
             onClick={onToggleTools}
           >
-            <PanelRight className="size-3.5" />
+            <PanelRight className="size-3.5" aria-hidden="true" />
             <span className="hidden md:inline">辅助</span>
-            {(chapterNoteCount > 0 || noteCount > 0) && (
+            {auxBadgeCount > 0 && (
               <span className="xy-telemetry-num text-[10.5px] opacity-80">
-                {chapterNoteCount || noteCount}
+                {auxBadgeCount > 99 ? "99+" : auxBadgeCount}
               </span>
             )}
           </Button>

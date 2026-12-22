@@ -1,6 +1,7 @@
 import { Button } from "@/components/ui/button";
 import { ResponsiveDialog } from "@/components/ui/responsive-dialog";
 import { Icon } from "@/design/icons";
+import { formatKeyCaps, isApplePlatform } from "./commandShortcuts";
 import "./keyboard-shortcuts-modal.css";
 
 export interface KeyboardShortcutsModalProps {
@@ -18,47 +19,54 @@ interface ShortcutGroup {
   items: readonly ShortcutEntry[];
 }
 
-function detectApplePlatform(): boolean {
-  if (typeof navigator === "undefined") return false;
-  const nav = navigator as Navigator & { userAgentData?: { platform?: string } };
-  const platform = nav.userAgentData?.platform || navigator.platform || navigator.userAgent || "";
-  return /Mac|iPhone|iPad|iPod/i.test(platform);
-}
-
 /**
  * OS-adaptive keyboard shortcuts reference modal (⌘/⌥ on macOS, Ctrl/Alt on Windows/Linux).
  */
 export function KeyboardShortcutsModal({ open, onClose }: KeyboardShortcutsModalProps) {
-  const isApple = detectApplePlatform();
-  const modKey = isApple ? "⌘" : "Ctrl";
-  const altKey = isApple ? "⌥" : "Alt";
-  const shiftKey = isApple ? "⇧" : "Shift";
+  const isApple = isApplePlatform();
+  const caps = (spec: string) => formatKeyCaps(spec, isApple);
 
   const groups: readonly ShortcutGroup[] = [
     {
       title: "灵枢与全局速达",
       items: [
-        { label: "唤起灵枢指令盘（含 ?术语）", keys: [modKey, "K"] },
-        { label: "打开技法全览切换台", keys: [altKey, "T"] },
-        { label: "切换至星台主舞台", keys: [altKey, "1"] },
-        { label: "切换至排盘工作台 / 技法库", keys: [altKey, "2"] },
-        { label: "切换至历典通书", keys: [altKey, "3"] },
-        { label: "切换至生辰档案中心", keys: [altKey, "4"] },
-        { label: "快速切换生辰档案", keys: [altKey, "P"] },
+        { label: "唤起灵枢指令盘（含 ?术语）", keys: caps("Mod+K") },
+        { label: "打开快捷键速查表", keys: caps("Mod+/") },
+        { label: "返回上一页", keys: caps("Mod+[") },
+        { label: "前进下一页", keys: caps("Mod+]") },
+        { label: "切换下一套外观纸色", keys: caps("Mod+Shift+L") },
+        { label: "打开技法全览切换台", keys: caps("Alt+T") },
+        { label: "切换至问策星台", keys: caps("Alt+1") },
+        { label: "切换至排盘工作台 / 技法库", keys: caps("Alt+2") },
+        { label: "切换至历典通书", keys: caps("Alt+3") },
+        { label: "切换至生辰档案中心", keys: caps("Alt+4") },
+        { label: "快速切换生辰档案", keys: caps("Alt+P") },
       ],
     },
     {
       title: "研盘与效率控制",
       items: [
-        { label: "切换简明解读 / 专业研盘", keys: [altKey, "M"] },
+        { label: "切换简明解读 / 专业研盘", keys: caps("Alt+M") },
         { label: "上一步 / 上一子技法或页签", keys: ["["] },
         { label: "下一步 / 下一子技法或页签", keys: ["]"] },
-        { label: "重置 / 触发当前盘面重算", keys: [shiftKey, "R"] },
-        { label: "打开快捷键速查表", keys: ["?"] },
+        { label: "重置 / 触发当前盘面重算", keys: caps("Shift+R") },
+        { label: "非输入区快速打开快捷键速查", keys: ["?"] },
         { label: "关闭当前弹窗或抽屉", keys: ["Esc"] },
       ],
     },
+    {
+      title: "页面与画布快捷操作",
+      items: [
+        { label: "3D 天文馆：播放 / 暂停时间流", keys: ["Space"] },
+        { label: "3D 天文馆：重置视角 / 沉浸模式", keys: ["R", "H"] },
+        { label: "风水画布：平移与微调视角（按住 Shift 精调）", keys: ["↑↓←→"] },
+        { label: "典籍书库：页内检索 / 切换上下卷", keys: ["/", "←→"] },
+        { label: "六爻手动起卦：按数字键依次定爻", keys: ["1–6"] },
+      ],
+    },
   ];
+
+  const modLabel = isApple ? "⌘" : "Ctrl";
 
   return (
     <ResponsiveDialog
@@ -81,7 +89,7 @@ export function KeyboardShortcutsModal({ open, onClose }: KeyboardShortcutsModal
         </div>
 
         <p className="xy-shortcuts-intro">
-          {modKey}+K 在输入框与 AI 问策框内也可直接唤起灵枢指令盘；单键快捷键在输入文本时会自动安全放行。
+          {modLabel}+K 与 {modLabel}+/ 在输入框与 AI 问策框内也可直接唤起；单键快捷键在输入文本时会自动安全放行。
         </p>
 
         <div className="xy-shortcuts-groups">

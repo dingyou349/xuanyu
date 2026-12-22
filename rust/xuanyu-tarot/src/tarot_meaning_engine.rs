@@ -4,19 +4,19 @@ use serde_json::{json,Value};
 use std::sync::OnceLock;
 fn cards()->&'static [Value]{
  static C:OnceLock<Vec<Value>>=OnceLock::new();
- C.get_or_init(||serde_json::from_str::<Value>(include_str!("tarot_core78_original.json"))
+ C.get_or_init(||serde_json::from_str::<Value>(xuanyu_ephe::pack_str!("tarot", "tarot_core78_original.json", "tarot_core78_original.json"))
   .unwrap()["cards"].as_array().unwrap().clone())
 }
 pub fn source_card(id:usize)->Option<&'static Value>{
  if id==78{
    static BLANK:OnceLock<Value>=OnceLock::new();
    Some(BLANK.get_or_init(||serde_json::from_str::<Value>(
-    include_str!("tarot_core78_original.json")).unwrap()["blank"].clone()))
+    xuanyu_ephe::pack_str!("tarot", "tarot_core78_original.json", "tarot_core78_original.json")).unwrap()["blank"].clone()))
  }else{cards().get(id)}
 }
 fn degree_rules()->&'static Value{
  static D:OnceLock<Value>=OnceLock::new();
- D.get_or_init(||serde_json::from_str(include_str!("tarot_degree_rules_original.json")).unwrap())
+ D.get_or_init(||serde_json::from_str(xuanyu_ephe::pack_str!("tarot", "tarot_degree_rules_original.json", "tarot_degree_rules_original.json")).unwrap())
 }
 fn text(v:&Value)->String{
  match v{

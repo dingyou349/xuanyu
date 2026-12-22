@@ -14,6 +14,7 @@ import { AstroOrbSettings, type OrbPatch } from "./AstroOrbSettings";
 import { ChartDisplayOptions } from "./ChartDisplayOptions";
 import { DISPLAY_ASPECTS, updateChartDisplay } from "./chartDisplayStore";
 import "./astro-chart-settings.css";
+import "../../styles/modules/astro/astro-overlays-ios27.css";
 
 export type AstroChartSettingsMode = "chart" | "aspects" | "system" | "style" | "classical" | "terms";
 export type AstroSettingsSheetSection = "system" | "style" | "aspects" | "classical" | "terms";
@@ -27,15 +28,24 @@ function modeToSection(mode: AstroChartSettingsMode | null, hasSystem: boolean):
   return "style";
 }
 
-export function AstroChartSettingsActions({ onOpen }: { onOpen: OpenAstroChartSettings }) {
+export function AstroChartSettingsActions({
+  onOpen,
+  compactLabels = false,
+}: {
+  onOpen: OpenAstroChartSettings;
+  compactLabels?: boolean;
+}) {
+  const pillClass = compactLabels ? "astro-chart-settings-trigger rounded-full" : "astro-chart-settings-trigger";
   return <div role="group" aria-label="盘面设置操作" className="flex shrink-0 items-center gap-1">
-    <Button variant="outline" type="button" size="icon-sm" className="astro-chart-settings-trigger" aria-label="星盘设置"
+    <Button variant="outline" type="button" size={compactLabels ? "xs" : "icon-sm"} className={pillClass} aria-label="星盘设置"
       aria-haspopup="dialog" title="星盘设置" onClick={(event) => onOpen("chart", event.currentTarget)}>
-      <Settings2 aria-hidden="true" />
+      <Settings2 size={14} aria-hidden="true" />
+      {compactLabels && <span>盘面</span>}
     </Button>
-    <Button variant="outline" type="button" size="icon-sm" className="astro-chart-settings-trigger" aria-label="相位设置"
+    <Button variant="outline" type="button" size={compactLabels ? "xs" : "icon-sm"} className={pillClass} aria-label="相位设置"
       aria-haspopup="dialog" title="相位设置" onClick={(event) => onOpen("aspects", event.currentTarget)}>
-      <Orbit aria-hidden="true" />
+      <Orbit size={14} aria-hidden="true" />
+      {compactLabels && <span>相位</span>}
     </Button>
   </div>;
 }

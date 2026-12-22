@@ -30,7 +30,7 @@ it('实际工作台保存后按同一记录的快照和盘面生成预览', asyn
   const record = { id: 'taiyi-id', name: '合成太乙事盘', recordType: 'case', chart, settings: metadata.settings };
   listLocal.mockResolvedValue([record]); getLocal.mockResolvedValue(record);
   render(<AIPanel />);
-  const d1 = await openAiTechniqueDetails(false);
+  const d1 = await openAiTechniqueDetails(false, "source");
   await within(within(d1).getByLabelText('本人命盘')).findByRole('option', { name: /合成太乙事盘/ });
   fireEvent.change(within(d1).getByLabelText('本人命盘'), { target: { value: 'local:taiyi-id' } });
   await waitFor(() => expect(within(d1).getByLabelText('本人命盘')).toHaveValue('local:taiyi-id'));

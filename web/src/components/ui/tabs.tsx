@@ -4,6 +4,7 @@ import { Tabs as TabsPrimitive } from "@base-ui/react/tabs"
 import * as React from "react"
 import { cva, type VariantProps } from "class-variance-authority"
 import { cn } from "@/design/cn"
+import { useHorizontalScrub } from "./useHorizontalScrub"
 import { useTabScrollFades } from "./useTabScrollFades"
 
 export type TabsListVariant = "line" | "segmented" | "sub-segmented"
@@ -93,6 +94,10 @@ function TabsList({
   revealActive = true,
   ref,
   children,
+  onPointerDown,
+  onPointerMove,
+  onPointerUp,
+  onPointerCancel,
   ...props
 }: TabsPrimitive.List.Props & VariantProps<typeof tabsListVariants> & {
   shape?: TabsListShape
@@ -134,6 +139,13 @@ function TabsList({
   })
   const resolvedFadeStart = fadeStart ?? measured.fadeStart
   const resolvedFadeEnd = fadeEnd ?? measured.fadeEnd
+  const scrubEnabled = tabsCtx.orientation !== "vertical" && resolvedVariant !== "line"
+  const { scrubbing, scrubHandlers } = useHorizontalScrub({
+    ref: internalListRef,
+    itemSelector: '[role="tab"]:not([disabled]):not([aria-disabled="true"]):not([hidden])',
+    activeSelector: '[aria-selected="true"]',
+    enabled: scrubEnabled,
+  })
   return (
     <TabsPrimitive.List
       ref={mergedRef}
@@ -143,7 +155,29 @@ function TabsList({
       data-tab-fill={fill || undefined}
       data-fade-start={resolvedFadeStart ? "true" : undefined}
       data-fade-end={resolvedFadeEnd ? "true" : undefined}
-      className={cn("xy-shared-tab-list xy-has-tab-indicator", !unstyled && tabsListVariants({ variant: resolvedVariant }), className)}
+      data-scrubbing={scrubbing ? "true" : undefined}
+      className={cn(
+        "xy-shared-tab-list xy-has-tab-indicator",
+        scrubEnabled && !resolvedFadeStart && !resolvedFadeEnd && "touch-pan-y select-none",
+        !unstyled && tabsListVariants({ variant: resolvedVariant }),
+        className
+      )}
+      onPointerDown={(event) => {
+        scrubHandlers.onPointerDown(event)
+        onPointerDown?.(event)
+      }}
+      onPointerMove={(event) => {
+        scrubHandlers.onPointerMove(event)
+        onPointerMove?.(event)
+      }}
+      onPointerUp={(event) => {
+        scrubHandlers.onPointerUp(event)
+        onPointerUp?.(event)
+      }}
+      onPointerCancel={(event) => {
+        scrubHandlers.onPointerCancel(event)
+        onPointerCancel?.(event)
+      }}
       {...props}
     >
       {children}

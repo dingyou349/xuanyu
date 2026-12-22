@@ -180,5 +180,76 @@ class SkillBridgeContractTests(unittest.TestCase):
             server.server_close()
             thread.join(timeout=5)
 
+    def test_p1_rejects_extra_input_keys_unicode_and_duplicate_content_length(self):
+        import socket
+
+        # 1. Extra/control keys in input must be rejected (R-M6)
+        for tech, bad_patch in (
+            ("bazi", {"unexpected_extra_key": "boom"}),
+            ("bazi", {"save_result": True}),
+            ("astrochart", {"response_view": "reading"}),
+            ("solarreturn", {"datetime": "2026-01-01 12:00:00", "dirZone": "+08:00", "dirLat": "30n00", "dirLon": "120e00", "gate": "bypass"}),
+        ):
+            with self.subTest(tech=tech, bad_patch=bad_patch), self.assertRaises(bridge.BridgeError) as ctx:
+                bridge.validate_request(request(tech, **bad_patch))
+            self.assertEqual(ctx.exception.code, "INVALID_TECHNIQUE_INPUT")
+
+        rizi_req = {
+            "schema": "horosa.technique.v1",
+            "requestId": "rizi-extra",
+            "technique": "rizi",
+            "input": {
+                "event": "marriage",
+                "year": 2026,
+                "topN": 20,
+                "after23NewDay": 1,
+                "lateZiHourUseNextDay": 1,
+                "persons": [{"id": "self", "role": "self", "date": "1990-01-01", "time": "12:00:00", "zone": "+08:00", "gender": 1, "evil": 1}],
+            },
+        }
+        with self.assertRaises(bridge.BridgeError) as ctx:
+            bridge.validate_request(rizi_req)
+        self.assertEqual(ctx.exception.code, "INVALID_TECHNIQUE_INPUT")
+
+        # 2. Unicode digits or duplicate Content-Length headers must return HTTP 400 (R-M6)
+        class DummyRuntime:
+            identity = {"provider": "horosa-skill"}
+            def run(self, req):
+                return {"requestId": req["requestId"]}
+
+        server = bridge.create_server(DummyRuntime(), 0)
+        thread = threading.Thread(target=server.serve_forever, daemon=True)
+        thread.start()
+        try:
+            def raw_post(raw_headers: bytes, body: bytes = b"{}") -> str:
+                with socket.create_connection(("127.0.0.1", server.server_port), timeout=5) as sock:
+                    sock.sendall(
+                        b"POST /api/v1/techniques/run HTTP/1.1\r\n"
+                        + f"Host: 127.0.0.1:{server.server_port}\r\n".encode("ascii")
+                        + b"Content-Type: application/json\r\n"
+                        + raw_headers
+                        + b"\r\n"
+                        + body
+                    )
+                    chunks = []
+                    while True:
+                        chunk = sock.recv(4096)
+                        if not chunk:
+                            break
+                        chunks.append(chunk)
+                    return b"".join(chunks).decode("utf-8", errors="replace")
+
+            dup_resp = raw_post(b"Content-Length: 2\r\nContent-Length: 2\r\n")
+            self.assertIn("400", dup_resp.splitlines()[0])
+            self.assertIn("INVALID_CONTENT_LENGTH", dup_resp)
+
+            uni_resp = raw_post("Content-Length: ٢\r\n".encode("utf-8"))
+            self.assertIn("400", uni_resp.splitlines()[0])
+            self.assertIn("INVALID_CONTENT_LENGTH", uni_resp)
+        finally:
+            server.shutdown()
+            server.server_close()
+            thread.join(timeout=5)
+
 if __name__ == "__main__":
     unittest.main()

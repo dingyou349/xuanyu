@@ -4,7 +4,7 @@ import { render } from "@testing-library/react";
 import App from "../src/App";
 import { TECHNIQUE_MENU, menuGroups } from "../src/design/techniqueMenu";
 import { menuById } from "../src/design/workbench";
-import { readRoute } from "../src/routes/appRoute";
+import { readRouteFromWindow } from "../src/routes/appRoute";
 import { syntheticIndia } from "./fixtures/syntheticNatalResponses";
 
 /** Minimal engine answer so auto-start can settle without touching the network. */
@@ -87,14 +87,14 @@ const EXPECTED: Row[] = [
   { id: "tarot", page: "chart", step: "result", rendersWorkbench: true },
   { id: "cnyibu", page: "chart", step: "result", menu: "cnyibu", subtab: "jinkou", rendersWorkbench: true },
   { id: "aianalysis", page: "ai", step: "input", rendersWorkbench: false },
-  { id: "planetarium", page: "planetarium", step: "input", rendersWorkbench: false },
+  { id: "planetarium", page: "lidian", step: "input", subtab: "planetarium", rendersWorkbench: false },
   { id: "calendar", page: "chart", step: "result", menu: "calendar", subtab: "nongli", rendersWorkbench: true },
   { id: "cntradition", page: "chart", step: "result", menu: "cntradition", subtab: "cuangong12", rendersWorkbench: true },
-  { id: "xuanshi", page: "xuanshi", step: "input", rendersWorkbench: false },
-  { id: "dianji", page: "dianji", step: "input", rendersWorkbench: false },
-  { id: "verify", page: "verify", step: "input", rendersWorkbench: false },
+  { id: "xuanshi", page: "dianshi", step: "input", subtab: "history", rendersWorkbench: false },
+  { id: "dianji", page: "dianshi", step: "input", subtab: "dianji", rendersWorkbench: false },
+  { id: "verify", page: "lidian", step: "input", subtab: "verify", rendersWorkbench: false },
   { id: "astrochart3D", page: "chart", step: "result", rendersWorkbench: true },
-  { id: "astrodata", page: "astrodata", step: "input", rendersWorkbench: false },
+  { id: "astrodata", page: "lidian", step: "input", subtab: "astrodata", rendersWorkbench: false },
   { id: "zeri", page: "chart", step: "result", menu: "zeri", subtab: "tianxing", rendersWorkbench: true },
 ];
 
@@ -123,10 +123,10 @@ function visibleMainText() {
 
 async function goHome() {
   act(() => {
-    window.history.replaceState(null, "", "#home");
+    window.history.replaceState(null, "", "/home");
     window.dispatchEvent(new PopStateEvent("popstate"));
   });
-  await waitFor(() => expect(readRoute().page).toBe("home"));
+  await waitFor(() => expect(readRouteFromWindow().page).toBe("home"));
 }
 
 afterEach(() => {
@@ -137,7 +137,7 @@ afterEach(() => {
 describe("29 菜单点击可达性（audit #134）", () => {
   it("选择器按 TECHNIQUE_MENU 的分组顺序列出 29 个一级菜单", async () => {
     stubServer();
-    window.location.hash = "#home";
+    window.history.replaceState(null, "", "/home");
     render(<App />);
     await openPicker();
     const titles = pickerButtons().map((button) => button.querySelector(".xy-menu-item-title")?.textContent ?? "");
@@ -147,7 +147,7 @@ describe("29 菜单点击可达性（audit #134）", () => {
 
   it("逐个点击 29 个菜单都落到声明的工作台/页面，且不会串到别的技法的子页", async () => {
     stubServer();
-    window.location.hash = "#home";
+    window.history.replaceState(null, "", "/home");
     render(<App />);
 
     expect(EXPECTED.map((row) => row.id)).toEqual(PICKER_ORDER.map((item) => item.id));
@@ -163,7 +163,7 @@ describe("29 菜单点击可达性（audit #134）", () => {
       // the intermediate route or Suspense placeholder at a fixed time.
       try {
         await waitFor(() => {
-          const settled = readRoute();
+          const settled = readRouteFromWindow();
           expect(settled.page).toBe(row.page);
           expect(settled.step).toBe(row.step);
           if (row.menu) expect(settled.menu).toBe(row.menu);
@@ -177,7 +177,7 @@ describe("29 菜单点击可达性（audit #134）", () => {
         // Keep collecting failures so the report identifies all affected menus.
       }
 
-      const route = readRoute();
+      const route = readRouteFromWindow();
       if (route.page !== row.page) problems.push(row.id + " page=" + route.page + " 期望 " + row.page);
       if (route.step !== row.step) problems.push(row.id + " step=" + route.step + " 期望 " + row.step);
       if (row.menu && route.menu !== row.menu) problems.push(row.id + " menu=" + route.menu + " 期望 " + row.menu);
@@ -203,7 +203,7 @@ describe("29 菜单点击可达性（audit #134）", () => {
 
   it("星运作为独立模块：点「星运」直接进推运板，不再走占星的子页", async () => {
     stubServer();
-    window.location.hash = "#home";
+    window.history.replaceState(null, "", "/home");
     render(<App />);
 
     await openPicker();
@@ -214,10 +214,10 @@ describe("29 菜单点击可达性（audit #134）", () => {
     expect(tile).toBeTruthy();
     fireEvent.click(tile as HTMLButtonElement);
 
-    await waitFor(() => expect(readRoute().mode).toBe("direction"));
-    const route = readRoute();
+    await waitFor(() => expect(readRouteFromWindow().mode).toBe("direction"));
+    const route = readRouteFromWindow();
     expect(route.page).toBe("chart");
     expect(route.menu).toBe("direction");
-    expect(window.location.hash).toBe("#chart/direction");
+    expect(window.location.pathname).toBe("/chart/direction");
   }, 60000);
 });

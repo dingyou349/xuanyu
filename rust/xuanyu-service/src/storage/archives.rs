@@ -18,6 +18,9 @@ use std::collections::{HashMap, HashSet};
 pub const MAX_PAGE: i64 = 200;
 pub const DEFAULT_PAGE: i64 = 50;
 pub const MAX_VERSIONS: i64 = 20;
+pub const MAX_TAG_FILTERS: usize = 20;
+const MAX_ALL_RECORDS: usize = 10_000;
+const MAX_ALL_RECORDS_BYTES: usize = 128 * 1024 * 1024;
 
 #[derive(Debug, Default, Clone)]
 pub struct ArchiveListQuery {
@@ -630,6 +633,9 @@ impl Storage {
             binds.push(Bind::Bool(pinned));
         }
         let tags: Vec<String> = query.tags.iter().cloned().collect();
+        if tags.len() > MAX_TAG_FILTERS {
+            return Err(StoreError::Invalid("一次最多按 20 个标签筛选".into()));
+        }
         if !tags.is_empty() {
             let placeholders = vec!["?"; tags.len()].join(",");
             where_sql.push(format!(
@@ -939,9 +945,16 @@ impl Storage {
         .fetch(&self.pool);
         let mut records = Vec::new();
         let mut seen_ids = HashSet::new();
+        let mut raw_bytes = 0usize;
         while let Some(text) = rows.try_next().await? {
             if backup_bytes.is_some() && records.len() == validate::MAX_IMPORT_RECORDS {
                 return Err(StoreError::ExportLimit);
+            }
+            if backup_bytes.is_none() {
+                raw_bytes = raw_bytes.saturating_add(text.len());
+                if records.len() >= MAX_ALL_RECORDS || raw_bytes > MAX_ALL_RECORDS_BYTES {
+                    return Err(StoreError::ExportLimit);
+                }
             }
             let record = parse_record(&text)?;
             if let Some(bytes) = &mut backup_bytes {

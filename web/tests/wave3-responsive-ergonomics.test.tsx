@@ -157,24 +157,24 @@ describe("Wave 3 响应式与工作台人体工学回归", () => {
     history.replaceState(
       { xuanyu: { page: "chart", step: "result", viewId: "w3-keep-session", menu: "bazi" } },
       "",
-      "/#chart/result/bazi",
+      "/chart/result/bazi",
     );
 
     render(<App />);
 
-    await waitFor(() => expect(window.location.hash).toBe("#chart/result/bazi"));
+    await waitFor(() => expect(window.location.pathname).toBe("/chart/result/bazi"));
     expect(await screen.findByText(/会话保留测试盘/, {}, { timeout: 10000 })).toBeInTheDocument();
 
     // 导航至 #lidian：route.current 应保留原 viewId 与 step: "result"
     const topBanner = screen.getByRole("banner", { name: "顶部空间导航" });
     fireEvent.click(within(topBanner).getByRole("button", { name: "历典" }));
-    await waitFor(() => expect(window.location.hash).toMatch(/^#lidian/));
+    await waitFor(() => expect(window.location.pathname).toMatch(/^\/lidian/));
     expect(history.state?.xuanyu?.viewId).toBe("w3-keep-session");
     expect(history.state?.xuanyu?.step).toBe("result");
 
     // 从 #lidian 返回 #chart：仍保留活动盘面与 viewId，不丢失排盘结果也不重新请求计算
     fireEvent.click(within(topBanner).getByRole("button", { name: "排盘" }));
-    await waitFor(() => expect(window.location.hash).toMatch(/^#chart\/result/));
+    await waitFor(() => expect(window.location.pathname).toMatch(/^\/chart\/result/));
     expect(history.state?.xuanyu?.viewId).toBe("w3-keep-session");
     expect(await screen.findByText(/会话保留测试盘/)).toBeInTheDocument();
     expect(calculations).toBe(0);

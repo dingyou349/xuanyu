@@ -15,12 +15,12 @@
 // plateKey=输入元组(年干支|紫微月|闰|紫微日|时支|三盘锚):安星 13 步由此完全决定
 // (Z0 裁定;「同 key⇒chart deep-equal」不变量由金标钉)。
 import { calcZiweiFromLite, deriveSanPan } from './ZiweiCalc.js';
-import { lateZiFollowsGlobalPillars, lunarBasisFromLateZi } from './ziweiOptions.js';
+import { lateZiFollowsGlobalPillars, lunarBasisFromLateZi, sanPanLifeMasterOf } from './ziweiOptions.js';
 import { defaultAfter23NewDay, defaultLateZiHourUseNextDay } from '../yizhangjing/dayBoundary.js';
 import { ZIWEI_CONDITION_TYPES, makeZiweiZeriEvalCtx } from './ziweiZeriConditionTypes.js';
 import { makeHourlyScanEngine } from './hourlyScanEngine.js';
 
-export const ZIWEI_PAGE_SCAN_KEYS = ['yearBoundary', 'lateZi', 'sanPan', 'daxianSpan', 'tianmaBasis', 'starSet', 'shangShi', 'leapMonth',
+export const ZIWEI_PAGE_SCAN_KEYS = ['yearBoundary', 'lateZi', 'sanPan', 'sanPanLifeMaster', 'daxianSpan', 'tianmaBasis', 'starSet', 'shangShi', 'leapMonth',
 	'huoling', 'kongNaming', 'lifeMasterBy', 'changshengStart', 'changshengDirection', 'kuiYue', 'kongwangStyle', 'xiaoxianMode'];
 
 export const ZIWEI_MAX_TOTAL_HITS = 1000;
@@ -71,7 +71,7 @@ export function ziweiPageScanOptions(engine){
 
 export function ziweiScanChartOf(chart, opts){
 	const o = opts || {};
-	return (chart && o.sanPan && o.sanPan !== 'tian') ? deriveSanPan(chart, o.sanPan) : chart;
+	return (chart && o.sanPan && o.sanPan !== 'tian') ? deriveSanPan(chart, o.sanPan, sanPanLifeMasterOf(o)) : chart;
 }
 
 export function computeZiweiScanPan(geoParams, options, dateStr, timeStr){

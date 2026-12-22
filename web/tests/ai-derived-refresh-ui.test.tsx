@@ -1,6 +1,6 @@
 import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { openAiTechniqueDetails } from './helpers/aiWorkspaceNavigation';
+import { openAiTechniqueDetails, openAiTechniqueTab } from './helpers/aiWorkspaceNavigation';
 import { AIPanel } from '../src/AIPanel';
 import { pairComputationSignature } from '../src/ai/pairContext';
 import { writeOnlyRulerExaltReception } from '../src/renderers/astroSettings/astroInfoDisplayStore';
@@ -25,12 +25,13 @@ describe('派生盘预览刷新', () => {
     const signature = sourceSignature(chart);
     saveLabSnapshot('zodiacsystems', '黄道制旧快照正文', chart.params, signature);
     render(<AIPanel currentChart={chart} requiredSourceSignature={signature} />);
-    const dialog = await openAiTechniqueDetails(false);
+    const dialog = await openAiTechniqueDetails(false, 'source');
     const select = within(dialog).getByRole('combobox', { name: '选择命盘技法' });
     fireEvent.mouseDown(select);
     fireEvent.click(select);
     fireEvent.click(screen.getByRole('option', { name: /^十三分盘 \/ 派生盘/ }));
     fireEvent.keyDown(select, { key: 'Escape' });
+    openAiTechniqueTab(dialog, 'preview');
     const preview = within(dialog).getByRole('region', { name: '本轮参考资料预览' });
     expect(preview).toHaveTextContent('黄道制旧快照正文');
     await act(async () => saveZodiacSettings({ version: 'z14' }));
@@ -58,6 +59,7 @@ describe('派生盘预览刷新', () => {
       self: { hellenastro: { status: 'ready', content } }, partner: {}, relationships: [] });
     await act(async () => current.resolve(result(current, '新口径十三分盘')));
     await act(async () => previous.resolve(result(previous, '旧口径迟到结果')));
+    openAiTechniqueTab(dialog, 'preview');
     const preview = within(dialog).getByRole('region', { name: '本轮参考资料预览' });
     expect(preview).toHaveTextContent('新口径十三分盘');
     expect(preview).not.toHaveTextContent('旧口径迟到结果');

@@ -1,3 +1,4 @@
+import { BottomSheet } from "@/components/ui/adaptive-dialog";
 import { Button as ShadcnButton } from "@/components/ui/button";
 import React from "react";
 import type { UserProfile } from "../profile/profileManager";
@@ -10,10 +11,97 @@ import {
   celestialCalendarLabel,
   celestialDateWithCalendar,
   collapseSoftBreaks,
+  gregYearShort,
   resolveChartDate,
 } from "./xuanshiDate";
 
-export function XuanShiMicroEventRow({
+import { CanvasDecadeHistogram } from "./charts/CanvasDecadeHistogram";
+
+export function XuanShiMicroHistogram({
+  byDecade,
+  maxDec,
+  decade,
+  phone,
+  onSelectDecade,
+}: {
+  byDecade: Array<[number, number]>;
+  maxDec: number;
+  decade: number | null;
+  phone: boolean;
+  onSelectDecade: (next: number | null) => void;
+}) {
+  return (
+    <div className="xuanshi-cel-panel xuanshi-micro-chart-card">
+      {!phone && (
+        <div className="xuanshi-micro-chart-head">
+          <div className="xuanshi-stat-label text-left">
+            十年期事件密度{decade != null ? `（已选 ${gregYearShort(decade)} 年代）` : ""}
+          </div>
+          <span className="xuanshi-ev-trad-note">对数比例 · 点柱筛选年代</span>
+        </div>
+      )}
+      <CanvasDecadeHistogram
+        items={byDecade}
+        maxCount={maxDec}
+        selectedDecade={decade}
+        height={phone ? 124 : 158}
+        barStep={18}
+        barWidth={11}
+        tickStep={100}
+        ariaLabel="十年期事件密度直方图"
+        onSelectDecade={(decVal) => onSelectDecade(decade === decVal ? null : decVal)}
+      />
+    </div>
+  );
+}
+
+export function XuanShiMicroMobileSheet({
+  hover,
+  onClose,
+  onOpenCelestial,
+  onImportProfile,
+}: {
+  hover: MicrochronologyEventItem;
+  onClose: () => void;
+  onOpenCelestial?: (eventId: string) => void;
+  onImportProfile?: (profile: UserProfile, title?: string) => void;
+}) {
+  return (
+    <BottomSheet open title={hover.omen || hover.date_phrase || "天象记录"} onClose={onClose}>
+      <div className="flex flex-col gap-3 px-4 pb-5 text-sm">
+        <div className="text-xs text-xy-text-muted">
+          {hover.date_phrase || "—"}
+          {hover.modern_date_disp ? ` · ${celestialDateWithCalendar(hover, { prefix: true })}` : ""}
+          {hover.history ? ` · 《${hover.history}》` : ""}
+        </div>
+        {hover.original && <p className="m-0 rounded-lg bg-xy-surface-sunken p-3 font-serif leading-7 xuanyu-script-classic">{collapseSoftBreaks(hover.original)}</p>}
+        {hover.interpretation && <p className="m-0 leading-6 text-xy-text-secondary">{collapseSoftBreaks(hover.interpretation)}</p>}
+        <div className="flex flex-wrap gap-2">
+          {hover.event_id && onOpenCelestial && (
+            <ShadcnButton type="button" size="sm" motionPreset="press" className="min-h-10 flex-1 rounded-full" onClick={() => { const id = String(hover.event_id); onClose(); onOpenCelestial(id); }}>
+              查看星象大典详情
+            </ShadcnButton>
+          )}
+          {onImportProfile && resolveChartDate(hover) && (
+            <ShadcnButton type="button" size="sm" variant="outline" motionPreset="press" className="min-h-10 flex-1 rounded-full" onClick={() => {
+              const prof = convertCelestialToProfile(hover as unknown as CelestialEventItem);
+              if (prof) { onClose(); onImportProfile(prof, `天象·${hover.date_phrase || hover.omen || ""}`); }
+            }}>
+              以此天象排盘
+            </ShadcnButton>
+          )}
+        </div>
+      </div>
+    </BottomSheet>
+  );
+}
+
+const ROW_MEMO_EQUAL = (
+  a: { event: MicrochronologyEventItem },
+  b: { event: MicrochronologyEventItem },
+) => a.event === b.event;
+
+export const XuanShiMicroEventRow = React.memo(function XuanShiMicroEventRow({
   event: e,
   onShowHover,
   onToggleHover,
@@ -28,11 +116,14 @@ export function XuanShiMicroEventRow({
   onOpenCelestial?: (eventId: string) => void;
   onImportProfile?: (profile: UserProfile, title?: string) => void;
 }) {
+  const showChartBtn = Boolean(onImportProfile && resolveChartDate(e));
+  const showDetailBtn = Boolean(e.event_id && onOpenCelestial);
+  const formattedInterp = e.interpretation ? e.interpretation.replace(/;\s*/g, " · ") : "";
   return (
     <div
-      className="xuanshi-evrow"
+      className="xy-ios-glass-card xuanshi-evrow"
+      data-slot="glass-card"
       data-touch-tooltip-trigger="true"
-      style={{ cursor: "help" }}
       onMouseEnter={(ev) => onShowHover(ev, e)}
       onClick={(ev) => onToggleHover(ev, e)}
       tabIndex={0}
@@ -45,7 +136,7 @@ export function XuanShiMicroEventRow({
     >
       <div className="xuanshi-evrow-chips">
         {e.year != null ? (
-          <span className="xuanshi-chip is-vermilion" style={{ fontVariantNumeric: "tabular-nums" }}>
+          <span className="xuanshi-chip is-vermilion tabular-nums">
             公元 {e.year}
           </span>
         ) : null}
@@ -71,56 +162,58 @@ export function XuanShiMicroEventRow({
         ) : null}
       </div>
 
-      <div className="xuanshi-evrow-title" style={{ whiteSpace: "normal" }}>
+      <div className="xuanshi-evrow-title whitespace-normal">
         {e.date_phrase || e.title || "—"}
       </div>
 
       {e.original ? (
-        <p className="xuanshi-evrow-sum xuanyu-script-classic" style={{ fontFamily: "var(--xs-serif)", margin: "4px 0" }}>
+        <p className="xuanshi-evrow-sum xuanyu-script-classic my-1">
           {collapseSoftBreaks(e.original)}
         </p>
       ) : null}
 
-      {e.interpretation ? <p className="xuanshi-micro-interp">→ {e.interpretation}</p> : null}
+      {formattedInterp ? <p className="xuanshi-micro-interp">→ {formattedInterp}</p> : null}
 
-      {e.event_id && onOpenCelestial ? (
-        <div style={{ marginTop: 4 }}>
-          <ShadcnButton
-            unstyled
-            type="button"
-            data-xuanshi-action
-            className="xuanshi-link"
-            style={{ cursor: "pointer", fontSize: 11 }}
-            onClick={(evt) => {
-              evt.stopPropagation();
-              onOpenCelestial(String(e.event_id));
-            }}
-          >
-            查看天象详情 →
-          </ShadcnButton>
-        </div>
-      ) : null}
+      {(showDetailBtn || showChartBtn) ? (
+        <div className="xuanshi-micro-row-foot">
+          {showDetailBtn ? (
+            <ShadcnButton
+              variant="ghost"
+              size="xs"
+              motionPreset="press"
+              type="button"
+              data-xuanshi-action
+              className="xuanshi-link h-auto rounded-full px-1.5 py-0.5 text-xs hover:border-transparent hover:bg-xy-accent-soft"
+              onClick={(evt) => {
+                evt.stopPropagation();
+                onOpenCelestial!(String(e.event_id));
+              }}
+            >
+              查看天象详情 →
+            </ShadcnButton>
+          ) : <span />}
 
-      {onImportProfile && resolveChartDate(e) ? (
-        <div style={{ marginTop: 6, display: "flex", justifyContent: "flex-end" }}>
-          <ShadcnButton
-            unstyled
-            type="button"
-            className="xuanshi-btn is-primary"
-            style={{ fontSize: 11, padding: "2px 8px" }}
-            onClick={(evt) => {
-              evt.stopPropagation();
-              const prof = convertCelestialToProfile(e as unknown as CelestialEventItem);
-              if (prof) onImportProfile(prof, `天象·${e.omen || e.title}`);
-            }}
-          >
-            以此天象排盘 ↗
-          </ShadcnButton>
+          {showChartBtn ? (
+            <ShadcnButton
+              variant="outline"
+              size="xs"
+              motionPreset="press"
+              type="button"
+              className="h-7 rounded-full px-3 text-xs"
+              onClick={(evt) => {
+                evt.stopPropagation();
+                const prof = convertCelestialToProfile(e as unknown as CelestialEventItem);
+                if (prof) onImportProfile!(prof, `天象·${e.omen || e.title}`);
+              }}
+            >
+              以此天象排盘 ↗
+            </ShadcnButton>
+          ) : null}
         </div>
       ) : null}
     </div>
   );
-}
+}, ROW_MEMO_EQUAL);
 
 export function XuanShiMicroHoverCard({
   hover,

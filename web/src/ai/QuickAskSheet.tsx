@@ -36,6 +36,7 @@ import { scheduledOwner } from "./scheduledTaskRuntime";
 import { collectAiSnapshots } from "./snapshotRegistry";
 import { useAiPiTurn } from "./useAiPiTurn";
 import { consumePendingQuickAskDraft, requestOpenAiCustomConfig } from "./quickAskBridge";
+import { readServerCatalogSnapshot } from "./serverCatalogCache";
 import { useViewportScrimLock } from "../hooks/useBodyScrollLock";
 import {
   findBoundQuickAskSession,
@@ -146,6 +147,35 @@ function QuickAskSheet({
   const effectivePartnerChart =
     partnerChart ?? ((currentChart as { partnerChart?: Chart | null } | null)?.partnerChart ?? null);
 
+  const activeCloudModel = useMemo(() => {
+    const userId = session?.user?.id ?? null;
+    const prefKey = `xuanyu.ai.server-model.v1:${applicationApiBase}:${userId || "guest"}`;
+    let savedPref = "";
+    try {
+      savedPref = localStorage.getItem(prefKey) || "";
+    } catch {
+      savedPref = "";
+    }
+    const snap = readServerCatalogSnapshot(userId) ?? readServerCatalogSnapshot(null);
+    const items = snap?.commercePage?.items ?? [];
+    const pubModels = snap?.admission?.publicModels ?? [];
+    const availableIds = items.length
+      ? items.filter((i) => i.available !== false && i.supportsChat !== false).map((i) => i.id)
+      : pubModels.filter((m) => m.available !== false && m.supportsChat !== false).map((m) => m.id);
+    const id =
+      (savedPref && (!availableIds.length || availableIds.includes(savedPref)) ? savedPref : "") ||
+      items.find((i) => i.isDefault)?.id ||
+      snap?.admission?.defaultModel ||
+      pubModels.find((m) => m.isDefault)?.id ||
+      availableIds[0] ||
+      "";
+    const displayName =
+      items.find((i) => i.id === id)?.displayName ||
+      pubModels.find((m) => m.id === id)?.displayName ||
+      id;
+    return { id, displayName: displayName || "云端默认模型" };
+  }, [open, session?.user?.id]);
+
   function handleStopStream() {
     abortRef.current?.abort();
     abortRef.current = null;
@@ -205,11 +235,6 @@ function QuickAskSheet({
     if (!text) return;
 
     const aiMode = getStoredAiMode(resolveDefaultAiMode(Boolean(session?.accessToken)));
-    if (aiMode === "server" && !session?.accessToken) {
-      setError("当前为云端模型模式，请先登录账号，或配置自定义模型服务。");
-      return;
-    }
-
     const customRead = aiMode === "custom" ? loadCustomApiProfiles() : null;
     const customConfig = customRead ? resolveCustomApiSelection(customRead.state) : undefined;
     if (aiMode === "custom" && (!customConfig?.endpoint?.trim() || !customConfig?.model?.trim())) {
@@ -241,7 +266,7 @@ function QuickAskSheet({
       badgeText,
       messages,
       aiMode,
-      activeModelName: aiMode === "custom" ? customConfig?.model : undefined,
+      activeModelName: aiMode === "custom" ? customConfig?.model : activeCloudModel.id || undefined,
     });
 
     const controller = new AbortController();
@@ -251,6 +276,7 @@ function QuickAskSheet({
       const result = await piTurn.send(userMsg, controller.signal, (signal, onChunk) =>
         streamChatCompletion({
           mode: aiMode,
+          serverModel: aiMode === "server" ? activeCloudModel.id || undefined : undefined,
           customConfig: aiMode === "custom" ? customConfig : undefined,
           accessToken: session?.accessToken,
           messages: prepared.messagesPayload as Parameters<typeof streamChatCompletion>[0]["messages"],
@@ -321,7 +347,12 @@ function QuickAskSheet({
           <div className="xy-quick-ask-header-main">
             <div className="xy-quick-ask-title-block">
               <span className="xy-quick-ask-context-badge">{badgeText}</span>
-              <DrawerTitle className="xy-quick-ask-title">灵枢问策</DrawerTitle>
+              <div className="flex items-center gap-2">
+                <DrawerTitle className="xy-quick-ask-title">灵枢问策</DrawerTitle>
+                <span className="rounded-full border border-xy-hairline bg-xy-surface-sunken px-2 py-0.5 text-[11px] font-medium text-xy-text-secondary">
+                  {activeCloudModel.displayName}
+                </span>
+              </div>
             </div>
             <div className="xy-quick-ask-header-actions">
               <ShadcnButton
@@ -358,6 +389,7 @@ function QuickAskSheet({
           liveText={piTurn.live?.text}
           chips={chips}
           evidenceOwner={evidenceOwner}
+          chartKind={currentChart?.kind}
           error={error}
           onSendPrompt={(chip) => void handleSendPrompt(chip)}
           onLogin={onLogin}

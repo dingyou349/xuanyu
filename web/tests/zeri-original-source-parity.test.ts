@@ -87,6 +87,9 @@ const v3132Deltas: any = JSON.parse(
 const ownedAdaptations: any = JSON.parse(
   readFileSync(path.resolve(process.cwd(), "tests/fixtures/zeri-owned-source-adaptations.json"), "utf8"),
 );
+const v3170Updates: any = JSON.parse(
+  readFileSync(path.resolve(process.cwd(), "tests/fixtures/frontend-v3170-reference-updates.json"), "utf8"),
+);
 
 const jsonNorm = (value: unknown) => JSON.parse(JSON.stringify(value === undefined ? null : value));
 
@@ -564,7 +567,11 @@ describe("择日金标 · 原版引擎逐项一致", () => {
         expect(sha256(canonical), `${item.group}/${item.fn}`).toBe(current.referenceSha256);
         continue;
       }
-      const expected = current ? current.expected
+      const v3170Entry = (v3170Updates.zeri as Array<{ group: string; fn: string; expected: unknown }>).find(
+        (u) => u.group === item.group && u.fn === item.fn,
+      );
+      const expected = v3170Entry ? v3170Entry.expected
+        : current ? current.expected
         : item.group === "leaf-summary" && item.fn === "ziwei:leafSummary" && item.args?.[0] === "geju_hit"
         ? String(item.expected).replace("格局命中(51 格)", "格局命中(53 格)")
         : item.expected;

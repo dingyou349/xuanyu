@@ -20,6 +20,7 @@ export interface WasmCore {
   calculate(requestJson: string): string;
   request(requestJson: string): string;
   addEphemeris(name: string, bytes: Uint8Array): void;
+  addDataPack(key: string, bytes: Uint8Array): void;
 }
 
 export interface LoadWasmCoreOptions {
@@ -27,12 +28,18 @@ export interface LoadWasmCoreOptions {
   wasmUrl: string | URL;
   /** Verified bytes obtained from the browser's calculation cache. */
   wasmBytes?: ArrayBuffer;
+  /** Trusted CacheStorage Response with `application/wasm` for streaming compilation & native code caching. */
+  wasmResponse?: Response;
+  /** Byte length of `wasmResponse` when provided without reading an ArrayBuffer up front. */
+  wasmByteLength?: number;
   /** Pre-compiled module shared from another Worker to skip duplicate compilation. */
   wasmModule?: WebAssembly.Module;
   /** 测试注入点；默认 globalThis.fetch。 */
   fetchImpl?: typeof fetch;
   /** Supply an optional Swiss file from a preloaded, local asset. */
   loadEphemeris?: (name: string) => Uint8Array | undefined;
+  /** Supply unpacked entries for an on-demand external Data Pack (e.g. bazi-history, tarot). */
+  loadDataPack?: (packId: string) => { name: string; bytes: Uint8Array }[] | undefined;
 }
 
 interface WasmExports {
@@ -43,6 +50,7 @@ interface WasmExports {
   xuanyu_calculate_json: (pointer: number) => number;
   xuanyu_browser_request_json?: (pointer: number) => number;
   xuanyu_ephemeris_add: (name: number, pointer: number, length: number) => number;
+  xuanyu_data_pack_add?: (name: number, pointer: number, length: number) => number;
   _initialize?: () => void;
   xuanyu_free_string: (pointer: number) => void;
   xuanyu_free_buffer: (pointer: number, length: number) => void;
@@ -88,6 +96,9 @@ function pickExports(exports: WebAssembly.Exports): WasmExports {
       ? asFunction(exports.xuanyu_browser_request_json, "xuanyu_browser_request_json")
       : undefined,
     xuanyu_ephemeris_add: asFunction(exports.xuanyu_ephemeris_add, "xuanyu_ephemeris_add"),
+    xuanyu_data_pack_add: typeof exports.xuanyu_data_pack_add === "function"
+      ? asFunction(exports.xuanyu_data_pack_add, "xuanyu_data_pack_add")
+      : undefined,
     _initialize: typeof exports._initialize === "function" ? () => (exports._initialize as () => void)() : undefined,
     xuanyu_free_string: freeString as unknown as (pointer: number) => void,
     xuanyu_free_buffer: freeBuffer as unknown as (pointer: number, length: number) => void,
@@ -101,11 +112,17 @@ function hostImports(
   now: () => number,
   localYear: (millis?: number) => number,
   loadEphemeris: (pointer: number) => number,
+  loadDataPack: (pointer: number) => number,
 ): WebAssembly.Imports {
   const badDescriptor = 8; // WASI ERRNO_BADF
   const writeU32 = (pointer: number, value: number) => new DataView(memory().buffer).setUint32(pointer, value, true);
   return {
-    env: { emscripten_notify_memory_growth: () => {}, xuanyu_local_year: localYear, xuanyu_load_ephemeris: loadEphemeris },
+    env: {
+      emscripten_notify_memory_growth: () => {},
+      xuanyu_local_year: localYear,
+      xuanyu_load_ephemeris: loadEphemeris,
+      xuanyu_load_data_pack: loadDataPack,
+    },
     wasi_snapshot_preview1: {
       environ_sizes_get(count: number, bytes: number) {
         writeU32(count, 0);
@@ -151,7 +168,22 @@ function hostImports(
 
 async function compileWasm(options: LoadWasmCoreOptions): Promise<{ module: WebAssembly.Module; bytes: number }> {
   if (options.wasmModule) {
-    return { module: options.wasmModule, bytes: options.wasmBytes?.byteLength ?? 0 };
+    return { module: options.wasmModule, bytes: options.wasmBytes?.byteLength ?? options.wasmByteLength ?? 0 };
+  }
+  if (options.wasmResponse) {
+    const knownBytes = options.wasmByteLength ?? Number(options.wasmResponse.headers.get("Content-Length") || 0);
+    if (typeof WebAssembly.compileStreaming === "function") {
+      try {
+        const module = await WebAssembly.compileStreaming(options.wasmResponse.clone());
+        return { module, bytes: knownBytes };
+      } catch (streamingError) {
+        // Only fall back when the runtime rejects streaming responses (e.g. non-standard Response);
+        // real WebAssembly.CompileError must surface so the worker can evict and re-verify the cache.
+        if (streamingError instanceof WebAssembly.CompileError) throw streamingError;
+      }
+    }
+    const buffer = await options.wasmResponse.arrayBuffer();
+    return { module: await WebAssembly.compile(buffer), bytes: buffer.byteLength };
   }
   if (options.wasmBytes) {
     return { module: await WebAssembly.compile(options.wasmBytes), bytes: options.wasmBytes.byteLength };
@@ -166,6 +198,15 @@ async function compileWasm(options: LoadWasmCoreOptions): Promise<{ module: WebA
     console.error("[wasmCore] 加载 wasm 失败: HTTP", response.status);
     throw new Error(WASM_LOAD_ERROR);
   }
+  const contentType = response.headers.get("Content-Type")?.split(";", 1)[0].trim().toLowerCase();
+  if (contentType === "application/wasm" && typeof WebAssembly.compileStreaming === "function") {
+    try {
+      const module = await WebAssembly.compileStreaming(response.clone());
+      return { module, bytes: Number(response.headers.get("Content-Length") || 0) };
+    } catch (streamingError) {
+      if (streamingError instanceof WebAssembly.CompileError) throw streamingError;
+    }
+  }
   const buffer = await response.arrayBuffer();
   return { module: await WebAssembly.compile(buffer), bytes: buffer.byteLength };
 }
@@ -175,6 +216,7 @@ export async function loadWasmCore(options: LoadWasmCoreOptions): Promise<WasmCo
   let memory: WebAssembly.Memory;
   let pinnedClock: { millis: number; localYear: number } | undefined;
   let registerMissingFile = (_pointer: number): number => 0;
+  let registerMissingPack = (_pointer: number): number => 0;
   const instance = await WebAssembly.instantiate(module, hostImports(
     () => memory,
     () => pinnedClock?.millis ?? Date.now(),
@@ -182,6 +224,7 @@ export async function loadWasmCore(options: LoadWasmCoreOptions): Promise<WasmCo
       ? new Date(millis).getFullYear()
       : pinnedClock?.localYear ?? new Date().getFullYear(),
     pointer => registerMissingFile(pointer),
+    pointer => registerMissingPack(pointer),
   ));
   const api = pickExports(instance.exports);
   memory = api.memory;
@@ -280,6 +323,26 @@ export async function loadWasmCore(options: LoadWasmCoreOptions): Promise<WasmCo
         api.xuanyu_free_buffer(filename.pointer, filename.length);
       }
     },
+    addDataPack(key, data) {
+      if (!api.xuanyu_data_pack_add) {
+        console.error("[wasmCore] 浏览器计算引擎不支持外部数据包:", key);
+        throw new Error(WASM_LOAD_ERROR);
+      }
+      const keyBuf = writeString(key);
+      try {
+        const content = writeBytes(data);
+        try {
+          if (api.xuanyu_data_pack_add(keyBuf.pointer, content.pointer, data.length) !== 0) {
+            console.error("[wasmCore] 无法加载数据包条目:", key);
+            throw new Error("排盘资料加载失败，请刷新页面后重试。");
+          }
+        } finally {
+          api.xuanyu_free_buffer(content.pointer, content.length);
+        }
+      } finally {
+        api.xuanyu_free_buffer(keyBuf.pointer, keyBuf.length);
+      }
+    },
   };
   registerMissingFile = pointer => {
     if (!options.loadEphemeris) return 0;
@@ -287,6 +350,16 @@ export async function loadWasmCore(options: LoadWasmCoreOptions): Promise<WasmCo
     const content = options.loadEphemeris(name);
     if (!content) return 0;
     core.addEphemeris(name, content);
+    return 1;
+  };
+  registerMissingPack = pointer => {
+    if (!options.loadDataPack) return 0;
+    const packId = readCString(pointer);
+    const entries = options.loadDataPack(packId);
+    if (!entries || entries.length === 0) return 0;
+    for (const entry of entries) {
+      core.addDataPack(`${packId}/${entry.name}`, entry.bytes);
+    }
     return 1;
   };
   api._initialize?.();

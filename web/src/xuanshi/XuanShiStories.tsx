@@ -5,11 +5,13 @@ import { ResultFeedback } from "@/components/ui/feedback";
 import { SafeHtml } from "@/components/shared/SafeHtml";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
+import { MotionContentSwap } from "@/components/motion/MotionPrimitives";
 import { fetchStories, fetchStory, formatCount, type StoryItem } from "./dataService";
 import {
   focusArchiveTarget, XuanShiArchiveDynasty, XuanShiArchiveEntry, XuanShiArchiveFilter,
   XuanShiArchiveHeader, XuanShiArchiveSection, useXuanShiArchiveDetail,
 } from "./XuanShiArchive";
+import { XuanShiMasterDetailSplit } from "./XuanShiMasterDetailSplit";
 import { XuanShiPageHeader } from "./XuanShiPageHeader";
 import XuanShiStar from "./XuanShiStar";
 import { renderMarkdown } from "./xuanshiMarkdown";
@@ -44,6 +46,19 @@ export interface XuanShiStoriesProps {
 
 function storyItems(result: StoryRecord[] | { items?: StoryRecord[]; stories?: StoryRecord[] } | null | undefined) {
   return Array.isArray(result) ? result : result?.items ?? result?.stories ?? [];
+}
+
+function formatStorySummary(raw?: string | null): string | undefined {
+  const text = (raw || "").trim();
+  if (!text) return undefined;
+  const cleaned = text.replace(/\s*[;；]\s*/g, " · ");
+  const commaIdx = cleaned.indexOf(",");
+  if (commaIdx > 0 && commaIdx < 24 && !cleaned.includes("，")) {
+    const lead = cleaned.slice(0, commaIdx).trim();
+    const rest = cleaned.slice(commaIdx + 1).trim();
+    if (lead && rest) return `${lead} — ${rest}`;
+  }
+  return cleaned.replace(/\s*,\s*/g, "，");
 }
 
 function storyCitation(source?: StorySource) {
@@ -100,30 +115,28 @@ export default function XuanShiStories({ ui, openStorySlug, onHome, onPersist }:
 
   const storySeal = (icon?: string | null) => (icon && /[\u4e00-\u9fff]/.test(icon) ? icon : undefined);
 
-  if (detail.isOpen) {
-    const story = detail.response?.data;
-    const title = story?.title || "专题详情";
-    return (
-      <div className="xuanshi-archive xuanshi-archive--stories">
-        <XuanShiArchiveHeader title={title} titleRef={detail.titleRef} backLabel="返回专题" onBack={detail.close}
-          seal={storySeal(story?.cover_icon) || (story ? Array.from(title)[0] : undefined)}
-          subtitle={story?.subtitle} summary={story?.summary}
-          meta={story && <StoryMetadata story={story} />}
-          action={story && <XuanShiStar item={{ kind: "story", ref: story.slug, title, subtitle: story.dynasty || story.period_label || "" }} />} />
-        {story ? <StoryReading story={story} /> : detail.response?.error
-          ? <ResultFeedback error="专题详情载入失败，请稍后重试。" action={
-              <Button type="button" size="field" variant="outline" onClick={detail.retry}>重试</Button>
-            } />
-          : <ResultFeedback loading loadingText="载入故事…" />}
-      </div>
-    );
-  }
+  const story = detail.isOpen ? detail.response?.data : undefined;
+  const detailTitle = story?.title || "专题详情";
+  const detailView = detail.isOpen ? (
+    <MotionContentSwap contentKey={detail.activeSlug ?? "story"} offsetY={5} className="xuanshi-archive xuanshi-archive--stories">
+      <XuanShiArchiveHeader title={detailTitle} titleRef={detail.titleRef} backLabel="返回专题" onBack={detail.close}
+        seal={storySeal(story?.cover_icon) || (story ? Array.from(detailTitle)[0] : undefined)}
+        subtitle={story?.subtitle} summary={formatStorySummary(story?.summary)}
+        meta={story && <StoryMetadata story={story} />}
+        action={story && <XuanShiStar item={{ kind: "story", ref: story.slug, title: detailTitle, subtitle: story.dynasty || story.period_label || "" }} />} />
+      {story ? <StoryReading story={story} /> : detail.response?.error
+        ? <ResultFeedback error="专题详情载入失败，请稍后重试。" action={
+            <Button type="button" size="field" variant="outline" onClick={detail.retry}>重试</Button>
+          } />
+        : <ResultFeedback loading loadingText="载入故事…" />}
+    </MotionContentSwap>
+  ) : null;
 
   const dynastyOptions = [...new Set([
     ...dynasties, ...items.flatMap(story => story.dynasty ? [story.dynasty] : []),
   ])].map(dynasty => ({ value: dynasty, label: dynasty }));
 
-  return (
+  const masterView = (
     <div className="xuanshi-archive xuanshi-archive--stories">
       <XuanShiPageHeader title="玄学史话 · 专题" group="史料" onHome={onHome} />
       <XuanShiArchiveFilter query={query} searchLabel="故事标题或关键词" placeholder="标题 / 关键词"
@@ -145,12 +158,25 @@ export default function XuanShiStories({ ui, openStorySlug, onHome, onPersist }:
           : <ul className="xuanshi-archive-entries">
               {items.map(story => (
                 <XuanShiArchiveEntry key={story.slug || story.id} slug={story.slug} title={story.title}
-                  seal={storySeal(story.cover_icon)} summary={story.summary || story.subtitle}
+                  selected={detail.activeSlug === story.slug}
+                  seal={storySeal(story.cover_icon) || Array.from(story.title || "史")[0]}
+                  summary={formatStorySummary(story.summary || story.subtitle)}
                   onOpen={() => detail.open(story.slug, true)} meta={<StoryMetadata story={story} catalog />} />
               ))}
             </ul>}
       </section>
     </div>
+  );
+
+  return (
+    <XuanShiMasterDetailSplit
+      hasDetail={detail.isOpen}
+      master={masterView}
+      detail={detailView}
+      detailLabel="专题详情"
+      detailKey={detail.activeSlug ?? null}
+      onCloseDetail={detail.close}
+    />
   );
 }
 

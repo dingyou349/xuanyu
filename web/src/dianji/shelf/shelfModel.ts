@@ -37,6 +37,22 @@ export const COMPLETENESS_LABELS: Readonly<Record<string, string>> = Object.from
 
 export const SHELF_SORT_KEYS: readonly DianjiShelfSort[] = DIANJI_SHELF_SORTS;
 
+export interface ShelfSortOptionSpec {
+  key: DianjiShelfSort;
+  dir: DianjiShelfSortDir;
+  label: string;
+}
+
+export const SHELF_SORT_OPTIONS: readonly ShelfSortOptionSpec[] = [
+  { key: "cat", dir: "asc", label: "默认门类" },
+  { key: "recent", dir: "desc", label: "最近阅读" },
+  { key: "chars", dir: "desc", label: "字数最多" },
+  { key: "vol", dir: "desc", label: "卷数最多" },
+  { key: "title", dir: "asc", label: "书名拼音" },
+  { key: "author", dir: "asc", label: "作者拼音" },
+  { key: "comp", dir: "asc", label: "完整程度" },
+];
+
 const COMP_ORDER: readonly string[] = [
   "complete",
   "complete-as-source",
@@ -152,17 +168,31 @@ const pinyinCompare = (a: string, b: string): number =>
 const isScanBook = (b: Pick<DianjiBookSummary, "layout"> | null | undefined): number =>
   b && b.layout === "scan" ? 1 : 0;
 
-/** 6-column shelf sort: cat / title (pinyin) / author (pinyin) / comp / chars (scans-last) / vol. */
-export function sortShelfBooks<T extends Pick<DianjiBookSummary, "title" | "author" | "completeness" | "layout" | "scanPages" | "charCount" | "chapterCount">>(
+/** 7-mode shelf sort: cat / recent / title (pinyin) / author (pinyin) / comp / chars (scans-last) / vol. */
+export function sortShelfBooks<
+  T extends Pick<DianjiBookSummary, "title" | "author" | "completeness" | "layout" | "scanPages" | "charCount" | "chapterCount"> & {
+    id?: string;
+  },
+>(
   books: readonly T[] | null | undefined,
   key: DianjiShelfSort | string,
   dir: DianjiShelfSortDir = "asc",
+  recentTsByBook?: ReadonlyMap<string, number>,
 ): T[] {
   const list = (books || []).map((b, i) => ({ b, i }));
   const validKey: DianjiShelfSort = (SHELF_SORT_KEYS as readonly string[]).includes(key)
     ? (key as DianjiShelfSort)
     : "cat";
-  const comparators: Record<DianjiShelfSort, (x: { b: T; i: number }, y: { b: T; i: number }) => number> = {
+  if (validKey === "recent") {
+    const sorted = list.slice().sort((x, y) => {
+      const tx = x.b.id ? recentTsByBook?.get(x.b.id) ?? 0 : 0;
+      const ty = y.b.id ? recentTsByBook?.get(y.b.id) ?? 0 : 0;
+      if (tx !== ty) return dir === "desc" ? ty - tx : tx - ty;
+      return x.i - y.i;
+    });
+    return sorted.map((x) => x.b);
+  }
+  const comparators: Record<Exclude<DianjiShelfSort, "recent">, (x: { b: T; i: number }, y: { b: T; i: number }) => number> = {
     cat: (x, y) => x.i - y.i,
     title: (x, y) => pinyinCompare(coverTitle(x.b.title).main, coverTitle(y.b.title).main) || x.i - y.i,
     author: (x, y) => pinyinCompare(x.b.author || "佚名", y.b.author || "佚名") || x.i - y.i,
@@ -315,4 +345,32 @@ export function computeShelfFilterCounts(
     eraOrder,
     providerOrder,
   };
+}
+
+/** Group visible shelf books by catalog category order for table mode. */
+export function buildShelfTableGroups(
+  visibleBooks: readonly DianjiBookSummary[],
+  categories: ReadonlyArray<{ name: string }>,
+  sortDir: DianjiShelfSortDir,
+): Array<{ name: string; books: DianjiBookSummary[] }> {
+  const baseCats = sortDir === "desc" ? categories.slice().reverse() : categories;
+  const byCat = new Map<string, DianjiBookSummary[]>();
+  for (const b of visibleBooks) {
+    const list = byCat.get(b.category);
+    if (list) list.push(b);
+    else byCat.set(b.category, [b]);
+  }
+  const ordered: Array<{ name: string; books: DianjiBookSummary[] }> = [];
+  const seen = new Set<string>();
+  for (const c of baseCats) {
+    const items = byCat.get(c.name);
+    if (items?.length) {
+      ordered.push({ name: c.name, books: items });
+      seen.add(c.name);
+    }
+  }
+  for (const [name, items] of byCat.entries()) {
+    if (!seen.has(name) && items.length) ordered.push({ name, books: items });
+  }
+  return ordered;
 }

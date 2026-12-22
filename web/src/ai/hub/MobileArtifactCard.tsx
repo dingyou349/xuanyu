@@ -1,5 +1,6 @@
 import { ArrowUpRight, Compass } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { armSharedMorphOrigin } from "../../design/sharedElementMorph";
 import { techniqueLabelForKind } from "../../design/workbench";
 import { haptic } from "../../mobile/mobileHaptics";
 import { openMobileArtifactSheet } from "../../mobile/mobileHomeBridge";
@@ -36,11 +37,12 @@ export function MobileArtifactCard({ turn, onFocusStage }: MobileArtifactCardPro
     primaryFact?.summary?.trim().slice(0, 56) ||
     (computedLabels.length > 0 ? `已实算：${computedLabels.join(" · ")}` : "点击展开原盘视图");
 
-  const handleOpen = () => {
+  const handleOpen = (event: React.MouseEvent<HTMLButtonElement>) => {
     haptic("selection");
+    armSharedMorphOrigin(event.currentTarget, ".xy-obs-chart-host, [data-slot='drawer-popup']");
     onFocusStage?.(primaryKind);
     if (typeof window !== "undefined" && window.matchMedia("(max-width: 1023px)").matches) {
-      openMobileArtifactSheet({ mode: "chart", snap: "full" });
+      openMobileArtifactSheet({ mode: "chart", snap: "half" });
     }
   };
 

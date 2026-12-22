@@ -2,6 +2,7 @@ import { CivilDateTimeInput, CivilPlaceField, CivilTimeGroup, CivilTimeStepper }
 import { Input as ShadcnInput } from "@/components/ui/input";
 import { Button as ShadcnButton } from "@/components/ui/button";
 import React from "react";
+import { ChevronRight } from "lucide-react";
 import { FieldSelect, RadioSegmentedControl, CheckboxField } from "../../components/shared";
 import {
   STARQUE_DECK_GROUPS,
@@ -215,8 +216,11 @@ export function TarotSidebarSettings({
                 {spreadGroup ? ` · ${spreadGroup}` : ""}
               </p>
               {selectedSpread.positions.length > 0 && (
-                <details>
-                  <summary>查看牌位说明</summary>
+                <details className="tarot-spread-disclosure">
+                  <summary className="tarot-spread-disclosure-summary">
+                    <span>查看牌位说明</span>
+                    <ChevronRight size={14} className="tarot-spread-disclosure-chevron" aria-hidden="true" />
+                  </summary>
                   <ol>
                     {selectedSpread.positions.map((position) => (
                       <li key={position.key}>

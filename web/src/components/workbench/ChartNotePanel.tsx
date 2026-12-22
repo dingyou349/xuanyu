@@ -65,7 +65,7 @@ export interface ChartNotePanelProps {
   chart: Chart;
   /** 注入点：测试用假库；生产缺省即全局本地档案库。 */
   repository?: ArchiveRepository;
-  /** 注入点：路由 hash；生产缺省读 window.location.hash。 */
+  /** 注入点：路由路径；生产缺省读 window.location.pathname。 */
   hash?: string;
   /**
    * 存储口径：
@@ -90,7 +90,7 @@ export function ChartNotePanel({
   className,
 }: ChartNotePanelProps) {
   const repo = repository ?? archiveRepository;
-  const routeHash = hash ?? (typeof window === "undefined" ? "" : window.location.hash);
+  const routeHash = hash ?? (typeof window === "undefined" ? "" : window.location.pathname);
   const isMemo = mode === "memo";
   const [record, setRecord] = useState<ArchiveRecord | null>(null);
   const [resolution, setResolution] = useState<"loading" | "ready" | "error">("loading");

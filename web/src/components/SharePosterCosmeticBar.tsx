@@ -2,22 +2,19 @@ import { Sparkles } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { SegmentedControl } from "@/components/ui/segmented-control";
 import type { PosterEdition } from "@/ai/oracle/posterCanvasExport";
-import { commercialFeaturesEnabled } from "@/cloudCapabilities";
-import { useCosmetics } from "@/cosmetics/cosmeticStore";
 
 export const SHARE_POSTER_EDITIONS: readonly { value: PosterEdition; label: string; requiredSku?: string }[] = [
   { value: "obsidian", label: "松墨素金" },
   { value: "codex", label: "宋刻宣纸" },
   { value: "vermilion", label: "朱砂印谱" },
-  { value: "dunhuang", label: "敦煌长卷", requiredSku: "poster-dunhuang-scroll" },
-  { value: "celadon", label: "天青手卷", requiredSku: "poster-celadon-folio" },
+  { value: "dunhuang", label: "敦煌长卷" },
+  { value: "celadon", label: "天青手卷" },
 ];
 
-export function resolvePosterCosmeticGate(edition: PosterEdition, sealText: string) {
-  const editionMeta = SHARE_POSTER_EDITIONS.find((e) => e.value === edition);
+export function resolvePosterCosmeticGate(_edition: PosterEdition, _sealText: string) {
   return {
-    editionSku: editionMeta?.requiredSku ?? null,
-    sealSku: sealText.trim() ? "seal-custom-vermilion" : null,
+    editionSku: null,
+    sealSku: null,
   };
 }
 
@@ -34,13 +31,6 @@ export function SharePosterCosmeticBar({
   sealText,
   onSealTextChange,
 }: SharePosterCosmeticBarProps) {
-  const commercial = commercialFeaturesEnabled();
-  const { items } = useCosmetics();
-  const bySku = new Map(items.map((it) => [it.sku, it]));
-  const sealUnlocked = !commercial || Boolean(bySku.get("seal-custom-vermilion")?.usable);
-  const currentMeta = SHARE_POSTER_EDITIONS.find((e) => e.value === edition);
-  const editionUnlocked = !commercial || !currentMeta?.requiredSku || Boolean(bySku.get(currentMeta.requiredSku)?.usable);
-
   return (
     <div className="grid gap-2.5">
       <div className="flex flex-wrap items-center justify-between gap-2">
@@ -49,7 +39,7 @@ export function SharePosterCosmeticBar({
           value={edition}
           options={SHARE_POSTER_EDITIONS.map((item) => ({
             value: item.value,
-            label: commercial && item.requiredSku && !bySku.get(item.requiredSku)?.usable ? `${item.label} · 试穿` : item.label,
+            label: item.label,
           }))}
           onValueChange={(next) => onEditionChange(next as PosterEdition)}
           ariaLabel="选择长图版式"
@@ -60,10 +50,8 @@ export function SharePosterCosmeticBar({
       <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-xy-border bg-xy-surface-sunken/50 px-3 py-2">
         <div className="flex items-center gap-1.5 text-xs text-xy-text-secondary">
           <Sparkles size={13} className="text-xy-accent" aria-hidden="true" />
-          <span>专属朱文印章</span>
-          <span className="text-[11px] text-xy-text-muted">
-            {sealUnlocked ? "已解锁 · 无水印" : "可先试刻预览"}
-          </span>
+          <span>自定义落款印章</span>
+          <span className="text-[11px] text-xy-text-muted">随长图免费导出</span>
         </div>
         <Input
           type="text"
@@ -75,12 +63,6 @@ export function SharePosterCosmeticBar({
           onChange={(e) => onSealTextChange(e.target.value.slice(0, 6))}
         />
       </div>
-
-      {!editionUnlocked ? (
-        <p className="m-0 text-[11px] text-xy-text-muted">
-          当前正在预览典藏版式「{currentMeta?.label}」；解锁后即可直接导出无水印高清长图（基础三套版式永久免费导出）。
-        </p>
-      ) : null}
     </div>
   );
 }

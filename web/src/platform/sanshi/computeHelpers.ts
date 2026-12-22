@@ -125,6 +125,10 @@ export interface SanshiComputeResult {
 }
 
 const FA_RELATED_GAN = "甲乙丙丁戊己庚辛壬癸";
+const SANSHI_GAN_OF: Record<string, string> = {
+	jia: "甲", yi: "乙", bing: "丙", ding: "丁", wu: "戊",
+	ji: "己", geng: "庚", xin: "辛", ren: "壬", gui: "癸",
+};
 
 interface LunarRuntimeLike {
 	getPrevJieQi?: (wholeDay?: boolean) => { getSolar?: () => unknown; getName?: () => string } | null;
@@ -265,14 +269,17 @@ export function buildFields(date: string, time: string) {
 	return { date: { value: { format } }, time: { value: { format } } };
 }
 
-/** 法奇门相关人员：原版组件 applySanshiFaRelated 同语义（逗号/空格分隔生年天干 → 十干数组）。 */
+/** 法奇门相关人员：原版组件 applySanshiFaRelated 同语义（逗号/空格分隔生年天干；亦支持拼音 Jia/Bing）。 */
 export function applyFaRelated<T extends UnknownRecord | null | undefined>(pan: T, faRelatedPeople: unknown): T {
 	if (!pan) return pan;
 	const raw = `${faRelatedPeople || ""}`;
-	pan.faRelatedPeople = raw
+	const gans = raw
 		.split(/[\s,，、]+/)
-		.map((x) => x.trim())
-		.filter((x) => x.length === 1 && FA_RELATED_GAN.indexOf(x) >= 0)
-		.map((yearGan, index) => ({ name: `相关人员 ${index + 1}`, yearGan }));
+		.map((x) => SANSHI_GAN_OF[x.trim().toLowerCase()] || x.trim())
+		.filter((x) => x.length === 1 && FA_RELATED_GAN.indexOf(x) >= 0);
+	pan.faRelatedPeople = gans.map((yearGan, index) => ({
+		name: gans.length > 1 ? `相关人员${index + 1}` : "",
+		yearGan,
+	}));
 	return pan;
 }

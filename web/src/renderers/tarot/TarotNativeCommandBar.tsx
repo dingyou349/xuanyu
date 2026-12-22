@@ -1,7 +1,6 @@
 import React from "react";
 import { ChevronDown, Maximize2, Sparkles } from "lucide-react";
 import { Button as ShadcnButton } from "@/components/ui/button";
-import { TechniqueQuickFunctions } from "../../components/workbench/TechniqueQuickFunctions";
 import {
   StudioCommandBar,
   StudioModeSwitch,
@@ -42,8 +41,6 @@ export function TarotNativeCommandBar({
   workspacePhase,
   onToggleWorkspacePhase,
   hasDisplayed,
-  hasResult,
-  busy,
   deck,
   spread,
   sourceSpread,
@@ -57,7 +54,6 @@ export function TarotNativeCommandBar({
   onTogglePinnedSidebar,
   settingsDrawerOpen,
   onOpenSettingsDrawer,
-  onSaveCase,
 }: TarotNativeCommandBarProps) {
   return (
     <StudioCommandBar
@@ -113,17 +109,6 @@ export function TarotNativeCommandBar({
               title="暂时收起右侧解读区，让大牌阵铺满整屏"
             />
           </>
-        ) : undefined
-      }
-      quickFunctions={
-        phone && workspacePhase === "reading" ? (
-          <TechniqueQuickFunctions
-            kind="tarot"
-            label="塔罗"
-            save
-            hasResult={hasResult && !busy}
-            onSave={onSaveCase}
-          />
         ) : undefined
       }
       actions={

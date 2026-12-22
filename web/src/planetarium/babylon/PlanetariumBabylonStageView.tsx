@@ -21,6 +21,7 @@ import { PlanetariumHudBottom } from "./PlanetariumHudBottom";
 import { PlanetariumAntiCollisionLabels } from "./PlanetariumAntiCollisionLabels";
 import { PlanetariumTelemetryDrawer } from "./PlanetariumTelemetryDrawer";
 import { PlanetariumLayersDrawer } from "./PlanetariumLayersDrawer";
+import { PlanetariumGuidedTourBar } from "./PlanetariumGuidedTourBar";
 
 export interface BabylonStageHost extends BabylonHost {
 	changeViewMode(viewMode: PlanetariumViewMode): void;
@@ -89,7 +90,7 @@ export function PlanetariumBabylonStageView({
 					className="planetarium-canvas"
 					tabIndex={0}
 					role="application"
-					aria-label="三维天球画布，使用方向键旋转视角，加减号缩放，R 键回正，H 键切换沉浸模式，空格键播放或暂停"
+					aria-label="三维天球画布，画面中的天体与方位列在天象遥测「天体清单」；方向键旋转视角，加减号缩放，R 回正，H 沉浸，空格播放或暂停"
 				/>
 				<div className="sr-only" role="status" aria-live="polite">
 					{`${host.state.viewMode === "orbit" ? "天球外观" : "地表观测"} · 方位 ${Math.round(compassTelemetry.azimuthDeg ?? 0)}° 仰角 ${Math.round(compassTelemetry.altitudeDeg ?? 0)}° · ${host.state.speed === 0 ? "已暂停" : `播放 ${host.state.speed}x`}${host.state.selected?.name ? ` · 已选 ${host.state.selected.name}` : ""}`}
@@ -142,6 +143,20 @@ export function PlanetariumBabylonStageView({
 						metrics={metrics}
 					/>
 					<div className="planetarium-hud-middle">
+						<PlanetariumGuidedTourBar
+							data={data}
+							fields={effectiveFields}
+							selectedName={host.state.selected?.displayName || host.state.selected?.name}
+							onSelectTarget={(target) => {
+								host.selectProjectedBody(target.body);
+								if (host.renderer) {
+									host.renderer.flyTo(target.body, { lock: false });
+								} else {
+									host.focusSelectedTarget();
+								}
+							}}
+							onAskAboutSelected={host.askAboutSelected}
+						/>
 						{activeDrawer === "telemetry" ? (
 							<PlanetariumTelemetryDrawer
 								sheetDetent={host.state.sheetDetent}
@@ -163,6 +178,10 @@ export function PlanetariumBabylonStageView({
 								onFocusSelected={host.focusSelectedTarget}
 								onToggleTracking={host.toggleTargetTracking}
 								onAskAboutSelected={host.askAboutSelected}
+								onSelectBody={(body) => {
+									host.selectProjectedBody(body);
+									host.renderer?.flyTo(body, { lock: false });
+								}}
 							/>
 						) : null}
 						{activeDrawer === "layers" ? (

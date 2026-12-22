@@ -12,7 +12,7 @@ export interface AiMemoryState { inject: boolean; capture: boolean; items: AiMem
 export interface AiMemoryRead { state: AiMemoryState; valid: boolean }
 
 export const AI_MEMORY_KEY = 'xuanyu.ai.memory.v1';
-const AI_MEMORY_EVENT = 'xuanyu:ai-memory-changed';
+export const AI_MEMORY_EVENT = 'xuanyu:ai-memory-changed';
 export const AI_MEMORY_TEXT_LIMIT = 200;
 const AI_MEMORY_CANDIDATE_LIMIT = 50;
 const AI_MEMORY_TOTAL_LIMIT = 500;

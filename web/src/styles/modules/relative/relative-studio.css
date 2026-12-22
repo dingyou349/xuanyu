@@ -33,128 +33,135 @@
     overflow: hidden;
   }
 
-  .relative-studio-stage-col.is-wheeled-stage {
-    overflow: hidden;
-  }
+  @container xy-studio (min-width: 920px) {
+    .relative-studio-stage-col.is-wheeled-stage {
+      overflow: hidden;
+    }
 
-  .relative-studio-stage-inner {
-    flex: 1 1 0;
-    height: 100%;
-    max-height: 100%;
-    min-height: 0;
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-    overflow: hidden;
-  }
+    .relative-studio-stage-inner {
+      flex: 1 1 0;
+      height: 100%;
+      max-height: 100%;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      overflow: hidden;
+    }
 
-  .relative-studio-stage-col.is-quant-stage .relative-studio-stage-inner {
-    flex: none;
-    height: auto;
-    max-height: none;
-    overflow: visible;
-  }
+    .relative-studio-stage-col.is-quant-stage .relative-studio-stage-inner {
+      flex: none;
+      height: auto;
+      max-height: none;
+      overflow: visible;
+    }
 
-  .relative-studio-wheel-section {
-    flex: 1 1 0;
-    min-height: 0;
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-    overflow: hidden;
-  }
+    .relative-studio-wheel-section {
+      flex: 1 1 0;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      overflow: hidden;
+    }
 
-  .relative-studio-wheel-frame {
-    flex: 1 1 0;
-    width: 100%;
-    min-width: 0;
-    min-height: 0;
-    container-type: size;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    overflow: hidden;
-    border: 0;
-    border-radius: 0;
-    background: transparent;
-    padding: 4px;
-  }
+    .relative-studio-wheel-frame {
+      flex: 1 1 0;
+      width: 100%;
+      min-width: 0;
+      min-height: 0;
+      container-type: size;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      border: 0;
+      border-radius: 0;
+      background: transparent;
+      padding: 4px;
+    }
 
-  .relative-studio-wheel-frame .pc-astro-wheel-container {
-    width: 100%;
-    height: 100%;
-    max-width: 100%;
-    min-height: 0;
-    border: 0;
-    background: transparent;
-    box-shadow: none;
-    padding: 0;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-  }
+    .relative-studio-wheel-frame .pc-astro-wheel-container {
+      width: 100%;
+      height: 100%;
+      max-width: 100%;
+      min-height: 0;
+      border: 0;
+      background: transparent;
+      box-shadow: none;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
 
-  .relative-studio-wheel-frame .astro-wheel-zoom-wrap,
-  .relative-studio-wheel-frame .reference-single-wheel,
-  .relative-studio-wheel-frame [data-natal-wheel] {
-    width: 100%;
-    height: 100%;
-    min-width: 0;
-    min-height: 0;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-  }
+    .relative-studio-wheel-frame .astro-wheel-zoom-wrap,
+    .relative-studio-wheel-frame .reference-single-wheel,
+    .relative-studio-wheel-frame [data-natal-wheel] {
+      width: 100%;
+      height: 100%;
+      min-width: 0;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
 
-  .relative-studio-wheel-frame .wheel-svg-viewport,
-  .relative-studio-wheel-frame .astro-wheel-zoom-stage {
-    flex: 1 1 0;
-    width: 100%;
-    height: 100%;
-    max-width: none;
-    max-inline-size: none;
-    max-height: none;
-    max-block-size: none;
-    min-width: 0;
-    min-height: 0;
-    margin: 0;
-    aspect-ratio: auto;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-  }
+    .relative-studio-wheel-frame .wheel-svg-viewport,
+    .relative-studio-wheel-frame .astro-wheel-zoom-stage {
+      flex: 1 1 0;
+      width: 100%;
+      height: 100%;
+      max-width: none;
+      max-inline-size: none;
+      max-height: none;
+      max-block-size: none;
+      min-width: 0;
+      min-height: 0;
+      margin: 0;
+      aspect-ratio: auto;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
 
-  .relative-studio-wheel-frame .astro-wheel-zoom-inline {
-    flex: 1 1 0;
-    width: 100%;
-    min-width: 0;
-    min-height: 0;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    overflow: hidden;
-  }
+    .relative-studio-wheel-frame .astro-wheel-zoom-inline {
+      flex: 1 1 0;
+      width: 100%;
+      min-width: 0;
+      min-height: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
 
-  .relative-studio-wheel-frame .astro-wheel-zoom-inline > svg.reference-fill-desktop-canvas[role="img"] {
-    width: 100%;
-    height: 100%;
-    max-width: 100%;
-    max-height: 100%;
-    aspect-ratio: auto;
-  }
+    .relative-studio-wheel-frame .astro-wheel-zoom-inline > svg.reference-fill-desktop-canvas[role="img"] {
+      width: 100%;
+      height: 100%;
+      max-width: 100%;
+      max-height: 100%;
+      aspect-ratio: auto;
+    }
 
-  .relative-studio-wheel-frame .wheel-svg-viewport > :is(.astro-wheel-pan-zoom, svg),
-  .relative-studio-wheel-frame .astro-wheel-zoom-wrap svg[role="img"],
-  .relative-studio-wheel-frame .astro-wheel-zoom-inline > svg[role="img"]:not(.reference-fill-desktop-canvas),
-  .relative-studio-wheel-frame > svg[role="img"] {
-    width: min(100cqw - 16px, 100cqh - 84px, var(--xy-wheel-max-size, 760px));
-    height: min(100cqw - 16px, 100cqh - 84px, var(--xy-wheel-max-size, 760px));
-    max-width: 100%;
-    max-height: 100%;
-    aspect-ratio: 1 / 1;
-    margin: 0 auto;
+    .relative-studio-wheel-frame .wheel-svg-viewport > :is(.astro-wheel-pan-zoom, svg),
+    .relative-studio-wheel-frame .astro-wheel-zoom-wrap svg[role="img"],
+    .relative-studio-wheel-frame .astro-wheel-zoom-inline > svg[role="img"]:not(.reference-fill-desktop-canvas),
+    .relative-studio-wheel-frame > svg[role="img"] {
+      width: min(100cqw - 16px, 100cqh - 84px, var(--xy-wheel-max-size, 760px));
+      height: min(100cqw - 16px, 100cqh - 84px, var(--xy-wheel-max-size, 760px));
+      max-width: 100%;
+      max-height: 100%;
+      aspect-ratio: 1 / 1;
+      margin: 0 auto;
+    }
+
+    .relative-studio-deck-col {
+      overflow-y: auto;
+      overscroll-behavior: contain;
+    }
   }
 
   .relative-studio-wheel-frame .return-wheel-style-bar {
@@ -167,11 +174,6 @@
   .relative-studio-wheel-frame .return-wheel-style-bar svg {
     width: 14px;
     height: 14px;
-  }
-
-  .relative-studio-deck-col {
-    overflow-y: auto;
-    overscroll-behavior: contain;
   }
 
   .relative-pro-single-deck,
@@ -203,12 +205,7 @@
     overflow: visible;
   }
 
-  .relative-pro-compare-deck .relative-compare-info-body {
-    flex: none;
-    max-height: none;
-    overflow: visible;
-    padding-top: 8px;
-  }
+  .relative-pro-compare-deck .relative-compare-info-body { flex: none; max-height: none; overflow: visible; padding-top: 8px; }
 }
 
 /* Compact laptop sizing handled fluidly by clamp() tokens above */

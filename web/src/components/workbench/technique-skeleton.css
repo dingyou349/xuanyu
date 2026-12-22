@@ -12,7 +12,7 @@
   padding: clamp(14px, 2vw, 24px);
   background-color: var(--xy-skel-surface);
   border: 1px solid var(--xy-skel-border);
-  border-radius: var(--xy-radius-lg);
+  border-radius: 20px;
 }
 
 .technique-skeleton *,
@@ -26,7 +26,7 @@
   min-width: 0;
   gap: 16px;
   opacity: 0;
-  animation: xy-skel-appear 180ms var(--xy-ease-snap, ease-out) 120ms forwards;
+  animation: xy-skel-appear 200ms var(--xy-ios-ease-snappy, ease-out) var(--xy-skel-delay, 260ms) forwards;
 }
 
 .technique-skeleton[data-skeleton-preview="true"] .technique-skeleton__body {
@@ -49,7 +49,7 @@
   min-height: 320px;
   padding: 16px;
   border: 1px solid var(--xy-skel-border);
-  border-radius: var(--xy-radius-md);
+  border-radius: 16px;
   background-color: var(--xy-surface-sunken);
 }
 
@@ -87,7 +87,7 @@
 .xy-skel-field b {
   display: block;
   height: 34px;
-  border-radius: var(--xy-radius-sm);
+  border-radius: 10px;
   background-color: var(--xy-skel-tone);
 }
 
@@ -172,7 +172,7 @@
   min-height: 68px;
   padding: 12px;
   border: 1px solid var(--xy-skel-border);
-  border-radius: var(--xy-radius-sm);
+  border-radius: 12px;
   background-color: var(--xy-skel-surface);
 }
 
@@ -224,7 +224,7 @@
   gap: 14px;
   padding: 18px;
   border: 1px solid var(--xy-skel-border);
-  border-radius: var(--xy-radius-md);
+  border-radius: 16px;
   background-color: var(--xy-skel-surface);
 }
 
@@ -240,7 +240,7 @@
   gap: 12px;
   padding: 18px;
   border: 1px solid var(--xy-skel-border);
-  border-radius: var(--xy-radius-md);
+  border-radius: 16px;
   background-color: var(--xy-skel-surface);
 }
 

@@ -160,12 +160,12 @@ export const QiZhengMoiraCenterAndHouses: React.FC<QiZhengMoiraCenterAndHousesPr
               }}
             />
             {showAspectsMode
-              ? horizontalRingText(TWELVE_SIGNS_ALT[i], (rs('branchStars', 0) + rs('branchStars', 1)) / 2, theta, { size: 20, color: BLACK, weight: 600, upright: true })
-              : pairedRadialText(RING1[i], theta, rs('branchStars', 0), rs('branchStars', 1), { size: 22, primaryColor: MUTED_PLANET, secondaryColor: BLACK, weight: 600 })}
-            {horizontalRingText(houseName, houseNameRadius, theta, { size: 20, color: GREEN, weight: 700 })}
+              ? horizontalRingText(TWELVE_SIGNS_ALT[i], (rs('branchStars', 0) + rs('branchStars', 1)) / 2, theta, { size: 24, color: BLACK, weight: 700, upright: true })
+              : pairedRadialText(RING1[i], theta, rs('branchStars', 0), rs('branchStars', 1), { size: 27, primaryColor: MUTED_PLANET, secondaryColor: BLACK, weight: 700 })}
+            {horizontalRingText(houseName, houseNameRadius, theta, { size: 25, color: GREEN, weight: 800 })}
             {!showAspectsMode && !westernCusps && (
               <text
-                x={pNumber.x} y={pNumber.y} fill={GREEN} fontSize="20" fontWeight="600"
+                x={pNumber.x} y={pNumber.y} fill={GREEN} fontSize="23" fontWeight="700"
                 textAnchor="middle" dominantBaseline="central"
                 transform={`rotate(${theta + 90} ${pNumber.x} ${pNumber.y})`}
                 pointerEvents="none"
@@ -201,7 +201,7 @@ export const QiZhengMoiraCenterAndHouses: React.FC<QiZhengMoiraCenterAndHousesPr
                     : null;
                 })}
                 <text
-                  x={position.x} y={position.y} fill={GREEN} fontSize="19" fontWeight="700"
+                  x={position.x} y={position.y} fill={GREEN} fontSize="22" fontWeight="700"
                   textAnchor="middle" dominantBaseline="central"
                   transform={`rotate(${middle + 90} ${position.x} ${position.y})`}
                   pointerEvents="none"
@@ -234,20 +234,20 @@ export const QiZhengMoiraCenterAndHouses: React.FC<QiZhengMoiraCenterAndHousesPr
             ].join('\n'),
           )}
         >
-          <circle className="moira-hover-zone" cx={0} cy={8} r={54} />
-          <text className="moira-center-sign" x="0" y="-28" fill={GOLD} fontSize="23" fontWeight="700" textAnchor="middle" pointerEvents="none">
+          <circle className="moira-hover-zone" cx={0} cy={8} r={58} />
+          <text className="moira-center-sign" x="0" y="-29" fill={GOLD} fontSize="24" fontWeight="800" textAnchor="middle" pointerEvents="none">
             {lifeXiuFull || '暂无数据'}
           </text>
-          <text className="moira-center-degree" x="0" y="-5" fill={GOLD} fontSize="19" fontWeight="700" textAnchor="middle" pointerEvents="none">
+          <text className="moira-center-degree" x="0" y="-6" fill={GOLD} fontSize="20" fontWeight="700" textAnchor="middle" pointerEvents="none">
             {lifeDegStr || '度数暂无数据'}
           </text>
-          <text className="moira-center-life" x="0" y="15" fill={GOLD} fontSize="16" fontWeight="600" textAnchor="middle" pointerEvents="none">
+          <text className="moira-center-life" x="0" y="14" fill={GOLD} fontSize="16" fontWeight="700" textAnchor="middle" pointerEvents="none">
             立命
           </text>
-          <text className="moira-center-masters" x="0" y="32" fill={MUTED_TEXT} fontSize="10.5" fontWeight="600" textAnchor="middle" pointerEvents="none">
+          <text className="moira-center-masters" x="0" y="31" fill={BLACK} fontSize="10.8" fontWeight="700" letterSpacing="-0.02em" textAnchor="middle" pointerEvents="none">
             命 {lifeMasters.lifeMaster || '暂无数据'} · 身 {lifeMasters.bodyMaster || '暂无数据'} · 度 {lifeMasters.degMaster || '暂无数据'}
           </text>
-          <text className="moira-center-limit" x="0" y="44" fill={MUTED_TEXT} fontSize="10" fontWeight="600" textAnchor="middle" pointerEvents="none">
+          <text className="moira-center-limit" x="0" y="45" fill={MUTED_TEXT} fontSize="11.5" fontWeight="600" textAnchor="middle" pointerEvents="none">
             {currentDashaPeriod ? `限 ${currentDashaPeriod.palaceName || '暂无数据'}` : '限 暂无数据'}
           </text>
         </g>

@@ -774,7 +774,7 @@ describe("DianJiReader Workbench Integration", () => {
     fireEvent.click(screen.getByRole("button", { name: "原字" }));
     expect(onPatchState).toHaveBeenCalledWith({ scriptDisplay: "original" });
     expect(screen.getAllByRole("tab").map((el) => el.textContent?.replace(/\d+.*$/, "").trim())).toEqual([
-      "实体", "笔记", "引用", "书内检索", "本书",
+      "实体", "互证", "笔记", "引用", "书内检索", "本书",
     ]);
 
     // Vertical reading with meipi ON + zhupi ON => Meipi renders and auto-suppresses inline zhupi

@@ -1,4 +1,5 @@
 import "@/styles/modules/qimen/qimen-studio.css";
+import "@/styles/modules/qimen/qimen-ios27.css";
 import React from "react";
 import { requestQuickAsk } from "../../ai/quickAskBridge";
 import { StudioWorkspaceShell } from "../../components/workbench/StudioWorkspaceShell";

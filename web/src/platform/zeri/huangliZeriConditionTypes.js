@@ -80,6 +80,17 @@ export function makeHuangliZeriEvalCtx(day){
 	return { day };
 }
 
+const XIU_LUCK_THREE_PREFIX = '三档';
+const XIU_LUCK_OPTIONS = [
+	{ value: '', label: '不限' },
+	{ value: '三档吉', label: '吉宿(三档)' },
+	{ value: '三档平', label: '平宿(三档)' },
+	{ value: '三档凶', label: '凶宿(三档)' },
+	{ value: '吉', label: '吉宿(两分法)' },
+	{ value: '凶', label: '凶宿(两分法)' },
+];
+function xiuLuckLabel(v){ const o = XIU_LUCK_OPTIONS.find((x)=> x.value === v); return o ? o.label : v; }
+
 export const HUANGLI_CONDITION_TYPES = {
 	yi_has: {
 		category: '用事',
@@ -149,15 +160,18 @@ export const HUANGLI_CONDITION_TYPES = {
 		defaults: { values: [], luck: '' },
 		fields: [
 			{ key: 'values', kind: 'multiselect', label: '宿', options: opt(XIU_NAMES), hint: '空=不限宿名' },
-			{ key: 'luck', kind: 'select', label: '吉凶', options: [{ value: '', label: '不限' }, { value: '吉', label: '吉宿' }, { value: '凶', label: '凶宿' }] },
+			{ key: 'luck', kind: 'select', label: '吉凶', options: XIU_LUCK_OPTIONS },
 		],
 		validate(p){ return ((!p.values || !p.values.length) && !p.luck) ? '宿名与吉凶至少择一' : ''; },
-		summary(p){ return `宿:${(p.values || []).join('/') || '任意'}${p.luck ? `·${p.luck}` : ''}`; },
+		summary(p){ return `宿:${(p.values || []).join('/') || '任意'}${p.luck ? `·${xiuLuckLabel(p.luck)}` : ''}`; },
 		evaluate(day, p){
 			const x = day.xiu || {};
 			const nameOk = !(p.values && p.values.length) || p.values.includes(x.name);
-			const luckOk = !p.luck || x.luck === p.luck;
-			return { pass: nameOk && luckOk, actual: `${x.name || '?'}宿(${x.luck || '?'})` };
+			const two = x.luckTwoGrade || '';
+			let luckOk = true;
+			if(p.luck && p.luck.indexOf(XIU_LUCK_THREE_PREFIX) === 0){ luckOk = x.luck === p.luck.slice(XIU_LUCK_THREE_PREFIX.length); }
+			else if(p.luck){ luckOk = two === p.luck; }
+			return { pass: nameOk && luckOk, actual: `${x.name || '?'}宿(三档${x.luck || '?'} / 两分法${two || '?'})` };
 		},
 	},
 	jishen_has: {

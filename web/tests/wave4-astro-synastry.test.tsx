@@ -86,7 +86,7 @@ describe("Wave 4 — Western Astrology & Synastry Apple HIG Overhaul", () => {
 
     const snowAstrolabe = resolveAstrolabePalette("astrolabe");
     expect(snowAstrolabe.id).toBe("snow");
-    expect(snowAstrolabe.outerRim).toBe("#125750");
+    expect(snowAstrolabe.outerRim).toBe("#1D1D1F");
     expect(readSrc("renderers/astro/astroWheelPalettes.ts")).not.toMatch(/\bsilver\b|SILVER_PALETTE|#1D5E7A/i);
   });
 

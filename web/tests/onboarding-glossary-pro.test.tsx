@@ -31,7 +31,6 @@ import { chooseSelectOption } from "./helpers/select";
 import { KeyboardShortcutsModal } from "../src/shell/KeyboardShortcutsModal";
 import { LingShuCommandPalette } from "../src/shell/LingShuCommandPalette";
 import { PrecisionTopRail } from "../src/shell/PrecisionTopRail";
-import { RetainedPage } from "../src/app/AppSecondaryPages";
 import { DianJiShelf } from "../src/dianji/DianJiShelf";
 import { TechniqueInput } from "../src/pages/technique/TechniqueInput";
 import type { DianjiCatalogResponse } from "../src/dianji/dianjiTypes";
@@ -584,17 +583,7 @@ describe("Wave 4 · 新手 3 步引导、默认示例标识、离线指南、术
   });
 
   it("7. RetainedPage、TechniqueInput 临时草稿保留 & 单一性别控件、DianJiShelf 24 卡分页", async () => {
-    // 7a. RetainedPage 隔离层级与透明底色（保留壳层通栏节气天光，避免在左右留白处切出竖向色带断层）
-    const retained = render(
-      <RetainedPage active>
-        <div>历典内容</div>
-      </RetainedPage>,
-    );
-    const wrapper = retained.container.querySelector<HTMLElement>(".xy-retained-page")!;
-    expect(wrapper.style.isolation).toBe("isolate");
-    expect(wrapper.style.background).toBe("");
-    retained.unmount();
-
+    
     // 7b. TechniqueInput 单一性别控件 & 切换技法保留临时排盘草稿
     const baziModule: ModuleDefinition = {
       kind: "bazi",

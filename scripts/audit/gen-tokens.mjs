@@ -82,9 +82,9 @@ export function buildUiContractCss() {
 }
 // --xy-shadow-sheet 不是语义色，不进 APP_THEMES；它随主题变，故由本脚本持有。
 const SHADOW_SHEET = {
-  ink: '0 0 0 1px rgba(244, 232, 208, 0.11), 0 24px 64px rgba(0, 0, 0, 0.66), 0 4px 16px rgba(0, 0, 0, 0.38)',
-  paper: '0 16px 44px rgba(26, 23, 20, 0.095), 0 4px 12px rgba(26, 23, 20, 0.045)',
-  snow: '0 16px 44px rgba(27, 28, 31, 0.095), 0 4px 12px rgba(27, 28, 31, 0.045)',
+  ink: '0 0 0 1px rgba(255, 255, 255, 0.12), 0 24px 64px rgba(0, 0, 0, 0.62), 0 4px 16px rgba(0, 0, 0, 0.36)',
+  paper: '0 16px 44px rgba(20, 26, 24, 0.10), 0 4px 12px rgba(20, 26, 24, 0.05)',
+  snow: '0 16px 44px rgba(29, 29, 31, 0.10), 0 4px 12px rgba(29, 29, 31, 0.045)',
 };
 
 const EXPECTED_COLOR_COUNT = 24;
@@ -216,9 +216,10 @@ function main() {
   const argv = process.argv.slice(2);
   const themes = parseThemes();
   const snowColors = parseSnowColors();
+  // site/src/styles/theme-colors.css 冻结保留官网独立纸墨配色（不随 web/ iOS 27 色板联动改写）。
+  void SITE_CSS_OUT;
   const outputs = [
     { file: CSS_OUT, expected: updateThemeBlocks(read(CSS_OUT), themes, snowColors) },
-    { file: SITE_CSS_OUT, expected: buildSiteCss(themes, snowColors) },
     { file: TAILWIND_CSS_OUT, expected: buildTailwindColorCss(themes) },
     { file: TAILWIND_DESIGN_TOKENS_OUT, expected: buildTailwindDesignTokensCss() },
     { file: UI_CSS_OUT, expected: buildUiContractCss() },

@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { registerAiSnapshot } from '../../ai/snapshotRegistry';
 import { saveTechniqueSnapshot } from '../../ai/techniqueSnapshots';
+import { scheduleDeferredSideEffect } from '../../platform/deferredIdleWork';
 import type { QizhengPatternResult } from '../../platform/qizheng/qizhengMoiraRules';
 import { invokeUniversalBackendRpc } from '../../platform/tauriBridge';
 import { buildGuolaoAiSnapshotText } from './qizhengAiSnapshot';
@@ -166,27 +167,29 @@ export function useQizhengMoiraPanelSnapshots(input: {
   useEffect(() => {
     const text = currentContractSnapshot || currentNatalSnapshot;
     if (!text || !snapshotSourceSignature) return;
-    try {
-      saveTechniqueSnapshot(
-        'qizhengkin',
-        text,
-        currentContractSnapshot
-          ? {
-              tab: 'qizhengkin-contract',
-              endpoint: '/charts/calculate',
-              source: 'qizhengkin.snapshot+moira-aspects',
-              sourceSignature: snapshotSourceSignature,
-            }
-          : {
-              tab: 'qizhengkin-natal',
-              endpoint: 'qizheng/natal',
-              source: 'ai/original/eastern/kinAstroSnapshot+moira-aspects',
-              sourceSignature: snapshotSourceSignature,
-            },
-      );
-    } catch {
-      /* 快照失败不影响盘面 */
-    }
+    return scheduleDeferredSideEffect(() => {
+      try {
+        saveTechniqueSnapshot(
+          'qizhengkin',
+          text,
+          currentContractSnapshot
+            ? {
+                tab: 'qizhengkin-contract',
+                endpoint: '/charts/calculate',
+                source: 'qizhengkin.snapshot+moira-aspects',
+                sourceSignature: snapshotSourceSignature,
+              }
+            : {
+                tab: 'qizhengkin-natal',
+                endpoint: 'qizheng/natal',
+                source: 'ai/original/eastern/kinAstroSnapshot+moira-aspects',
+                sourceSignature: snapshotSourceSignature,
+              },
+        );
+      } catch {
+        /* 快照失败不影响盘面 */
+      }
+    });
   }, [currentContractSnapshot, currentNatalSnapshot, snapshotSourceSignature]);
 
   useEffect(() => {
@@ -196,7 +199,7 @@ export function useQizhengMoiraPanelSnapshots(input: {
       facts.pillars.length > 0 ||
       !!facts.life;
     if (!hasRealChart) return;
-    const text =
+    const buildText = () =>
       currentContractSnapshot ||
       buildGuolaoAiSnapshotText({
         facts,
@@ -211,25 +214,31 @@ export function useQizhengMoiraPanelSnapshots(input: {
         coordinateNotice,
         aspectsList,
       });
-    if (fullSource && snapshotSourceSignature) {
-      try {
-        saveTechniqueSnapshot('guolao', text, {
-          tab: 'guolao-full',
-          endpoint: 'astro.chart',
-          source: 'full-astrology+moira-aspects',
-          sourceSignature: snapshotSourceSignature,
-        });
-      } catch {
-        /* 快照失败不影响盘面 */
-      }
-    }
+    const cancelDeferred = fullSource && snapshotSourceSignature
+      ? scheduleDeferredSideEffect(() => {
+          try {
+            saveTechniqueSnapshot('guolao', buildText(), {
+              tab: 'guolao-full',
+              endpoint: 'astro.chart',
+              source: 'full-astrology+moira-aspects',
+              sourceSignature: snapshotSourceSignature,
+            });
+          } catch {
+            /* 快照失败不影响盘面 */
+          }
+        })
+      : () => {};
     const snapshotId = contractPan || (!fullSource && effectiveNatal) ? 'qizhengkin.chart' : 'qizheng.chart';
-    return registerAiSnapshot(snapshotId, () => ({
+    const unregister = registerAiSnapshot(snapshotId, () => ({
       id: snapshotId,
       title: contractSnapshotText ? '七政四余（实算）' : '七政四余果老星宗（盘面实算）',
-      text,
+      text: buildText(),
       ...(snapshotSourceSignature ? { sourceSignature: snapshotSourceSignature } : {}),
     }));
+    return () => {
+      cancelDeferred();
+      unregister();
+    };
   }, [
     natalPlanets,
     shenshaNames,

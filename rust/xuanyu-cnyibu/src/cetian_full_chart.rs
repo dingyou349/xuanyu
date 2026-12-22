@@ -203,25 +203,32 @@ const GREGORIAN_LUNAR_MAX_YEAR: i64 = 2050;
 
 // Source sxtwl 2.0.7 fromSolar getters, recorded and replayed for every valid
 // civil day in 1..=3003; see the companion JSON and recorder for provenance.
-const SXTWL_POSITIVE: &[u8] = include_bytes!("../resources/backend-cetian-sxtwl-positive-domain.bin");
+fn sxtwl_positive() -> &'static [u8] {
+    xuanyu_ephe::pack_bytes!(
+        "shusuan",
+        "backend-cetian-sxtwl-positive-domain.bin",
+        "../resources/backend-cetian-sxtwl-positive-domain.bin"
+    )
+}
 
 fn sxtwl_positive_date(year: i32, month: u32, day: u32) -> Result<(i64, i64, i64, bool), String> {
     if !(1..=3003).contains(&year) {
         return Err("策天 sxtwl 正年源历表仅覆盖 1–3003 年".into());
     }
-    if SXTWL_POSITIVE.get(..6) != Some(&b"SXLU\x02\0"[..]) {
+    let sxtwl_positive = sxtwl_positive();
+    if sxtwl_positive.get(..6) != Some(&b"SXLU\x02\0"[..]) {
         return Err("策天 sxtwl 源历表格式无效".into());
     }
     let read_i32 = |offset: usize| -> Result<i32, String> {
-        let bytes = SXTWL_POSITIVE.get(offset..offset + 4).ok_or("策天 sxtwl 源历表截断")?;
+        let bytes = sxtwl_positive.get(offset..offset + 4).ok_or("策天 sxtwl 源历表截断")?;
         Ok(i32::from_le_bytes(bytes.try_into().map_err(|_| "策天 sxtwl 源历表截断")?))
     };
     let count = u32::from_le_bytes(
-        SXTWL_POSITIVE.get(6..10).ok_or("策天 sxtwl 源历表截断")?
+        sxtwl_positive.get(6..10).ok_or("策天 sxtwl 源历表截断")?
             .try_into().map_err(|_| "策天 sxtwl 源历表截断")?,
     ) as usize;
     if 10usize.checked_add(count.checked_mul(15).ok_or("策天 sxtwl 源历表长度无效")?)
-        != Some(SXTWL_POSITIVE.len())
+        != Some(sxtwl_positive.len())
     {
         return Err("策天 sxtwl 源历表长度无效".into());
     }
@@ -245,9 +252,9 @@ fn sxtwl_positive_date(year: i32, month: u32, day: u32) -> Result<(i64, i64, i64
         return Err("策天 sxtwl 源历表未覆盖日期".into());
     }
     let lunar_year = i64::from(read_i32(at + 8)?);
-    let lunar_month = i64::from(SXTWL_POSITIVE[at + 12]);
-    let leap = SXTWL_POSITIVE[at + 13] != 0;
-    let lunar_day = i64::from(SXTWL_POSITIVE[at + 14]) + i64::from(target - start);
+    let lunar_month = i64::from(sxtwl_positive[at + 12]);
+    let leap = sxtwl_positive[at + 13] != 0;
+    let lunar_day = i64::from(sxtwl_positive[at + 14]) + i64::from(target - start);
     // In two source intervals sxtwl reports month 136 and reference pan
     // raises IndexError. Never fabricate a valid month or a successful chart.
     if !(1..=12).contains(&lunar_month) || !(1..=30).contains(&lunar_day) {

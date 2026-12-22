@@ -9,6 +9,7 @@
     "generate": "node scripts/generate-features.mjs",
     "test:features": "node --test scripts/feature-availability.test.mjs",
     "validate:downloads": "node scripts/validate-downloads.mjs",
+    "lint": "oxlint -c ../.oxlintrc.json src",
     "typecheck": "tsc --noEmit",
     "build": "node ../scripts/audit/gen-tokens.mjs --check && npm run generate && npm run validate:downloads && tsc --noEmit && vite build && vite build --ssr src/entry-server.tsx --outDir .ssr --emptyOutDir && node scripts/prerender.mjs && node scripts/build-sitemap.mjs && node scripts/build-og.mjs"
   },
@@ -17,6 +18,7 @@
     "@fontsource-variable/jetbrains-mono": "^5.3.1",
     "@fontsource-variable/noto-sans-sc": "^5.3.2",
     "@fontsource-variable/noto-serif-sc": "^5.3.2",
+    "@tanstack/react-router": "^1.171.0",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
     "lucide-react": "^1.91.0",
@@ -28,6 +30,7 @@
   },
   "devDependencies": {
     "@tailwindcss/vite": "^4.3.5",
+    "@tanstack/router-plugin": "^1.170.1",
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.3.1",

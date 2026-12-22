@@ -1,4 +1,10 @@
 import { useEffect, useState } from 'react';
+import { canonicalSourceValue } from '../../ai/sourceIdentity';
+import {
+  getPersistentChart,
+  getPersistentChartSync,
+  setPersistentChart,
+} from '../../platform/chartPersistentCache';
 import { invokeUniversalBackendRpc } from '../../platform/tauriBridge';
 import { DIZHI, TEN_GOD_ALT, TEN_GOD_ORG } from './qizhengConstants';
 
@@ -35,20 +41,36 @@ interface MoiraStudyResult {
 }
 
 export function useQizhengMoiraStudy(request: MoiraStudyRequest | null) {
+  const cacheKey = request
+    ? canonicalSourceValue([request.params, request.transitParams ?? null])
+    : null;
+  const syncHit = cacheKey ? getPersistentChartSync<MoiraStudyResult>('qizheng-moira', cacheKey) : null;
   const [resolved, setResolved] = useState<{ request: MoiraStudyRequest; value: MoiraStudyResult | null }>();
   useEffect(() => {
-    if (!request) return;
+    if (!request || !cacheKey) return;
+    const immediate = getPersistentChartSync<MoiraStudyResult>('qizheng-moira', cacheKey);
+    if (immediate) {
+      setResolved({ request, value: immediate });
+      return;
+    }
     let current = true;
     void (async () => {
-      let value: MoiraStudyResult | null = null;
-      try {
-        const response = await invokeUniversalBackendRpc<{ ResultCode: number; Result?: MoiraStudyResult }>('qizheng/moira', request);
-        if (response?.ResultCode === 0) value = response.Result ?? null;
-      } catch { /* 规则服务未取数时，神煞沿用盘面已有数据。 */ }
+      let value: MoiraStudyResult | null = await getPersistentChart<MoiraStudyResult>('qizheng-moira', cacheKey);
+      if (!current) return;
+      if (!value) {
+        try {
+          const response = await invokeUniversalBackendRpc<{ ResultCode: number; Result?: MoiraStudyResult }>('qizheng/moira', request);
+          if (response?.ResultCode === 0) {
+            value = response.Result ?? null;
+            if (value) setPersistentChart('qizheng-moira', cacheKey, value);
+          }
+        } catch { /* 规则服务未取数时，神煞沿用盘面已有数据。 */ }
+      }
       if (current) setResolved({ request, value });
     })();
     return () => { current = false; };
-  }, [request]);
+  }, [request, cacheKey]);
+  if (syncHit) return syncHit;
   return resolved?.request === request ? resolved.value : undefined;
 }
 

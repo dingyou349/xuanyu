@@ -1,10 +1,11 @@
-import type { ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { RESPONSIVE_QUERIES } from "../../design/breakpoints";
 import { cn } from "../../design/cn";
 import { useCompactViewport } from "../../hooks/useCompactViewport";
 import { SlideDrawer } from "../ui/adaptive-dialog";
 import { useIsEmbeddedPreview } from "./WorkbenchChromeContext";
 import "./studio-workspace-shell.css";
+import "./studio-narrow-container.css";
 
 export interface StudioWorkspaceShellProps {
   /** Top 42px StudioCommandBar or custom header. */
@@ -73,10 +74,16 @@ export function StudioWorkspaceShell({
   dataTestId,
 }: StudioWorkspaceShellProps) {
   const phone = useCompactViewport(RESPONSIVE_QUERIES.workbenchPhone);
+  const compactForPinned = useCompactViewport(RESPONSIVE_QUERIES.shellCompact);
   const isEmbeddedPreview = useIsEmbeddedPreview();
   const effectivePlacement = phone ? "bottom" : settingsDrawerPlacement;
-  const showPinned = Boolean(settings && pinnedSidebar && !phone && !isEmbeddedPreview);
+  const showPinned = Boolean(settings && pinnedSidebar && !compactForPinned && !isEmbeddedPreview);
   const showDeck = deck !== undefined && deck !== null && deck !== false;
+  const [drawerEverOpened, setDrawerEverOpened] = useState(settingsDrawerOpen);
+  useEffect(() => {
+    if (settingsDrawerOpen && !drawerEverOpened) setDrawerEverOpened(true);
+  }, [settingsDrawerOpen, drawerEverOpened]);
+  const mountSettingsDrawer = Boolean(settings && !showPinned && (settingsDrawerOpen || drawerEverOpened));
 
   return (
     <div
@@ -111,7 +118,7 @@ export function StudioWorkspaceShell({
         ) : null}
       </div>
 
-      {settings && !showPinned ? (
+      {mountSettingsDrawer ? (
         <SlideDrawer
           open={settingsDrawerOpen}
           onClose={onSettingsDrawerClose}

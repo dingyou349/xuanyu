@@ -1,4 +1,5 @@
-import { apiV2, getSession } from "../../api";
+import { apiV2, getSession, getSessionGeneration, isSessionCurrent } from "../../api";
+import { cloudAccountEnabled, cloudArchivesEnabled } from "../../cloudCapabilities";
 import { savePersonalStyle } from "../personalStyle";
 
 export interface PersonaPreset {
@@ -58,8 +59,23 @@ export interface DailyBriefingPayload {
   sections: DailyBriefingSection[];
 }
 
-const LOCAL_PERSONAS_KEY = "xuanyu.companion.personas.v1";
-const ACTIVE_PERSONA_KEY = "xuanyu.companion.activePersona.v1";
+const LOCAL_PERSONAS_KEY_PREFIX = "xuanyu.companion.personas.v2.";
+const ACTIVE_PERSONA_KEY_PREFIX = "xuanyu.companion.activePersona.v2.";
+const LEGACY_LOCAL_PERSONAS_KEY = "xuanyu.companion.personas.v1";
+const LEGACY_ACTIVE_PERSONA_KEY = "xuanyu.companion.activePersona.v1";
+
+function personaScopeSuffix(ownerOverride?: string | null): string {
+  const owner = ownerOverride !== undefined ? (ownerOverride || "").trim() : (getSession()?.user?.id || "").trim();
+  return owner ? `account.${encodeURIComponent(owner)}` : "anonymous";
+}
+
+function localPersonasKey(ownerOverride?: string | null): string {
+  return `${LOCAL_PERSONAS_KEY_PREFIX}${personaScopeSuffix(ownerOverride)}`;
+}
+
+function activePersonaKey(ownerOverride?: string | null): string {
+  return `${ACTIVE_PERSONA_KEY_PREFIX}${personaScopeSuffix(ownerOverride)}`;
+}
 
 export const BUILTIN_PERSONA_PRESETS: PersonaPreset[] = [
   {
@@ -139,28 +155,45 @@ export const CURATED_CLASSICAL_EXCERPTS: CloudDriveSnippet[] = [
   },
 ];
 
-function readLocalSlots(): PersonaSlot[] {
+function readLocalSlots(ownerOverride?: string | null): PersonaSlot[] {
   try {
-    const raw = localStorage.getItem(LOCAL_PERSONAS_KEY);
-    if (!raw) return [];
-    const parsed = JSON.parse(raw);
-    return Array.isArray(parsed) ? (parsed as PersonaSlot[]) : [];
+    const key = localPersonasKey(ownerOverride);
+    const raw = localStorage.getItem(key);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      return Array.isArray(parsed) ? (parsed as PersonaSlot[]) : [];
+    }
+    if (key.endsWith(".anonymous")) {
+      const legacy = localStorage.getItem(LEGACY_LOCAL_PERSONAS_KEY);
+      if (legacy) {
+        const parsed = JSON.parse(legacy);
+        return Array.isArray(parsed) ? (parsed as PersonaSlot[]) : [];
+      }
+    }
+    return [];
   } catch {
     return [];
   }
 }
 
-function writeLocalSlots(slots: PersonaSlot[]): void {
+function writeLocalSlots(slots: PersonaSlot[], ownerOverride?: string | null): void {
   try {
-    localStorage.setItem(LOCAL_PERSONAS_KEY, JSON.stringify(slots));
+    const key = localPersonasKey(ownerOverride);
+    localStorage.setItem(key, JSON.stringify(slots));
+    if (key.endsWith(".anonymous")) {
+      localStorage.removeItem(LEGACY_LOCAL_PERSONAS_KEY);
+    }
   } catch {
     /* ignore storage limits */
   }
 }
 
-export function loadActivePersonaMeta(): { id: string; name: string } | null {
+export function loadActivePersonaMeta(ownerOverride?: string | null): { id: string; name: string } | null {
   try {
-    const raw = localStorage.getItem(ACTIVE_PERSONA_KEY);
+    const key = activePersonaKey(ownerOverride);
+    const raw =
+      localStorage.getItem(key) ??
+      (key.endsWith(".anonymous") ? localStorage.getItem(LEGACY_ACTIVE_PERSONA_KEY) : null);
     if (!raw) return null;
     const parsed = JSON.parse(raw);
     if (parsed && typeof parsed.id === "string" && typeof parsed.name === "string") {
@@ -174,7 +207,7 @@ export function loadActivePersonaMeta(): { id: string; name: string } | null {
 
 export function applyActivePersona(id: string, name: string, systemPrompt: string): void {
   try {
-    localStorage.setItem(ACTIVE_PERSONA_KEY, JSON.stringify({ id, name }));
+    localStorage.setItem(activePersonaKey(), JSON.stringify({ id, name }));
   } catch {
     /* ignore */
   }
@@ -183,7 +216,19 @@ export function applyActivePersona(id: string, name: string, systemPrompt: strin
 
 export function clearActivePersona(): void {
   try {
-    localStorage.removeItem(ACTIVE_PERSONA_KEY);
+    localStorage.removeItem(activePersonaKey());
+    localStorage.removeItem(LEGACY_ACTIVE_PERSONA_KEY);
+  } catch {
+    /* ignore */
+  }
+  savePersonalStyle({ text: "", enabled: false });
+}
+
+/** Clear volatile active persona & legacy un-scoped caches on logout or account switch. */
+export function resetCompanionCachesOnAccountSwitch(): void {
+  try {
+    localStorage.removeItem(LEGACY_LOCAL_PERSONAS_KEY);
+    localStorage.removeItem(LEGACY_ACTIVE_PERSONA_KEY);
   } catch {
     /* ignore */
   }
@@ -192,17 +237,21 @@ export function clearActivePersona(): void {
 
 export async function fetchPersonas(): Promise<PersonasPayload> {
   const session = getSession();
-  if (!session?.accessToken) {
+  const owner = session?.user?.id?.trim() || "";
+  if (!session?.accessToken || !owner || !cloudAccountEnabled()) {
     return {
       activeTier: "free",
       maxSlots: 1,
       presets: BUILTIN_PERSONA_PRESETS,
-      slots: readLocalSlots(),
+      slots: readLocalSlots(owner || null),
     };
   }
+  const generation = getSessionGeneration();
   try {
     const data = await apiV2<PersonasPayload>("/me/personas");
-    writeLocalSlots(data.slots || []);
+    if (isSessionCurrent(generation) && (getSession()?.user?.id?.trim() || "") === owner) {
+      writeLocalSlots(data.slots || [], owner);
+    }
     return {
       ...data,
       presets: data.presets?.length ? data.presets : BUILTIN_PERSONA_PRESETS,
@@ -213,7 +262,7 @@ export async function fetchPersonas(): Promise<PersonasPayload> {
       activeTier: "free",
       maxSlots: 1,
       presets: BUILTIN_PERSONA_PRESETS,
-      slots: readLocalSlots(),
+      slots: readLocalSlots(owner),
     };
   }
 }
@@ -222,11 +271,15 @@ export async function savePersonaSlot(
   slot: Omit<PersonaSlot, "id"> & { id?: string },
 ): Promise<PersonaSlot> {
   const session = getSession();
-  if (session?.accessToken) {
+  const owner = session?.user?.id?.trim() || "";
+  if (session?.accessToken && owner && cloudAccountEnabled()) {
+    const generation = getSessionGeneration();
     try {
       const saved = await apiV2<PersonaSlot>("/me/personas", "POST", slot);
-      const next = [saved, ...readLocalSlots().filter((item) => item.id !== saved.id)];
-      writeLocalSlots(next);
+      if (isSessionCurrent(generation) && (getSession()?.user?.id?.trim() || "") === owner) {
+        const next = [saved, ...readLocalSlots(owner).filter((item) => item.id !== saved.id)];
+        writeLocalSlots(next, owner);
+      }
       return saved;
     } catch (err) {
       if (err instanceof Error && /套餐|上限|PERSONA_SLOT_LIMIT/.test(err.message)) {
@@ -234,7 +287,7 @@ export async function savePersonaSlot(
       }
     }
   }
-  const existing = readLocalSlots();
+  const existing = readLocalSlots(owner || null);
   const saved: PersonaSlot = {
     id: slot.id || `local_${Date.now().toString(36)}`,
     name: slot.name,
@@ -251,20 +304,21 @@ export async function savePersonaSlot(
       isActive: saved.isActive ? false : item.isActive,
     })),
   ];
-  writeLocalSlots(next);
+  writeLocalSlots(next, owner || null);
   return saved;
 }
 
 export async function deletePersonaSlot(id: string): Promise<void> {
   const session = getSession();
-  if (session?.accessToken && !id.startsWith("local_")) {
+  const owner = session?.user?.id?.trim() || "";
+  if (session?.accessToken && owner && cloudAccountEnabled() && !id.startsWith("local_")) {
     try {
       await apiV2<{ deleted: boolean }>(`/me/personas/${encodeURIComponent(id)}`, "DELETE");
     } catch {
       /* fallback to local delete */
     }
   }
-  writeLocalSlots(readLocalSlots().filter((item) => item.id !== id));
+  writeLocalSlots(readLocalSlots(owner || null).filter((item) => item.id !== id), owner || null);
 }
 
 export async function searchCloudDriveBooks(
@@ -273,7 +327,7 @@ export async function searchCloudDriveBooks(
 ): Promise<{ result: CloudDriveSearchResult; fromPrivateCloud: boolean }> {
   const clean = query.trim();
   const session = getSession();
-  if (session?.accessToken && clean) {
+  if (session?.accessToken && clean && cloudAccountEnabled() && cloudArchivesEnabled()) {
     try {
       const res = await apiV2<CloudDriveSearchResult>(
         `/cloud-drive/search?q=${encodeURIComponent(clean)}&limit=${limit}`,
@@ -304,7 +358,7 @@ export async function searchCloudDriveBooks(
 
 export async function persistDailyBriefing(payload: DailyBriefingPayload): Promise<void> {
   const session = getSession();
-  if (!session?.accessToken) return;
+  if (!session?.accessToken || !cloudAccountEnabled()) return;
   try {
     await apiV2("/me/daily-briefing", "POST", payload);
   } catch {

@@ -8,6 +8,7 @@
 
 export {
   AiOutcomeUncertainError,
+  AiPreDispatchError,
   API_PRESETS,
   CUSTOM_PROFILES_STORAGE_KEY,
   SESSIONS_STORAGE_KEY,

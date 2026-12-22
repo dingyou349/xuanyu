@@ -1,5 +1,11 @@
 import { useEffect, useState } from 'react';
+import { canonicalSourceValue } from '../../ai/sourceIdentity';
 import { invalidateTechniqueSnapshot } from '../../ai/techniqueSnapshots';
+import {
+  getPersistentChart,
+  getPersistentChartSync,
+  setPersistentChart,
+} from '../../platform/chartPersistentCache';
 import { calculateChartNative } from '../../platform/tauriBridge';
 import { CLASSICAL_GLOBALS_EVENT } from '../astroClassical/classicalChartGlobals.js';
 import { GLOBAL_SETTINGS_EVENT } from '../../shell/globalSettings';
@@ -124,6 +130,70 @@ interface FullAstrologyResponse {
   result?: QizhengRootResult;
 }
 
+const GUOLAO_CACHE_NS = 'qizheng-guolao';
+const guolaoInflight = new Map<string, Promise<QizhengRootResult>>();
+
+export function guolaoFullChartCacheKey(params: QizhengRecord): string {
+  return canonicalSourceValue(params);
+}
+
+function computeGuolaoFullChartOnce(
+  key: string,
+  requestParams: QizhengRecord,
+  name: string,
+): Promise<QizhengRootResult> {
+  const existing = guolaoInflight.get(key);
+  if (existing) return existing;
+  const promise = (async () => {
+    const l2Hit = await getPersistentChart<QizhengRootResult>(GUOLAO_CACHE_NS, key);
+    if (l2Hit) return l2Hit;
+    const data = await calculateChartNative<FullAstrologyResponse>({
+      kind: 'astrology',
+      fullAstrology: true,
+      name,
+      params: requestParams,
+    });
+    const root = data?.result;
+    const chart = root?.chart;
+    if (!Array.isArray(chart?.objects) || !chart.objects.length) {
+      throw new Error('完整果老盘没有返回真实星体');
+    }
+    if (
+      !Array.isArray(chart.fixedStarSu28) ||
+      chart.fixedStarSu28.length !== 28 ||
+      !chart.fixedStarSu28.every((star) => isPresent(star?.name) && asNormDegree(star?.ra) !== null)
+    ) {
+      throw new Error('完整果老盘没有返回所选二十八宿');
+    }
+    const life = guolaoLifeCoordinates(chart, requestParams);
+    if (life.display === null || life.longitude === null) throw new Error('完整果老盘没有返回所选命度');
+    const resolved: QizhengRootResult = { ...root, guolaoSource: 'full-astrology' };
+    setPersistentChart(GUOLAO_CACHE_NS, key, resolved);
+    return resolved;
+  })().finally(() => {
+    if (guolaoInflight.get(key) === promise) guolaoInflight.delete(key);
+  });
+  guolaoInflight.set(key, promise);
+  return promise;
+}
+
+/** Speculatively launches Guolao full chart computation in parallel with qizhengkin contract entry. */
+export function prefetchGuolaoFullChart(
+  profile: QizhengParams | QizhengRecord | null | undefined,
+  fields: QizhengParams | QizhengRecord | null | undefined,
+  name: string,
+): void {
+  if (typeof indexedDB === 'undefined') return;
+  const globals = readGuolaoGlobals();
+  const params = buildGuolaoChartParams(profile, fields, globals.sunrise, globals);
+  const complete = ['date', 'time', 'zone', 'latitude', 'longitude'].every((k) => isPresent(params[k]));
+  if (!complete) return;
+  const key = guolaoFullChartCacheKey(params);
+  if (!getPersistentChartSync<QizhengRootResult>(GUOLAO_CACHE_NS, key)) {
+    void computeGuolaoFullChartOnce(key, params, name).catch(() => {});
+  }
+}
+
 export function useGuolaoFullChart(
   profile: QizhengParams | QizhengRecord | null | undefined,
   fields: QizhengParams | QizhengRecord | null | undefined,
@@ -146,40 +216,37 @@ export function useGuolaoFullChart(
 
   const params = buildGuolaoChartParams(profile, fields, globals.sunrise, globals);
   const complete = ['date', 'time', 'zone', 'latitude', 'longitude'].every((key) => isPresent(params[key]));
-  const key = JSON.stringify(params);
+  const key = guolaoFullChartCacheKey(params);
+  const paramsJson = JSON.stringify(params);
+  const syncCached = enabled && complete ? getPersistentChartSync<QizhengRootResult>(GUOLAO_CACHE_NS, key) : null;
+
   useEffect(() => {
     if (!enabled || !complete) {
       if (enabled) invalidateTechniqueSnapshot('guolao');
       setState(null);
       return;
     }
+    const immediate = getPersistentChartSync<QizhengRootResult>(GUOLAO_CACHE_NS, key);
+    if (immediate) {
+      setState({ key, value: immediate });
+      return;
+    }
     let cancelled = false;
     invalidateTechniqueSnapshot('guolao');
     setState({ key });
-    const requestParams = JSON.parse(key) as QizhengRecord;
-    void calculateChartNative<FullAstrologyResponse>({ kind: 'astrology', fullAstrology: true, name, params: requestParams })
-      .then((data) => {
-        if (cancelled) return;
-        const root = data?.result;
-        const chart = root?.chart;
-        if (!Array.isArray(chart?.objects) || !chart.objects.length) {
-          throw new Error('完整果老盘没有返回真实星体');
-        }
-        if (!Array.isArray(chart.fixedStarSu28) || chart.fixedStarSu28.length !== 28
-            || !chart.fixedStarSu28.every((star) => isPresent(star?.name) && asNormDegree(star?.ra) !== null)) {
-          throw new Error('完整果老盘没有返回所选二十八宿');
-        }
-        const life = guolaoLifeCoordinates(chart, requestParams);
-        if (life.display === null || life.longitude === null) throw new Error('完整果老盘没有返回所选命度');
-        setState({ key, value: { ...root, guolaoSource: 'full-astrology' } });
+    const requestParams = JSON.parse(paramsJson) as QizhengRecord;
+    void computeGuolaoFullChartOnce(key, requestParams, name)
+      .then((value) => {
+        if (!cancelled) setState({ key, value });
       })
       .catch((error: unknown) => {
         if (!cancelled) setState({ key, error: String(error instanceof Error ? error.message : error) });
       });
     return () => { cancelled = true; };
-  }, [enabled, complete, key, name]);
+  }, [enabled, complete, key, paramsJson, name]);
   if (!enabled) return { status: 'disabled' as const, value: null, error: '', params };
   if (!complete) return { status: 'invalid' as const, value: null, error: '请填写完整出生时间、时区和地点', params };
+  if (syncCached) return { status: 'ready' as const, value: syncCached, error: '', params };
   if (!state || state.key !== key || (!state.value && !state.error)) return { status: 'pending' as const, value: null, error: '', params };
   if (state.error) return { status: 'error' as const, value: null, error: state.error, params };
   return { status: 'ready' as const, value: state.value ?? null, error: '', params };

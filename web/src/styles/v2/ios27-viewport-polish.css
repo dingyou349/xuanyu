@@ -1,0 +1,237 @@
+/* ==========================================================================
+   iOS 27 Viewport Polish:
+   1. Universal Virtual Keyboard Avoidance (across mobile, tablets & foldables)
+   2. Foldable Posture Smooth Reflow Transition (`data-fold-morph="true"`)
+   3. Content-Aware Ultra-Wide Measure (`>= 1600px`, `data-viewport-wide="ultra"`)
+   4. Extreme Narrow (`<= 360px`, `data-viewport-narrow="compact"`) & Short
+      Landscape (`height <= 500px`, `data-fold-short="true"`) Overflow Guardrails
+   ========================================================================== */
+@layer components {
+  /* ── 1. 全端软键盘避让：输入弹窗、指令盘与面板自动悬浮在键盘上沿 ── */
+  :root[data-mobile-keyboard="open"] .xy-cmd-dialog {
+    top: max(10px, var(--xy-safe-top, 0px));
+    max-height: calc(100dvh - var(--xy-kb-inset, 0px) - var(--xy-safe-top, 0px) - 20px);
+  }
+
+  :root[data-mobile-keyboard="open"] :is([data-slot="dialog-popup"], [data-slot="dialog-content"]) {
+    max-height: calc(100dvh - var(--xy-kb-inset, 0px) - var(--xy-safe-top, 0px) - 24px);
+    transform: translate3d(0, calc(var(--xy-kb-inset, 0px) * -0.42), 0);
+  }
+
+  :root[data-mobile-keyboard="open"] .xy-overlay-dialog {
+    padding-bottom: calc(var(--xy-kb-inset, 0px) + 12px);
+    align-items: flex-end;
+  }
+
+  :root[data-mobile-keyboard="open"] .xy-overlay-dialog .xy-dialog,
+  :root[data-mobile-keyboard="open"] .xy-overlay-sheet .xy-sheet,
+  :root[data-mobile-keyboard="open"] .xy-onb-dialog {
+    max-height: calc(100dvh - var(--xy-kb-inset, 0px) - var(--xy-safe-top, 0px) - 20px);
+  }
+
+  :root[data-mobile-keyboard="open"] .xy-companion-panel {
+    max-height: min(56dvh, calc(100dvh - var(--xy-kb-inset, 0px) - 96px));
+  }
+
+  :root[data-mobile-keyboard="open"] .xy-dianji-omnibar-drop {
+    max-height: min(52dvh, calc(100dvh - var(--xy-kb-inset, 0px) - 120px));
+  }
+
+  /* ── 2. 折叠态平滑重排：仅在形态/折痕切换 260ms 窗内缓动，平时零粘滞 ── */
+  :root[data-fold-morph="true"] .xy-study-rail-slot,
+  :root[data-fold-morph="true"] .xy-shell-main,
+  :root[data-fold-morph="true"] .xy-ios-dock-wrap,
+  :root[data-fold-morph="true"] .xy-xs-split-layout,
+  :root[data-fold-morph="true"] .xy-studio-body,
+  :root[data-fold-morph="true"] .xy-obs-oracle-pane,
+  :root[data-fold-morph="true"] .xy-obs-stage-pane {
+    transition:
+      flex-basis 240ms var(--xy-ios-ease-snappy, ease),
+      width 240ms var(--xy-ios-ease-snappy, ease),
+      padding 240ms var(--xy-ios-ease-snappy, ease),
+      gap 240ms var(--xy-ios-ease-snappy, ease),
+      opacity 200ms var(--xy-ios-ease-smooth, ease);
+  }
+
+  /* ── 3. 内容感知超宽屏（>= 1600px）：长文保舒适行宽，图表/目录优雅舒展 ── */
+  :root[data-viewport-wide="ultra"] .xy-wx-page {
+    max-width: 1520px;
+  }
+
+  :root[data-viewport-wide="ultra"] .xy-prof-ios-root {
+    max-width: 1460px;
+  }
+
+  :root[data-viewport-wide="ultra"] .xy-dianji-workspace {
+    max-width: 1560px;
+    margin-inline: auto;
+  }
+
+  :root[data-viewport-wide="ultra"] .xy-dianji-spine-grid {
+    grid-template-columns: repeat(auto-fill, minmax(228px, 1fr));
+  }
+
+  :root[data-viewport-wide="ultra"] .xuanshi-stage-inner {
+    max-width: 1560px;
+  }
+
+  :root[data-viewport-wide="ultra"] .xy-xs-split-layout.is-side-by-side {
+    grid-template-columns: minmax(360px, 440px) minmax(0, 1fr);
+  }
+
+  :root[data-viewport-wide="ultra"] .xy-xs-split-detail-body.is-expanded {
+    max-width: 74ch;
+    margin-inline: auto;
+  }
+
+  :root[data-viewport-wide="ultra"] .xy-dianji-paper-column {
+    max-width: 72ch;
+    margin-inline: auto;
+  }
+
+  :root[data-viewport-wide="ultra"] .xy-lidian-today-main {
+    max-width: 1480px;
+    margin-inline: auto;
+  }
+
+  /* ── 4. 极窄竖屏（<= 360px）：紧凑间距、工具条防溢出、零横向滚动条 ── */
+  :root[data-viewport-narrow="compact"] {
+    --xy-gutter: 10px;
+  }
+
+  :root[data-viewport-narrow="compact"] .xy-mobile-bar {
+    padding-inline: 8px;
+    gap: 6px;
+  }
+
+  :root[data-viewport-narrow="compact"] .xy-mobile-root-title {
+    font-size: 16px;
+  }
+
+  :root[data-viewport-narrow="compact"] .xy-ios-dock-wrap {
+    padding-inline: 8px;
+    gap: 6px;
+  }
+
+  :root[data-viewport-narrow="compact"] .xy-ios-dock-tab {
+    padding-inline: 4px;
+  }
+
+  :root[data-viewport-narrow="compact"] .xy-ios-dock-label {
+    font-size: 10px;
+  }
+
+  :root[data-viewport-narrow="compact"] :is(.xy-wx-page, .xy-prof-ios-root, .xy-dianji-workspace) {
+    padding-inline: 10px;
+  }
+
+  :root[data-viewport-narrow="compact"] .xuanshi-app .xuanshi-stage {
+    padding-inline: 10px;
+  }
+
+  :root[data-viewport-narrow="compact"] .xy-prof-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+  }
+
+  :root[data-viewport-narrow="compact"] .xy-dianji-spine-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  :root[data-viewport-narrow="compact"] :is(.xy-dialog, .xy-sheet, .xy-cmd-dialog) {
+    max-width: 100%;
+  }
+
+  /* ── 5. 超扁横屏（height <= 500px）：压紧弹层与顶栏，防止纵向裁切 ── */
+  :root[data-fold-short="true"] .xy-cmd-dialog {
+    top: 8px;
+    max-height: calc(100dvh - 16px);
+  }
+
+  :root[data-fold-short="true"] .xy-cmd-header {
+    padding-block: 8px;
+  }
+
+  :root[data-fold-short="true"] .xy-cmd-scopes {
+    padding-block: 5px;
+  }
+
+  :root[data-fold-short="true"] :is(.xy-dialog, .xy-sheet, .profile-modal-container, .xy-xingshe-modal) {
+    max-height: calc(100dvh - 16px);
+  }
+
+  :root[data-fold-short="true"] .xy-mobile-bar,
+  :root[data-fold-short="true"] .xy-mobile-topbar {
+    min-height: 42px;
+    padding-block: 3px;
+  }
+
+  :root[data-fold-short="true"] .xy-ios-dock-bar {
+    height: 48px;
+  }
+
+  :root[data-fold-short="true"] .xy-ios-dock-search {
+    width: 46px;
+    height: 46px;
+  }
+
+  /* 超扁横屏（如 707×440）：紧致左侧图标轨按钮节拍，确保底部设置按钮完整可见零裁切 */
+  :root[data-fold-short="true"] .xy-study-rail-slot.is-icon-rail .xy-study-rail {
+    padding: 5px 5px;
+    gap: 2px;
+  }
+
+  :root[data-fold-short="true"] .xy-study-rail-slot.is-icon-rail .xy-study-rail-top {
+    gap: 2px;
+    padding-bottom: 2px;
+  }
+
+  :root[data-fold-short="true"] .xy-study-rail-slot.is-icon-rail .xy-study-brand,
+  :root[data-fold-short="true"] .xy-study-rail-slot.is-icon-rail .xy-study-collapse-btn {
+    width: 34px;
+    height: 24px;
+  }
+
+  :root[data-fold-short="true"] .xy-study-rail-slot.is-icon-rail .xy-study-primary-actions,
+  :root[data-fold-short="true"] .xy-study-rail-slot.is-icon-rail .xy-study-nav {
+    gap: 2px;
+    padding-bottom: 2px;
+  }
+
+  :root[data-fold-short="true"] .xy-study-rail-slot.is-icon-rail .xy-study-nav-item,
+  :root[data-fold-short="true"] .xy-study-rail-slot.is-icon-rail .xy-study-util-btn {
+    width: 36px;
+    height: 26px;
+    border-radius: 9px;
+  }
+
+  :root[data-fold-short="true"] .xy-study-rail-slot.is-icon-rail .xy-study-foot {
+    padding-top: 2px;
+  }
+
+  .xuanshi-app .xuanshi-stage {
+    overflow-x: clip;
+  }
+
+  @media (max-height: 500px) {
+    [data-slot="dialog-popup"],
+    [data-slot="dialog-content"],
+    [data-slot="drawer-popup"] {
+      max-height: calc(100dvh - 16px);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    :root[data-fold-morph="true"] .xy-study-rail-slot,
+    :root[data-fold-morph="true"] .xy-shell-main,
+    :root[data-fold-morph="true"] .xy-ios-dock-wrap,
+    :root[data-fold-morph="true"] .xy-xs-split-layout,
+    :root[data-fold-morph="true"] .xy-studio-body,
+    :root[data-fold-morph="true"] .xy-obs-oracle-pane,
+    :root[data-fold-morph="true"] .xy-obs-stage-pane,
+    :root[data-mobile-keyboard="open"] :is([data-slot="dialog-popup"], [data-slot="dialog-content"]) {
+      transition: none;
+    }
+  }
+}

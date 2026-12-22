@@ -87,15 +87,34 @@ fn year_terms(year: i32, zone: &str) -> Result<Vec<(String, f64, String)>, Strin
     Ok(list)
 }
 
+/// 归一化民用历日期串为 `(年, 月, 日)` 数值键，避免公元前或三位年份前导零差异导致查表漏命中。
+fn civil_day_key(raw: &str) -> Option<(i64, u32, u32)> {
+    let date_part = raw.trim().split_whitespace().next()?;
+    let (neg, rest) = match date_part.strip_prefix('-') {
+        Some(tail) => (true, tail),
+        None => (false, date_part.strip_prefix('+').unwrap_or(date_part)),
+    };
+    let mut parts = rest.split(|c| c == '-' || c == '/');
+    let y: i64 = parts.next()?.parse().ok()?;
+    let m: u32 = parts.next()?.parse().ok()?;
+    let d: u32 = parts.next()?.parse().ok()?;
+    Some((if neg { -y.abs() } else { y }, m, d))
+}
+
 /// 找「真太阳时日期 == 节气当地日期」的那一个，返回 `(节气名, "YYYY-MM-DD HH:MM:SS", 儒略日)`。
 /// `years` 通常传 `[birth_year-1, birth_year, birth_year+1]` 以覆盖跨年节气。
 pub fn term_on_date(years: &[i32], zone: &str, solar_date: &str) -> Option<(String, String, f64)> {
+    let target_key = civil_day_key(solar_date);
     for year in years {
         let Ok(terms) = year_terms(*year, zone) else {
             continue;
         };
         for (name, jd, stamp) in terms.iter() {
-            if stamp.get(0..10) != Some(solar_date) {
+            let matched = match (target_key, civil_day_key(stamp)) {
+                (Some(a), Some(b)) => a == b,
+                _ => stamp.get(0..10) == Some(solar_date),
+            };
+            if !matched {
                 continue;
             }
             return Some((name.clone(), stamp.clone(), *jd));

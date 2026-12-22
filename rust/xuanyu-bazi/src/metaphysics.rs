@@ -25,9 +25,17 @@ pub fn compute_java_bazi_with_calendar(
     }
     let calendar = calculate_calendar(&normalized)?;
     if normalized.get("daysAfterJie").is_none() {
-        let clock_jd = calendar["jd"].as_f64().ok_or("Missing Bazi clock Julian date")?;
+        let ref_key = if normalized.get("jieqiFrame").and_then(Value::as_str) == Some("absolute") {
+            "jd"
+        } else {
+            "basisJd"
+        };
+        let ref_jd = calendar[ref_key]
+            .as_f64()
+            .or_else(|| calendar["jd"].as_f64())
+            .ok_or("Missing Bazi reference Julian date")?;
         let previous = calendar["prevJie"]["jd"].as_f64().ok_or("Missing previous Jie Julian date")?;
-        normalized["daysAfterJie"] = json!(clock_jd - previous);
+        normalized["daysAfterJie"] = json!(ref_jd - previous);
     }
     let pair = |name: &str| {
         let pillar = &calendar[name];

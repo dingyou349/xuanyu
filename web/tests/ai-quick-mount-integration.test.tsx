@@ -22,7 +22,7 @@ beforeEach(() => {
 describe('AI 即时来源与发送内容', () => {
   it('自定义命盘进入真实预览和请求，旧命盘不再作为当前主体', async () => {
     render(<AIPanel />);
-    const sheet = await openAiTechniqueDetails(false);
+    const sheet = await openAiTechniqueDetails(false, "source");
     fireEvent.click(within(sheet).getByRole('button', { name: '命盘时间' }));
     const form = within(sheet).getByRole('region', { name: '命盘时间' });
     fireEvent.change(within(form).getByLabelText('日期'), { target: { value: '2001-02-03' } });

@@ -13,6 +13,7 @@ import { skillDirective, type SkillPack } from "../skillPacks";
 import { MobileVoiceOrbModal } from "../voice/MobileVoiceOrbModal";
 import { AgentComposer, type AttachedTextNote } from "./AgentComposer";
 import { AgentContextBar } from "./AgentContextBar";
+import { AgentModelSelector } from "./AgentModelSelector";
 import { AgentHubBanners } from "./AgentHubBanners";
 import { AgentHubDialogs } from "./AgentHubDialogs";
 import { AgentOpeningStage } from "./AgentOpeningStage";
@@ -20,6 +21,7 @@ import { AgentTurnList } from "./AgentTurnList";
 import { exportSynthesisCardMarkdown, turnsFromChatSession } from "./hubChartAndGuide";
 import { readAutoResumePref, type SlashHelpEntry } from "./hubSlashCommands";
 import { useHubMobileShell } from "./useHubMobileShell";
+import { useComposerDraft } from "./useComposerDraft";
 import { useHubModelRuntime } from "./useHubModelRuntime";
 import { useHubMultiModes } from "./useHubMultiModes";
 import { useHubPiMode } from "./useHubPiMode";
@@ -76,9 +78,16 @@ export function AgentHubWorkspace({
     return target ? turnsFromChatSession(target, "restored") : [];
   });
   const suppressEpochClearRef = useRef(false);
-  const turns = useMemo(() => (restoredTurns.length > 0 || snapshot.turns.length > 0 ? [...restoredTurns, ...snapshot.turns] : []), [restoredTurns, snapshot.turns]);
+  const turns = useMemo(() => {
+    if (restoredTurns.length === 0) return snapshot.turns;
+    if (snapshot.turns.length === 0) return restoredTurns;
+    const merged = new Map<string, AgentConversationTurn>();
+    for (const item of restoredTurns) merged.set(item.id, item);
+    for (const item of snapshot.turns) merged.set(item.id, item);
+    return Array.from(merged.values());
+  }, [restoredTurns, snapshot.turns]);
 
-  const [question, setQuestion] = useState(() => quickHandoff?.draft ?? "");
+  const [question, setQuestion] = useComposerDraft(quickHandoff?.draft);
   const [attachment, setAttachment] = useState<AttachedTextNote | null>(null);
   const [actionFeedback, setActionFeedback] = useState("");
   const [errorAlert, setErrorAlert] = useState("");
@@ -119,44 +128,16 @@ export function AgentHubWorkspace({
 
   const evidenceOwner = session?.user?.id || "guest";
   const {
-    bundlesState,
-    effectiveSelfProfile,
-    activeChartForHub,
-    effectiveSubjectProfile,
-    sourceMatchesSignature,
-    currentSourceSig,
-    chartContextText,
-    activeStoredSession,
-    sessionPromptDraft,
-    setSessionPromptDraft,
-    commitSessionPrompt,
-    effectivePersonalStyle,
-    sendPreview,
-    autoResume,
-    resumeNotice,
-    handleAutoResumeChange,
-    compactReminder,
-    handleDismissCompactReminder,
-    handleManualCompact,
-    handleForkTurn,
-    openRewindForTurn,
-    rewindState,
+    bundlesState, effectiveSelfProfile, activeChartForHub, effectiveSubjectProfile,
+    sourceMatchesSignature, currentSourceSig, chartContextText, activeStoredSession,
+    sessionPromptDraft, setSessionPromptDraft, commitSessionPrompt, effectivePersonalStyle,
+    sendPreview, autoResume, resumeNotice, handleAutoResumeChange,
+    compactReminder, handleDismissCompactReminder, handleManualCompact,
+    prepareEditRewind, handleForkTurn, openRewindForTurn, rewindState,
   } = useHubWorkspaceContext({
-    sharedCoordinator: Boolean(sharedCoordinator),
-    manualSelfSelected,
-    currentChart,
-    requiredSourceSignature,
-    snapshot,
-    runtime,
-    prefs,
-    techCompute,
-    turns,
-    question,
-    pendingSkill,
-    accountOwner: session?.user?.id || "",
-    setRestoredTurns,
-    setActionFeedback,
-    setErrorAlert,
+    sharedCoordinator: Boolean(sharedCoordinator), manualSelfSelected, currentChart,
+    requiredSourceSignature, snapshot, runtime, prefs, techCompute, turns, question,
+    pendingSkill, accountOwner: session?.user?.id || "", setRestoredTurns, setActionFeedback, setErrorAlert,
   });
 
   const planTools = useHubPlanAndTools({
@@ -207,13 +188,14 @@ export function AgentHubWorkspace({
   const serverUnavailableBlocked = !sourceInvalid && runtime.aiMode === "server" && (!isSlash || isModelSlash) && (Boolean(session) || runtime.catalog.trialActive) && runtime.catalog.serverModelUnavailable;
   const loginBlockedAfterSidePromote = !isSlash && runtime.aiMode === "server" && !session && !runtime.catalog.trialActive && errorAlert === "请先登录后使用服务端模型";
   const sendBlockedReason = techCompute.sourcePending ? "正在读取所选档案…" : techCompute.relocDirty ? "请先应用或取消重置地点修改" : techCompute.computing && !isSlash ? "正在计算所选命盘技法，完成后可发送" : serverUnavailableBlocked ? runtime.catalog.serverModelUnavailableReason || "当前云端模型不可用" : loginBlockedAfterSidePromote ? errorAlert : undefined;
-  const activeTechCount = snapshot.orchestration?.plan.recommendedTechniques.length ?? snapshot.techniquePolicy.customKeys.length;
+  const activeTechCount = techCompute.effectiveKeys.length;
   const handleSelectSelf = (p: UserProfile) => { setManualSelfSelected(true); if (sharedCoordinator) sharedCoordinator.setSelfProfile(p); else fallbackStore.setSelfProfile(p); };
   const handleSelectPartner = (p: UserProfile | null) => (sharedCoordinator ? sharedCoordinator.setPartnerProfile(p) : fallbackStore.setPartnerProfile(p));
   const handleChangePolicy = (pol: typeof snapshot.techniquePolicy) => (sharedCoordinator ? sharedCoordinator.setTechniquePolicy(pol) : fallbackStore.setTechniquePolicy(pol));
   const resetTurnsForChat = (cleared: boolean, suppressEpoch = false) => {
     if (suppressEpoch) suppressEpochClearRef.current = true;
     setUserClearedChat(cleared);
+    runtime.catalog.setServerUncertainty("");
     if (cleared) { multiModes.abortMulti(); multiModes.clearConfirmNotice(); planTools.abortPlan(); piMode.abortPiTurn(); }
     if (sharedCoordinator) sharedCoordinator.resetConversation(); else fallbackStore.resetConversation();
   };
@@ -243,7 +225,14 @@ export function AgentHubWorkspace({
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [snapshot.selfProfile?.id],
   );
-  const mobileShell = useHubMobileShell({ streamScrollRef, localSessions: runtime.localSessions, onRestoreSession: handleRestoreSavedSession });
+  const mobileShell = useHubMobileShell({
+    streamScrollRef, localSessions: runtime.localSessions, activeChatId: runtime.activeChatId,
+    activeModelLabel: runtime.activeModelLabel, thinkingLevel: prefs.advancedSettings.thinkingLevel,
+    onRestoreSession: handleRestoreSavedSession, onSetConversationFlags: runtime.setConversationFlags,
+    onSaveConversationSession: runtime.saveConversationSession, onNewChat: () => newChatRef.current(),
+    onPrepareEditRewind: prepareEditRewind, onResetLiveTurns: () => resetTurnsForChat(false, true),
+    onSubmitPrompt: (nextPrompt) => void handleSubmit(nextPrompt), onActionFeedback: setActionFeedback,
+  });
   const handleStopAll = useCallback(() => {
     compactAbortRef.current?.abort(); planTools.abortPlan(); multiModes.abortMulti(); piMode.abortPiTurn();
     if (sharedCoordinator) sharedCoordinator.abortActiveTurn(); else fallbackStore.abortActiveTurn();
@@ -259,7 +248,7 @@ export function AgentHubWorkspace({
       customProfiles={runtime.providerRead.state.profiles} customSelection={runtime.customSelection} activeModelId={runtime.activeModelId}
       thinkingLevel={prefs.advancedSettings.thinkingLevel}
       onThinkingChange={(level) => prefs.updateAdvancedSettings({ ...prefs.advancedSettings, thinkingLevel: level })}
-      signedIn={Boolean(session)} trialAvailable={runtime.catalog.trialAvailable}
+      signedIn={Boolean(session)} trialAvailable={runtime.catalog.trialAvailable} unlimited={runtime.catalog.isUnlimitedMode}
       askMode={piMode.askMode} onAskModeChange={piMode.setAskMode} onOpenCommandHelp={() => void handleSubmit("/help")}
       onNewChat={() => { resetTurnsForChat(true); setRestoredTurns([]); runtime.setActiveChatId(null); }} onOpenTaskCenter={() => runtime.setIsTaskCenterOpen(true)}
       steering={piMode.piBusy ? { active: true, pending: piMode.steeringPending, onSubmit: piMode.submitSteering } : undefined}
@@ -269,19 +258,37 @@ export function AgentHubWorkspace({
       pairChoices={techCompute.choices} activeChartName={activeChartForHub?.name} attachment={attachment} onAttachmentChange={setAttachment}
       onSelectServerModel={runtime.selectServerModel} onSelectCustomModel={runtime.selectCustomModel}
       onOpenModelConfig={runtime.openCustomConfig} onOpenAuth={() => onLogin?.()} onSubmit={(text) => void handleSubmit(text)} onStop={handleStopAll}
-      mobileExtras={{ selfProfile: effectiveSubjectProfile, partnerProfile: snapshot.partnerProfile, activeTechniqueCount: activeTechCount, hasLiveChart: Boolean(activeChartForHub || snapshot.orchestration), onOpenProfileModal: () => (sharedCoordinator ? sharedCoordinator.openProfileModal() : onOpenProfileModal?.()), onOpenTechniqueModal: () => runtime.setIsTechniqueModalOpen(true), onOpenSettings: () => runtime.setIsSettingsOpen(true), onOpenVoiceOrb: () => mobileShell.setVoiceOrbOpen(true) }}
+      mobileExtras={{ selfProfile: effectiveSubjectProfile, partnerProfile: snapshot.partnerProfile, activeTechniqueCount: activeTechCount, techniquePolicyMode: snapshot.techniquePolicy.mode, hasLiveChart: Boolean(activeChartForHub || snapshot.orchestration), onOpenProfileModal: () => (sharedCoordinator ? sharedCoordinator.openProfileModal() : onOpenProfileModal?.()), onOpenTechniqueModal: () => runtime.setIsTechniqueModalOpen(true), onOpenSettings: () => runtime.setIsSettingsOpen(true), onOpenVoiceOrb: () => mobileShell.setVoiceOrbOpen(true) }}
     />
   );
 
   const rawServerReason = runtime.aiMode === "server" && (Boolean(session) || runtime.catalog.trialActive) && runtime.catalog.serverModelUnavailable ? runtime.catalog.serverModelUnavailableReason : "";
-  const rawServerUnavailable = rawServerReason.startsWith("正在检查") ? "" : rawServerReason;
+  const rawServerUnavailable = rawServerReason.startsWith("正在检查") || rawServerReason.startsWith("正在获取服务端模型") ? "" : rawServerReason;
   const isOpeningView = turns.length === 0 && !piMode.piBusy && !piMode.piActivity && !piMode.piLive?.text;
   const showOpeningOfflineCard = runtime.executionMode === "offline" && !runtime.catalog.trialActive;
   const showSendPreviewBar = !(embedded && isOpeningView);
 
+  const modelSelectorElement = (
+    <AgentModelSelector
+      aiMode={runtime.aiMode} activeModelLabel={runtime.activeModelLabel}
+      serverModels={runtime.catalog.serverModels} serverModelMeta={runtime.catalog.serverModelMeta}
+      isSyncingServerCatalog={runtime.catalog.isSyncingServerCatalog}
+      activeServerModel={runtime.catalog.activeServerModel}
+      serverProviderLabel={runtime.catalog.status?.providerLabel} serverCatalogMessage={runtime.catalog.serverModelUnavailableReason}
+      onFollowServerDefault={() => runtime.catalog.setServerModelPreference("")} onRefreshServerModels={runtime.catalog.refreshServerCatalog}
+      customProfiles={runtime.providerRead.state.profiles} customSelection={runtime.customSelection} activeModelId={runtime.activeModelId}
+      thinkingLevel={prefs.advancedSettings.thinkingLevel}
+      onThinkingChange={(level) => prefs.updateAdvancedSettings({ ...prefs.advancedSettings, thinkingLevel: level })}
+      signedIn={Boolean(session)} trialAvailable={runtime.catalog.trialAvailable} unlimited={runtime.catalog.isUnlimitedMode}
+      onSelectServerModel={runtime.selectServerModel} onSelectCustomModel={runtime.selectCustomModel}
+      onOpenModelConfig={runtime.openCustomConfig} onOpenAuth={() => onLogin?.()}
+    />
+  );
+
   return (
     <section className={styles.hubRoot} aria-label="灵枢智能体中枢">
       <AgentContextBar
+        modelSelector={modelSelectorElement}
         selfProfile={effectiveSubjectProfile} partnerProfile={snapshot.partnerProfile}
         techniquePolicy={snapshot.techniquePolicy} activeTechniqueCount={activeTechCount}
         hasTurns={turns.length > 0} busy={snapshot.busy} embedded={embedded}
@@ -357,16 +364,21 @@ export function AgentHubWorkspace({
               customConfig={runtime.customConfig} turnCount={turns.length} busy={snapshot.busy}
               composerSlot={mobileShell.isPhone ? undefined : composerElement}
               onOpenSettings={() => runtime.setIsSettingsOpen(true)}
+              onOpenProfileModal={onOpenProfileModal}
               onSelectPrompt={(prompt) => void handleSubmit(prompt)}
             />
           ) : (
             <AgentTurnList
               turns={turns} selfProfile={effectiveSubjectProfile} partnerProfile={snapshot.partnerProfile}
+              liveOrchestration={snapshot.orchestration} mountedTechniques={snapshot.techniquePolicy.customKeys}
               evidenceOwner={evidenceOwner} busy={snapshot.busy || multiModes.multiBusy || piMode.piBusy}
-              onFocusAnchor={handleFocusAnchor} onRetryTurn={(q) => void handleSubmit(q)}
+              onFocusAnchor={handleFocusAnchor} onRetryTurn={(turnId, q) => mobileShell.handleEditAndResend(turnId, q)}
+              onEditAndResend={mobileShell.handleEditAndResend} onCompareTurn={multiModes.prepareCompare}
               onOpenSettings={() => runtime.setIsSettingsOpen(true)} onLogin={onLogin}
               onSaveArchive={() => sharedCoordinator?.saveChartToArchive()} onExportSummary={handleExportSummary}
               onActionChip={handleActionChip} onSelectFollowup={(nextQ) => void handleSubmit(nextQ)}
+              onQuoteSnippet={(snippet) => { setQuestion((prev) => `${prev.trim() ? `${prev.trim()}\n` : ""}> 「${snippet.slice(0, 90)}」\n请结合这段解读展开说说：`); composerInputRef.current?.focus(); }}
+              onActionFeedback={setActionFeedback}
               onForkFromTurn={handleForkTurn} onRewindTurn={openRewindForTurn} sessionMessages={activeStoredSession?.messages}
               reviewingId={multiModes.reviewingId} onReviewMessage={(id) => void multiModes.reviewAnswer(id)}
               onRewriteMessage={(id) => void multiModes.rewriteAnswer(id)} onComparisonAdopt={multiModes.adoptComparison}
@@ -379,8 +391,9 @@ export function AgentHubWorkspace({
 
       {!isOpeningView && mobileShell.showScrollToBottom ? (
         <div className={styles.scrollToBottomAnchor}>
-          <Button type="button" variant="outline" size="icon" motionPreset="none" className={styles.scrollToBottomBtn} aria-label="滚动到最新回答" onClick={mobileShell.scrollToBottom}>
-            <ArrowDown className="size-4" aria-hidden="true" />
+          <Button type="button" variant="outline" size={composerBusy ? "xs" : "icon"} motionPreset="none" className={composerBusy ? styles.scrollToBottomPill : `${styles.scrollToBottomBtn} absolute bottom-2.5 size-8.5 min-h-8.5 min-w-8.5 rounded-full`} aria-label={composerBusy ? "回到底部查看新内容" : "滚动到最新回答"} onClick={mobileShell.scrollToBottom}>
+            <ArrowDown className={composerBusy ? "size-3.5" : "size-4"} aria-hidden="true" />
+            {composerBusy ? <span>新内容</span> : null}
           </Button>
         </div>
       ) : null}
@@ -400,7 +413,7 @@ export function AgentHubWorkspace({
 
       <AgentHubDialogs
         session={session} currentChart={activeChartForHub} requiredSourceSignature={requiredSourceSignature}
-        onApplyTechniques={handleApplyPolicyKeys} techCompute={techCompute} bundles={bundlesState}
+        onApplyTechniques={handleApplyPolicyKeys} techniquePolicy={snapshot.techniquePolicy} onChangeTechniquePolicy={handleChangePolicy} techCompute={techCompute} bundles={bundlesState}
         selectedRefs={sendPreview.resolvedReferences.selected} missingRefs={sendPreview.resolvedReferences.missing}
         sessionSystemPrompt={sessionPromptDraft}
         onChangeRefs={(ids) => runtime.updateSessionMeta({ mountReferenceIds: ids })}
@@ -422,6 +435,7 @@ export function AgentHubWorkspace({
         onInsertIntoComposer={(text) => setQuestion((prev) => (prev.trim() ? `${prev}\n${text}` : text))}
         onFocusStage={sharedCoordinator ? () => sharedCoordinator.focusStageTarget({ switchToChart: true }) : undefined}
         onSaveArchive={sharedCoordinator ? () => sharedCoordinator.saveChartToArchive() : undefined}
+        mobileModelSheet={{ open: mobileShell.modelSheetOpen, onClose: () => mobileShell.setModelSheetOpen(false), selfProfile: effectiveSubjectProfile, partnerProfile: snapshot.partnerProfile, onSelectSelfProfile: handleSelectSelf, onOpenProfileModal: () => (sharedCoordinator ? sharedCoordinator.openProfileModal() : onOpenProfileModal?.()) }}
       />
 
       <MobileVoiceOrbModal open={mobileShell.voiceOrbOpen} busy={composerBusy} latestTurn={turns.length > 0 ? turns[turns.length - 1] : null} onSubmitVoice={(spoken) => void handleSubmit(spoken)} onStopGeneration={handleStopAll} onClose={() => mobileShell.setVoiceOrbOpen(false)} />

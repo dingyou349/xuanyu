@@ -23,7 +23,7 @@ beforeEach(() => {
 
 it('多选资料及组合后，预览和真实请求包含相同的资料、模板和系统提示', async () => {
   render(<AIPanel currentChart={null} />);
-  const sheet = await openAiTechniqueDetails(false);
+  const sheet = await openAiTechniqueDetails(false, "preview");
   fireEvent.click(within(sheet).getByLabelText('资料 原资料'));
   fireEvent.click(within(sheet).getByLabelText('资料 直接资料'));
   fireEvent.click(within(sheet).getByLabelText('组合 示例组合'));
@@ -49,19 +49,19 @@ it('已有会话修改后即保存，切换到新对话不沿用该提示，返�
   render(<AIPanel currentChart={null} />);
   let history = await openAiHistory();
   fireEvent.click(await within(history).findByRole('button', { name: '历史会话' }));
-  let sheet = await openAiTechniqueDetails(false);
+  let sheet = await openAiTechniqueDetails(false, "preview");
   fireEvent.click(within(sheet).getByLabelText('资料 直接资料'));
   fireEvent.change(within(sheet).getByLabelText('本轮系统提示'), { target: { value: '已修改的提示' } });
   fireEvent.blur(within(sheet).getByLabelText('本轮系统提示'));
   await waitFor(() => expect(getChatSessions().find(item => item.id === 'history1')?.sessionSystemPrompt).toBe('已修改的提示'));
   await closeAiTechniqueDetails();
   fireEvent.click(screen.getByRole('button', { name: '新对话' }));
-  sheet = await openAiTechniqueDetails(false);
+  sheet = await openAiTechniqueDetails(false, "preview");
   expect(within(sheet).getByLabelText('本轮系统提示')).toHaveValue('');
   await closeAiTechniqueDetails();
   history = await openAiHistory();
   fireEvent.click(await within(history).findByRole('button', { name: '历史会话' }));
-  sheet = await openAiTechniqueDetails(false);
+  sheet = await openAiTechniqueDetails(false, "preview");
   expect(within(sheet).getByLabelText('本轮系统提示')).toHaveValue('已修改的提示');
   expect(within(sheet).getByLabelText('资料 直接资料')).toBeChecked();
 });
@@ -70,7 +70,7 @@ it('刷新后自动打开历史会话时恢复其挂载资料与系统提示', a
   localStorage.setItem('xuanyu.ai.sessions.v2', JSON.stringify([{ id: 'resume', title: '恢复测试', createdAt: 1, updatedAt: 2,
     mountReferenceIds: ['material:direct'], sessionSystemPrompt: '恢复后的要求', messages: [{ id: 'msg', role: 'user', content: '旧问题', createdAt: 1 }] }]));
   render(<AIPanel currentChart={null} />);
-  const sheet = await openAiTechniqueDetails(false);
+  const sheet = await openAiTechniqueDetails(false, "preview");
   expect(within(sheet).getByLabelText('本轮系统提示')).toHaveValue('恢复后的要求');
   expect(within(sheet).getByLabelText('资料 直接资料')).toBeChecked();
   expect(within(sheet).getByLabelText('资料 原资料')).not.toBeChecked();
@@ -79,7 +79,7 @@ it('刷新后自动打开历史会话时恢复其挂载资料与系统提示', a
 it('资料注入关闭时，所选资料不会进入预览或实际请求', async () => {
   saveAdvancedSettings({ ...DEFAULT_ADVANCED_SETTINGS, materialInjectionEnabled: false });
   render(<AIPanel currentChart={null} />);
-  const sheet = await openAiTechniqueDetails(false);
+  const sheet = await openAiTechniqueDetails(false, "preview");
   fireEvent.click(within(sheet).getByLabelText('组合 示例组合'));
   expect(within(sheet).getByText('已在设置中关闭附带本机资料')).toBeVisible();
   await closeAiTechniqueDetails();
@@ -95,7 +95,7 @@ it('可一键清空资料和组合，旧会话里已删除的引用也有提示'
   localStorage.setItem('xuanyu.ai.sessions.v2', JSON.stringify([{ id: 'missing', title: '失效引用', createdAt: 1, updatedAt: 2,
     mountReferenceIds: ['material:direct', 'bundle:missing'], messages: [{ id: 'msg', role: 'user', content: '旧问题', createdAt: 1 }] }]));
   render(<AIPanel currentChart={null} />);
-  const sheet = await openAiTechniqueDetails(false);
+  const sheet = await openAiTechniqueDetails(false, "preview");
   expect(within(sheet).getByText(/所选组合已删除或不在本机/)).toBeVisible();
   fireEvent.click(within(sheet).getByRole('button', { name: '清空参考' }));
   expect(within(sheet).getByLabelText('资料 直接资料')).not.toBeChecked();
@@ -108,7 +108,7 @@ it('其他标签同时修改系统提示时保留两份会话', async () => {
     sessionSystemPrompt: '原提示', messages: [{ id: 'msg', role: 'user', content: '旧问题', createdAt: 1 }] };
   localStorage.setItem('xuanyu.ai.sessions.v2', JSON.stringify([initial]));
   render(<AIPanel currentChart={null} />);
-  const sheet = await openAiTechniqueDetails(false);
+  const sheet = await openAiTechniqueDetails(false, "preview");
   fireEvent.change(within(sheet).getByLabelText('本轮系统提示'), { target: { value: '本页提示' } });
   const other = { ...initial, updatedAt: 3, sessionSystemPrompt: '另一页提示' };
   localStorage.setItem('xuanyu.ai.sessions.v2', JSON.stringify([other]));

@@ -1,7 +1,7 @@
 import { BrandMark } from "@/components/shared/BrandMark";
 import { Button } from "@/components/ui/button";
 import { TabNavigation } from "@/components/ui/tab-navigation";
-import { useId, useLayoutEffect, useRef, useState, type FormEvent } from "react";
+import { useCallback, useId, useLayoutEffect, useRef, useState, type FormEvent } from "react";
 import {
   ApiError,
   authenticateAccount,
@@ -11,11 +11,15 @@ import {
 } from "../api";
 import type { Session } from "../types";
 import { AuthIdentityFields } from "../auth/AuthIdentityFields";
+import { AuthLegalCheckbox, AuthLegalOverlays } from "../auth/AuthLegalAgreement";
+import { AuthPasswordFields } from "../auth/AuthPasswordFields";
+import { useAuthLegalConsent } from "../auth/authConsentStore";
 import { EmailCodeField, RegistrationEmailGuide } from "../auth/EmailCodeField";
+import { EmailLoginStepForm } from "../auth/EmailLoginStepForm";
 import { OAuthSignIn } from "../auth/OAuthControls";
 import { oauthProviders } from "../auth/oauthProviders";
-import { PasswordInput } from "../auth/PasswordInput";
-import { PasswordStrengthMeter } from "../auth/PasswordStrengthMeter";
+import { RememberDeviceToggle } from "../auth/RememberDeviceToggle";
+import { SmsLoginForm } from "../auth/SmsLoginForm";
 import { emailAuthFailure, useEmailAuthFlow, useEmailAuthStatus, validateNewPassword, validEmailCode } from "../auth/useEmailAuth";
 import { useOAuth } from "../auth/useOAuth";
 import { Icon } from "../design/icons";
@@ -37,7 +41,7 @@ export function AuthModal({ auth, ...props }: AuthModalProps) {
 }
 
 type AccountFormProps = Omit<AuthModalProps, "auth"> & { mode: AuthMode };
-type LoginMethod = "password" | "login" | "reset";
+type LoginMethod = "sms" | "password" | "login" | "reset";
 type FormError = { field?: "email" | "code" | "displayName" | "password" | "confirmation" | "turnstile"; message: string };
 
 function AccountForm(props: AccountFormProps) {
@@ -47,7 +51,9 @@ function AccountForm(props: AccountFormProps) {
 
 function AccountDialog({ mode, onClose, onAuthenticated, onToggleMode, generation, status }: AccountFormProps & ReturnType<typeof useEmailAuthStatus>) {
   const register = mode === "register";
-  const [method, setMethod] = useState<LoginMethod>("password");
+  const [selectedMethod, setSelectedMethod] = useState<LoginMethod | null>(null);
+  const [smsBusy, setSmsBusy] = useState(false);
+  const [focusedOtpStep, setFocusedOtpStep] = useState(false);
   const [email, setEmail] = useState("");
   const [passwordDraft, setPasswordDraft] = useState("");
   const [showPassword, setShowPassword] = useState(false);
@@ -57,11 +63,16 @@ function AccountDialog({ mode, onClose, onAuthenticated, onToggleMode, generatio
   const [turnstileResetKey, setTurnstileResetKey] = useState(0);
   const [error, setError] = useState<FormError | null>(null);
 
-  const stage = register ? "register" : method;
+  const smsEnabled = status?.smsEnabled === true;
+  const emailEnabled = status?.enabled === true;
+  const method: LoginMethod = selectedMethod ?? (smsEnabled ? "sms" : "password");
+  const isSmsStage = !register && method === "sms" && smsEnabled;
+  const stage = register ? "register" : method === "sms" ? "password" : method;
+  const isEmailOtpStage = !register && !isSmsStage && stage === "login" && emailEnabled;
   const reset = !register && stage === "reset";
   const newPassword = register || reset;
-  const showLoginMethods = !register && !reset && status?.enabled === true;
-  const needsCode = (!register && (stage === "login" || reset)) || (register && (status?.registrationRequiresCode || requireRegistrationCode));
+  const showLoginMethods = !register && !reset && (smsEnabled || emailEnabled);
+  const needsCode = (!register && !isSmsStage && (stage === "login" || reset)) || (register && (status?.registrationRequiresCode || requireRegistrationCode));
   const turnstileSiteKey = status?.turnstileRequired && status.turnstileSiteKey ? status.turnstileSiteKey : undefined;
   const turnstileAction = needsCode
     ? "auth_email_code"
@@ -69,6 +80,7 @@ function AccountDialog({ mode, onClose, onAuthenticated, onToggleMode, generatio
       ? "auth_register"
       : null;
   const normalizedEmail = email.trim().toLowerCase();
+  const legal = useAuthLegalConsent();
   const flow = useEmailAuthFlow(stage, normalizedEmail, generation);
   const oauth = useOAuth("login", !reset, (session) => {
     setPreferredSessionPersistence(rememberDevice ? "persistent" : "ephemeral");
@@ -77,7 +89,7 @@ function AccountDialog({ mode, onClose, onAuthenticated, onToggleMode, generatio
   const emailOAuthProvider = oauth.active && oauth.provider && (oauth.stage === "email-verification" || oauth.stage === "verifying-email")
     ? oauth.provider
     : null;
-  const formBusy = flow.pending !== null || oauth.active;
+  const formBusy = flow.pending !== null || smsBusy || oauth.active;
   const form = useRef<HTMLFormElement>(null);
   const emailField = useRef<HTMLInputElement>(null);
   const forgotPassword = useRef<HTMLButtonElement>(null);
@@ -147,47 +159,34 @@ function AccountDialog({ mode, onClose, onAuthenticated, onToggleMode, generatio
       setError({ field: "turnstile", message: "请先完成人机安全验证后再注册。" });
       return;
     }
-    setError(null);
-    setPreferredSessionPersistence(rememberDevice ? "persistent" : "ephemeral");
-    await flow.run("submitting", (signal) => {
-      if (!register && stage === "login") return completeEmailAuth({ purpose: "login", email: emailValue, code }, signal);
-      if (reset) return completeEmailAuth({ purpose: "reset", email: emailValue, code, password }, signal);
-      if (register && needsCode) {
-        return completeEmailAuth({
-          purpose: "register",
-          email: emailValue,
-          code,
-          password,
-          ...(displayName ? { displayName } : {}),
-        }, signal);
-      }
-      if (register) {
-        return authenticateAccount(
-          "register",
-          {
-            email: emailValue,
-            password,
-            ...(displayName ? { displayName } : {}),
-            ...(turnstileToken ? { turnstileToken } : {}),
-          },
-          signal,
-        );
-      }
-      return authenticateAccount("login", { email: emailValue, password }, signal);
-    }, (next) => onAuthenticated(next, mode), (failure) => {
-      if (requiresRegisterTurnstile) resetTurnstile();
-      if (!register && stage === "password" && failure instanceof ApiError && failure.status === 401) {
-        setError({ field: "password", message: "邮箱或密码不正确，请重试。" });
-      } else if (newPassword && failure instanceof ApiError && failure.code === "PASSWORD_TOO_WEAK") {
-        setError({ field: "password", message: emailAuthFailure(failure) });
-      } else if (register && failure instanceof ApiError && failure.code === "EMAIL_CODE_REQUIRED") {
-        setRequireRegistrationCode(true);
-        setError({ message: "请发送验证码并完成邮箱验证。" });
-      } else {
-        const field = failure instanceof ApiError && failure.code === "EMAIL_CODE_INVALID" ? "code" : undefined;
-        setError({ field, message: emailAuthFailure(failure) });
-      }
-    });
+    const executeSubmit = async () => {
+      setError(null);
+      setPreferredSessionPersistence(rememberDevice ? "persistent" : "ephemeral");
+      await flow.run("submitting", (signal) => {
+        if (reset) return completeEmailAuth({ purpose: "reset", email: emailValue, code, password }, signal);
+        if (register && needsCode) {
+          return completeEmailAuth({ purpose: "register", email: emailValue, code, password, ...(displayName ? { displayName } : {}) }, signal);
+        }
+        if (register) {
+          return authenticateAccount("register", { email: emailValue, password, ...(displayName ? { displayName } : {}), ...(turnstileToken ? { turnstileToken } : {}) }, signal);
+        }
+        return authenticateAccount("login", { email: emailValue, password }, signal);
+      }, (next) => onAuthenticated(next, mode), (failure) => {
+        if (requiresRegisterTurnstile) resetTurnstile();
+        if (!register && stage === "password" && failure instanceof ApiError && failure.status === 401) {
+          setError({ field: "password", message: "邮箱或密码不正确，请重试。" });
+        } else if (newPassword && failure instanceof ApiError && failure.code === "PASSWORD_TOO_WEAK") {
+          setError({ field: "password", message: emailAuthFailure(failure) });
+        } else if (register && failure instanceof ApiError && failure.code === "EMAIL_CODE_REQUIRED") {
+          setRequireRegistrationCode(true);
+          setError({ message: "请发送验证码并完成邮箱验证。" });
+        } else {
+          setError({ field: failure instanceof ApiError && failure.code === "EMAIL_CODE_INVALID" ? "code" : undefined, message: emailAuthFailure(failure) });
+        }
+      });
+    };
+    if (reset) await executeSubmit();
+    else legal.requireConsent(() => { void executeSubmit(); });
   }
 
   function sendCode(focusCode: () => void) {
@@ -201,31 +200,41 @@ function AccountDialog({ mode, onClose, onAuthenticated, onToggleMode, generatio
       setError({ field: "turnstile", message: "请先完成人机安全验证后再发送验证码。" });
       return;
     }
-    setError(null);
-    const tokenForSend = turnstileToken ?? undefined;
-    if (requiresCodeTurnstile) resetTurnstile();
-    flow.send(focusCode, {
-      turnstileToken: tokenForSend,
-      onFailure: () => { if (requiresCodeTurnstile) resetTurnstile(); },
-    });
+    const executeSend = () => {
+      setError(null);
+      const tokenForSend = turnstileToken ?? undefined;
+      if (requiresCodeTurnstile) resetTurnstile();
+      flow.send(focusCode, {
+        turnstileToken: tokenForSend,
+        onFailure: () => { if (requiresCodeTurnstile) resetTurnstile(); },
+      });
+    };
+    if (reset) executeSend();
+    else legal.requireConsent(executeSend);
   }
+
+  const handleOtpStepChange = useCallback((nextStep: "input" | "verify") => {
+    setFocusedOtpStep(nextStep === "verify");
+  }, []);
 
   function changeMethod(next: LoginMethod) {
     if (formBusy || next === method) return;
+    setFocusedOtpStep(false);
     setError(null);
     setPasswordDraft("");
     setShowPassword(false);
     resetTurnstile();
-    setMethod(next);
+    setSelectedMethod(next);
   }
 
   function switchToExistingAccount(address: string) {
     oauth.cancel();
+    setFocusedOtpStep(false);
     setEmail(address);
     setPasswordDraft("");
     setError(null);
     setShowPassword(false);
-    setMethod("password");
+    setSelectedMethod("password");
     nextFocus.current = address ? "password" : "email";
     if (register) onToggleMode("login");
   }
@@ -239,8 +248,12 @@ function AccountDialog({ mode, onClose, onAuthenticated, onToggleMode, generatio
   const submitting = flow.pending === "submitting";
   const submitLabel = register ? "注册并登录" : reset ? "重置密码并登录" : "登录";
   const submittingLabel = register ? "正在注册…" : reset ? "正在重置密码…" : "正在登录…";
-  const passwordMessage = error?.field === "password" ? errorId : newPassword ? `${id}-password-help` : undefined;
-  const activeTabControlId = showLoginMethods ? `${id}-${method}` : undefined;
+  const loginTabItems: { value: LoginMethod; label: string; id: string; controlsId: string; disabled: boolean }[] = [];
+  if (smsEnabled) loginTabItems.push({ value: "sms", label: "手机验证码", id: `${id}-sms`, controlsId: panelId, disabled: formBusy });
+  loginTabItems.push({ value: "password", label: "密码登录", id: `${id}-password`, controlsId: panelId, disabled: formBusy });
+  if (emailEnabled) loginTabItems.push({ value: "login", label: smsEnabled ? "邮箱验证码" : "验证码登录", id: `${id}-login`, controlsId: panelId, disabled: formBusy });
+  const activeTabValue: LoginMethod = isSmsStage ? "sms" : method === "login" && emailEnabled ? "login" : "password";
+  const activeTabControlId = showLoginMethods ? `${id}-${activeTabValue}` : undefined;
 
   const authSubtitle = emailOAuthProvider
     ? "验证常用邮箱后即可继续使用你的玄语账号"
@@ -248,41 +261,56 @@ function AccountDialog({ mode, onClose, onAuthenticated, onToggleMode, generatio
       ? "创建你的玄语账号，云端同步命盘与生辰档案"
       : reset
         ? "验证邮箱后即可为你的账号设置新密码"
-        : "登录你的玄语账号，跨设备同步命盘与档案";
+        : isSmsStage
+          ? "使用中国大陆手机号快速登录或自动注册玄语账号"
+          : "登录你的玄语账号，跨设备同步命盘与档案";
 
+  const hasLegalOverlay = legal.confirmOpen || legal.readerDoc !== null;
+  const hideChrome = focusedOtpStep && (isSmsStage || isEmailOtpStage) && !emailOAuthProvider;
   return (
-    <GlassFormDialog className="auth-modal" titleId="auth-title" onClose={close}>
+    <>
+    <GlassFormDialog className="auth-modal" titleId="auth-title" disablePointerDismissal={hasLegalOverlay} onClose={() => { if (!hasLegalOverlay) close(); }}>
       <Button type="button" variant="ghost" size="icon-sm" className="absolute top-3.5 right-3.5 z-10 rounded-full text-xy-text-muted hover:text-xy-text" onClick={close} aria-label="关闭登录">
         <Icon name="close" size={16} />
       </Button>
-      <div className="xy-auth-header">
-        <div className="xy-auth-brand-row">
-          <BrandMark />
-          <span>玄语账号</span>
+      {!hideChrome && (
+        <div className="xy-auth-header">
+          <div className="xy-auth-brand-row">
+            <BrandMark />
+            <span>玄语账号</span>
+          </div>
+          <h2 id="auth-title" className="xy-auth-title">
+            {emailOAuthProvider ? `${oauthProviders[emailOAuthProvider].name} 绑定邮箱` : register ? "邮箱注册" : reset ? "重置密码" : "欢迎回来"}
+          </h2>
+          <p className="xy-auth-subtitle">{authSubtitle}</p>
         </div>
-        <h2 id="auth-title" className="xy-auth-title">
-          {emailOAuthProvider ? `${oauthProviders[emailOAuthProvider].name} 绑定邮箱` : register ? "邮箱注册" : reset ? "重置密码" : "欢迎回来"}
-        </h2>
-        <p className="xy-auth-subtitle">{authSubtitle}</p>
-      </div>
-      {showLoginMethods && !emailOAuthProvider && (
-        <TabNavigation
-          aria-label="登录方式"
-          value={method === "login" ? "login" : "password"}
-          onValueChange={changeMethod}
-          items={[
-            { value: "password", label: "密码登录", id: `${id}-password`, controlsId: panelId, disabled: formBusy },
-            { value: "login", label: "验证码登录", id: `${id}-login`, controlsId: panelId, disabled: formBusy },
-          ]}
-        />
+      )}
+      {showLoginMethods && !emailOAuthProvider && !hideChrome && (
+        <TabNavigation aria-label="登录方式" value={activeTabValue} onValueChange={changeMethod} items={loginTabItems} />
       )}
       <div
         id={panelId}
         hidden={Boolean(emailOAuthProvider)}
-        className={showLoginMethods ? "mt-3.5" : undefined}
-        role={activeTabControlId ? "tabpanel" : undefined}
-        aria-labelledby={activeTabControlId}
+        className={showLoginMethods && !hideChrome ? "mt-3.5" : undefined}
+        role={activeTabControlId && !hideChrome ? "tabpanel" : undefined}
+        aria-labelledby={activeTabControlId && !hideChrome ? activeTabControlId : undefined}
       >
+        {isSmsStage ? (
+          <SmsLoginForm
+            generation={generation} disabled={oauth.active} turnstileSiteKey={turnstileSiteKey}
+            rememberDevice={rememberDevice} onToggleRememberDevice={toggleRememberDevice}
+            onBusyChange={setSmsBusy} onStepChange={handleOtpStepChange} onBeforeSubmit={() => oauth.cancel()}
+            requireConsent={legal.requireConsent} onAuthenticated={(session) => onAuthenticated(session, "login")}
+          />
+        ) : isEmailOtpStage ? (
+          <EmailLoginStepForm
+            email={email} emailField={emailField} flow={flow} disabled={oauth.active}
+            turnstileSiteKey={turnstileSiteKey} rememberDevice={rememberDevice}
+            onEmailChange={setEmail} onToggleRememberDevice={toggleRememberDevice}
+            onStepChange={handleOtpStepChange} onBeforeSubmit={() => oauth.cancel()}
+            requireConsent={legal.requireConsent} onAuthenticated={(session) => onAuthenticated(session, "login")}
+          />
+        ) : (
         <form className="grid gap-3.5" ref={form} onSubmit={submit} aria-busy={formBusy}>
           <AuthIdentityFields
             register={register}
@@ -320,43 +348,21 @@ function AccountDialog({ mode, onClose, onAuthenticated, onToggleMode, generatio
             />
           )}
           {(register || stage !== "login") && (
-            <PasswordInput
-              label={reset ? "新密码" : "密码"}
-              name="password"
+            <AuthPasswordFields
+              reset={reset}
+              newPassword={newPassword}
               showPassword={showPassword}
+              passwordDraft={passwordDraft}
+              formBusy={formBusy}
+              errorField={error?.field}
+              errorId={errorId}
+              passwordHelpId={`${id}-password-help`}
               onToggleShowPassword={() => setShowPassword((value) => !value)}
-              autoComplete={newPassword ? "new-password" : "current-password"}
-              enterKeyHint={newPassword ? "next" : "done"}
-              aria-describedby={passwordMessage}
-              aria-invalid={error?.field === "password" || undefined}
-              required
-              disabled={formBusy}
-              onChange={(event) => {
-                if (newPassword) setPasswordDraft(event.target.value);
-                setError(null);
-              }}
+              onPasswordChange={setPasswordDraft}
+              onClearError={() => setError(null)}
             />
           )}
-          {newPassword && <PasswordStrengthMeter password={passwordDraft} />}
-          {newPassword && (
-            <>
-              <PasswordInput
-                label={reset ? "确认新密码" : "确认密码"}
-                name="confirmation"
-                showPassword={showPassword}
-                hideToggle
-                autoComplete="new-password"
-                enterKeyHint="done"
-                required
-                disabled={formBusy}
-                onChange={() => setError(null)}
-                aria-invalid={error?.field === "confirmation" || undefined}
-                aria-describedby={error?.field === "confirmation" ? errorId : undefined}
-              />
-              <p id={`${id}-password-help`} className="help">密码至少 8 位，需包含字母与数字或符号中的两种。</p>
-            </>
-          )}
-          {showLoginMethods && stage === "password" && (
+          {showLoginMethods && emailEnabled && stage === "password" && (
             <div className="flex justify-end -mt-1">
               <Button
                 ref={forgotPassword}
@@ -374,71 +380,48 @@ function AccountDialog({ mode, onClose, onAuthenticated, onToggleMode, generatio
               </Button>
             </div>
           )}
-          <label className="xy-auth-remember">
-            <span className="xy-auth-remember-copy">
-              <span className="xy-auth-remember-title">在此设备保持登录（90 天）</span>
-              <span className="xy-auth-remember-desc">
-                {rememberDevice
-                  ? "日常使用自动保持在线，无需频繁重新登录"
-                  : "公共设备模式：关闭浏览器后自动退出登录"}
-              </span>
-            </span>
-            <span className="xy-auth-remember-control">
-              <input
-                type="checkbox"
-                className="xy-auth-remember-input"
-                checked={rememberDevice}
-                disabled={formBusy}
-                onChange={(event) => toggleRememberDevice(event.target.checked)}
-              />
-              <span className="xy-auth-remember-track" aria-hidden="true">
-                <span className="xy-auth-remember-thumb" />
-              </span>
-            </span>
-          </label>
+          <RememberDeviceToggle checked={rememberDevice} disabled={formBusy} onChange={toggleRememberDevice} />
           {error && error.field !== "code" && <p id={errorId} className="danger text-xs leading-relaxed" role="alert">{error.message}</p>}
           <Button type="submit" className="w-full" disabled={formBusy}>{submitting ? submittingLabel : submitLabel}</Button>
         </form>
+        )}
       </div>
-      {!reset && (
+      {!reset && !emailOAuthProvider && !hideChrome && (
+        <AuthLegalCheckbox
+          checked={legal.agreed}
+          disabled={formBusy}
+          onChange={legal.setConsentAgreed}
+          onOpenDoc={legal.openReader}
+        />
+      )}
+      {!reset && !hideChrome && (
         <OAuthSignIn
           oauth={oauth}
-          disabled={flow.pending !== null}
+          disabled={flow.pending !== null || smsBusy}
           turnstileSiteKey={turnstileSiteKey}
           onUseExistingAccount={switchToExistingAccount}
           onStart={(provider) => {
             if (formBusy) return;
-            setPreferredSessionPersistence(rememberDevice ? "persistent" : "ephemeral");
-            setError(null);
-            void oauth.begin(provider);
+            legal.requireConsent(() => {
+              setPreferredSessionPersistence(rememberDevice ? "persistent" : "ephemeral");
+              setError(null);
+              void oauth.begin(provider);
+            });
           }}
         />
       )}
-      {!emailOAuthProvider && !(register && needsCode) && (
-        <Button
-          type="button"
-          variant="ghost"
-          size="sm"
-          className="mt-2 w-full text-xy-text-muted hover:text-xy-text"
-          disabled={formBusy}
-          onClick={() => {
-            if (reset) {
-              nextFocus.current = "forgot";
-              changeMethod("password");
-            } else {
-              setError(null);
-              setPasswordDraft("");
-              setShowPassword(false);
-              resetTurnstile();
-              setMethod("password");
-              nextFocus.current = "email";
-              onToggleMode(register ? "login" : "register");
-            }
-          }}
-        >
-          {register ? "已有账号？去登录" : reset ? "返回登录" : "没有账号？立即注册"}
+      {!emailOAuthProvider && !(register && needsCode) && !hideChrome && (
+        <Button type="button" variant="ghost" size="sm" className="mt-2 w-full text-xy-text-muted hover:text-xy-text" disabled={formBusy} onClick={() => {
+          setFocusedOtpStep(false);
+          if (reset) { nextFocus.current = "forgot"; changeMethod("password"); return; }
+          setError(null); setPasswordDraft(""); setShowPassword(false); resetTurnstile(); setSelectedMethod(null);
+          nextFocus.current = "email"; onToggleMode(register ? "login" : "register");
+        }}>
+          {register ? "已有账号？去登录" : reset ? "返回登录" : smsEnabled ? "使用邮箱注册新账号" : "没有账号？立即注册"}
         </Button>
       )}
     </GlassFormDialog>
+    <AuthLegalOverlays consent={legal} />
+    </>
   );
 }

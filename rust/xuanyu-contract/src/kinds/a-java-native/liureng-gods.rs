@@ -182,12 +182,13 @@ fn stem_index(stem: &str) -> Option<usize> {
     STEMS.iter().position(|s| *s == stem)
 }
 
-/// 参考 `LiuRengHelper.calcKeCuang`，以时支和月将布天地盘，再排四课。
+/// 参考 `LiuRengHelper.calcKeCuang`（v3.17.0 `zi.equals(guizi)` 口径），以时支、月将和昼夜贵人布天地盘与天将，再排四课。
 fn calc_ke_cuang(
     yue: &str,
     day_stem: &str,
     day_branch: &str,
     time_branch: &str,
+    is_diurnal: bool,
 ) -> Result<Value, ContractError> {
     static TABLE: OnceLock<Value> = OnceLock::new();
     let table = TABLE.get_or_init(|| serde_json::from_str(LIURENG_JSON).expect("liureng.json"));
@@ -213,26 +214,51 @@ fn calc_ke_cuang(
         .collect();
     let up_zi: Vec<&str> = indices.iter().map(|&index| BRANCHES[index]).collect();
 
-    // The reference compares `zi == guizi` (Java object identity), not
-    // String.equals. `guizi` comes from parsed JSON and never equals one of
-    // the branch constants by identity, so its `houseidx` stays zero. This
-    // produces the same forward TianJiang order for both day and night. The
-    // 66 independently recorded boards cover all twelve month generals,
-    // ten day stems and both values of isDiurnal. Do not silently replace
-    // the reference behaviour with a value-based traditional calculation.
+    // v3.17.0 LiuRengHelper.genHouseTianJiang: use value equality `zi.equals(guizi)`
+    // instead of Java reference `==`, then lay TianJiang clockwise/counter-clockwise
+    // based on whether the house branch falls in SummerZiList (巳午未申酉戌).
+    let gui_key = if is_diurnal { "DayGui" } else { "NightGui" };
+    let guizi = table
+        .get(gui_key)
+        .and_then(|m| m.get(day_stem))
+        .and_then(Value::as_str)
+        .unwrap_or("");
+    let house_idx = indices
+        .iter()
+        .position(|&idx| BRANCHES[idx] == guizi)
+        .unwrap_or(0);
+    let house_zi = BRANCHES[house_idx];
+    let is_summer = table
+        .get("SummerZiList")
+        .and_then(Value::as_array)
+        .map(|arr| arr.iter().any(|v| v.as_str() == Some(house_zi)))
+        .unwrap_or(false);
+    let mut house_tian_jiang = [""; 12];
+    if is_summer {
+        for i in 0..12 {
+            let idx = (house_idx + 12 - i) % 12;
+            house_tian_jiang[i] = TIAN_JIANG[idx];
+        }
+    } else {
+        for i in 0..12 {
+            let idx = (i + 12 - house_idx) % 12;
+            house_tian_jiang[i] = TIAN_JIANG[idx];
+        }
+    }
+
     let first_upper = indices[gan_index];
     let third_upper = indices[day_index];
     let ke = [
-        [TIAN_JIANG[gan_index], up_zi[gan_index], day_stem],
-        [TIAN_JIANG[first_upper], up_zi[first_upper], up_zi[gan_index]],
-        [TIAN_JIANG[day_index], up_zi[day_index], day_branch],
-        [TIAN_JIANG[third_upper], up_zi[third_upper], up_zi[day_index]],
+        [house_tian_jiang[gan_index], up_zi[gan_index], day_stem],
+        [house_tian_jiang[first_upper], up_zi[first_upper], up_zi[gan_index]],
+        [house_tian_jiang[day_index], up_zi[day_index], day_branch],
+        [house_tian_jiang[third_upper], up_zi[third_upper], up_zi[day_index]],
     ];
     Ok(json!({
         "downZi": BRANCHES,
         "upZi": up_zi,
         "yueIndexs": indices,
-        "houseTianJiang": TIAN_JIANG,
+        "houseTianJiang": house_tian_jiang,
         "ke": ke,
     }))
 }
@@ -428,8 +454,12 @@ pub fn legacy(v: &Validated) -> Result<Value, ContractError> {
     // a lone invalid yue is ignored rather than evaluated.
     let yue = v.options.get("yue").and_then(Value::as_str).unwrap_or("");
     let diurnal = v.options.get("isDiurnal").and_then(Value::as_bool);
-    let ke_cuang = if !yue.is_empty() && diurnal.is_some() {
-        calc_ke_cuang(yue, &day_stem, &day_branch, &time_branch)?
+    let ke_cuang = if !yue.is_empty() {
+        if let Some(is_diurnal) = diurnal {
+            calc_ke_cuang(yue, &day_stem, &day_branch, &time_branch, is_diurnal)?
+        } else {
+            Value::Null
+        }
     } else {
         Value::Null
     };

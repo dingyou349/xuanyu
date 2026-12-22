@@ -72,7 +72,7 @@ describe("七政工作台重算竞态恢复", () => {
     localStorage.clear();
     saveWorkbenchView("race-old", { chart: makeChart("旧盘"), provenance: { origin: "anonymous" } });
     const route = { page: "chart", step: "result", viewId: "race-old", menu: "guolao" };
-    history.replaceState({ xuanyu: route }, "", "/#chart/result/guolao");
+    history.replaceState({ xuanyu: route }, "", "/chart/result/guolao");
     vi.spyOn(archiveRepository, "getLocal").mockResolvedValue({ id: "race-saved", name: "新档案", chart: makeChart("新档案") } as any);
     let resolveCalculation!: (response: Response) => void;
     const calculation = new Promise<Response>((resolve) => {
@@ -90,7 +90,7 @@ describe("七政工作台重算竞态恢复", () => {
     fireEvent.click(screen.getByText("重算七政"));
     await waitFor(() => expect(fetchMock.mock.calls.some(([url]) => String(url).endsWith("/calculate"))).toBe(true));
     act(() => {
-      history.pushState({ xuanyu: { page: "chart", step: "result", localId: "race-saved" } }, "", "/#chart/local/race-saved");
+      history.pushState({ xuanyu: { page: "chart", step: "result", localId: "race-saved" } }, "", "/chart/local/race-saved");
       window.dispatchEvent(new PopStateEvent("popstate"));
     });
     expect(await screen.findByTestId("active-chart")).toHaveTextContent("新档案");

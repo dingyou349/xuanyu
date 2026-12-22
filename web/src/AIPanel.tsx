@@ -1,3 +1,4 @@
+import { navigateAppPath } from "./routes/router";
 import { Activity } from "react";
 import type { CaseLaunch } from "./ai/caseConversation";
 import { AgentHubWorkspace } from "./ai/hub/AgentHubWorkspace";
@@ -53,7 +54,7 @@ export function AIPanel({
         onLogin={onLogin}
         onExit={onExit}
         onOpenFullScreen={() => {
-          window.location.hash = "#ai";
+          navigateAppPath("/ai");
         }}
         onLaunchTechnique={onLaunchTechnique}
       />

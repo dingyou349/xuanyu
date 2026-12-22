@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
-import { Copy, Download, Search } from "lucide-react";
+import { Bookmark, Copy, Download, Search } from "lucide-react";
 import { Button } from "../components/ui/button";
 import { Input } from "../components/ui/input";
 import { SegmentedControl } from "../components/ui/segmented-control";
@@ -231,35 +231,36 @@ export function DianJiNotebook({
         </div>
       </div>
 
-      <div className="flex flex-wrap items-center justify-between gap-2.5 rounded-lg border border-xy-border bg-xy-surface p-3">
-        <div className="flex flex-wrap items-center gap-2">
-          <div className="relative" style={{ minWidth: 220 }}>
-            <Search className="pointer-events-none absolute left-2.5 top-1/2 size-3.5 -translate-y-1/2 text-xy-text-muted" />
+      <div className="xy-dj-nb-filter-card flex flex-wrap items-center justify-between gap-2.5">
+        <div className="flex flex-wrap items-center gap-2.5">
+          <div className="xy-dj-nb-search relative" style={{ minWidth: 232 }}>
+            <Search className="pointer-events-none absolute left-3 top-1/2 size-3.5 -translate-y-1/2 text-xy-text-muted" />
             <Input
               aria-label="检索笔记与摘句"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder="搜书名、摘句、批注或标签…"
-              className="h-8 pl-8 text-xs"
+              className="h-8 rounded-full border-0 bg-transparent pl-8 text-xs shadow-none focus-visible:ring-0"
             />
           </div>
 
-          <div className="flex flex-wrap items-center gap-1.5">
+          <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label="按划线色标筛选">
             <button
               type="button"
-              className={`xy-dianji-color-pill${!colorFilter ? " is-active" : ""}`}
+              className={`xy-dianji-color-pill xy-dj-ink-pill${!colorFilter ? " is-active" : ""}`}
               onClick={() => setColorFilter("")}
             >
-              全色
+              <span>全色</span>
             </button>
             {DIANJI_NOTE_COLORS.map((c) => (
               <button
                 key={c}
                 type="button"
-                className={`xy-dianji-color-pill${colorFilter === c ? " is-active" : ""}`}
+                className={`xy-dianji-color-pill xy-dj-ink-pill${colorFilter === c ? " is-active" : ""}`}
                 onClick={() => setColorFilter(colorFilter === c ? "" : c)}
               >
-                <span className={`xy-dj-hl-${c} px-1`}>{DIANJI_NOTE_COLOR_LABELS[c]}</span>
+                <span className={`xy-dj-dot is-${c}`} aria-hidden="true" />
+                <span>{DIANJI_NOTE_COLOR_LABELS[c]}</span>
               </button>
             ))}
           </div>
@@ -309,8 +310,14 @@ export function DianJiNotebook({
       )}
 
       {filteredNotes.length === 0 && filteredMarks.length === 0 ? (
-        <div className="rounded-lg border border-xy-border bg-xy-surface p-10 text-center text-sm text-xy-text-muted">
-          尚无匹配的划线批注或整段收藏。在「阅读」视图中直接选中文字，或悬停段落即可一键划线与批注。
+        <div className="xy-dj-nb-empty">
+          <span className="xy-dj-nb-empty-icon" aria-hidden="true">
+            <Bookmark className="size-5" />
+          </span>
+          <h3 className="m-0 font-serif text-[15px] font-semibold text-xy-text">案头尚无批注与摘录</h3>
+          <p className="m-0 max-w-[420px] text-xs leading-relaxed text-xy-text-muted">
+            尚无匹配的划线批注或整段收藏。在「阅读」视图中直接选中文字，或悬停段落即可一键划线与批注。
+          </p>
         </div>
       ) : groupMode === "books" ? (
         <div className="flex flex-col gap-5" data-testid="dianji-notebook-grouped">

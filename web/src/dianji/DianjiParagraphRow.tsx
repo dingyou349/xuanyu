@@ -148,32 +148,32 @@ export const DianjiParagraphRow = React.memo(function DianjiParagraphRow({
   const renderBlockContent = () => {
     if (convertedBlock) {
       if (convertedBlock.k === "h") {
-        return <h3 className="xy-dianji-heading-block">{renderRich(convertedBlock.t || "")}</h3>;
+        return <h3 className="xy-dianji-heading-block xuanyu-script-classic">{renderRich(convertedBlock.t || "")}</h3>;
       }
       if (convertedBlock.k === "by") {
-        return <p className="xy-dianji-byline-block">{renderRich(convertedBlock.t || "")}</p>;
+        return <p className="xy-dianji-byline-block xuanyu-script-classic">{renderRich(convertedBlock.t || "")}</p>;
       }
       if (convertedBlock.k === "n") {
-        return <div className="xy-dianji-note-block">{renderRich(convertedBlock.t || "")}</div>;
+        return <div className="xy-dianji-note-block xuanyu-script-classic">{renderRich(convertedBlock.t || "")}</div>;
       }
       if (convertedBlock.k === "v") {
-        return <div className="xy-dianji-verse-block">{renderRich((convertedBlock.lines || []).join("\n"))}</div>;
+        return <div className="xy-dianji-verse-block xuanyu-script-classic">{renderRich((convertedBlock.lines || []).join("\n"))}</div>;
       }
       if (convertedBlock.k === "fig" || convertedBlock.k === "f") {
         return <DianjiFigure key={convertedBlock.img || `f-${idx}`} book={bookId} img={convertedBlock.img} caption={convertedBlock.t ?? ""} />;
       }
       if (convertedBlock.k === "tbl") {
         const text = (convertedBlock.rows || []).map((r) => `| ${r.join(" | ")} |`).join("\n");
-        return <pre className="xy-dianji-table-block">{text}</pre>;
+        return <pre className="xy-dianji-table-block xuanyu-script-classic">{text}</pre>;
       }
-      return <p className="xy-dianji-prose-p">{renderRich(convertedBlock.t || "")}</p>;
+      return <p className="xy-dianji-prose-p xuanyu-script-classic">{renderRich(convertedBlock.t || "")}</p>;
     }
     const cls = classifyParagraph(convertedText);
-    if (cls.kind === "heading") return <h3 className="xy-dianji-heading-block">{renderRich(cls.text)}</h3>;
+    if (cls.kind === "heading") return <h3 className="xy-dianji-heading-block xuanyu-script-classic">{renderRich(cls.text)}</h3>;
     if (cls.kind === "figure") return <div className="xy-dianji-fig-block">〔原书插图说明：{cls.text}〕</div>;
-    if (cls.kind === "table") return <pre className="xy-dianji-table-block">{cls.text}</pre>;
-    if (cls.kind === "verse") return <div className="xy-dianji-verse-block">{renderRich(cls.text)}</div>;
-    return <p className="xy-dianji-prose-p">{renderRich(cls.text)}</p>;
+    if (cls.kind === "table") return <pre className="xy-dianji-table-block xuanyu-script-classic">{cls.text}</pre>;
+    if (cls.kind === "verse") return <div className="xy-dianji-verse-block xuanyu-script-classic">{renderRich(cls.text)}</div>;
+    return <p className="xy-dianji-prose-p xuanyu-script-classic">{renderRich(cls.text)}</p>;
   };
 
   const zhupiNotes = zhupi && paraNotes ? paraNotes.filter((x) => x.note.note.trim()) : null;

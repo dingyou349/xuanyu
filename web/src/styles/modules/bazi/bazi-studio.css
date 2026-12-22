@@ -21,7 +21,7 @@
   box-shadow: var(--xy-shadow-instrument, none);
   margin-bottom: 0;
 }
-.xuanyu-bazi-fine-chart-simple { min-height: 100%; }
+.xuanyu-bazi-fine-chart-simple { min-height: 0; }
 .xuanyu-bazi-fine-chart-simple .xuanyu-bazi-fine-relation-row { display: none; }
 .xuanyu-bazi-fine-chart-simple .xuanyu-bazi-fine-label, .xuanyu-bazi-fine-chart-simple .xuanyu-bazi-fine-cell { padding-top: 6px; padding-bottom: 6px; }
 .xuanyu-bazi-fine-row { display: grid; min-width: 0; }
@@ -1295,28 +1295,12 @@
 }
 
 @media (min-width: 1024px) {
-  .result-structured-stage:has(> .bazi-studio) {
-    overflow: hidden;
-  }
-
-  .bazi-studio,
-  .bazi-studio-shell {
-    height: 100%;
-    min-height: 0;
-    overflow: hidden;
-  }
-
-  /* Single smooth natural vertical column for Board + Dual-Track Luck Flow */
-  .bazi-main-stage {
-    overflow-y: auto;
-    overflow-x: hidden;
-    padding-right: 2px;
-  }
-
-  .bazi-inspector-stage {
-    display: flex;
-    flex-direction: column;
-    overflow: hidden;
+  .result-structured-stage:has(> .bazi-studio) { overflow: hidden; }
+  .bazi-studio, .bazi-studio-shell { height: 100%; min-height: 0; overflow: hidden; }
+  @container xy-studio (min-width: 920px) {
+    /* Single smooth natural vertical column for Board + Dual-Track Luck Flow */
+    .bazi-main-stage { overflow-y: auto; overflow-x: hidden; padding-right: 2px; }
+    .bazi-inspector-stage { display: flex; flex-direction: column; overflow: hidden; }
   }
 }
 

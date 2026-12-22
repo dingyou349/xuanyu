@@ -87,7 +87,7 @@ it("从分盘进入多盘时恢复本标签页最近的合盘与子技法", asyn
   saveWorkbenchView("current-aux", { chart: makeChart("germany", "当前辅盘"), provenance: { origin: "anonymous" } });
   rememberSubTab("relativechart", "Marks");
   const route = { page: "chart", step: "result", viewId: "current-aux", menu: "auxchart", subtab: "hellenastro" };
-  history.replaceState({ xuanyu: route }, "", "/#chart/result/auxchart/hellenastro");
+  history.replaceState({ xuanyu: route }, "", "/chart/result/auxchart/hellenastro");
   render(<App />);
   fireEvent.click(await screen.findByRole("button", { name: "打开多盘" }));
   expect(await screen.findByTestId("restored-result")).toHaveTextContent("旧合盘 · marks");
@@ -109,7 +109,7 @@ async function chooseFormOption(label: string, option: string) {
 }
 
 it("临时排盘和档案副本分别保留，实际请求使用当前显示的资料", async () => {
-  history.replaceState(null, "", "/#chart/input/astrochart");
+  history.replaceState(null, "", "/chart/input/astrochart");
   render(<App />);
   const persistedDate = getActiveProfile().date;
   fireEvent.change(screen.getByLabelText("出生日期"), { target: { value: "1987-03-15" } });
@@ -126,7 +126,7 @@ it("临时排盘和档案副本分别保留，实际请求使用当前显示的�
   expect(within(details).getByText("临时命盘")).toBeVisible();
   expect(within(details).queryByRole("button", { name: "切换当前档案" })).not.toBeInTheDocument();
   expect(getActiveProfile().date).toBe(persistedDate);
-  fireEvent.click(screen.getByRole("button", { name: "开始排盘" }));
+  fireEvent.click(await screen.findByRole("button", { name: "开始排盘" }));
   await waitFor(() => expect(lastCalculation?.params?.date).toBe("2001-05-06"));
   expect(lastCalculation?.name).toBe("临时命盘");
   expect(getActiveProfile().date).toBe(persistedDate);
@@ -137,10 +137,10 @@ it("未命名地点与提交的地点一致，不回退为档案城市", async (
   const key = JSON.stringify([profile.id, profile.date, profile.time, profile.zone, profile.latitude,
     profile.longitude, profile.gender, profile.cityName, profile.name, profile.isDst]);
   saveWorkbenchDraft("astrology", key, { cityName: "", place: "" });
-  history.replaceState(null, "", "/#chart/input/astrochart");
+  history.replaceState(null, "", "/chart/input/astrochart");
   render(<App />);
   expect(screen.getByText("未命名地点")).toBeVisible();
-  fireEvent.click(screen.getByRole("button", { name: "开始排盘" }));
+  fireEvent.click(await screen.findByRole("button", { name: "开始排盘" }));
   const result = await screen.findByTestId("restored-result");
   expect(result).toHaveAttribute("data-location", JSON.stringify({ cityName: "", place: "" }));
   // The HTTP calculation contract receives coordinates, while display-only names
@@ -156,7 +156,7 @@ it("直接刷新八字结果时，最近打开只记录已恢复的八字工作�
       result: { marker: "saved" } },
     provenance: { origin: "anonymous" },
   });
-  history.replaceState({ xuanyu: { page: "chart", step: "result", viewId: "restored-bazi" } }, "", "/#chart/result");
+  history.replaceState({ xuanyu: { page: "chart", step: "result", viewId: "restored-bazi" } }, "", "/chart/result");
   render(<App />);
   expect(await screen.findByTestId("restored-result")).toHaveTextContent("刷新前的八字");
   expect(loadRecentTechniqueVisits()).toEqual([{ menuId: "bazi" }]);
@@ -169,13 +169,13 @@ it("本地档案读取期间不记录上一个盘面的默认子技法", async (
     result: { marker: "old" } };
   saveWorkbenchView("old-aux", { chart, provenance: { origin: "anonymous" } });
   history.replaceState({ xuanyu: { page: "chart", step: "result", viewId: "old-aux", menu: "auxchart", subtab: "harmonic" } },
-    "", "/#chart/result/auxchart/harmonic");
+    "", "/chart/result/auxchart/harmonic");
   let finishLoad!: (record: Awaited<ReturnType<typeof archiveRepository.getLocal>>) => void;
   const load = vi.spyOn(archiveRepository, "getLocal").mockImplementation(() => new Promise(resolve => { finishLoad = resolve; }));
   render(<App />);
   expect(await screen.findByTestId("restored-result")).toHaveTextContent("调波旧盘");
   act(() => {
-    history.pushState(null, "", "/#chart/local/new-bazi");
+    history.pushState(null, "", "/chart/local/new-bazi");
     window.dispatchEvent(new PopStateEvent("popstate"));
   });
   expect(load).toHaveBeenCalledWith("new-bazi");
@@ -188,16 +188,16 @@ it("本地档案读取期间不记录上一个盘面的默认子技法", async (
 });
 
 it("技法目录中独立页面也会记入最近打开", async () => {
-  history.replaceState(null, "", "/#planetarium");
+  history.replaceState(null, "", "/lidian/planetarium");
   render(<App />);
   await waitFor(() => expect(loadRecentTechniqueVisits()).toEqual([{ menuId: "planetarium" }]));
 });
 
 it("刷新后恢复匿名结果及所选辅盘子技法，不重算或混入其他命盘", async () => {
-  history.replaceState(null, "", "/#chart/input/auxchart/hellenastro");
+  history.replaceState(null, "", "/chart/input/auxchart/hellenastro");
   const first = render(<App />);
   fireEvent.change(screen.getByLabelText("出生日期"), { target: { value: "1987-03-15" } });
-  fireEvent.click(screen.getByRole("button", { name: "开始排盘" }));
+  fireEvent.click(await screen.findByRole("button", { name: "开始排盘" }));
   expect(await screen.findByTestId("restored-result")).toHaveTextContent("1987-03-15 · computed-result · thirteen");
   const viewId = history.state.xuanyu.viewId;
   fireEvent.click(within(screen.getByTestId("technique-subtabs")).getByRole("tab", { name: "十二分盘" }));
@@ -212,16 +212,16 @@ it("刷新后恢复匿名结果及所选辅盘子技法，不重算或混入其�
 });
 
 it("从辅盘通过快捷入口切换占星后，刷新不会恢复旧辅盘路由", async () => {
-  history.replaceState(null, "", "/#chart/input/auxchart/dwadasamsa");
+  history.replaceState(null, "", "/chart/input/auxchart/dwadasamsa");
   const first = render(<App />);
-  fireEvent.click(screen.getByRole("button", { name: "开始排盘" }));
+  fireEvent.click(await screen.findByRole("button", { name: "开始排盘" }));
   expect(await screen.findByTestId("restored-result")).toHaveTextContent("twelve");
   act(() => {
-    history.pushState(null, "", "/#techniques");
+    history.pushState(null, "", "/techniques");
     window.dispatchEvent(new PopStateEvent("popstate"));
   });
-  const shortcuts = await screen.findByRole("region", { name: "择象启盘" });
-  fireEvent.click(within(shortcuts).getByRole("button", { name: "占星" }));
+  const library = await screen.findByRole("region", { name: "技法库" });
+  fireEvent.click(within(library).getByRole("button", { name: "占星" }));
   await waitFor(() => expect(calculations).toBe(2));
   await waitFor(() => expect(history.state.xuanyu.menu).not.toBe("auxchart"));
   expect(screen.getByTestId("restored-result")).not.toHaveTextContent("twelve");
@@ -233,13 +233,13 @@ it("从辅盘通过快捷入口切换占星后，刷新不会恢复旧辅盘路�
 });
 
 it("万象搜索量化盘子视图后，排盘和刷新都保留准确的视图", async () => {
-  history.replaceState(null, "", "/#techniques");
+  history.replaceState(null, "", "/techniques");
   const first = render(<App />);
   const library = await screen.findByRole("region", { name: "技法库" });
   fireEvent.change(within(library).getByRole("searchbox"), { target: { value: "90度盘" } });
   fireEvent.click(within(library).getByRole("button", { name: "量化盘 · 90°中点盘" }));
   expect(await screen.findByTestId("restored-result")).toHaveAttribute("data-workspace-view", "dial90");
-  expect(window.location.hash).toBe("#chart/result/auxchart/germanytech/dial90");
+  expect(window.location.pathname).toBe("/chart/result/auxchart/germanytech/dial90");
   expect(lastCalculation.operation).toBe("astro.germany");
   first.unmount();
 
@@ -252,7 +252,7 @@ it.each([
   ["比较盘", "Comp", "第二人出生日期"],
   ["组合盘", "Composite", "第二人出生日期"],
 ])("万象点击 %s 先进入必填参数页", async (label, subtab, field) => {
-  history.replaceState(null, "", "/#techniques");
+  history.replaceState(null, "", "/techniques");
   render(<App />);
   const library = await screen.findByRole("region", { name: "技法库" });
   fireEvent.click(within(within(library).getByRole("group", { name: "合盘子技法" })).getByRole("button", { name: label }));
@@ -262,7 +262,7 @@ it.each([
 });
 
 it("刷新输入页保留合盘第二人的未提交资料", async () => {
-  history.replaceState(null, "", "/#chart/input/relativechart/Composite");
+  history.replaceState(null, "", "/chart/input/relativechart/Composite");
   const first = render(<App />);
   fireEvent.change(await screen.findByLabelText("第二人出生日期"), { target: { value: "1985-04-17" } });
   fireEvent.change(screen.getByLabelText("第二人出生时间"), { target: { value: "08:45" } });
@@ -276,7 +276,7 @@ it("刷新输入页保留合盘第二人的未提交资料", async () => {
 });
 
 it("仅修改选择项后刷新，保留双方性别", async () => {
-  history.replaceState(null, "", "/#chart/input/relativechart/Ashtakoota");
+  history.replaceState(null, "", "/chart/input/relativechart/Ashtakoota");
   const first = render(<App />);
   fireEvent.click(within(await screen.findByRole("group", { name: "性别" })).getByRole("button", { name: "女" }));
   await chooseFormOption("第二人性别", "女");
@@ -288,7 +288,7 @@ it("仅修改选择项后刷新，保留双方性别", async () => {
 });
 
 it("仅修改复选和流派后刷新，保留两个选项", async () => {
-  history.replaceState(null, "", "/#chart/input/astrochart3D");
+  history.replaceState(null, "", "/chart/input/astrochart3D");
   const first = render(<App />);
   fireEvent.click(await screen.findByText("高级设置 · 三维星图"));
   fireEvent.click(await screen.findByRole("checkbox", { name: "包含月亮" }));
@@ -301,7 +301,7 @@ it("仅修改复选和流派后刷新，保留两个选项", async () => {
 });
 
 it("输入页切换技法后刷新，保留所选技法与草稿", async () => {
-  history.replaceState(null, "", "/#chart/input");
+  history.replaceState(null, "", "/chart/input");
   const first = render(<App />);
   await chooseFormOption("排盘模块", "三维星图");
   fireEvent.click(await screen.findByText("高级设置 · 三维星图"));
@@ -314,7 +314,7 @@ it("输入页切换技法后刷新，保留所选技法与草稿", async () => {
 });
 
 it("没有独立菜单的排盘技法刷新后也能恢复", async () => {
-  history.replaceState(null, "", "/#chart/input");
+  history.replaceState(null, "", "/chart/input");
   const first = render(<App />);
   await chooseFormOption("排盘模块", "次限与进展");
   fireEvent.change(await screen.findByLabelText("目标日期"), { target: { value: "2026-11-04" } });
@@ -325,7 +325,7 @@ it("没有独立菜单的排盘技法刷新后也能恢复", async () => {
 });
 
 it("切换技法保留公共时空参数，并分别恢复各技法的选项", async () => {
-  history.replaceState(null, "", "/#chart/input");
+  history.replaceState(null, "", "/chart/input");
   const first = render(<App />);
   fireEvent.click(screen.getByText("手动时空参数"));
   fireEvent.change(screen.getByLabelText("纬度"), { target: { value: "0" } });
@@ -349,7 +349,7 @@ it("切换技法保留公共时空参数，并分别恢复各技法的选项", a
 });
 
 it("浏览器后退和前进时恢复对应技法的草稿", async () => {
-  history.replaceState(null, "", "/#chart/input");
+  history.replaceState(null, "", "/chart/input");
   render(<App />);
   await chooseFormOption("排盘模块", "三维星图");
   fireEvent.click(await screen.findByText("高级设置 · 三维星图"));
@@ -366,7 +366,7 @@ it("浏览器后退和前进时恢复对应技法的草稿", async () => {
 });
 
 it("新建命盘后刷新，保留没有独立菜单的当前技法", async () => {
-  history.replaceState(null, "", "/#chart/input");
+  history.replaceState(null, "", "/chart/input");
   const first = render(<App />);
   await chooseFormOption("排盘模块", "次限与进展");
   fireEvent.click(screen.getByRole("button", { name: "新命盘" }));
@@ -386,11 +386,11 @@ it("打开合盘档案后回到输入页，性别回填与提交内容一致", a
     id: "restore-input", name: chart.name, recordType: "chart", notes: "", settings: {}, chart,
   } as any);
   rememberSubTab("relativechart", "Ashtakoota");
-  history.replaceState(null, "", "/#chart/local/restore-input");
+  history.replaceState(null, "", "/chart/local/restore-input");
   render(<App />);
   expect(await screen.findByTestId("restored-result")).toHaveTextContent("restore-input");
   act(() => {
-    history.pushState(null, "", "/#chart/input/relativechart/Ashtakoota");
+    history.pushState(null, "", "/chart/input/relativechart/Ashtakoota");
     window.dispatchEvent(new PopStateEvent("popstate"));
   });
   const genderGroup = await screen.findByRole("group", { name: "性别" });
@@ -412,7 +412,7 @@ it("刷新本地档案时保留历史条目中的子技法", async () => {
     id: "local-test", name: chart.name, recordType: "chart", notes: "", settings: {}, chart,
   } as any);
   const route = { page: "chart", step: "result", localId: "local-test", menu: "relativechart", subtab: "Composite" };
-  history.replaceState({ xuanyu: route }, "", "/#chart/local/local-test");
+  history.replaceState({ xuanyu: route }, "", "/chart/local/local-test");
 
   render(<App />);
   expect(await screen.findByTestId("restored-result")).toHaveTextContent("local-result · composite");
@@ -429,7 +429,7 @@ it("从恒星黄道合盘返回单盘时沿用参考端的黄道与宫制", asyn
   vi.spyOn(archiveRepository, "getLocal").mockResolvedValue({
     id: "relative-case", name: chart.name, recordType: "chart", notes: "", settings: {}, chart,
   } as any);
-  history.replaceState({ xuanyu: { page: "chart", step: "result", localId: "relative-case", menu: "relativechart", subtab: "Marks" } }, "", "/#chart/local/relative-case");
+  history.replaceState({ xuanyu: { page: "chart", step: "result", localId: "relative-case", menu: "relativechart", subtab: "Marks" } }, "", "/chart/local/relative-case");
   render(<App />);
   fireEvent.click(await screen.findByRole("button", { name: "打开单盘" }));
   await waitFor(() => expect(lastCalculation?.operation).toBe("astro.chart"));
@@ -453,7 +453,7 @@ it("从合盘切到单盘计算期间不显示旧合盘", async () => {
     if (String(input).endsWith("/pc/operations")) return new Promise<Response>(resolve => { finish = resolve; });
     return Response.json([]);
   });
-  history.replaceState({ xuanyu: { page: "chart", step: "result", localId: "relative-pending", menu: "relativechart", subtab: "Marks" } }, "", "/#chart/local/relative-pending");
+  history.replaceState({ xuanyu: { page: "chart", step: "result", localId: "relative-pending", menu: "relativechart", subtab: "Marks" } }, "", "/chart/local/relative-pending");
   render(<App />);
   fireEvent.click(await screen.findByRole("button", { name: "打开单盘" }));
   expect(screen.queryByTestId("restored-result")).not.toBeInTheDocument();
@@ -473,7 +473,7 @@ it("直接打开择日事件盘档案时进入对应辅盘页", async () => {
   vi.spyOn(archiveRepository, "getLocal").mockResolvedValue({
     id: "local-case", name: chart.name, recordType: "case", notes: "", settings: { schema: "divination-election-v1", module: "election" }, chart,
   } as any);
-  history.replaceState(null, "", "/#chart/local/local-case");
+  history.replaceState(null, "", "/chart/local/local-case");
   render(<App />);
   expect(await screen.findByTestId("restored-result")).toHaveTextContent("event-result · electional");
   expect(within(screen.getByTestId("technique-subtabs")).getByRole("tab", { name: "择日盘" })).toHaveAttribute("aria-selected", "true");
@@ -489,7 +489,7 @@ it("直接打开世俗事件盘档案时进入对应辅盘页", async () => {
   vi.spyOn(archiveRepository, "getLocal").mockResolvedValue({
     id: "mundane-case", name: chart.name, recordType: "case", notes: "", settings: { schema: "divination-mundane-v1", module: "mundane" }, chart,
   } as any);
-  history.replaceState(null, "", "/#chart/local/mundane-case");
+  history.replaceState(null, "", "/chart/local/mundane-case");
   render(<App />);
   expect(await screen.findByTestId("restored-result")).toHaveTextContent("mundane-event · mundane");
   expect(within(screen.getByTestId("technique-subtabs")).getByRole("tab", { name: "世俗盘" })).toHaveAttribute("aria-selected", "true");
@@ -505,7 +505,7 @@ it("直接打开卜卦事件盘档案时进入对应辅盘页", async () => {
   vi.spyOn(archiveRepository, "getLocal").mockResolvedValue({
     id: "horary-case", name: chart.name, recordType: "case", notes: "", settings: { schema: "divination-horary-v1", module: "horary" }, chart,
   } as any);
-  history.replaceState(null, "", "/#chart/local/horary-case");
+  history.replaceState(null, "", "/chart/local/horary-case");
   render(<App />);
   expect(await screen.findByTestId("restored-result")).toHaveTextContent("horary-event · horary");
   expect(within(screen.getByTestId("technique-subtabs")).getByRole("tab", { name: "卜卦盘" })).toHaveAttribute("aria-selected", "true");
@@ -534,7 +534,7 @@ it("同一云端会话可恢复结果，退出或换账号后不能恢复旧账�
     if (url.endsWith("/modules")) return Response.json(COMPLETE_MODULE_DIRECTORY);
     return Response.json([]);
   });
-  history.replaceState(null, "", "/#chart/input");
+  history.replaceState(null, "", "/chart/input");
   const first = render(<App />);
   fireEvent.click(screen.getByRole("button", { name: "命盘" }));
   fireEvent.click(await screen.findByRole("tab", { name: "云端" }));
@@ -563,7 +563,7 @@ it("从本地档案列表打开择日事件盘时进入对应辅盘页", async (
   };
   vi.spyOn(archiveRepository, "listLocal").mockResolvedValue([record] as any);
   vi.spyOn(archiveRepository, "getLocal").mockResolvedValue(record as any);
-  history.replaceState(null, "", "/#chart/input");
+  history.replaceState(null, "", "/chart/input");
   render(<App />);
   fireEvent.click(screen.getByRole("button", { name: "命盘" }));
   const row = (await screen.findByText("择日列表案例")).closest("article")!;
@@ -585,7 +585,7 @@ it("从本地档案列表打开世俗事件盘时进入对应辅盘页", async (
   };
   vi.spyOn(archiveRepository, "listLocal").mockResolvedValue([record] as any);
   vi.spyOn(archiveRepository, "getLocal").mockResolvedValue(record as any);
-  history.replaceState(null, "", "/#chart/input");
+  history.replaceState(null, "", "/chart/input");
   render(<App />);
   fireEvent.click(screen.getByRole("button", { name: "命盘" }));
   const row = (await screen.findByText("世俗列表案例")).closest("article")!;
@@ -602,14 +602,14 @@ it("同一生辰的不同塔罗档案分配独立工作台，内部更新保留�
   saveWorkbenchView("tarot-first",{chart:chart("first"),provenance:{origin:"anonymous"}});
   saveWorkbenchView("tarot-second",{chart:chart("second"),provenance:{origin:"anonymous"}});
   const route={page:"chart",step:"result",viewId:"tarot-first"};
-  history.replaceState({xuanyu:route},"","/#chart/result");
+  history.replaceState({xuanyu:route},"","/chart/result");
   render(<App/>);
   const first=await screen.findByTestId("restored-result");
   const identity=first.getAttribute("data-view-identity");
   fireEvent.click(screen.getByRole("button",{name:"更新塔罗"}));
   await waitFor(()=>expect(screen.getByTestId("restored-result")).toHaveAttribute("data-view-identity",identity));
   act(()=>{
-    history.pushState({xuanyu:{...route,viewId:"tarot-second"}},"","/#chart/result");
+    history.pushState({xuanyu:{...route,viewId:"tarot-second"}},"","/chart/result");
     window.dispatchEvent(new PopStateEvent("popstate",{state:history.state}));
   });
   await waitFor(()=>expect(screen.getByTestId("restored-result")).toHaveTextContent("second"));
@@ -620,7 +620,7 @@ it("塔罗快捷保存使用已确认的事盘时地，计算中不能保存旧�
   const chart = { kind:"tarot", name:"合成案例", coreVersion:"test", calculatedAt:"2026-11-03T00:00:00Z",
     params:{date:"1990-01-01",time:"12:00:00",zone:"+08:00",latitude:30,longitude:120,gender:"unknown"}, result:{} } as any;
   saveWorkbenchView("tarot-case", {chart, provenance:{origin:"anonymous"}});
-  history.replaceState({xuanyu:{page:"chart",step:"result",viewId:"tarot-case"}},"","/#chart/result");
+  history.replaceState({xuanyu:{page:"chart",step:"result",viewId:"tarot-case"}},"","/chart/result");
   const saveLocal = vi.spyOn(archiveRepository, "saveLocal").mockResolvedValue({ id:"test-case" } as any);
   render(<App/>);
   fireEvent.click(await screen.findByRole("button", {name:"完成塔罗抽牌"}));
@@ -647,7 +647,7 @@ it("金口诀切到其他子技法再返回，恢复当前课的专题、出生�
       gender: "male", options: {} }, result: { marker: "original-jinkou" } } as any;
   saveWorkbenchView("jinkou-case", { chart, provenance: { origin: "anonymous" } });
   history.replaceState({ xuanyu: { page: "chart", step: "result", menu: "cnyibu", subtab: "jinkou", viewId: "jinkou-case" } },
-    "", "/#chart/result/cnyibu/jinkou");
+    "", "/chart/result/cnyibu/jinkou");
   render(<App />);
   fireEvent.click(await screen.findByRole("button", { name: "修改金口设置" }));
   fireEvent.click(within(screen.getByTestId("technique-subtabs")).getByRole("tab", { name: "五兆" }));
@@ -670,7 +670,7 @@ it.each([
     result: { marker: "zeri-event" } };
   vi.spyOn(archiveRepository, "getLocal").mockResolvedValue({ id: "zeri-case", kind: "zeri", name: chart.name,
     recordType: "case", notes: "", settings: { schema, module: subtab }, chart } as any);
-  history.replaceState(null, "", "/#chart/local/zeri-case");
+  history.replaceState(null, "", "/chart/local/zeri-case");
   render(<App />);
   expect(await screen.findByTestId("restored-result")).toHaveTextContent(`zeri-event · ${subtab}`);
   expect(within(screen.getByTestId("technique-subtabs")).getByRole("tab", { name: label })).toHaveAttribute("aria-selected", "true");
@@ -685,7 +685,7 @@ it("从本地列表打开奇门择日事件时切换分册", async () => {
     settings: { schema: "zeri-qimen-v1", module: "qimenzeri" } };
   vi.spyOn(archiveRepository, "listLocal").mockResolvedValue([record] as any);
   vi.spyOn(archiveRepository, "getLocal").mockResolvedValue(record as any);
-  history.replaceState(null, "", "/#chart/input");
+  history.replaceState(null, "", "/chart/input");
   render(<App />);
   fireEvent.click(screen.getByRole("button", { name: "命盘" }));
   const row = (await screen.findByText("奇门列表事件")).closest("article")!;

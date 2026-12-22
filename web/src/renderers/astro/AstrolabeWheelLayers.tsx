@@ -119,9 +119,9 @@ export function AstrolabeBackdropAndHousesLayer({
                 signId={sign.id}
                 x={center.x}
                 y={center.y}
-                size={mobileClean ? 24 : compact ? 29 : 25}
+                size={mobileClean ? 29 : compact ? 34 : 33}
                 color={elColor}
-                strokeWidth={compact ? 2.0 : 1.85}
+                strokeWidth={compact ? 2.3 : 2.2}
               />
               {rulers.map((rulerId, rIdx) => {
                 const offsetLon = rulers.length > 1 ? (rIdx === 0 ? 19.5 : 25) : 21.5;
@@ -167,8 +167,8 @@ export function AstrolabeBackdropAndHousesLayer({
                   x2={pOuter.x}
                   y2={pOuter.y}
                   stroke={isAngular ? (idx === 0 || idx === 6 ? palette.horizonAxis : palette.meridianAxis) : palette.houseLine}
-                  strokeWidth={isAngular ? 1.8 : 0.85}
-                  strokeOpacity={isAngular ? 0.85 : 1}
+                  strokeWidth={isAngular ? 2.1 : 1.05}
+                  strokeOpacity={isAngular ? 0.92 : 1}
                 />
                 <text
                   className="wheel-tabular-num"
@@ -177,10 +177,13 @@ export function AstrolabeBackdropAndHousesLayer({
                   textAnchor="middle"
                   dominantBaseline="central"
                   fill={cuspColor || (isAngular ? palette.houseNumAngular : palette.houseNum)}
-                  fontSize={mobileClean ? 13 : compact ? 15.5 : 13.5}
+                  stroke={palette.discCenter}
+                  strokeWidth="3.2"
+                  paintOrder="stroke"
+                  fontSize={mobileClean ? 15 : compact ? 17 : 16}
                   fontFamily={ASTRO_WHEEL_TEXT_FONT}
-                  fontWeight={mobileClean || isAngular ? 700 : 500}
-                  opacity={mobileClean ? 0.88 : 1}
+                  fontWeight={mobileClean || isAngular ? 700 : 600}
+                  opacity={mobileClean ? 0.92 : 1}
                   pointerEvents="none"
                 >
                   {idx + 1}
@@ -193,9 +196,13 @@ export function AstrolabeBackdropAndHousesLayer({
                     textAnchor="middle"
                     dominantBaseline="central"
                     fill={palette.textMuted}
-                    fontSize="10"
+                    stroke={palette.discCenter}
+                    strokeWidth="3"
+                    paintOrder="stroke"
+                    fontSize="11.5"
+                    fontWeight="600"
                     fontFamily={ASTRO_WHEEL_TEXT_FONT}
-                    opacity="0.82"
+                    opacity="0.92"
                     pointerEvents="none"
                   >
                     {cDeg}°{String(cMin).padStart(2, "0")}′
@@ -276,12 +283,17 @@ export function AstrolabeBackdropAndHousesLayer({
               );
             })()}
           {cardinalAxes.map((axis) => {
-            const badgeRadius = mobileClean ? rZodiacIn - 16 : rZodiacIn;
+            const pillW = compact ? 38 : 44;
+            const pillH = compact ? 22 : 28;
+            const unitPos = coord(axis.lon, 1);
+            const ux = Math.abs(unitPos.x - CX);
+            const uy = Math.abs(unitPos.y - CY);
+            const halfExtent = ux * (pillW / 2) + uy * (pillH / 2);
+            const badgeRadius = rBezelOut + halfExtent + 4;
             const pBadge = coord(axis.lon, badgeRadius);
-            const pTip = coord(axis.lon, rZodiacIn - 8);
+            const pRim = coord(axis.lon, rBezelOut);
+            const pTip = coord(axis.lon, rZodiacIn);
             const isSelected = selectedId === axis.id;
-            const pillW = compact ? 42 : 58;
-            const pillH = compact ? 20 : 21;
             const axisTitle = `${axis.label} ${axis.sign.zh}座 ${axis.deg}°${String(axis.min).padStart(2, "0")}′`;
             const axisPayload: AstroRawObjectLike = {
               id: axis.id,
@@ -310,30 +322,69 @@ export function AstrolabeBackdropAndHousesLayer({
                 }}
               >
                 <title>{axisTitle}</title>
-                <circle cx={pTip.x} cy={pTip.y} r="2.8" fill={axis.color} pointerEvents="none" />
+                <line
+                  x1={pRim.x}
+                  y1={pRim.y}
+                  x2={pBadge.x}
+                  y2={pBadge.y}
+                  stroke={axis.color}
+                  strokeWidth="1.6"
+                  pointerEvents="none"
+                />
+                <circle cx={pTip.x} cy={pTip.y} r="3.2" fill={axis.color} pointerEvents="none" />
                 <rect
                   x={pBadge.x - pillW / 2}
                   y={pBadge.y - pillH / 2}
                   width={pillW}
                   height={pillH}
-                  rx={pillH / 2}
+                  rx={compact ? pillH / 2 : 9}
                   fill={palette.axisBadgeBg}
                   stroke={axis.color}
-                  strokeWidth={isSelected ? 2.2 : 1.35}
+                  strokeWidth={isSelected ? 2.4 : 1.65}
                 />
-                <text
-                  className="wheel-tabular-num"
-                  x={pBadge.x}
-                  y={pBadge.y + 0.5}
-                  textAnchor="middle"
-                  dominantBaseline="central"
-                  fill={axis.color}
-                  fontSize={compact ? 11 : 10.5}
-                  fontWeight="700"
-                  fontFamily={ASTRO_WHEEL_TEXT_FONT}
-                >
-                  {compact ? axis.label : `${axis.label} ${axis.deg}°`}
-                </text>
+                {compact ? (
+                  <text
+                    className="wheel-tabular-num"
+                    x={pBadge.x}
+                    y={pBadge.y + 0.5}
+                    textAnchor="middle"
+                    dominantBaseline="central"
+                    fill={axis.color}
+                    fontSize={11.5}
+                    fontWeight="800"
+                    fontFamily={ASTRO_WHEEL_TEXT_FONT}
+                  >
+                    {axis.label}
+                  </text>
+                ) : (
+                  <>
+                    <text
+                      x={pBadge.x}
+                      y={pBadge.y - 5.5}
+                      textAnchor="middle"
+                      dominantBaseline="central"
+                      fill={axis.color}
+                      fontSize={11}
+                      fontWeight="800"
+                      fontFamily={ASTRO_WHEEL_TEXT_FONT}
+                    >
+                      {axis.label}
+                    </text>
+                    <text
+                      className="wheel-tabular-num"
+                      x={pBadge.x}
+                      y={pBadge.y + 7}
+                      textAnchor="middle"
+                      dominantBaseline="central"
+                      fill={palette.textPrimary}
+                      fontSize={10.5}
+                      fontWeight="700"
+                      fontFamily={ASTRO_WHEEL_TEXT_FONT}
+                    >
+                      {axis.deg}°
+                    </text>
+                  </>
+                )}
               </g>
             );
           })}

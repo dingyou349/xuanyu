@@ -1,6 +1,6 @@
 import { useMemo } from "react";
 import { Solar } from "lunar-javascript";
-import { ArrowRight, X } from "lucide-react";
+import { ArrowRight, PanelRightClose } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { buildHuangliDay } from "../../platform/calendar/huangliDay.js";
 import { isSampleProfile, type UserProfile } from "../../profile/profileManager";
@@ -191,10 +191,12 @@ export function PlainOverviewDrawer({
           size="xs"
           motionPreset="none"
           className="xy-plain-drawer-close"
+          aria-label="收起右侧技法面板"
+          title="收起右侧技法面板"
           onClick={onClose}
         >
           <span>收起</span>
-          <X className="size-3.5" aria-hidden="true" />
+          <PanelRightClose className="size-3.5" aria-hidden="true" />
         </Button>
       </div>
 

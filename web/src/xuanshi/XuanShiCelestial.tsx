@@ -3,8 +3,6 @@ import { ResultFeedback } from "@/components/ui/feedback";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useDismissOnOutsidePointer } from "@/hooks/useDismissOnOutsidePointer";
-import { useMediaQuery } from "@/hooks/useMediaQuery";
-import { RESPONSIVE_QUERIES } from "@/design/breakpoints";
 import { ArrowLeft, ChartNoAxesCombined, List } from "lucide-react";
 import React, { useCallback, useEffect, useId, useRef, useState } from "react";
 import {
@@ -14,6 +12,8 @@ import {
   formatCount,
 } from "./dataService";
 import type { UserProfile } from "../profile/profileManager";
+import { XuanShiMasterDetailSplit } from "./XuanShiMasterDetailSplit";
+import { useXuanShiMobile } from "./XuanShiMobileShell";
 import { XuanShiPageHeader } from "./XuanShiPageHeader";
 import type { CelestialSummary } from "./XuanShiCelestialCharts";
 import {
@@ -89,7 +89,7 @@ export const XuanShiCelestial: React.FC<XuanShiCelestialProps> = ({
   const advancedCount = [history, source, yearFrom, yearTo, crosswalk, inChapter].filter(Boolean).length;
   const [advancedOpen, setAdvancedOpen] = useState(advancedCount > 0);
   const yearId = useId();
-  const phone = useMediaQuery(RESPONSIVE_QUERIES.workbenchPhone, false, { widthFallback: true });
+  const { phone } = useXuanShiMobile();
 
   const [events, setEvents] = useState<CelestialRecord[]>([]);
   const [total, setTotal] = useState<number>(0);
@@ -318,41 +318,32 @@ export const XuanShiCelestial: React.FC<XuanShiCelestialProps> = ({
     changeView("events");
   }
 
-  if (selected) {
-    if ("_loading" in selected) {
-      return (
-        <div className="xuanshi-celestial">
-          <header ref={detailHeaderRef} className="xuanshi-cel-detail-heading">
-            <Button type="button" variant="ghost" size="sm" onClick={closeRecord}>
-              <ArrowLeft aria-hidden="true" /> 返回列表
-            </Button>
-            <h1 ref={detailTitleRef} tabIndex={-1} className="xuanshi-display is-hero">天象详情</h1>
-          </header>
-          <ResultFeedback loading loadingText="载入天象…" />
-        </div>
-      );
-    }
-    return (
-      <XuanShiCelestialDetail
-        event={selected}
-        detailHeaderRef={detailHeaderRef}
-        detailTitleRef={detailTitleRef}
-        onClose={closeRecord}
-        onChartLink={onChartLink}
-        onImportProfile={onImportProfile}
-      />
-    );
-  }
+  const detailView = selected ? (
+    "_loading" in selected ? (
+      <div className="xuanshi-celestial">
+        <header ref={detailHeaderRef} className="xuanshi-cel-detail-heading">
+          <Button type="button" variant="ghost" size="sm" onClick={closeRecord}>
+            <ArrowLeft aria-hidden="true" /> 返回列表
+          </Button>
+          <h1 ref={detailTitleRef} tabIndex={-1} className="xuanshi-display is-hero">天象详情</h1>
+        </header>
+        <ResultFeedback loading loadingText="载入天象…" />
+      </div>
+    ) : (
+      <XuanShiCelestialDetail event={selected} detailHeaderRef={detailHeaderRef} detailTitleRef={detailTitleRef} onClose={closeRecord} onChartLink={onChartLink} onImportProfile={onImportProfile} />
+    )
+  ) : null;
 
   const sm = summary || {};
+  const hasChapterSamples = typeof sm.in_chapter === "number" && sm.in_chapter > 0;
   const metrics = [
-    { label: "可推公历年", number: sm.with_year },
-    { label: "已交叉社会事件", number: sm.has_crosswalk },
-    { label: "精选章稿样本", number: sm.in_chapter },
+    { label: "可推公历年", number: sm.with_year, emptyText: null },
+    { label: "已交叉社会事件", number: sm.has_crosswalk, emptyText: null },
+    { label: "精选章稿样本", number: hasChapterSamples ? sm.in_chapter : null, emptyText: "编校中" },
   ];
   const isFiltered = [q, qInput, dynasty, omen, history, source, yearFrom, yearTo, crosswalk, inChapter].some(Boolean);
 
-  return (
+  const masterView = (
     <div className="xuanshi-celestial" ref={catalogRef}>
       <XuanShiPageHeader title="星象大典" group="天象" onHome={onHome}>
         收录历代正史天文志 {formatCount(sm.total)} 条天象实录
@@ -361,13 +352,15 @@ export const XuanShiCelestial: React.FC<XuanShiCelestialProps> = ({
         {metrics.map((item) => (
           <div key={item.label}>
             <dt>{item.label}</dt>
-            <dd>{formatCount(item.number)}</dd>
+            <dd className={item.emptyText ? "is-muted" : undefined}>
+              {item.emptyText ?? formatCount(item.number)}
+            </dd>
           </div>
         ))}
       </dl>
 
       <Tabs value={view} onValueChange={(next) => changeView(next as CelestialView)} className="xuanshi-cel-tabs">
-        <TabsList aria-label="星象大典视图">
+        <TabsList variant="segmented" shape="pill" fill={false} className="xuanshi-cel-seg-list" aria-label="星象大典视图">
           <TabsTrigger value="events"><List aria-hidden="true" /> 天象记录</TabsTrigger>
           <TabsTrigger value="charts"><ChartNoAxesCombined aria-hidden="true" /> 分布图表</TabsTrigger>
         </TabsList>
@@ -442,4 +435,7 @@ export const XuanShiCelestial: React.FC<XuanShiCelestialProps> = ({
       {hover && !phone && hoverPos && <CelestialHoverCard hover={hover} hoverPos={hoverPos} hoverRef={hoverRef} />}
     </div>
   );
+
+  const detailKey = selected ? ("_loading" in selected ? "loading" : String(selected.event_id ?? "selected")) : null;
+  return <XuanShiMasterDetailSplit hasDetail={Boolean(selected)} master={masterView} detail={detailView} detailLabel="天象详情" detailKey={detailKey} onCloseDetail={closeRecord} />;
 };

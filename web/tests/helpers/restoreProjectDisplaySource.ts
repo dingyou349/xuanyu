@@ -1,6 +1,7 @@
 import { createHash } from "node:crypto";
 import path from "node:path";
 import manifest from "../fixtures/project-display-source-adaptations.json";
+import { restoreV3170IfAtTip } from "./restoreV3161Source";
 
 type Adaptation = {
   beforeSha256: string;
@@ -12,13 +13,14 @@ const sha = (bytes: Buffer) => createHash("sha256").update(bytes).digest("hex");
 
 /** Undo only the frozen display edits, retaining all historical oracle hashes. */
 export function restoreProjectDisplaySource(bytes: Buffer, file: string): Buffer {
+  const baselineBytes = restoreV3170IfAtTip(bytes, file);
   const relative = path.isAbsolute(file) ? path.relative(process.cwd(), file) : file;
   const normalized = relative.replaceAll("\\", "/");
   const key = normalized.startsWith("web/") ? normalized : `web/${normalized}`;
   const record = records[key];
-  if (!record || sha(bytes) === record.beforeSha256) return bytes;
-  if (sha(bytes) !== record.afterSha256) throw new Error(`${key}: source differs from the recorded display adaptation`);
-  let restored = bytes;
+  if (!record || sha(baselineBytes) === record.beforeSha256) return baselineBytes;
+  if (sha(baselineBytes) !== record.afterSha256) throw new Error(`${key}: source differs from the recorded display adaptation`);
+  let restored = baselineBytes;
   for (const edit of [...record.operations].reverse()) {
     const after = Buffer.from(edit.to);
     if (!restored.subarray(edit.start, edit.start + after.length).equals(after)) {

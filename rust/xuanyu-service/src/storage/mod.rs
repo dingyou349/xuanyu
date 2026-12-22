@@ -10,6 +10,7 @@ pub(crate) mod backup_xlsx;
 pub mod import;
 pub mod profiles;
 pub mod validate;
+pub mod vault;
 
 use sqlx::sqlite::{SqliteConnectOptions, SqliteJournalMode, SqlitePoolOptions, SqliteSynchronous};
 use sqlx::{Row, SqlitePool};
@@ -18,9 +19,27 @@ use std::path::{Path, PathBuf};
 use std::str::FromStr;
 use std::sync::Arc;
 use std::time::Duration;
-use tokio::sync::Mutex;
+use tokio::sync::{Mutex, Semaphore};
 
 pub const DB_FILE: &str = "xuanyu.db";
+
+#[cfg(unix)]
+pub(crate) fn restrict_unix_dir_permissions(path: &Path) {
+    use std::os::unix::fs::PermissionsExt;
+    let _ = std::fs::set_permissions(path, std::fs::Permissions::from_mode(0o700));
+}
+
+#[cfg(not(unix))]
+pub(crate) fn restrict_unix_dir_permissions(_path: &Path) {}
+
+#[cfg(unix)]
+pub(crate) fn restrict_unix_file_permissions(path: &Path) {
+    use std::os::unix::fs::PermissionsExt;
+    let _ = std::fs::set_permissions(path, std::fs::Permissions::from_mode(0o600));
+}
+
+#[cfg(not(unix))]
+pub(crate) fn restrict_unix_file_permissions(_path: &Path) {}
 
 #[derive(Debug)]
 pub enum StoreError {
@@ -82,6 +101,7 @@ impl From<sqlx::migrate::MigrateError> for StoreError {
 pub struct Storage {
     pub(crate) pool: SqlitePool,
     pub(crate) write_gate: Arc<Mutex<()>>,
+    pub(crate) bulk_io_gate: Arc<Semaphore>,
     path: Option<PathBuf>,
 }
 
@@ -106,6 +126,7 @@ impl Storage {
                     directory.display()
                 ))
             })?;
+        restrict_unix_dir_permissions(&directory);
         Self::open_at(directory.join(DB_FILE)).await
     }
 
@@ -117,6 +138,7 @@ impl Storage {
                     parent.display()
                 ))
             })?;
+            restrict_unix_dir_permissions(parent);
         }
         let options = SqliteConnectOptions::new()
             .filename(&path)
@@ -130,9 +152,23 @@ impl Storage {
             .acquire_timeout(Duration::from_secs(5))
             .connect_with(options)
             .await?;
+        restrict_unix_file_permissions(&path);
+        let mut wal = path.as_os_str().to_os_string();
+        wal.push("-wal");
+        let wal_path = PathBuf::from(wal);
+        if wal_path.exists() {
+            restrict_unix_file_permissions(&wal_path);
+        }
+        let mut shm = path.as_os_str().to_os_string();
+        shm.push("-shm");
+        let shm_path = PathBuf::from(shm);
+        if shm_path.exists() {
+            restrict_unix_file_permissions(&shm_path);
+        }
         let storage = Self {
             pool,
             write_gate: Arc::new(Mutex::new(())),
+            bulk_io_gate: Arc::new(Semaphore::new(2)),
             path: Some(path),
         };
         storage.migrate().await?;
@@ -154,6 +190,7 @@ impl Storage {
         let storage = Self {
             pool,
             write_gate: Arc::new(Mutex::new(())),
+            bulk_io_gate: Arc::new(Semaphore::new(2)),
             path: None,
         };
         storage.migrate().await?;

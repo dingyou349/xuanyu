@@ -8,7 +8,7 @@ pub fn native_historical_full_report(params: &Value) -> Result<Value, String> {
         "visconti" | "minchiate" => crate::tarot_historical_engine::historical_reading(params)?,
         _ => return Err("Unsupported historical or continental deck".into()),
     };
-    let layouts: Value = serde_json::from_str(include_str!("tarot_spreads_original.json"))
+    let layouts: Value = serde_json::from_str(xuanyu_ephe::pack_str!("tarot", "tarot_spreads_original.json", "tarot_spreads_original.json"))
         .expect("Original StarQue spread definitions");
     let spread = reading["spreadType"].as_str().ok_or("Tarot spread missing")?;
     reading["spreadTitle"] = layouts["spreads"][spread]["label"].clone();

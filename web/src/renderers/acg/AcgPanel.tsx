@@ -1,11 +1,11 @@
 import { SectionHeader } from "@/components/shared/SectionHeader";
 import { Button as ShadcnButton } from "@/components/ui/button";
 import { DualPersonaStudioFrame } from "../../components/workbench/DualPersonaStudioFrame";
-import { buildAcgPlainModel } from "../auxiliary/auxPlainInsights";
-import { AuxiliaryPlainDeck } from "../auxiliary/AuxiliaryPlainDeck";
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { registerAiSnapshot } from "../../ai/snapshotRegistry";
 import { AcgReferenceWorkbench } from "./AcgReferenceWorkbench.jsx";
+import { AcgExploreDeck, type AcgLiveState } from "./AcgExploreDeck";
+import type { AcgCityItem, AcgThemeId } from "./acgThemePresets";
 import { invokeUniversalBackendRpc } from "../../platform/tauriBridge";
 import {
   AcgD3Map, AcgReferencePanel,
@@ -34,32 +34,74 @@ import {
 
 export type { AcgPanelProps, MundaneEvent };
 
+interface AcgWorkbenchController {
+  selectCity: (city: AcgCityItem) => void;
+  retryPoint: () => void;
+  focusBirth: () => void;
+}
+
 export function AcgPanel(props: AcgPanelProps) {
   const hostData = useMemo(() => findAcgData(props.chart), [props.chart]);
   const pointReport = useMemo(() => findAcgPointReport(props.chart), [props.chart]);
-  const plainModel = useMemo(
-    () =>
-      buildAcgPlainModel({
-        lineCount: hostData ? acgLineRows(hostData, getAllLines()).length : 40,
-        pointReport,
-        clickMarker: null,
-      }),
-    [hostData, pointReport],
-  );
+  const controllerRef = useRef<AcgWorkbenchController | null>(null);
+  const [userTheme, setUserTheme] = useState<AcgThemeId | null>(null);
+  const [liveState, setLiveState] = useState<AcgLiveState>(() => ({
+    acgData: hostData ?? null,
+    acgPending: !hostData,
+    visibleLineCount: 20,
+    totalLineCount: 60,
+    themeFilter: "core",
+    userLinesSet: new Set(getAllLines()),
+    clickMarker: null,
+    selectedCity: null,
+    pointReport: pointReport ?? null,
+    pointLoading: false,
+    pointError: "",
+  }));
+
+  const handleSelectCity = useCallback((city: AcgCityItem) => {
+    controllerRef.current?.selectCity(city);
+  }, []);
+
+  const handleRetryPoint = useCallback(() => {
+    controllerRef.current?.retryPoint();
+  }, []);
+
   if (props.referenceLayout) {
     return (
       <DualPersonaStudioFrame
         studio="auxiliary"
         title="占星地图（ACG）"
-        guideSummary={plainModel.guideLine}
-        commandCenter={<span className="text-xs text-xy-text-secondary">地理占星 · 纵向角化线 & 水平共升落交线（Parans）</span>}
-        aiPrompt={plainModel.aiPrompts[0]?.prompt}
+        guideSummary="按你的真实本命角化线探索全球城市，点击地图或搜索城市即可查看当地契合度与迁移四轴。"
+        commandCenter={<span className="text-xs text-xy-text-secondary">地理占星 · 全球城市探索与本命角化走线</span>}
+        aiPrompt="请结合我当前占星地图的本命角化走线，分析最适合我事业发展、感情人缘与长期居住的城市方向。"
         testId="aux-acg-studio"
         plainDeck={({ setViewMode }) => (
-          <AuxiliaryPlainDeck model={plainModel} onSwitchToPro={() => setViewMode("pro")} testId="aux-acg-plain-deck" />
+          <AcgExploreDeck
+            live={liveState}
+            onSelectCity={handleSelectCity}
+            onRetryPoint={handleRetryPoint}
+            onSwitchToPro={() => {
+              setUserTheme("all");
+              setViewMode("pro");
+            }}
+            testId="aux-acg-plain-deck"
+          />
         )}
       >
-        <AcgReferenceWorkbench {...props} />
+        {({ viewMode }) => {
+          const activeTheme: AcgThemeId = userTheme ?? (viewMode === "pro" ? "all" : "core");
+          return (
+            <AcgReferenceWorkbench
+              {...props}
+              viewMode={viewMode}
+              themeFilter={activeTheme}
+              onThemeChange={setUserTheme}
+              controllerRef={controllerRef}
+              onLiveStateChange={setLiveState}
+            />
+          );
+        }}
       </DualPersonaStudioFrame>
     );
   }

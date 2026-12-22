@@ -1,4 +1,5 @@
 import "@/styles/modules/qimen/qimen-studio.css";
+import "@/styles/modules/qimen/qimen-ios27.css";
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { buildDunJiaSnapshotText } from "../../platform/qimen/DunJiaCalc";
 import { registerAiSnapshot } from "../../ai/snapshotRegistry";

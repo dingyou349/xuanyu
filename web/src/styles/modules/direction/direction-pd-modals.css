@@ -25,7 +25,6 @@
   position: absolute;
   inset-inline: 0;
   top: var(--xy-scrim-top, 0px);
-  height: 100vh;
   height: 100dvh;
 }
 .radix-modal-backdrop { background: transparent; pointer-events: none; }
@@ -269,13 +268,23 @@
 }
 .mobile-drawer-sheet {
   @apply absolute bottom-0 left-0 right-0;
-  max-height: 80vh;
+  max-height: 80dvh;
   background: var(--xy-surface-raised);
   border-top: 1px solid var(--xy-border-strong);
   border-radius: var(--xy-radius-xl) var(--xy-radius-xl) 0 0;
   @apply flex flex-col overflow-hidden;
   box-shadow: var(--xy-shadow-sheet);
-  animation: slideUpSheet 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+  transition:
+    transform 260ms var(--xy-ios-ease-smooth, cubic-bezier(0.16, 1, 0.3, 1)),
+    opacity 180ms ease;
+}
+@starting-style {
+  .mobile-drawer-sheet {
+    opacity: 0;
+    transform: translate3d(0, 32px, 0);
+  }
 }
 [data-slot="drawer-viewport"]:has(> .direction-techniques-drawer) { z-index: var(--xy-z-modal); }
 .direction-techniques-overlay { z-index: var(--xy-z-modal); background: color-mix(in srgb, var(--xy-bg-deep) 72%, transparent); }
@@ -299,10 +308,6 @@
   text-align: center;
   color: var(--xy-text-muted);
   font-size: 13px;
-}
-@keyframes slideUpSheet {
-  from { transform: translateY(100%); }
-  to { transform: translateY(0); }
 }
 .drawer-body {
   padding: 16px 20px;
@@ -353,7 +358,7 @@
     transition: none;
   }
   .mobile-drawer-sheet {
-    animation: none;
+    transition: none;
   }
 }
 }

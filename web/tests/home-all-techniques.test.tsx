@@ -230,8 +230,10 @@ describe("万象技法库", () => {
 
   it("数算使用参考端全称，邵子参评数不会打开邵子神数", () => {
     const { onSelectTarget } = mountLibrary();
-    const digits = within(screen.getByRole("group", { name: "数算子技法" }));
-    expect(digits.getAllByRole("button").map(button => button.textContent)).toEqual([
+    const digitsGroup = screen.getByRole("group", { name: "数算子技法" });
+    const digits = within(digitsGroup);
+    fireEvent.click(digits.getByRole("button", { name: "其余 5 项" }));
+    expect([...digitsGroup.querySelectorAll(".xy-ts-subtab-pill")].map(button => button.textContent)).toEqual([
       "邵子神数", "铁板神数", "鬼谷分定经", "北极神数", "南极神数", "蠢子数", "邵子参评数", "河洛理数", "神数正传",
     ]);
     fireEvent.change(screen.getByRole("searchbox"), { target: { value: "参评数" } });
@@ -297,8 +299,10 @@ describe("万象技法库", () => {
 
   it("辅盘保留参考端子页顺序，变换盘可直达", () => {
     const { onSelectTarget } = mountLibrary();
-    const aux = within(screen.getByRole("group", { name: "辅盘子技法" }));
-    expect(aux.getAllByRole("button").map(button => button.textContent)).toEqual([
+    const auxGroup = screen.getByRole("group", { name: "辅盘子技法" });
+    const aux = within(auxGroup);
+    fireEvent.click(aux.getByRole("button", { name: "其余 10 项" }));
+    expect([...auxGroup.querySelectorAll(".xy-ts-subtab-pill")].map(button => button.textContent)).toEqual([
       "量化盘", "十三分盘", "十二分盘", "占星地图", "重置盘", "调波盘", "龙盘",
       "骰子", "卜卦盘", "择日盘", "世俗盘", "巴比伦", "变换盘", "黄道制",
     ]);

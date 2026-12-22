@@ -1,11 +1,15 @@
+import { navigateAppPath } from "../routes/router";
 import { useEffect, useRef, useState } from "react";
-import { ArrowRight, CalendarDays, ChevronDown, ChevronRight, List } from "lucide-react";
+import { ArrowRight, BookOpen, CalendarDays, ChevronDown, ChevronRight, List, Sparkles } from "lucide-react";
 import { KeyValueRow } from "@/components/shared/KeyValueRow";
 import { ResultFeedback } from "@/components/ui/feedback";
 import { SafeHtml } from "@/components/shared/SafeHtml";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
+import { MotionContentSwap } from "@/components/motion/MotionPrimitives";
+import { findBooksForFigure } from "../dianshi/data/dianshiBridge";
+import { requestOpenDianjiAt } from "../verify/verifyNav";
 import type { UserProfile } from "../profile/profileManager";
 import {
   convertEventToProfile, fetchFigure, fetchFigures,
@@ -17,6 +21,8 @@ import {
 } from "./XuanShiArchive";
 import { XuanShiPageHeader } from "./XuanShiPageHeader";
 import { XuanShiPagination } from "./XuanShiPagination";
+import { XuanShiMasterDetailSplit } from "./XuanShiMasterDetailSplit";
+import { useXuanShiMobile, XuanShiMobileActionDock } from "./XuanShiMobileShell";
 import XuanShiStar from "./XuanShiStar";
 import { gregYearShort, gregYearLabel, resolveChartDate } from "./xuanshiDate";
 import { renderMarkdown } from "./xuanshiMarkdown";
@@ -95,12 +101,15 @@ export interface XuanShiFiguresProps {
   onNav?: (key: string) => void;
   onHome?: () => void;
   onOpenEvent?: (eventId: string) => void;
+  onOpenBook?: (bookId: string) => void;
+  onAskAi?: (label: string, prompt: string) => void;
   onImportProfile?: (profile: UserProfile, title?: string) => void;
   ui?: { figures?: { dynasty?: string; q?: string; page?: number } };
   onPersist?: (channel: string, state: { dynasty: string; q: string; page: number }) => void;
 }
 
-function XuanShiFigures({ openFigureSlug, onNav, onHome, onOpenEvent, onImportProfile, ui, onPersist }: XuanShiFiguresProps) {
+function XuanShiFigures({ openFigureSlug, onNav, onHome, onOpenEvent, onOpenBook, onAskAi, onImportProfile, ui, onPersist }: XuanShiFiguresProps) {
+  const { compactHeader } = useXuanShiMobile();
   const [dynasty, setDynasty] = useState(ui?.figures?.dynasty ?? "");
   const [q, setQ] = useState(ui?.figures?.q ?? "");
   const [query, setQuery] = useState(ui?.figures?.q ?? "");
@@ -140,25 +149,23 @@ function XuanShiFigures({ openFigureSlug, onNav, onHome, onOpenEvent, onImportPr
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [dynasty, q, page]);
 
-  if (detail.isOpen) {
-    const figure = detail.response?.data;
-    return (
-      <div className="xuanshi-archive xuanshi-archive--figures">
-        <XuanShiArchiveHeader title={figure?.name ?? "列传详情"} titleRef={detail.titleRef} backLabel="返回列传"
-          onBack={detail.close} seal={figure && Array.from(figure.name)[0]} subtitle={figure && figureAlias(figure)}
-          summary={figure?.one_liner} meta={figure && <FigureMetadata figure={figure} showPublished={false} />}
-          action={figure && <XuanShiStar item={{ kind: "figure", ref: figure.slug || figure.id, title: figure.name, subtitle: figure.dynasty }} />} />
-        {figure ? <FigureReading key={figure.slug || figure.id} figure={figure} onOpenPerson={detail.open} onOpenEvent={onOpenEvent}
-          onImportProfile={onImportProfile} />
-          : detail.response?.error ? <ResultFeedback error="列传详情载入失败，请稍后重试。" action={
-              <Button type="button" size="field" variant="outline" onClick={detail.retry}>重试</Button>
-            } />
-          : <ResultFeedback loading loadingText="载入列传…" />}
-      </div>
-    );
-  }
+  const figure = detail.isOpen ? detail.response?.data : undefined;
+  const detailView = detail.isOpen ? (
+    <MotionContentSwap contentKey={detail.activeSlug ?? "figure"} offsetY={5} className="xuanshi-archive xuanshi-archive--figures">
+      <XuanShiArchiveHeader title={figure?.name ?? "列传详情"} titleRef={detail.titleRef} backLabel="返回列传"
+        onBack={detail.close} seal={figure && Array.from(figure.name)[0]} subtitle={figure && figureAlias(figure)}
+        summary={figure?.one_liner} meta={figure && <FigureMetadata figure={figure} showPublished={false} />}
+        action={figure && <XuanShiStar item={{ kind: "figure", ref: figure.slug || figure.id, title: figure.name, subtitle: figure.dynasty }} />} />
+      {figure ? <FigureReading key={figure.slug || figure.id} figure={figure} onOpenPerson={detail.open} onOpenEvent={onOpenEvent}
+        onOpenBook={onOpenBook} onAskAi={onAskAi} onImportProfile={onImportProfile} />
+        : detail.response?.error ? <ResultFeedback error="列传详情载入失败，请稍后重试。" action={
+            <Button type="button" size="field" variant="outline" onClick={detail.retry}>重试</Button>
+          } />
+        : <ResultFeedback loading loadingText="载入列传…" />}
+    </MotionContentSwap>
+  ) : null;
 
-  return (
+  const masterView = (
     <div className="xuanshi-archive xuanshi-archive--figures">
       <XuanShiPageHeader title="玄学名家" group="史料" onHome={onHome} />
       <XuanShiArchiveFilter query={query} searchLabel="搜索人物" placeholder="姓名、别名或拼音"
@@ -180,6 +187,7 @@ function XuanShiFigures({ openFigureSlug, onNav, onHome, onOpenEvent, onImportPr
           : <ul className="xuanshi-archive-entries">
               {items.map(figure => (
                 <XuanShiArchiveEntry key={figure.slug || figure.id} slug={figure.slug} title={figure.name || "姓名未详"}
+                  selected={detail.activeSlug === figure.slug}
                   seal={Array.from(figure.name || "·")[0]} meta={<FigureMetadata figure={figure} />}
                   alias={figureAlias(figure)} summary={figure.one_liner} onOpen={() => detail.open(figure.slug, true)} />
               ))}
@@ -190,11 +198,22 @@ function XuanShiFigures({ openFigureSlug, onNav, onHome, onOpenEvent, onImportPr
         }} />
       </section>
 
-      {onNav && <nav className="xuanshi-archive-links" aria-label="其他分馆">
+      {onNav && !compactHeader && <nav className="xuanshi-archive-links" aria-label="其他分馆">
         {QUICKLINKS.map(link => <Button key={link.key} variant="ghost" type="button" size="field"
           onClick={() => onNav(link.key)}>{link.label}</Button>)}
       </nav>}
     </div>
+  );
+
+  return (
+    <XuanShiMasterDetailSplit
+      hasDetail={detail.isOpen}
+      master={masterView}
+      detail={detailView}
+      detailLabel="人物列传详情"
+      detailKey={detail.activeSlug ?? null}
+      onCloseDetail={detail.close}
+    />
   );
 }
 
@@ -207,17 +226,29 @@ function FigureMetadata({ figure, showPublished = true }: { figure: FigureItem; 
   </>;
 }
 
-function FigureReading({ figure, onOpenPerson, onOpenEvent, onImportProfile }: {
+function FigureReading({ figure, onOpenPerson, onOpenEvent, onOpenBook, onAskAi, onImportProfile }: {
   figure: FigureItem;
   onOpenPerson: (name: string) => void;
   onOpenEvent?: XuanShiFiguresProps["onOpenEvent"];
+  onOpenBook?: (bookId: string) => void;
+  onAskAi?: (label: string, prompt: string) => void;
   onImportProfile?: XuanShiFiguresProps["onImportProfile"];
 }) {
+  const { phone } = useXuanShiMobile();
   const events = figure.related_events ?? [];
   const linkStories = figure.links as { stories?: { slug?: string; title?: string; name?: string }[] } | undefined;
   const stories = figure.stories ?? linkStories?.stories ?? [];
   const people = tallyFrom(events, ["operators", "consultants", "targets"], figure.name).slice(0, 12);
   const techniques = tallyFrom(events, ["techniques"]).slice(0, 10);
+  const linkedBooks = findBooksForFigure(figure.slug, figure.name);
+  const openLinkedBook = (bookId: string) => {
+    if (onOpenBook) {
+      onOpenBook(bookId);
+      return;
+    }
+    requestOpenDianjiAt({ bookId, chapter: 0 });
+    navigateAppPath("/dianji");
+  };
   const html = figure.biography_html || (figure.biography_md ? renderMarkdown(figure.biography_md) : "");
   const years = lifeSpan(figure.birth_year, figure.death_year);
   const birth = Number(figure.birth_year);
@@ -232,6 +263,12 @@ function FigureReading({ figure, onOpenPerson, onOpenEvent, onImportProfile }: {
         </Button>
         {events.length > 0 && <Button type="button" size="field" variant="outline" onClick={() => focusArchiveTarget(eventIndexTitle.current)}>
           <List aria-hidden="true" /> 事件目录 · {formatCount(events.length)}
+        </Button>}
+        {onAskAi && <Button type="button" size="field" variant="outline" onClick={() => onAskAi(
+          `先贤考据 · ${figure.name}`,
+          `请用通俗易懂的白话为我介绍「${figure.name}」（${figure.dynasty || "历代"}）的生平事迹、术数传承与代表典籍，并说明其学说对今天实务排盘有何启示。`,
+        )}>
+          <Sparkles aria-hidden="true" /> 问灵枢深读
         </Button>}
       </nav>
       <div className="xuanshi-archive-reading">
@@ -248,6 +285,17 @@ function FigureReading({ figure, onOpenPerson, onOpenEvent, onImportProfile }: {
               {Number.isFinite(birth) && birth !== 0 && <KeyValueRow as="div" label="生年" value={gregYearLabel(birth)} />}
             </dl>
           </XuanShiArchiveSection>
+
+          {linkedBooks.length > 0 && <XuanShiArchiveSection title={`传世典籍直达 (${linkedBooks.length})`}>
+            <div className="xuanshi-archive-pills">
+              {linkedBooks.map((book) => (
+                <Button key={book.bookId} type="button" size="sm" variant="outline" onClick={() => openLinkedBook(book.bookId)}>
+                  <BookOpen className="size-3.5" aria-hidden="true" />
+                  <span>翻阅《{book.title}》</span>
+                </Button>
+              ))}
+            </div>
+          </XuanShiArchiveSection>}
 
           {events.length > 0 && <XuanShiArchiveSection title={`相关事件目录 (${formatCount(events.length)})`} titleRef={eventIndexTitle}>
             <div className="xuanshi-archive-directory">
@@ -289,6 +337,25 @@ function FigureReading({ figure, onOpenPerson, onOpenEvent, onImportProfile }: {
           {events.map(event => <FigureEvent key={event.event_id} event={event} onOpenEvent={onOpenEvent} onImportProfile={onImportProfile} />)}
         </section>}
       </div>
+      {phone && (linkedBooks.length > 0 || onAskAi) && (
+        <XuanShiMobileActionDock ariaLabel="列传快捷操作">
+          {linkedBooks[0] && (
+            <Button type="button" size="sm" variant="outline" onClick={() => openLinkedBook(linkedBooks[0].bookId)}>
+              <BookOpen className="size-3.5" aria-hidden="true" />
+              <span>翻阅《{linkedBooks[0].title}》</span>
+            </Button>
+          )}
+          {onAskAi && (
+            <Button type="button" size="sm" onClick={() => onAskAi(
+              `先贤考据 · ${figure.name}`,
+              `请用通俗易懂的白话为我介绍「${figure.name}」（${figure.dynasty || "历代"}）的生平事迹、术数传承与代表典籍，并说明其学说对今天实务排盘有何启示。`,
+            )}>
+              <Sparkles className="size-3.5" aria-hidden="true" />
+              <span>问灵枢深读</span>
+            </Button>
+          )}
+        </XuanShiMobileActionDock>
+      )}
     </>
   );
 }

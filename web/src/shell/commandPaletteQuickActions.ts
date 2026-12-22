@@ -1,8 +1,12 @@
+import { openUnifiedSettings } from "../settings/settingsEvents";
 import type { IconName } from "../design/icons";
 import { commercialFeaturesEnabled, communityEnabled } from "../cloudCapabilities";
 import type { TechniqueMenuId } from "../design/techniqueMenu";
 import type { AppearanceMode } from "./PrecisionTopRail";
 import type { CommandCategory, PaletteItem } from "./commandPaletteCatalog";
+import { listCommands, runCommand } from "./commandRegistry";
+import { formatKeys } from "./commandShortcuts";
+import { canGoBack, canGoForward } from "./navHistory";
 
 export const SCOPE_OPTIONS: readonly { id: CommandCategory; label: string }[] = [
   { id: "all", label: "全部" },
@@ -39,15 +43,15 @@ export const SPATIAL_PAGES: readonly {
   { page: "ai", title: "全屏问策工作室", subtitle: "多技法合参与深度推演对话工作台", icon: "ai", keywords: "问策 AI 智算 对话 解读 studio chat oracle" },
   ...(communityEnabled() ? [{ page: "community", title: "星社 · 活盘研习与隐私合盘", subtitle: "活盘共研、盲测挑战、每日天象共鸣墙与好友隐私合盘", icon: "sparkle" as IconName, keywords: "星社 社区 论坛 活盘 盲测 共鸣 隐私合盘 community xingshe social synastry" }] : []),
   { page: "techniques", title: "万象完整技法库", subtitle: "浏览全部命理、象数与辅助术数目录", icon: "grid", keywords: "万象 技法库 目录 全部 techniques catalog" },
-  { page: "planetarium", title: "3D 实时天文馆", subtitle: "三维天球、二十八宿与行星实时天象", icon: "planetariumDome", keywords: "天文馆 星空 3D 星象仪 天球 planetarium sky" },
-  { page: "xuanshi", title: "中国玄学史", subtitle: "历代天象、术数脉络与史料时间线", icon: "book", keywords: "玄学史 玄史 历史 典籍 时间线 xuanshi history" },
-  { page: "astrodata", title: "名人星盘数据库", subtitle: "检索历史名人命例与精准生辰资料", icon: "database", keywords: "名人 数据库 命例 星盘库 astrodata rodden celebrity" },
-  { page: "dianji", title: "典籍古籍书库", subtitle: "186 种术数古籍全文检索、繁简互通与双层校勘阅读", icon: "book", keywords: "典籍 古籍 书库 检索 渊海子平 三命通会 滴天髓 dianji classics library" },
-  { page: "verify", title: "命题验证与事盘回访", subtitle: "精准统计假设检验、分层对比与事盘回访统计", icon: "success", keywords: "验证 统计 检验 命题 显著性 Fisher 事盘 回访 verify statistics" },
+  { page: "/lidian/planetarium", title: "3D 实时天文馆", subtitle: "三维天球、二十八宿与行星实时天象", icon: "planetariumDome", keywords: "天文馆 星空 3D 星象仪 天球 planetarium sky" },
+  { page: "/xuanshi", title: "中国玄学史", subtitle: "历代天象、术数脉络、名家列传与史料图谱", icon: "scrollTools", keywords: "玄学史 玄史 中国玄学史 历史 天象 列传 时间线 地图 xuanshi history" },
+  { page: "/lidian/astrodata", title: "名人星盘数据库", subtitle: "检索历史名人命例与精准生辰资料", icon: "database", keywords: "名人 数据库 命例 星盘库 astrodata rodden celebrity" },
+  { page: "/dianji", title: "典籍书房", subtitle: "186 种术数古籍全文检索、繁简互通与双层校勘阅读", icon: "book", keywords: "典籍 古籍 书房 书库 检索 渊海子平 三命通会 滴天髓 dianji classics library" },
+  { page: "/lidian/verify", title: "命题验证与事盘回访", subtitle: "精准统计假设检验、分层对比与事盘回访统计", icon: "success", keywords: "验证 统计 检验 命题 显著性 Fisher 事盘 回访 verify statistics" },
   { page: "lidian", title: "节气通书", subtitle: "二十四节气、七十二候与历典博物", icon: "compass", keywords: "历典 节气 通书 黄历 宜忌 lidian solar term" },
-  { page: "history", title: "命盘存档", subtitle: "已保存的本地与云端命盘记录", icon: "folder", keywords: "存档 历史 命盘列表 我的命盘 history archive" },
-  { page: "profile", title: "个人中心与设置", subtitle: "生辰档案管理、偏好与账号设置", icon: "user", keywords: "个人中心 我的 设置 档案 profile settings" },
-  ...(commercialFeaturesEnabled() ? [{ page: "member", title: "美学工坊与会员中心", subtitle: "典藏皮肤试穿买断、语音音色、AI 订阅与长效加油包", icon: "ai" as IconName, keywords: "美学工坊 皮肤 主题 音色 会员 订阅 加油包 商城 member store cosmetic" }] : []),
+  { page: "/profile?tab=charts", title: "命盘存档", subtitle: "已保存的本地与云端命盘记录", icon: "folder", keywords: "存档 历史 命盘列表 我的命盘 history archive" },
+  { page: "profile", title: "档案与关系册", subtitle: "生辰档案管理、观象手账与先贤案例", icon: "user", keywords: "个人中心 我的 档案 关系册 手账 profile" },
+  ...(commercialFeaturesEnabled() ? [{ page: "member", title: "会员与积分中心", subtitle: "云端 AI 订阅、语音服务、365 天积分加油包与订单明细", icon: "ai" as IconName, keywords: "会员 订阅 积分 加油包 订单 充值 member subscription billing" }] : []),
 ];
 
 export function buildQuickActionItems(params: {
@@ -81,6 +85,16 @@ export function buildQuickActionItems(params: {
 
   const quickActions: Omit<PaletteItem, "category" | "section">[] = [
     {
+      id: "action:open-settings",
+      title: "打开全局设置",
+      subtitle: "外观纸色、时令、语言、模型、语音、排盘口径与账号安全",
+      icon: "settings",
+      badge: "设置",
+      searchText: "设置 偏好 全局设置 外观 主题 时令 语言 通知 声音 账号 settings preferences",
+      scoreBoost: 10,
+      run: () => execute(() => openUnifiedSettings()),
+    },
+    {
       id: "action:new-profile",
       title: "新建生辰档案",
       subtitle: "录入本人或亲友出生时间与出生地点建立新档案",
@@ -105,14 +119,38 @@ export function buildQuickActionItems(params: {
     },
     {
       id: "action:shortcuts",
-      title: "查看快捷键 ?",
-      subtitle: `全局导航、研盘切换与灵枢 ${commandShortcutLabel} 快捷键速查`,
+      title: "查看快捷键",
+      subtitle: `全局导航、研盘切换与灵枢 ${commandShortcutLabel} / ${formatKeys("Mod+/", isApplePlatform)} 快捷键速查`,
       icon: "info",
-      badge: "?",
-      searchText: "查看快捷键 快捷键 键盘 keyboard shortcuts ?",
+      badge: formatKeys("Mod+/", isApplePlatform),
+      searchText: "查看快捷键 快捷键 键盘 keyboard shortcuts ? ctrl+/",
       scoreBoost: 7,
       run: () => execute(() => { window.dispatchEvent(new CustomEvent("xuanyu:open-shortcuts", { cancelable: true })); }),
     },
+    ...(canGoBack()
+      ? [{
+          id: "action:nav-back",
+          title: "返回上一页",
+          subtitle: "回到刚刚访问的页面或排盘",
+          icon: "chevronLeft" as IconName,
+          badge: formatKeys("Mod+[", isApplePlatform),
+          searchText: "返回 上一页 后退 back history",
+          scoreBoost: 8,
+          run: () => execute(() => { runCommand("nav.back"); }),
+        }]
+      : []),
+    ...(canGoForward()
+      ? [{
+          id: "action:nav-forward",
+          title: "前进下一页",
+          subtitle: "前往历史记录中的下一页",
+          icon: "chevronRight" as IconName,
+          badge: formatKeys("Mod+]", isApplePlatform),
+          searchText: "前进 下一页 forward history",
+          scoreBoost: 8,
+          run: () => execute(() => { runCommand("nav.forward"); }),
+        }]
+      : []),
     {
       id: "action:reopen-onboarding",
       title: "重新打开新手引导",
@@ -158,37 +196,37 @@ export function buildQuickActionItems(params: {
       run: () => execute(onOpenTools),
     },
     {
-      id: "action:theme-ink",
-      title: "切换松墨外观",
-      subtitle: "深邃曜石底色与柔和鎏金刻度，适合沉浸专注",
-      icon: "moon",
-      badge: activeAppearance === "ink" ? "当前" : "外观",
-      badgeActive: activeAppearance === "ink",
-      searchText: "切换松墨 松墨 黑漆 暗房 曜石 暗色 深色 dark ink songmo obsidian theme",
-      scoreBoost: 4,
-      run: () => execute(() => onSelectAppearance("ink")),
-    },
-    {
-      id: "action:theme-xuan",
-      title: "切换宣纸外观",
-      subtitle: "温润书房暖纸与玄青墨色，柔和耐读",
+      id: "action:theme-light",
+      title: "切换浅色外观",
+      subtitle: "纯净中性浅灰底色与系统蓝强调",
       icon: "sun",
-      badge: activeAppearance === "xuan" ? "当前" : "外观",
-      badgeActive: activeAppearance === "xuan",
-      searchText: "切换宣纸 宣纸 宋刻 浅色 亮色 light paper xuan theme",
+      badge: activeAppearance === "light" ? "当前" : "外观",
+      badgeActive: activeAppearance === "light",
+      searchText: "切换浅色 浅色 亮色 宣纸 素白 light paper white theme",
       scoreBoost: 4,
-      run: () => execute(() => onSelectAppearance("xuan")),
+      run: () => execute(() => onSelectAppearance("light")),
     },
     {
-      id: "action:theme-snow",
-      title: "切换素白外观",
-      subtitle: "纯净明亮的画廊白布，清晰层级与强光阅读首选",
-      icon: "image",
-      badge: activeAppearance === "snow" ? "当前" : "外观",
-      badgeActive: activeAppearance === "snow",
-      searchText: "切换素白 素白 纯白 浅色 亮色 light snow white alabaster theme",
+      id: "action:theme-dark",
+      title: "切换深色外观",
+      subtitle: "纯净深黑底色与中性暗灰卡片",
+      icon: "moon",
+      badge: activeAppearance === "dark" ? "当前" : "外观",
+      badgeActive: activeAppearance === "dark",
+      searchText: "切换深色 深色 暗色 夜间 松墨 dark ink black theme",
       scoreBoost: 4,
-      run: () => execute(() => onSelectAppearance("snow")),
+      run: () => execute(() => onSelectAppearance("dark")),
+    },
+    {
+      id: "action:theme-system",
+      title: "外观跟随系统",
+      subtitle: "自动随当前设备明暗设置切换",
+      icon: "image",
+      badge: activeAppearance === "system" ? "当前" : "外观",
+      badgeActive: activeAppearance === "system",
+      searchText: "跟随系统 自动 浅色 深色 system auto theme",
+      scoreBoost: 4,
+      run: () => execute(() => onSelectAppearance("system")),
     },
     {
       id: "action:identity-plain",
@@ -228,5 +266,19 @@ export function buildQuickActionItems(params: {
     },
   ];
 
-  return quickActions.map((action) => ({ ...action, category: "action", section: "快捷指令" }));
+  const staticIds = new Set(quickActions.map((a) => a.id));
+  const registryExtras: Omit<PaletteItem, "category" | "section">[] = listCommands()
+    .filter((cmd) => !cmd.hidden && !cmd.disabled && cmd.group === "当前页" && !cmd.id.startsWith("nav.") && !staticIds.has(`cmd:${cmd.id}`))
+    .map((cmd) => ({
+      id: `cmd:${cmd.id}`,
+      title: cmd.title,
+      subtitle: cmd.hint || "当前页面可用指令",
+      icon: "sparkle" as IconName,
+      badge: cmd.keys ? formatKeys(cmd.keys, isApplePlatform) : cmd.group,
+      searchText: `${cmd.title} ${cmd.keywords} ${cmd.group}`,
+      scoreBoost: 9,
+      run: () => execute(() => { runCommand(cmd.id); }),
+    }));
+
+  return [...registryExtras, ...quickActions].map((action) => ({ ...action, category: "action", section: "快捷指令" }));
 }

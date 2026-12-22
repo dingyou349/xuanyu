@@ -113,7 +113,7 @@ export function ArchiveListView({
                 const deletedInfo = rowDeletedAt(row) ? formatArchiveTime(rowDeletedAt(row)) : null;
                 return (
                   <article
-                    className={`card archive-item ${isPinned ? "is-pinned" : ""} ${isSelected ? "is-selected" : ""}`}
+                    className={`xy-ios-glass-card archive-item ${isPinned ? "is-pinned" : ""} ${isSelected ? "is-selected" : ""}`}
                     key={row.id}
                   >
                     <div className="xy-archive-card-meta-row">

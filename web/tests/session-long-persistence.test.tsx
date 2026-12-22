@@ -190,6 +190,7 @@ describe("long-term session persistence, cross-tab adoption, and auth UI", () =>
 
     const emailInput = await screen.findByLabelText("邮箱");
     fireEvent.change(emailInput, { target: { value: "star@xuanyu.app" } });
+    fireEvent.click(screen.getByRole("checkbox", { name: "我已阅读并同意" }));
 
     // Send OTP code -> cooldown starts & persists in sessionStorage.
     fireEvent.click(await screen.findByRole("button", { name: "发送验证码" }));
@@ -254,7 +255,7 @@ describe("long-term session persistence, cross-tab adoption, and auth UI", () =>
     expect(await screen.findByText("本机保持登录")).toBeVisible();
     expect(await screen.findByText("3 台设备在线")).toBeVisible();
 
-    fireEvent.click(screen.getByRole("menuitem", { name: /会员与美学工坊/ }));
+    fireEvent.click(screen.getByRole("menuitem", { name: /会员与积分/ }));
     expect(onNavigateMember).toHaveBeenCalledTimes(1);
 
     fireEvent.click(trigger);

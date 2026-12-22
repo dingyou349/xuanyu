@@ -1,12 +1,13 @@
 import { Globe, Laptop, LogOut, Monitor, RefreshCw, ShieldAlert, Smartphone, Tablet } from "lucide-react";
-import { useCallback, useEffect, useId, useRef, useState } from "react";
-import { getSessionPersistenceMode, logoutAllSessions } from "../api";
+import { useEffect, useId, useRef, useState } from "react";
+import { getSessionPersistenceMode } from "../api";
+import type { ActiveDeviceSession } from "./accountSessionsApi";
 import {
-  listAccountSessions,
-  revokeAccountSession,
-  revokeOtherAccountSessions,
-  type ActiveDeviceSession,
-} from "./accountSessionsApi";
+  useAccountSessionsQuery,
+  useLogoutAllSessionsMutation,
+  useRevokeAccountSessionMutation,
+  useRevokeOtherSessionsMutation,
+} from "./authQueries";
 import { Button } from "../components/ui/button";
 import { ResponsiveDialog } from "../components/ui/responsive-dialog";
 import { Skeleton } from "../components/ui/skeleton";
@@ -15,6 +16,7 @@ import { emailAuthFailure } from "./useEmailAuth";
 import "./auth-surface.css";
 
 const AUTH_METHOD_LABELS: Record<string, string> = {
+  sms: "手机验证码登录",
   email: "邮箱登录",
   username: "用户名登录",
   github: "GitHub 登录",
@@ -101,37 +103,33 @@ export function DeviceSessionsDialog({
   onCountChange?: (count: number) => void;
   onNotice?: (message: string) => void;
 }) {
-  const [sessions, setSessions] = useState<ActiveDeviceSession[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState("");
+  const [actionError, setActionError] = useState("");
   const [actionNotice, setActionNotice] = useState("");
   const [revokingId, setRevokingId] = useState<string | null>(null);
   const [confirmMode, setConfirmMode] = useState<"others" | "all" | null>(null);
-  const [bulkBusy, setBulkBusy] = useState(false);
   const closeRef = useRef<HTMLButtonElement>(null);
   const titleId = useId();
 
-  const loadSessions = useCallback(async (signal?: AbortSignal) => {
-    setLoading(true);
-    setError("");
-    try {
-      const result = await listAccountSessions(signal);
-      if (signal?.aborted) return;
-      setSessions(result.sessions);
-      onCountChange?.(result.total);
-    } catch (failure) {
-      if (signal?.aborted) return;
-      setError(emailAuthFailure(failure));
-    } finally {
-      if (!signal?.aborted) setLoading(false);
-    }
-  }, [onCountChange]);
+  const sessionsQuery = useAccountSessionsQuery(true);
+  const revokeOneMutation = useRevokeAccountSessionMutation();
+  const revokeOthersMutation = useRevokeOtherSessionsMutation();
+  const logoutAllMutation = useLogoutAllSessionsMutation();
+
+  const sessions = sessionsQuery.data?.sessions ?? [];
+  const loading = sessionsQuery.isLoading || (sessionsQuery.isFetching && sessions.length === 0);
+  const error = actionError || (sessionsQuery.error ? emailAuthFailure(sessionsQuery.error) : "");
+  const bulkBusy = revokeOthersMutation.isPending || logoutAllMutation.isPending;
 
   useEffect(() => {
-    const controller = new AbortController();
-    void loadSessions(controller.signal);
-    return () => controller.abort();
-  }, [loadSessions]);
+    if (sessionsQuery.data) {
+      onCountChange?.(sessionsQuery.data.total);
+    }
+  }, [sessionsQuery.data, onCountChange]);
+
+  const loadSessions = async () => {
+    setActionError("");
+    await sessionsQuery.refetch();
+  };
 
   const otherCount = sessions.filter((item) => !item.current).length;
   const anyBusy = Boolean(disabled) || loading || bulkBusy || revokingId !== null;
@@ -139,19 +137,16 @@ export function DeviceSessionsDialog({
   async function handleRevokeOne(item: ActiveDeviceSession) {
     if (anyBusy || item.current) return;
     setRevokingId(item.id);
-    setError("");
+    setActionError("");
     setActionNotice("");
     try {
-      await revokeAccountSession(item.id);
-      const next = sessions.filter((s) => s.id !== item.id);
-      setSessions(next);
-      onCountChange?.(next.length);
+      await revokeOneMutation.mutateAsync(item);
       const label = item.deviceLabel || "该设备";
       const msg = `已下线 ${label}。`;
       setActionNotice(msg);
       onNotice?.(msg);
     } catch (failure) {
-      setError(emailAuthFailure(failure));
+      setActionError(emailAuthFailure(failure));
     } finally {
       setRevokingId(null);
     }
@@ -159,36 +154,27 @@ export function DeviceSessionsDialog({
 
   async function handleRevokeOthers() {
     if (anyBusy) return;
-    setBulkBusy(true);
-    setError("");
+    setActionError("");
     setActionNotice("");
     try {
-      const count = await revokeOtherAccountSessions();
+      const count = await revokeOthersMutation.mutateAsync();
       setConfirmMode(null);
-      const next = sessions.filter((s) => s.current);
-      setSessions(next);
-      onCountChange?.(next.length);
       const msg = count > 0 ? `已退出其他 ${count} 台设备，当前设备保持登录。` : "当前没有其他在线设备。";
       setActionNotice(msg);
       onNotice?.(msg);
     } catch (failure) {
-      setError(emailAuthFailure(failure));
-    } finally {
-      setBulkBusy(false);
+      setActionError(emailAuthFailure(failure));
     }
   }
 
   async function handleLogoutAll() {
     if (anyBusy) return;
-    setBulkBusy(true);
-    setError("");
+    setActionError("");
     try {
-      await logoutAllSessions();
+      await logoutAllMutation.mutateAsync();
       onClose();
     } catch (failure) {
-      setError(emailAuthFailure(failure));
-    } finally {
-      setBulkBusy(false);
+      setActionError(emailAuthFailure(failure));
     }
   }
 

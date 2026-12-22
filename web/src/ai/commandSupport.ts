@@ -18,7 +18,7 @@ export function commandAvailability(command:SlashCommandDescriptor|null|undefine
   }
   if(!supported.has(command.name))return {available:false,why:dependencies[command.name]||'此命令的运行器尚未接入'};
   if(ctx.isStreaming&&!command.allowWhileSending)return {available:false,why:'请等待本轮结束或停止生成'};
-  if(['plan','tools'].includes(command.name)&&!ctx.readOnlyPlanEnabled)return {available:false,why:'请先在进阶设置开启「AI 只读计划」'};
+  if(['plan','tools'].includes(command.name)&&!ctx.readOnlyPlanEnabled)return {available:false,why:'请先在「设置 → 进阶 → 只读工具」开启「AI 只读计划」'};
   if(['plan','tools'].includes(command.name)&&!ctx.custom&&!ctx.server)return {available:false,why:'请先登录使用云端模型，或配置自定义 API。'};
   if(['多模型','审阅','编排'].includes(command.name)&&!ctx.custom&&!ctx.server)return {available:false,why:'请先登录使用云端模型，或配置自定义 API。'};
   if(['compact','init'].includes(command.name)){

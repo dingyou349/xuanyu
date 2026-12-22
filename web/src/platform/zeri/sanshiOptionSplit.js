@@ -16,7 +16,7 @@
 // 共享时间键(与 techniqueMountSettings.SANSHI_SHARED_TIME_KEYS 同值;jest 对拍锚)。
 export const SANSHI_SHARED_TIME_KEYS = ['timeAlg', 'after23NewDay', 'lateZiHourUseNextDay'];
 // 太乙改名(与 techniqueMountSettings.SANSHI_TAIYI_RENAME 同值;jest 对拍锚)。
-export const SANSHI_TAIYI_RENAME_BACK = { taiyiStyle: 'style', taiyiAccum: 'tn', taiyiSchool: 'school' };
+export const SANSHI_TAIYI_RENAME_BACK = { taiyiStyle: 'style', taiyiAccum: 'tn', taiyiSchool: 'school', taiyiYearBound: 'yearBound' };
 
 // 六壬家扫描消费键(liurengZeriScanEngine/buildLrChartLite 读):
 const LR_KEYS = ['guirengType', 'yueMode', 'yinyangSystem', ...SANSHI_SHARED_TIME_KEYS,
@@ -30,7 +30,7 @@ export const QM_SEED_KEYS = ['godsPreset', 'anGanMode', 'showAnZhi', 'jiGongMode
 	'yearJiaJu', 'dayJiaJu', 'keJiaFenDun', 'keZiZhengHuanShi', 'jinhanMenPai', 'chartCategory', 'fengJu'];
 const QM_KEYS = ['paiPanType', 'qijuMethod', 'zhirunLeapDays', 'shuziReportNumber', 'school', 'zhiShiType', 'yueJiaQiJuType', 'kongMode', 'yimaMode', 'shiftPalace', 'timeAlg', 'after23NewDay', 'lateZiHourUseNextDay', ...QM_SEED_KEYS];
 // 太乙家扫描消费键(Z3 定谳仅 tn 有判别;style 恒 3 引擎内钉):
-const TY_MERGED_KEYS = ['taiyiAccum', 'taiyiSchool'];
+const TY_MERGED_KEYS = ['taiyiAccum', 'taiyiSchool', 'taiyiYearBound'];
 
 export function splitSanshiOptions(merged){
 	const m = merged || {};

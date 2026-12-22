@@ -16,7 +16,7 @@ it('AI 选择奇门事盘后，发送预览使用该档案的九宫结果', asyn
   const record = { id: 'case-id', name: '奇门合成事盘', recordType: 'case', chart, settings: {} };
   listLocal.mockResolvedValue([record]); getLocal.mockResolvedValue(record);
   render(<AIPanel />);
-  const d1 = await openAiTechniqueDetails(false);
+  const d1 = await openAiTechniqueDetails(false, "source");
   await within(within(d1).getByLabelText('本人命盘')).findByRole('option', { name: /奇门合成事盘/ });
   fireEvent.change(within(d1).getByLabelText('本人命盘'), { target: { value: 'local:case-id' } });
   await waitFor(() => expect(within(d1).getByLabelText('本人命盘')).toHaveValue('local:case-id'));

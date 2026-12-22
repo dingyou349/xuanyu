@@ -34,7 +34,7 @@ describe("design tokens", () => {
     }
   });
 
-  it("keeps the paper surfaces warm and ordered from the canvas to floating panels", () => {
+  it("keeps the light surfaces neutral-to-cool and ordered from the canvas to floating panels", () => {
     const colors = APP_THEMES.paper.colors;
     const surfaces = [colors.bgDeep, colors.surfaceSunken, colors.bg, colors.surface, colors.surfaceRaised];
     const lightness = surfaces.map(relativeLuminance);
@@ -42,8 +42,8 @@ describe("design tokens", () => {
     expect(lightness).toEqual([...lightness].sort((a, b) => a - b));
     for (const surface of surfaces) {
       const [red, green, blue] = hexToRgb(surface);
-      expect(red).toBeGreaterThan(green);
-      expect(green).toBeGreaterThan(blue);
+      expect(blue).toBeGreaterThanOrEqual(green);
+      expect(green).toBeGreaterThanOrEqual(red);
     }
   });
 

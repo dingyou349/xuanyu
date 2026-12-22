@@ -26,7 +26,7 @@ describe('AI 页面直接选择生辰档案', () => {
     const pending: Array<{ chart: any; keys: string[]; signal: AbortSignal; resolve: (result: any) => void }> = [];
     calculate.mockImplementation((chart, keys, { signal }) => new Promise(resolve => pending.push({ chart, keys, signal, resolve })));
     render(<AIPanel currentChart={null} />);
-    const dialog = await openAiTechniqueDetails(false);
+    const dialog = await openAiTechniqueDetails(false, "source");
     const select = within(dialog).getByLabelText('本人命盘');
     await within(select).findByRole('option', { name: /生辰档案.*测试甲.*1991-02-03/ });
     expect(within(select).getByRole('option', { name: /生辰档案.*测试乙.*1998-08-18/ })).toBeInTheDocument();
@@ -35,7 +35,7 @@ describe('AI 页面直接选择生辰档案', () => {
     await closeAiTechniqueDetails();
     expect(within(screen.getByTestId('ai-send-context-preview')).getByText(/命盘.*技法.*计算中/)).toBeVisible();
     expect(pending[0].chart).toMatchObject({ name: '测试甲', params: { date: '1991-02-03', longitude: 120 }, aiSource: { namespace: 'profile', id: 'first' } });
-    const d2 = await openAiTechniqueDetails(false);
+    const d2 = await openAiTechniqueDetails(false, "source");
     fireEvent.change(within(d2).getByLabelText('本人命盘'), { target: { value: 'profile:second' } });
     await closeAiTechniqueDetails();
     await waitFor(() => expect(pending).toHaveLength(2));
@@ -50,15 +50,15 @@ describe('AI 页面直接选择生辰档案', () => {
     const preview = openAiContextPreview();
     expect(preview).toHaveTextContent('乙档案的四柱');
     expect(preview).not.toHaveTextContent('甲档案的迟到四柱');
-    const d3 = await openAiTechniqueDetails(false);
+    const d3 = await openAiTechniqueDetails(false, "source");
     expect(within(d3).getByLabelText('本人命盘')).toHaveValue('profile:second');
-    expect(location.hash).not.toBe('#history');
+    expect(location.pathname).not.toBe('/profile');
   });
 
   it('档案更改或删除后刷新已挂载来源，不继续使用旧资料', async () => {
     calculate.mockImplementation(async (chart, keys) => ({ signature: pairComputationSignature(chart, null, keys), self: {}, partner: {}, relationships: [] }));
     render(<AIPanel currentChart={null} />);
-    const dialog = await openAiTechniqueDetails(false);
+    const dialog = await openAiTechniqueDetails(false, "source");
     const select = within(dialog).getByLabelText('本人命盘');
     await within(select).findByRole('option', { name: /测试甲/ });
     fireEvent.change(select, { target: { value: 'profile:first' } });
@@ -88,7 +88,7 @@ describe('AI 页面直接选择生辰档案', () => {
     ]));
     calculate.mockImplementation(async (chart, keys) => ({ signature: pairComputationSignature(chart, null, keys), self: {}, partner: {}, relationships: [] }));
     render(<AIPanel currentChart={null} />);
-    const dialog = await openAiTechniqueDetails(false);
+    const dialog = await openAiTechniqueDetails(false, "source");
     const self = within(dialog).getByLabelText('本人命盘');
     await within(self).findByRole('option', { name: /测试甲/ });
     fireEvent.change(self, { target: { value: 'profile:first' } });

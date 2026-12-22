@@ -135,6 +135,20 @@ export function prefersReducedMotion(): boolean {
   );
 }
 
+/**
+ * Resolves the active vertical scroll container for the Dianji reader.
+ * Inside a mobile stack sheet, always target `.xy-mobile-stack-scroll` so the
+ * underlying shelf's `window.scrollY` stays completely untouched.
+ */
+export function resolveDianjiScrollContainer(
+  stageEl: HTMLElement | null,
+  isCompactViewport: boolean,
+): HTMLElement | null {
+  const stackScroll = stageEl?.closest<HTMLElement>(".xy-mobile-stack-scroll") ?? null;
+  if (stackScroll) return stackScroll;
+  return !isCompactViewport ? stageEl : null;
+}
+
 /** O(log N) lookup of the first visible paragraph index inside the paper container. */
 export function findTopVisibleParagraph(paperEl: HTMLElement | null, viewportTop: number): number {
   if (!paperEl) return 0;

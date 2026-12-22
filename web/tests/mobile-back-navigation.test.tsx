@@ -71,7 +71,7 @@ describe("workbenchNavigationHistory flat-sibling policy", () => {
     expect(meta.xuanyuOriginPage).toBe("home");
     expect(readCurrentOriginPage("chart", meta)).toBe("home");
 
-    const fromHistory: Route = { page: "history", step: "input" };
+    const fromHistory: Route = { page: "profile", step: "input", tab: "charts" };
     const bazi: Route = { page: "chart", step: "result", menu: "bazi" };
     const metaProfile = computeWorkbenchHistoryMeta(fromHistory, bazi, null, false);
     expect(metaProfile.xuanyuOriginPage).toBe("profile");
@@ -108,8 +108,8 @@ describe("workbenchNavigationHistory flat-sibling policy", () => {
   });
 
   it("replaces sibling lidian subpages and preserves modals as pushes", () => {
-    const dianji: Route = { page: "dianji", step: "input" };
-    const xuanshi: Route = { page: "xuanshi", step: "input" };
+    const dianji: Route = { page: "lidian", step: "input", subtab: "astrodata" };
+    const xuanshi: Route = { page: "lidian", step: "input", subtab: "verify" };
     expect(shouldReplacePeerHistory(dianji, xuanshi, false)).toBe(true);
 
     const chart: Route = { page: "chart", step: "result", menu: "bazi" };

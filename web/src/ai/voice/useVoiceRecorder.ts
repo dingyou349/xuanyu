@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { applicationApiBase, getSession } from "../../api";
+import { apiV2RawResponse, getSession, getSessionGeneration, isSessionCurrent } from "../../api";
+import { hostedCloudAiEnabled } from "../../cloudCapabilities";
 
 export type VoiceRecordState = "idle" | "recording" | "transcribing";
 
@@ -102,7 +103,9 @@ export function useVoiceRecorder(onTranscript: (text: string) => void) {
   const start = useCallback(async () => {
     setRecordHint("");
     const session = getSession();
+    const startGeneration = getSessionGeneration();
     const canMediaRecord =
+      hostedCloudAiEnabled() &&
       Boolean(session?.accessToken) &&
       typeof navigator !== "undefined" &&
       Boolean(navigator.mediaDevices?.getUserMedia) &&
@@ -136,24 +139,24 @@ export function useVoiceRecorder(onTranscript: (text: string) => void) {
         setRecordState("transcribing");
         void (async () => {
           try {
+            if (!hostedCloudAiEnabled() || !isSessionCurrent(startGeneration) || !getSession()?.accessToken) {
+              setRecordHint("登录状态已变更，请重新录音");
+              return;
+            }
             const form = new FormData();
             form.append("audio", blob, "question.webm");
             form.append("language", "zh");
-            const res = await fetch(`${applicationApiBase}/api/v2/ai/voice/stt`, {
+            const res = await apiV2RawResponse("/ai/voice/stt", {
               method: "POST",
-              headers: { Authorization: `Bearer ${session!.accessToken}` },
               body: form,
             });
-            if (!res.ok) {
-              setRecordState("idle");
-              startBrowserDictation();
-              return;
-            }
+            if (!isSessionCurrent(startGeneration)) return;
             const data = (await res.json()) as { text?: string };
             const text = (data.text || "").trim();
             if (text) onTranscriptRef.current(text);
             else setRecordHint("未识别到清晰语音，请再试一次");
           } catch {
+            if (!isSessionCurrent(startGeneration)) return;
             setRecordHint("语音转写暂不可用，请直接打字提问");
           } finally {
             setRecordState("idle");

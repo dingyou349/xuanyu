@@ -24,7 +24,7 @@ const FOLLOW = '__follow__';
 const thinkingOptions = [
   { value: FOLLOW, label: '跟随全局' }, { value: 'off', label: '关闭思考' }, { value: 'default', label: '服务默认' },
   { value: 'low', label: '低' }, { value: 'medium', label: '中' }, { value: 'high', label: '高' },
-  { value: 'xhigh', label: '极高' }, { value: 'max', label: '最大' },
+  { value: 'xhigh', label: '极高' }, { value: 'max', label: '最高' },
 ];
 
 export function AiModelRoutesPanel({ mode, disabled, conversationModel }: { mode: AiMode; disabled: boolean; conversationModel?: string }) {
@@ -68,7 +68,7 @@ export function AiModelRoutesPanel({ mode, disabled, conversationModel }: { mode
         <FieldRow wrapControl density="compact" className="ai-workspace-field" label={<>模型</>}><TextInput aria-label={`${label}路由模型`} value={pickedModel ?? route.model ?? ''} placeholder="跟随当前" disabled={locked || !!pickedModel} maxLength={160} onChange={event=>change(()=>updateModelRoute(key,{model:event.target.value}))}/></FieldRow>
         <div className="ai-workspace-field"><span>思考档</span><FieldSelect ariaLabel={`${label}路由思考档`} value={route.thinkingLevel || FOLLOW} options={thinkingOptions} disabled={locked} onChange={value=>change(()=>updateModelRoute(key,{thinkingLevel:value === FOLLOW ? null : value}))}/></div>
         <FieldRow wrapControl density="compact" className="ai-workspace-field" label={<>温度</>}><TextInput aria-label={`${label}路由温度`} type="number" min={0} max={2} step={0.1} value={route.temperature ?? ''} placeholder="跟随" disabled={locked} onChange={event=>change(()=>updateModelRoute(key,{temperature:event.target.value === '' ? null : Number(event.target.value)}))}/></FieldRow>
-        <FieldRow wrapControl density="compact" className="ai-workspace-field" label={<>输出上限</>}><TextInput aria-label={`${label}路由输出上限`} type="number" min={1} max={200000} step={1} value={route.maxTokens ?? ''} placeholder="跟随" disabled={locked} onChange={event=>change(()=>updateModelRoute(key,{maxTokens:event.target.value === '' ? null : Number(event.target.value)}))}/></FieldRow>
+        <FieldRow wrapControl density="compact" className="ai-workspace-field" label={<>输出上限</>}><TextInput aria-label={`${label}路由输出上限`} type="number" min={1} step={1} value={route.maxTokens ?? ''} placeholder="跟随" disabled={locked} onChange={event=>change(()=>updateModelRoute(key,{maxTokens:event.target.value === '' ? null : Number(event.target.value)}))}/></FieldRow>
         <Button size="sm" className="justify-self-start md:justify-self-auto" disabled={locked || !state.routes[key]} onClick={()=>change(()=>updateModelRoute(key,{model:null,temperature:null,maxTokens:null,thinkingLevel:null}))} variant="outline" type="button">恢复跟随</Button>
       </div>;
     })}</div>

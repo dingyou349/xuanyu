@@ -124,27 +124,47 @@ export function ZiWeiIndicatorLines({
           role="img" aria-label={`三合会照：${name(focusZi)}、${name(activeRel.san1)}、${name(activeRel.san2)}`}>
           <polygon
             points={trinePoints.map(({ x, y }) => `${x},${y}`).join(" ")}
+            fill="none"
+            stroke="var(--ziwei-center-halo, var(--ziwei-board-tray))"
+            strokeOpacity="0.82"
+            strokeWidth="3.2"
+            vectorEffect="non-scaling-stroke"
+          />
+          <polygon
+            points={trinePoints.map(({ x, y }) => `${x},${y}`).join(" ")}
             fill="var(--xy-accent)"
-            fillOpacity="0.03"
+            fillOpacity="0.035"
             stroke="var(--xy-accent)"
-            strokeOpacity="0.52"
-            strokeWidth="1.15"
-            strokeDasharray="3.5 3"
+            strokeOpacity="0.72"
+            strokeWidth="1.45"
+            strokeDasharray="4 3"
             vectorEffect="non-scaling-stroke"
           />
           {chartType === 1 && showOpposite && opposite && (
-            <line
-              className="ziwei-focus-opposite-line"
-              x1={from.x}
-              y1={from.y}
-              x2={to.x}
-              y2={to.y}
-              stroke="var(--xy-seal)"
-              strokeOpacity="0.46"
-              strokeWidth="1.15"
-              strokeDasharray="3 3"
-              vectorEffect="non-scaling-stroke"
-            />
+            <>
+              <line
+                x1={from.x}
+                y1={from.y}
+                x2={to.x}
+                y2={to.y}
+                stroke="var(--ziwei-center-halo, var(--ziwei-board-tray))"
+                strokeOpacity="0.82"
+                strokeWidth="3.2"
+                vectorEffect="non-scaling-stroke"
+              />
+              <line
+                className="ziwei-focus-opposite-line"
+                x1={from.x}
+                y1={from.y}
+                x2={to.x}
+                y2={to.y}
+                stroke="var(--xy-seal)"
+                strokeOpacity="0.7"
+                strokeWidth="1.45"
+                strokeDasharray="3.5 3"
+                vectorEffect="non-scaling-stroke"
+              />
+            </>
           )}
           {/* Horological reticle anchor nodes at 三方四正 vertices */}
           <circle
@@ -190,9 +210,11 @@ export function ZiWeiIndicatorLines({
       )}
       {chartType === 0 && showOpposite && selected && opposite && (
         <svg className="ziwei-aspect-lines-svg" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+          <line x1={from.x} y1={from.y} x2={to.x} y2={to.y} stroke="var(--ziwei-center-halo, var(--ziwei-board-tray))"
+            strokeOpacity="0.82" strokeWidth="3.2" vectorEffect="non-scaling-stroke" />
           <line x1={from.x} y1={from.y} x2={to.x} y2={to.y} stroke="var(--xy-seal)"
-            strokeOpacity="0.50" strokeWidth="1.15" strokeDasharray="3 3" vectorEffect="non-scaling-stroke" />
-          <circle cx={to.x} cy={to.y} r="1.3" fill="var(--xy-seal)" fillOpacity="0.88" />
+            strokeOpacity="0.72" strokeWidth="1.45" strokeDasharray="3.5 3" vectorEffect="non-scaling-stroke" />
+          <circle cx={to.x} cy={to.y} r="1.45" fill="var(--xy-seal)" fillOpacity="0.92" />
         </svg>
       )}
       {!plainMode && externalFlights.length > 0 && (
@@ -200,8 +222,8 @@ export function ZiWeiIndicatorLines({
           <defs>
             {SI_HUA_NAMES.map((hua) => (
               <marker key={`fl-${hua}`} id={`${id}-fl-${hua}`} viewBox="0 0 10 10" refX="8.5" refY="5"
-                markerWidth="5" markerHeight="5" orient="auto">
-                <path d="M 1.5 1.5 L 8.5 5 L 1.5 8.5" fill="none" stroke={SI_HUA_COLORS[hua].bg} strokeWidth="1.5" />
+                markerWidth="6" markerHeight="6" orient="auto">
+                <path d="M 1.5 1.5 L 8.5 5 L 1.5 8.5" fill="none" stroke={SI_HUA_COLORS[hua].bg} strokeWidth="1.65" />
               </marker>
             ))}
           </defs>
@@ -209,21 +231,32 @@ export function ZiWeiIndicatorLines({
             const { start, end } = flightPoints(flight, externalFlights);
             const color = SI_HUA_COLORS[flight.hua]?.bg || "var(--xy-accent)";
             return (
-              <line
-                key={`flight-${flight.from}-${flight.to}-${flight.hua}-${idx}`}
-                data-ziwei-flight-hua=""
-                data-hua={flight.hua}
-                data-star={flight.star}
-                x1={start.x}
-                y1={start.y}
-                x2={end.x}
-                y2={end.y}
-                stroke={color}
-                strokeOpacity="0.62"
-                strokeWidth="1.25"
-                vectorEffect="non-scaling-stroke"
-                markerEnd={`url(#${id}-fl-${flight.hua})`}
-              />
+              <g key={`flight-${flight.from}-${flight.to}-${flight.hua}-${idx}`}>
+                <line
+                  x1={start.x}
+                  y1={start.y}
+                  x2={end.x}
+                  y2={end.y}
+                  stroke="var(--ziwei-center-halo, var(--ziwei-board-tray))"
+                  strokeOpacity="0.82"
+                  strokeWidth="3.4"
+                  vectorEffect="non-scaling-stroke"
+                />
+                <line
+                  data-ziwei-flight-hua=""
+                  data-hua={flight.hua}
+                  data-star={flight.star}
+                  x1={start.x}
+                  y1={start.y}
+                  x2={end.x}
+                  y2={end.y}
+                  stroke={color}
+                  strokeOpacity="0.84"
+                  strokeWidth="1.6"
+                  vectorEffect="non-scaling-stroke"
+                  markerEnd={`url(#${id}-fl-${flight.hua})`}
+                />
+              </g>
             );
           })}
         </svg>
@@ -235,7 +268,7 @@ export function ZiWeiIndicatorLines({
             {SI_HUA_NAMES.map((hua) => (
               <marker key={hua} id={`${id}-${hua}`} viewBox="0 0 10 10" refX="9" refY="5"
                 markerWidth="5.5" markerHeight="5.5" orient="auto">
-                <path d="M 1 1 L 9 5 L 1 9" fill="none" stroke={SI_HUA_COLORS[hua].bg} strokeWidth="1.4" />
+                <path d="M 1 1 L 9 5 L 1 9" fill="none" stroke={SI_HUA_COLORS[hua].bg} strokeWidth="1.5" />
               </marker>
             ))}
           </defs>
@@ -247,8 +280,8 @@ export function ZiWeiIndicatorLines({
               data-hua={arrow.hua} data-star={arrow.star}
               x1={start.x} y1={start.y} x2={end.x} y2={end.y}
               stroke={SI_HUA_COLORS[arrow.hua].bg}
-              strokeOpacity={touchesFocus ? "0.68" : "0.18"}
-              strokeWidth={touchesFocus ? "1.25" : "0.9"}
+              strokeOpacity={touchesFocus ? "0.78" : "0.24"}
+              strokeWidth={touchesFocus ? "1.4" : "0.95"}
               vectorEffect="non-scaling-stroke"
               markerEnd={`url(#${id}-${arrow.hua})`} />;
           })}

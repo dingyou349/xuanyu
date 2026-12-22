@@ -5,7 +5,7 @@ use std::sync::OnceLock;
 
 fn data() -> &'static Value {
     static DATA: OnceLock<Value> = OnceLock::new();
-    DATA.get_or_init(|| serde_json::from_str(include_str!("tarot_current_display_facts.json"))
+    DATA.get_or_init(|| serde_json::from_str(xuanyu_ephe::pack_str!("tarot", "tarot_current_display_facts.json", "tarot_current_display_facts.json"))
         .expect("Current StarQue card display facts"))
 }
 
@@ -39,11 +39,11 @@ pub(crate) fn deck_cards(deck: &str) -> Result<Vec<Value>, String> {
         "rws" | "tdm" | "thoth" | "golden_dawn" | "bota" =>
             return Ok((0..78).filter_map(crate::tarot_meaning_engine::source_card).cloned().collect()),
         "wirth" | "egyptian" => &CONT.get_or_init(|| serde_json::from_str(
-            include_str!("tarot_continental_source.json")).unwrap())["pools"][deck],
+            xuanyu_ephe::pack_str!("tarot", "tarot_continental_source.json", "tarot_continental_source.json")).unwrap())["pools"][deck],
         "visconti" | "minchiate" => &HIST.get_or_init(|| serde_json::from_str(
-            include_str!("tarot_historical_source.json")).unwrap())["cards"][deck],
+            xuanyu_ephe::pack_str!("tarot", "tarot_historical_source.json", "tarot_historical_source.json")).unwrap())["cards"][deck],
         "etteilla" => &ETTEILLA.get_or_init(|| serde_json::from_str(
-            include_str!("tarot_etteilla_source.json")).unwrap())["cards"],
+            xuanyu_ephe::pack_str!("tarot", "tarot_etteilla_source.json", "tarot_etteilla_source.json")).unwrap())["cards"],
         _ => return Err(format!("Missing source deck {deck}")),
     };
     cards.as_array().cloned().ok_or_else(|| format!("Missing source cards for {deck}"))

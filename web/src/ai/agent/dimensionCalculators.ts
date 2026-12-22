@@ -1,6 +1,7 @@
 import { publicApi } from "../../api";
 import { safeZoneCurrentCivil } from "../../design/techniqueCapabilityParams";
 import { invokeAstroPredictiveNative } from "../../direction/astroPredictiveNativeRpc";
+import { buildContractChartCacheKey, getPersistentChart, getPersistentChartSync, setPersistentChart } from "../../platform/chartPersistentCache";
 import { KIND_CAPABILITIES } from "../../platform/nativeCapabilities";
 import type { UserProfile } from "../../profile/profileManager";
 import type { Chart } from "../../types";
@@ -8,6 +9,7 @@ import { extractChartTechniqueContext } from "../../aiTechniqueContext";
 import { toUserFriendlyError } from "../../utils/userFriendlyError";
 import { resolveTechniqueRoute } from "../provenanceContracts";
 import { formatRichFactSummary } from "./chartFactSignals";
+import { getCachedOrComputeChart } from "./chartResultCache";
 import { resolveTechniqueAnchor } from "./intentRouter";
 import type { AgentPlanResponse, GroundedFact } from "./types";
 
@@ -325,37 +327,42 @@ export async function calculateChartUnified(
     );
   }
 
-  if (support.mode === "dedicated-synastry") {
-    return calculateSynastryDedicated(name, params, signal);
-  }
+  const computeUncached = async (sharedSignal: AbortSignal): Promise<Chart> => {
+    if (support.mode === "dedicated-synastry") {
+      return calculateSynastryDedicated(name, params, sharedSignal);
+    }
+    const normalizedParams =
+      canonicalKind === "qimen"
+        ? { paiPanType: 3, qijuMethod: "zhirun", ...params }
+        : canonicalKind === "guazhan"
+          ? { castMode: "time", ...params }
+          : params;
 
-  const normalizedParams =
-    canonicalKind === "qimen"
-      ? { paiPanType: 3, qijuMethod: "zhirun", ...params }
-      : canonicalKind === "guazhan"
-        ? { castMode: "time", ...params }
-        : params;
-
-  if (support.mode === "client-offline" && canonicalKind === "guazhan") {
-    const { calculateChartOffline } = await import("../../platform/offlineCalculationEngine");
-    return calculateChartOffline({ kind: canonicalKind, name, params: normalizedParams }) as unknown as Chart;
-  }
-
-  try {
-    return await publicApi<Chart>(
-      "/charts/calculate",
-      "POST",
-      { kind: canonicalKind, name, params: normalizedParams },
-      signal,
-    );
-  } catch (error) {
-    if (signal?.aborted) throw error;
-    if (PURE_OFFLINE_KINDS.has(canonicalKind)) {
+    if (support.mode === "client-offline" && canonicalKind === "guazhan") {
       const { calculateChartOffline } = await import("../../platform/offlineCalculationEngine");
       return calculateChartOffline({ kind: canonicalKind, name, params: normalizedParams }) as unknown as Chart;
     }
-    throw error;
-  }
+    const contractKey = buildContractChartCacheKey(canonicalKind, normalizedParams);
+    if (contractKey) {
+      const l2Hit = getPersistentChartSync<Chart>("contract", contractKey) ?? (await getPersistentChart<Chart>("contract", contractKey));
+      if (l2Hit) return { ...l2Hit, name };
+      if (sharedSignal.aborted) throw new DOMException("请求已取消", "AbortError");
+    }
+    try {
+      const computed = await publicApi<Chart>("/charts/calculate", "POST", { kind: canonicalKind, name, params: normalizedParams }, sharedSignal);
+      if (contractKey) setPersistentChart("contract", contractKey, computed);
+      return computed;
+    } catch (error) {
+      if (sharedSignal.aborted) throw error;
+      if (PURE_OFFLINE_KINDS.has(canonicalKind)) {
+        const { calculateChartOffline } = await import("../../platform/offlineCalculationEngine");
+        return calculateChartOffline({ kind: canonicalKind, name, params: normalizedParams }) as unknown as Chart;
+      }
+      throw error;
+    }
+  };
+
+  return getCachedOrComputeChart(canonicalKind, name, params, signal, computeUncached);
 }
 
 export async function computeBirthChartSafe(

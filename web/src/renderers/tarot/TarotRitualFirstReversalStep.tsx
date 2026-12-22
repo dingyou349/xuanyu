@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { ArrowRight, RotateCcw, Sparkles } from "lucide-react";
 import type { NativeStarqueResult, SourceDeck } from "./starqueNativeContract";
-import { sourceCardArtUrl } from "./starqueCardArt";
+import { resolveTarotArtSrc, sourceCardArtUrl } from "./starqueCardArt";
 import { displayNameCn } from "./engine/cardSchema.js";
 import { nativeCardName } from "./tarotCardFields";
 import { TarotCardBack } from "./TarotCardBack";
@@ -92,7 +92,7 @@ export function TarotRitualFirstReversalStep({
 
   const hitCard = hitDraw?.card;
   const hitName = hitCard ? displayNameCn(hitCard, deck) || nativeCardName(hitCard) : "";
-  const rawArt = hitCard && cardStyle === "real" ? sourceCardArtUrl(deck.id, hitCard) : null;
+  const rawArt = hitCard && cardStyle === "real" ? resolveTarotArtSrc(sourceCardArtUrl(deck.id, hitCard)) : null;
   const hitArt = rawArt && !artBroken ? rawArt : null;
   const passedUprights = hitRevealed ? Math.max(0, targetN - 1) : turnedCount;
 

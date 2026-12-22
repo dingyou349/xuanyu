@@ -3,6 +3,7 @@ import { ListRow } from "../components/shared/ListRow";
 import { StudioIdentityPreferenceControl } from "../components/workbench/StudioIdentityPreferenceControl";
 import { LanguageControl } from "../locale/LanguageControl";
 import { haptic } from "../mobile/mobileHaptics";
+import { APPEARANCE_OPTIONS as MOBILE_APPEARANCE_OPTIONS } from "./appearance";
 import type { AppearanceMode } from "./PrecisionTopRail";
 
 export interface MoreSheetProps {
@@ -18,15 +19,7 @@ export interface MoreSheetProps {
   onOpenAbout?: () => void;
 }
 
-const MOBILE_APPEARANCE_OPTIONS: readonly {
-  id: AppearanceMode;
-  label: string;
-  desc: string;
-}[] = [
-  { id: "ink", label: "松墨", desc: "暖黑大漆" },
-  { id: "xuan", label: "宣纸", desc: "宋瓷暖笺" },
-  { id: "snow", label: "素白", desc: "纯净画廊" },
-];
+
 
 /**
  * 全局次级工具与偏好面板：不重复一级与历典可达页面，内置三态外观快切与全局辅助入口。

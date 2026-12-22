@@ -3,6 +3,7 @@ import { ResultFeedback } from "@/components/ui/feedback";
 import { SafeHtml } from "@/components/shared/SafeHtml";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
+import { MotionContentSwap } from "@/components/motion/MotionPrimitives";
 import { ArrowLeft, ChevronRight } from "lucide-react";
 import React from "react";
 import type { UserProfile } from "../profile/profileManager";
@@ -16,6 +17,7 @@ import {
   resolveChartDate,
 } from "./xuanshiDate";
 import { renderMarkdown } from "./xuanshiMarkdown";
+import { useXuanShiMobile, XuanShiMobileActionDock, XuanShiMobileBackBar } from "./XuanShiMobileShell";
 import XuanShiStar from "./XuanShiStar";
 
 export type CelestialRecord = CelestialEventItem & { source_label?: string; routing_theme?: string };
@@ -60,12 +62,18 @@ export function CelestialEntry({
     (event.year != null ? gregYearShort(event.year) + " 年" : event.date_phrase || "日期未详");
   return (
     <li>
-      <Card as="article" className="xuanshi-cel-entry" variant="default">
+      <Card
+        as="article"
+        data-slot="glass-card"
+        className="xy-ios-glass-card xuanshi-cel-entry grid grid-cols-[minmax(0,1fr)_auto] items-start gap-1.5 p-2"
+        variant="default"
+      >
         <Button
           type="button"
           size="field"
           variant="ghost"
-          className="xuanshi-cel-entry-open"
+          motionPreset="none"
+          className="xuanshi-cel-entry-open grid h-auto w-full items-start justify-items-start text-start whitespace-normal hover:border-transparent hover:bg-transparent"
           data-celestial-entry={event.event_id}
           onPointerEnter={(pointer) => {
             if (pointer.pointerType === "mouse") onPreview?.(pointer.currentTarget, event);
@@ -157,6 +165,7 @@ export function XuanShiCelestialDetail({
   onChartLink?: (d: CelestialRecord, target: CelestialChartTarget) => void;
   onImportProfile?: (profile: UserProfile, title?: string) => void;
 }) {
+  const { phone } = useXuanShiMobile();
   const date = resolveChartDate(event);
   const calendarDate = celestialDateWithCalendar(event);
   const archive = [
@@ -184,22 +193,34 @@ export function XuanShiCelestialDetail({
     }
   };
 
+  const detailTitle = [event.omen || "天象", event.dynasty].filter(Boolean).join(" · ");
+
   return (
-    <div className="xuanshi-celestial">
+    <MotionContentSwap contentKey={event.event_id} offsetY={5} className="xuanshi-celestial">
+      {phone && (
+        <XuanShiMobileBackBar
+          backLabel="返回"
+          title={detailTitle}
+          onBack={onClose}
+          action={<XuanShiStar item={celBookmarkItem(event)} />}
+        />
+      )}
       <header ref={detailHeaderRef} className="xuanshi-cel-detail-heading">
-        <Button type="button" size="sm" variant="ghost" className="justify-self-start" onClick={onClose}>
-          <ArrowLeft aria-hidden="true" /> 返回列表
-        </Button>
+        {!phone && (
+          <Button type="button" size="sm" variant="ghost" motionPreset="press" className="justify-self-start rounded-full hover:border-transparent" onClick={onClose}>
+            <ArrowLeft aria-hidden="true" /> 返回列表
+          </Button>
+        )}
         <div className="xuanshi-cel-panel-head">
           <div className="min-w-0">
             <h1 className="xuanshi-display is-hero" ref={detailTitleRef} tabIndex={-1}>
-              {[event.omen || "天象", event.dynasty].filter(Boolean).join(" · ")}
+              {detailTitle}
             </h1>
             {(calendarDate || event.date_phrase) && (
               <p className="xuanshi-cel-detail-date">{calendarDate || event.date_phrase}</p>
             )}
           </div>
-          <XuanShiStar item={celBookmarkItem(event)} />
+          {!phone && <XuanShiStar item={celBookmarkItem(event)} />}
         </div>
         <div className="xuanshi-cel-meta">
           {event.history && (
@@ -254,6 +275,13 @@ export function XuanShiCelestialDetail({
           )}
         </div>
       </div>
-    </div>
+      {phone && date && (
+        <XuanShiMobileActionDock ariaLabel="天象排盘与观星操作">
+          <Button type="button" size="sm" onClick={() => openChart("astrochart")}>占星排盘</Button>
+          <Button type="button" variant="outline" size="sm" onClick={() => openChart("guolao")}>七政四余</Button>
+          <Button type="button" variant="outline" size="sm" onClick={() => openChart("planetarium")}>天文馆</Button>
+        </XuanShiMobileActionDock>
+      )}
+    </MotionContentSwap>
   );
 }

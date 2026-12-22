@@ -3,7 +3,7 @@ import { BookOpen } from "lucide-react";
 import { Button as ShadcnButton } from "@/components/ui/button";
 import { StudioInspectorCard, type InspectorBadgeItem } from "../../components/workbench/StudioInspectorCard";
 import { sourceCardArtUrl } from "./starqueCardArt";
-import { TarotVectorCardFace } from "./TarotVectorCardFace";
+import { TarotCardArtImage } from "./TarotCardArtImage";
 import {
   drawOrientation,
   nativeCardKeywords,
@@ -101,6 +101,8 @@ export function TarotCardInspectorCard({
 
   return (
     <StudioInspectorCard
+      key={`${index}-${card.sid ?? card.id ?? nameCn}`}
+      className="tarot-inspector-motion-card"
       testId="tarot-card-inspector"
       ariaLabel={`当前选中牌精判：${nameCn}`}
       eyebrow={`第 ${index + 1}/${Math.max(1, total)} 牌 · ${positionLabel}`}
@@ -113,29 +115,23 @@ export function TarotCardInspectorCard({
             title="点击查看单卡全典与高清牌画"
             onClick={(event) => onOpenDetail(card, event.currentTarget)}
           >
-            {artUrl ? (
-              <img
-                src={artUrl}
-                alt=""
-                className={reversed ? "is-reversed" : undefined}
-                loading="lazy"
-              />
-            ) : (
-              <TarotVectorCardFace card={card} deckId={deck.id} isReversed={reversed} compact />
-            )}
+            <TarotCardArtImage
+              card={card}
+              deckId={deck.id}
+              artUrl={artUrl}
+              isReversed={reversed}
+              compact
+            />
           </button>
         ) : (
           <div className="tarot-inspector-thumb" aria-hidden="true">
-            {artUrl ? (
-              <img
-                src={artUrl}
-                alt=""
-                className={reversed ? "is-reversed" : undefined}
-                loading="lazy"
-              />
-            ) : (
-              <TarotVectorCardFace card={card} deckId={deck.id} isReversed={reversed} compact />
-            )}
+            <TarotCardArtImage
+              card={card}
+              deckId={deck.id}
+              artUrl={artUrl}
+              isReversed={reversed}
+              compact
+            />
           </div>
         )
       }

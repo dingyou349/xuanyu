@@ -5,6 +5,7 @@ import path from "node:path";
 import { describe, expect, it } from "vitest";
 import liqiOracle from "./fixtures/fengshui-engine-liqi-original-source-oracle.json";
 import remainderOracle from "./fixtures/fengshui-remainder-original-source-oracle.json";
+import v3170Updates from "./fixtures/frontend-v3170-reference-updates.json";
 import uiSharingSource from "./fixtures/ui-sharing-source-adaptations.json";
 import shadcnOverrides from "./fixtures/shadcn-source-overrides.json";
 import liqiDisplay from "./fixtures/liqi-display-source-adaptations.json";
@@ -12,6 +13,7 @@ import liqiTimeControl from "./fixtures/liqi-time-control-adaptations.json";
 import liqiHeadless from "./fixtures/liqi-headless-source-adaptations.json";
 import { sha256, undoNormalizations, bodyOf } from "./helpers/vendoredSourceParity";
 import { restoreProjectDisplaySource, withoutRecordedDisplayGlyphs } from "./helpers/restoreProjectDisplaySource";
+import { restoreV3170Source } from "./helpers/restoreV3161Source";
 import { liqiDisplayResult } from "../src/platform/fengshui/liqiDisplay.js";
 import FengShuiEngine, { MARKER_TYPES, BAGUA_MARKER_TYPES, DISK_SKINS, SECTORS } from "../src/platform/fengshui/fengshuiEngine.js";
 import * as zoomDomain from "../src/platform/fengshui/zoomDomain.js";
@@ -155,7 +157,8 @@ function replayScenario(sc: any) {
 
 describe("风水纳气盘/八卦阳宅画布引擎 + 理气工作台 · 原版源码逐字移植", () => {
   it("vendored 文件（引擎/工作台/charts/liqi 子模块）逐字节一致（归一化逆向回放）", async () => {
-    expect(sha256(await readFile(path.join(ROOT, "liqiWorkspaceState.js")))).toBe(liqiHeadless.sharedSha256);
+    const liqiStateFile = path.join(ROOT, "liqiWorkspaceState.js");
+    expect(sha256(restoreV3170Source(await readFile(liqiStateFile), liqiStateFile))).toBe(liqiHeadless.sharedSha256);
     expect(Object.keys(FILES).length).toBeGreaterThanOrEqual(17);
     for (const [name, meta] of Object.entries(FILES) as Array<[string, any]>) {
       const pathName = path.join(ROOT, name);
@@ -317,6 +320,11 @@ describe("风水其余流派 · 原版源码逐字移植", () => {
   it("全部 460 组原版函数输出逐字段一致", () => {
     const cases = remainderOracle.cases as Array<any>;
     expect(cases.length).toBeGreaterThan(400);
+    const v3170Map = new Map(
+      (v3170Updates.fengshui as Array<{ fn: string; args: unknown[]; expected: unknown }>).map(
+        (u) => [`${u.fn}:${JSON.stringify(u.args)}`, u.expected],
+      ),
+    );
     let checked = 0;
     for (const item of cases) {
       const fn = resolveFunction(item.fn);
@@ -327,7 +335,8 @@ describe("风水其余流派 · 原版源码逐字移植", () => {
       } catch (error: any) {
         actual = { __error: String(error?.message ?? error) };
       }
-      let expected = item.expected;
+      const v3170Key = `${item.fn}:${JSON.stringify(item.args)}`;
+      let expected = v3170Map.has(v3170Key) ? v3170Map.get(v3170Key) : item.expected;
       if (["zibai", "dayCenter", "hourCenter"].includes(item.fn)) {
         const updated = v314.zibaiReplay.find((sample: any) => sample.fn === item.fn && JSON.stringify(sample.args) === JSON.stringify(item.args));
         expect(updated, `3.14 reference required for ${item.fn} ${JSON.stringify(item.args)}`).toBeDefined();

@@ -1,62 +1,37 @@
-import type { BrowserAssetGroup, BrowserCalculationAssets } from "./browserCalculationAssets";
-import type { BrowserAssetDownloadPlan, BrowserAssetProgress } from "./browserCalculationCache";
+import { resolveAppRootUrl } from "./appBaseUrl";
+import { browserCalculationAssets, type BrowserCalculationAssets } from "./browserCalculationAssets";
+import { reportBrowserCacheWarning, reportBrowserDownload } from "./browserCalculationDownloads";
 import {
-  browserDownloadPromptKey,
-  reportBrowserCacheWarning,
-  reportBrowserDownload,
-  requestBrowserDownloadConsent,
-} from "./browserCalculationDownloads";
+  buildBrowserCalculationDedupKey,
+  isBrowserSearchRequest,
+  runDeduplicatedBrowserJson,
+  type BrowserCalculationPriority,
+  type BrowserJsonReply,
+} from "./browserCalculationDedup";
+import {
+  createDownloadConsentCoordinator,
+  type BrowserCalculationRequest,
+  type BrowserCalculationWorkerMessage,
+  type BrowserDownloadDecision,
+  type BrowserWarmEngineRequest,
+} from "./browserCalculationProtocol";
+import { createSearchWorkerController } from "./browserCalculationSearch";
 
 export { browserCalculationAssets } from "./browserCalculationAssets";
 export type { BrowserCalculationAssets } from "./browserCalculationAssets";
-
-export interface BrowserCalculationRequest {
-  id: number;
-  path: string;
-  body: string;
-  query?: Record<string, string>;
-  root: string;
-  assets: BrowserCalculationAssets;
-  bundledAssets?: boolean;
-  compiledWasm?: WebAssembly.Module;
-}
-
-export type BrowserDownloadDecision = {
-  id: number;
-  type: "asset-download-decision";
-  approved: boolean;
-};
-
-type DownloadRequest = {
-  id: number;
-  type: "asset-download-request";
-  group: BrowserAssetGroup;
-  plan: BrowserAssetDownloadPlan;
-};
-
-type CompiledModuleMessage = {
-  type: "wasm-module-compiled";
-  sha256: string;
-  module: WebAssembly.Module;
-};
-
-type PersistWarningMessage = {
-  id: number;
-  type: "persist-warning";
-  message: string;
-};
-
-type Reply = { id: number; status: number; json: string };
-type WorkerMessage = Reply | DownloadRequest | CompiledModuleMessage | PersistWarningMessage | {
-  id: number;
-  type: "asset-progress";
-  group: BrowserAssetGroup;
-  progress: BrowserAssetProgress | null;
-};
+export type { BrowserCalculationPriority, BrowserJsonReply } from "./browserCalculationDedup";
+export type {
+  BrowserCalculationRequest,
+  BrowserDownloadDecision,
+  BrowserWarmEngineRequest,
+} from "./browserCalculationProtocol";
 
 type PendingCalculation = {
   request: BrowserCalculationRequest;
-  finish: (response: Response) => void;
+  priority?: BrowserCalculationPriority;
+  dispatched?: boolean;
+  finish?: (response: Response) => void;
+  finishJson?: (reply: BrowserJsonReply) => void;
   consent?: AbortController;
   slot?: ChartWorkerSlot;
 };
@@ -74,48 +49,31 @@ export function browserCalculationUnavailable(message = "浏览器计算引擎�
   return jsonResponse(503, { code: "BROWSER_CALCULATION_UNAVAILABLE", message });
 }
 
-const SEARCH_OPERATIONS = new Set([
-  "electionscan/scan",
-  "indiaelectionscan/scan",
-  "qizhengelectionscan/scan",
-  "qizheng/election/scan",
-  "qizheng/election/scan-partial",
-  "qizheng/election/interval-kernel",
-  "qizheng/election/minute-rows",
-  "qizhengelection/eclipses",
-  "qizhengelection/azimuthsearch",
-  "qizheng/election/eclipses",
-  "qizheng/election/azimuth-search",
-  "india/rectify",
-  "india/rectification/scan",
-]);
-
-function isSearch(path: string, body: string): boolean {
-  let operation = path.replace(/^\/(?:api\/v1\/)?(?:predict\/)?/, "");
-  if (path === "/api/v1/predict/native" || path === "/predict/native") {
-    try {
-      const endpoint: unknown = JSON.parse(body)?.endpoint;
-      if (typeof endpoint !== "string") return false;
-      operation = endpoint.replace(/^\/+/, "");
-    } catch {
-      return false;
-    }
+function finishUnavailable(entry: PendingCalculation | undefined, message?: string): void {
+  if (!entry) return;
+  const text = message ?? "浏览器计算引擎加载失败，请刷新后重试。";
+  if (entry.finishJson) {
+    entry.finishJson({ status: 503, data: { code: "BROWSER_CALCULATION_UNAVAILABLE", message: text }, jsonBytes: 0 });
+  } else {
+    entry.finish?.(browserCalculationUnavailable(text));
   }
-  return SEARCH_OPERATIONS.has(operation.replace(/^reference\/(?:java|python)\//, ""));
 }
 
 const charts = new Map<number, PendingCalculation>();
+const idleChartQueue: PendingCalculation[] = [];
 const searches = new Map<number, PendingCalculation>();
-const downloadDecisions = new Map<BrowserAssetGroup, { key: string; throughId: number; approved: boolean }>();
+const warmRequests = new Map<number, { allowDownload: boolean; slot: ChartWorkerSlot; resolve: (warmed: boolean) => void }>();
+let warmInFlight: Promise<boolean> | undefined;
 const CHART_DOWNLOAD_KEY = "calculation:chart";
 const SEARCH_DOWNLOAD_KEY = "calculation:search";
-const SEARCH_WORKER_IDLE_MS = 10_000;
 const chartSlots: ChartWorkerSlot[] = [];
 let compiledWasm: { sha256: string; module: WebAssembly.Module } | undefined;
-let searchWorker: Worker | undefined;
-let activeSearch: number | undefined;
-let searchIdleTimer: ReturnType<typeof setTimeout> | undefined;
 let nextId = 0;
+
+const requestDownloadConsent = createDownloadConsentCoordinator(
+  () => nextId,
+  (entry) => finishUnavailable(entry as PendingCalculation | undefined),
+);
 
 /**
  * 桌面多核且内存充裕（>= 4 核且 >= 4 GiB）允许扩展至 2 个并行排盘 Worker；
@@ -134,44 +92,18 @@ function createWorker(): Worker {
   return new Worker(new URL("./browserCalculation.worker.ts", import.meta.url), { type: "module" });
 }
 
-function requestDownloadConsent(worker: Worker, pending: Map<number, PendingCalculation>, reply: DownloadRequest): void {
-  const { id, group, plan } = reply;
-  const calculation = pending.get(id);
-  const send = (approved: boolean) => {
-    try {
-      worker.postMessage({ id, type: "asset-download-decision", approved } satisfies BrowserDownloadDecision);
-    } catch {
-      pending.get(id)?.finish(browserCalculationUnavailable());
-    }
-  };
-  if (!calculation) { send(false); return; }
-  // 核心排盘引擎（WASM + 现代星历）免弹窗静默下载并仅在顶栏显示进度；
-  // 仅超远历史星历（>100MB，group === "history"）保留用户显式确认弹窗。
-  if (calculation.request.bundledAssets || group === "core") { send(true); return; }
-
-  const key = browserDownloadPromptKey(group, plan);
-  const previous = downloadDecisions.get(group);
-  if (previous && (!previous.approved || id <= previous.throughId && previous.key === key)) {
-    send(previous.approved);
-    return;
-  }
-
-  const controller = new AbortController();
-  calculation.consent = controller;
-  void requestBrowserDownloadConsent(group, plan, controller.signal).then(approved => {
-    if (approved !== undefined && !controller.signal.aborted) {
-      // Approval covers this batch. Deferral also stops later background retries in this tab.
-      downloadDecisions.set(group, { key, throughId: nextId, approved });
-      send(approved);
-    } else {
-      send(false);
-    }
-  });
-}
-
-function finishReply(worker: Worker, pending: Map<number, PendingCalculation>, reply: WorkerMessage, downloadKey: string): void {
+function finishReply(worker: Worker, pending: Map<number, PendingCalculation>, reply: BrowserCalculationWorkerMessage, downloadKey: string): void {
   if ("type" in reply && reply.type === "wasm-module-compiled") {
     compiledWasm = { sha256: reply.sha256, module: reply.module };
+    return;
+  }
+  if ("type" in reply && reply.type === "warm-engine-done") {
+    const warm = warmRequests.get(reply.id);
+    if (warm) {
+      warmRequests.delete(reply.id);
+      if (charts.size === 0) reportBrowserDownload(CHART_DOWNLOAD_KEY, "core", "calculation", null);
+      warm.resolve(reply.warmed);
+    }
     return;
   }
   if ("type" in reply && reply.type === "persist-warning") {
@@ -179,24 +111,54 @@ function finishReply(worker: Worker, pending: Map<number, PendingCalculation>, r
     return;
   }
   if ("type" in reply && reply.type === "asset-download-request") {
+    const warm = warmRequests.get(reply.id);
+    if (warm) {
+      try {
+        worker.postMessage({
+          id: reply.id,
+          type: "asset-download-decision",
+          approved: warm.allowDownload && reply.group === "core",
+        } satisfies BrowserDownloadDecision);
+      } catch {
+        warmRequests.delete(reply.id);
+        warm.resolve(false);
+      }
+      return;
+    }
     requestDownloadConsent(worker, pending, reply);
     return;
   }
   if ("type" in reply) {
-    // The chart worker can still be loading the engine for the next queued chart.
-    if (pending.size) reportBrowserDownload(downloadKey, reply.group, "calculation", reply.progress);
+    // The chart worker can still be loading the engine for the next queued chart or warm-up.
+    const warm = warmRequests.get(reply.id);
+    if (pending.size || (warm && warm.allowDownload)) {
+      reportBrowserDownload(downloadKey, reply.group, "calculation", reply.progress);
+    }
     return;
   }
   const calculation = pending.get(reply.id);
   if (!calculation) return;
-  const body = [204, 205, 304].includes(reply.status) ? null : reply.json;
-  calculation.finish(new Response(body, { status: reply.status, headers: { "Content-Type": "application/json" } }));
+  if (calculation.finishJson) {
+    if ("data" in reply) {
+      calculation.finishJson({ status: reply.status, data: reply.data, jsonBytes: reply.jsonBytes });
+    } else {
+      let data: unknown = null;
+      if (![204, 205, 304].includes(reply.status) && reply.json) {
+        try { data = JSON.parse(reply.json); } catch { data = null; }
+      }
+      calculation.finishJson({ status: reply.status, data, jsonBytes: reply.json.length });
+    }
+    return;
+  }
+  const jsonText = "json" in reply ? reply.json : JSON.stringify(reply.data ?? null);
+  const body = [204, 205, 304].includes(reply.status) ? null : jsonText;
+  calculation.finish?.(new Response(body, { status: reply.status, headers: { "Content-Type": "application/json" } }));
 }
 
 function spawnChartSlot(): ChartWorkerSlot {
   const instance = createWorker();
   const slot: ChartWorkerSlot = { worker: instance, pendingIds: new Set() };
-  instance.onmessage = (event: MessageEvent<WorkerMessage>) => {
+  instance.onmessage = (event: MessageEvent<BrowserCalculationWorkerMessage>) => {
     if (chartSlots.includes(slot)) finishReply(instance, charts, event.data, CHART_DOWNLOAD_KEY);
   };
   const failed = (event: Event) => {
@@ -206,7 +168,13 @@ function spawnChartSlot(): ChartWorkerSlot {
     chartSlots.splice(index, 1);
     instance.terminate();
     for (const id of [...slot.pendingIds]) {
-      charts.get(id)?.finish(browserCalculationUnavailable());
+      finishUnavailable(charts.get(id));
+    }
+    for (const [id, warm] of [...warmRequests.entries()]) {
+      if (warm.slot === slot) {
+        warmRequests.delete(id);
+        warm.resolve(false);
+      }
     }
   };
   instance.onerror = failed;
@@ -233,65 +201,178 @@ function selectChartSlot(assets: BrowserCalculationAssets): ChartWorkerSlot {
   return leastLoaded;
 }
 
-function clearSearchIdleTimer(): void {
-  if (searchIdleTimer !== undefined) clearTimeout(searchIdleTimer);
-  searchIdleTimer = undefined;
+function dispatchChartEntry(entry: PendingCalculation): void {
+  const { assets } = entry.request;
+  if (compiledWasm?.sha256 === assets.wasm.sha256 && !entry.request.compiledWasm) {
+    entry.request = { ...entry.request, compiledWasm: compiledWasm.module };
+  }
+  try {
+    const slot = selectChartSlot(assets);
+    entry.slot = slot;
+    entry.dispatched = true;
+    slot.pendingIds.add(entry.request.id);
+    slot.worker.postMessage(entry.request);
+  } catch {
+    finishUnavailable(entry);
+  }
 }
 
-function stopSearchWorker(): void {
-  clearSearchIdleTimer();
-  searchWorker?.terminate();
-  searchWorker = undefined;
-}
-
-function getSearchWorker(): Worker {
-  if (searchWorker) return searchWorker;
-  const instance = createWorker();
-  instance.onmessage = (event: MessageEvent<WorkerMessage>) => {
-    if (searchWorker !== instance) return;
-    if ("type" in event.data && event.data.type === "wasm-module-compiled") {
-      finishReply(instance, searches, event.data, SEARCH_DOWNLOAD_KEY);
-      return;
-    }
-    if ("id" in event.data && event.data.id === activeSearch) {
-      finishReply(instance, searches, event.data, SEARCH_DOWNLOAD_KEY);
-    }
-  };
-  const failed = (event: Event) => {
-    event.preventDefault();
-    if (searchWorker !== instance) return;
-    stopSearchWorker();
-    if (activeSearch !== undefined) searches.get(activeSearch)?.finish(browserCalculationUnavailable());
-  };
-  instance.onerror = failed;
-  instance.onmessageerror = failed;
-  searchWorker = instance;
-  return instance;
-}
-
-/** Run one search at a time. The short idle window reuses the initialized
- * engine between calendar segments and releases it after the search ends. */
-function runNextSearch(): void {
-  if (activeSearch !== undefined) return;
-  const next = searches.values().next().value;
-  if (!next) {
-    if (searchWorker && searchIdleTimer === undefined) {
-      searchIdleTimer = setTimeout(stopSearchWorker, SEARCH_WORKER_IDLE_MS);
-    }
+function flushIdleChartQueue(): void {
+  if (idleChartQueue.length === 0) return;
+  // Never start an idle prewarm job while any foreground chart is active on a worker.
+  if (chartSlots.some(slot => slot.pendingIds.size > 0)) return;
+  while (idleChartQueue.length > 0) {
+    const next = idleChartQueue.shift()!;
+    if (!charts.has(next.request.id)) continue;
+    dispatchChartEntry(next);
     return;
   }
-  clearSearchIdleTimer();
-  activeSearch = next.request.id;
-  try {
-    const payload =
-      compiledWasm?.sha256 === next.request.assets.wasm.sha256 && !next.request.compiledWasm
-        ? { ...next.request, compiledWasm: compiledWasm.module }
-        : next.request;
-    getSearchWorker().postMessage(payload);
-  } catch {
-    stopSearchWorker();
-    next.finish(browserCalculationUnavailable());
+}
+
+const searchController = createSearchWorkerController({
+  createWorker,
+  getCompiledModule: (sha256) => (compiledWasm?.sha256 === sha256 ? compiledWasm.module : undefined),
+  onWorkerMessage: (instance, rawData, activeId) => {
+    const data = rawData as BrowserCalculationWorkerMessage;
+    if ("type" in data && data.type === "wasm-module-compiled") {
+      finishReply(instance, searches, data, SEARCH_DOWNLOAD_KEY);
+      return;
+    }
+    if ("id" in data && data.id === activeId) {
+      finishReply(instance, searches, data, SEARCH_DOWNLOAD_KEY);
+    }
+  },
+  getPending: (id) => {
+    const entry = searches.get(id);
+    return entry ? { request: entry.request, onUnavailable: () => finishUnavailable(entry) } : undefined;
+  },
+  nextPending: () => {
+    const next = searches.values().next().value;
+    return next ? { request: next.request, onUnavailable: () => finishUnavailable(next) } : undefined;
+  },
+});
+
+export function warmBrowserCalculationEngine(
+  options: { allowDownload?: boolean; bundledAssets?: boolean } = {},
+): Promise<boolean> {
+  if (typeof window === "undefined" || typeof Worker === "undefined" || !browserCalculationAssets) {
+    return Promise.resolve(false);
   }
+  if (compiledWasm?.sha256 === browserCalculationAssets.wasm.sha256 && chartSlots.length > 0) {
+    return Promise.resolve(true);
+  }
+  if (warmInFlight) return warmInFlight;
+  const assets = browserCalculationAssets;
+  const allowDownload = Boolean(options.allowDownload);
+  const bundledAssets = Boolean(options.bundledAssets);
+  warmInFlight = new Promise<boolean>((resolve) => {
+    const id = ++nextId;
+    const slot = chartSlots[0] ?? spawnChartSlot();
+    const finish = (warmed: boolean) => {
+      warmInFlight = undefined;
+      resolve(warmed);
+    };
+    warmRequests.set(id, { allowDownload, slot, resolve: finish });
+    try {
+      const request: BrowserWarmEngineRequest = {
+        id,
+        type: "warm-engine",
+        root: resolveAppRootUrl(),
+        assets,
+        ...(bundledAssets ? { bundledAssets } : {}),
+        onlyIfCached: !allowDownload,
+      };
+      slot.worker.postMessage(request);
+    } catch {
+      warmRequests.delete(id);
+      finish(false);
+    }
+  });
+  return warmInFlight;
+}
+
+export function isBrowserCalculationEngineReady(): boolean {
+  return Boolean(
+    browserCalculationAssets &&
+    compiledWasm?.sha256 === browserCalculationAssets.wasm.sha256 &&
+    chartSlots.length > 0,
+  );
+}
+
+function enqueueCalculation<T>(
+  path: string,
+  assets: BrowserCalculationAssets,
+  init: RequestInit | undefined,
+  bundledAssets: boolean,
+  options: {
+    parseJson: boolean;
+    priority: BrowserCalculationPriority;
+    enrichBaziParams?: unknown;
+    wrapReply: (resolve: (value: T) => void) => Pick<PendingCalculation, "finish" | "finishJson">;
+    invalidInput: () => T;
+  },
+): Promise<T> {
+  const signal = init?.signal;
+  const abortError = () => new DOMException("请求已取消", "AbortError");
+  if (signal?.aborted) return Promise.reject(abortError());
+  const method = init?.method ?? "GET";
+  if (method !== "GET" && (method !== "POST" || typeof init?.body !== "string")) {
+    return Promise.resolve(options.invalidInput());
+  }
+  const url = new URL(path, resolveAppRootUrl());
+  const body = typeof init?.body === "string" ? init.body : "{}";
+  const search = isBrowserSearchRequest(url.pathname, body);
+  const pending = search ? searches : charts;
+  return new Promise<T>((resolve, reject) => {
+    const id = ++nextId;
+    const query = url.search ? Object.fromEntries(url.searchParams) : undefined;
+    const sharedModule = compiledWasm?.sha256 === assets.wasm.sha256 ? compiledWasm.module : undefined;
+    const request: BrowserCalculationRequest = {
+      id, path: url.pathname, body, query, assets,
+      root: resolveAppRootUrl(),
+      ...(bundledAssets ? { bundledAssets } : {}),
+      ...(sharedModule ? { compiledWasm: sharedModule } : {}),
+      ...(options.parseJson ? { parseJson: true } : {}),
+      ...(options.enrichBaziParams !== undefined ? { enrichBaziParams: options.enrichBaziParams } : {}),
+    };
+    const cleanup = () => {
+      const entry = pending.get(id);
+      entry?.consent?.abort();
+      entry?.slot?.pendingIds.delete(id);
+      pending.delete(id);
+      if (entry?.priority === "idle" && !entry.dispatched) {
+        const idx = idleChartQueue.indexOf(entry);
+        if (idx !== -1) idleChartQueue.splice(idx, 1);
+      }
+      if (search ? searchController.getActiveId() === id : pending.size === 0) {
+        reportBrowserDownload(search ? SEARCH_DOWNLOAD_KEY : CHART_DOWNLOAD_KEY, "core", "calculation", null);
+      }
+      signal?.removeEventListener("abort", abort);
+      if (search) {
+        searchController.clearActiveIf(id);
+        searchController.runNext();
+      } else {
+        flushIdleChartQueue();
+      }
+    };
+    const abort = () => {
+      // A busy Worker cannot handle a cancellation message until WASM returns.
+      if (search) searchController.abortIfActive(id);
+      cleanup();
+      reject(abortError());
+    };
+    const wrapped = options.wrapReply((value) => { cleanup(); resolve(value); });
+    const entry: PendingCalculation = { request, priority: options.priority, ...wrapped };
+    pending.set(id, entry);
+    signal?.addEventListener("abort", abort, { once: true });
+    if (search) {
+      searchController.runNext();
+    } else if (options.priority === "idle" && chartSlots.some(slot => slot.pendingIds.size > 0)) {
+      idleChartQueue.push(entry);
+    } else {
+      dispatchChartEntry(entry);
+    }
+  });
 }
 
 export function calculateInBrowser(
@@ -300,62 +381,46 @@ export function calculateInBrowser(
   init?: RequestInit,
   bundledAssets = false,
 ): Promise<Response> {
-  const signal = init?.signal;
-  const abortError = () => new DOMException("请求已取消", "AbortError");
-  if (signal?.aborted) return Promise.reject(abortError());
-  const method = init?.method ?? "GET";
-  if (method !== "GET" && (method !== "POST" || typeof init?.body !== "string")) {
-    return Promise.resolve(jsonResponse(400, { code: "INVALID_INPUT", message: "请求参数不正确" }));
-  }
-  const url = new URL(path, document.baseURI);
-  const body = typeof init?.body === "string" ? init.body : "{}";
-  const search = isSearch(url.pathname, body);
-  const pending = search ? searches : charts;
-  return new Promise((resolve, reject) => {
-    const id = ++nextId;
-    const query = url.search ? Object.fromEntries(url.searchParams) : undefined;
-    const sharedModule = compiledWasm?.sha256 === assets.wasm.sha256 ? compiledWasm.module : undefined;
-    const request: BrowserCalculationRequest = {
-      id, path: url.pathname, body, query, assets,
-      root: new URL(".", bundledAssets ? window.location.href : document.baseURI).href,
-      ...(bundledAssets ? { bundledAssets } : {}),
-      ...(sharedModule ? { compiledWasm: sharedModule } : {}),
-    };
-    const cleanup = () => {
-      const entry = pending.get(id);
-      entry?.consent?.abort();
-      entry?.slot?.pendingIds.delete(id);
-      pending.delete(id);
-      if (search ? activeSearch === id : pending.size === 0) {
-        reportBrowserDownload(search ? SEARCH_DOWNLOAD_KEY : CHART_DOWNLOAD_KEY, "core", "calculation", null);
-      }
-      signal?.removeEventListener("abort", abort);
-      if (search) {
-        if (activeSearch === id) activeSearch = undefined;
-        runNextSearch();
-      }
-    };
-    const abort = () => {
-      // A busy Worker cannot handle a cancellation message until WASM returns.
-      if (search && activeSearch === id) stopSearchWorker();
-      cleanup();
-      reject(abortError());
-    };
-    const finish = (response: Response) => { cleanup(); resolve(response); };
-    const entry: PendingCalculation = { request, finish };
-    pending.set(id, entry);
-    signal?.addEventListener("abort", abort, { once: true });
-    try {
-      if (search) {
-        runNextSearch();
-      } else {
-        const slot = selectChartSlot(assets);
-        entry.slot = slot;
-        slot.pendingIds.add(id);
-        slot.worker.postMessage(request);
-      }
-    } catch {
-      finish(browserCalculationUnavailable());
-    }
+  return enqueueCalculation<Response>(path, assets, init, bundledAssets, {
+    parseJson: false,
+    priority: "high",
+    wrapReply: (resolve) => ({ finish: resolve }),
+    invalidInput: () => jsonResponse(400, { code: "INVALID_INPUT", message: "请求参数不正确" }),
   });
+}
+
+export function calculateJsonInBrowser<T = unknown>(
+  path: string,
+  assets: BrowserCalculationAssets,
+  init?: RequestInit,
+  options: {
+    bundledAssets?: boolean;
+    priority?: BrowserCalculationPriority;
+    enrichBaziParams?: unknown;
+  } = {},
+): Promise<BrowserJsonReply<T>> {
+  const url = new URL(path, resolveAppRootUrl());
+  const body = typeof init?.body === "string" ? init.body : "{}";
+  const query = url.search ? Object.fromEntries(url.searchParams) : undefined;
+  const dedupKey = buildBrowserCalculationDedupKey(
+    url.pathname,
+    body,
+    query,
+    options.enrichBaziParams !== undefined ? "bazi-enriched" : undefined,
+  );
+  return runDeduplicatedBrowserJson<T>(dedupKey, init?.signal ?? undefined, (sharedSignal) =>
+    enqueueCalculation<BrowserJsonReply<T>>(
+      path,
+      assets,
+      { ...init, signal: sharedSignal },
+      Boolean(options.bundledAssets),
+      {
+        parseJson: true,
+        priority: options.priority ?? "high",
+        enrichBaziParams: options.enrichBaziParams,
+        wrapReply: (resolve) => ({ finishJson: resolve as (reply: BrowserJsonReply) => void }),
+        invalidInput: () => ({ status: 400, data: { code: "INVALID_INPUT", message: "请求参数不正确" } as T, jsonBytes: 0 }),
+      },
+    ),
+  );
 }

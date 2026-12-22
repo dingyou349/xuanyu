@@ -18,6 +18,7 @@ export function formatGlobalTechniqueSwitcherLabel(menuId: string | undefined, t
 export interface UseAppWorkbenchChromeParams {
   isDesktopLayout: boolean;
   page: Route["page"];
+  kind?: string;
   menuId?: string;
   subtabId?: string;
   topBarKindLabel: string;
@@ -39,12 +40,14 @@ export interface UseAppWorkbenchChromeParams {
   openAiForChart: () => void;
   save: () => void;
   recalculateChart: () => void;
+  autoStartTechnique?: (kind: string, menuId?: string, subtabId?: string) => void;
   route: MutableRefObject<Route>;
 }
 
 export function useAppWorkbenchChrome({
   isDesktopLayout,
   page,
+  kind,
   menuId,
   subtabId,
   topBarKindLabel,
@@ -66,6 +69,7 @@ export function useAppWorkbenchChrome({
   openAiForChart,
   save,
   recalculateChart,
+  autoStartTechnique,
   route,
 }: UseAppWorkbenchChromeParams): WorkbenchChromeValue | null {
   useEffect(() => {
@@ -105,6 +109,13 @@ export function useAppWorkbenchChrome({
   }, [hasActiveChart, openProfileModal, recalculateChart, route, setProfileEditorEntry, setQuickProfileOpen, setQuickProfileVisited]);
 
   const switcherLabel = formatGlobalTechniqueSwitcherLabel(menuId, topBarKindLabel);
+  const canNatalQuickSwitch = Boolean(
+    activeCapabilities.timeKind === "natal" &&
+      activeCapabilities.supportsProfileSwitch &&
+      !activeCapabilities.supportsDualPersonInput &&
+      menuId !== "direction" &&
+      autoStartTechnique,
+  );
 
   return useMemo<WorkbenchChromeValue | null>(
     () =>
@@ -129,11 +140,21 @@ export function useAppWorkbenchChrome({
             onAskAi: openAiForChart,
             onSave: save,
             onOpenShareExport: () => requestOpenShareExportStudio({ tab: "poster" }),
+            natalQuickSwitch:
+              canNatalQuickSwitch && autoStartTechnique
+                ? {
+                    activeMenuId: menuId,
+                    activeKind: kind,
+                    profileName: activeProfileName,
+                    onSwitch: (nextKind, nextMenuId) => autoStartTechnique(nextKind, nextMenuId),
+                  }
+                : undefined,
           }
         : null,
     [
       isDesktopLayout,
       page,
+      kind,
       menuId,
       topBarKindLabel,
       switcherLabel,
@@ -142,6 +163,8 @@ export function useAppWorkbenchChrome({
       activeCapabilities.supportsProfileSwitch,
       activeCapabilities.supportsSave,
       activeCapabilities.supportsExport,
+      canNatalQuickSwitch,
+      autoStartTechnique,
       hasActiveChart,
       openTechniquePicker,
       openCommandPalette,

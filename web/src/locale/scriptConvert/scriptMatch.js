@@ -288,7 +288,7 @@ export function equalsAcrossScripts(hay, query, conv, { ci = true, relaxFold = f
 //   简体写法(查询里有繁体写法字时,逐位换成其简体写法)+ 显示写法 + 一简多繁逐位展开的各繁体写法;
 //   不含原词本身,不发「整串繁 → 简」(那会把「乾」变成「干」、把「著」变成「着」,远端结果凭空扩张)。
 //   组合数上限 limit(缺省 8),显示写法总在最前。
-const QUERY_VARIANT_LIMIT = 8;
+export const QUERY_VARIANT_LIMIT = 8;
 
 function product(options, cap){
 	let acc = [''];

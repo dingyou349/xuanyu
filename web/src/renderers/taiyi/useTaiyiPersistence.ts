@@ -24,6 +24,8 @@ export interface UseTaiyiPersistenceArgs {
   longitude?: number;
   style: number;
   tn: number;
+  yearBound: "pillar" | "lunar";
+  dayConst: "sync" | "literal";
   sex: number;
   timeBasis: "direct" | "trueSolar";
   after23: number;
@@ -57,6 +59,8 @@ export function useTaiyiPersistence({
   longitude,
   style,
   tn,
+  yearBound,
+  dayConst,
   sex,
   timeBasis,
   after23,
@@ -128,6 +132,8 @@ export function useTaiyiPersistence({
       timeStr: effectiveParams.time ? String(effectiveParams.time) : "",
       style,
       tn,
+      yearBound,
+      dayConst,
       timeBasis,
       after23,
       displaySource,
@@ -166,6 +172,8 @@ export function useTaiyiPersistence({
     displaySource,
     style,
     tn,
+    yearBound,
+    dayConst,
     sourceKey,
     gameLabel,
     zeriMode,
@@ -219,6 +227,8 @@ export function useTaiyiPersistence({
       timeStr: timePlace.time,
       style,
       tn,
+      yearBound,
+      dayConst,
       timeBasis,
       after23,
       displaySource,
@@ -238,7 +248,7 @@ export function useTaiyiPersistence({
         longitude,
         gender: sex === 0 ? "female" : "male",
         ...(timePlace.cityName ? { cityName: timePlace.cityName } : {}),
-        options: { style, tn, sex, timeBasis, after23NewDay: after23, lateZiHourUseNextDay: lateZi, gameTheory, showBoardMark },
+        options: { style, tn, yearBound, dayConst, sex, timeBasis, after23NewDay: after23, lateZiHourUseNextDay: lateZi, gameTheory, showBoardMark },
       },
       result: pan,
     };

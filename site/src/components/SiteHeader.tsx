@@ -6,6 +6,7 @@ import { useThemeMode } from "../theme";
 import { BrandMark } from "./BrandMark";
 import { CloseIcon, MenuIcon } from "./Icons";
 import { LanguageToggle } from "./LanguageToggle";
+import { SiteLink } from "./SiteLink";
 import { ThemeToggle } from "./ThemeToggle";
 
 interface Props {
@@ -126,14 +127,14 @@ export function SiteHeader({ pathname, locale, copy }: Props) {
   return (
     <header className={`nav${open ? " is-open" : ""}`}>
       <div className="wrap nav__bar">
-        <a className="nav__logo" href={pathFor("home", locale)} aria-label={copy.meta.siteName}>
+        <SiteLink className="nav__logo" href={pathFor("home", locale)} aria-label={copy.meta.siteName}>
           <BrandMark />
           <span>{locale === "zh" ? "玄语" : "Xuanyu"}</span>
-        </a>
+        </SiteLink>
 
         <nav id="site-mobile-nav" className="nav__links" aria-label={copy.nav.primaryNavLabel}>
           <div className={`nav__item${megaExpanded ? " is-expanded" : ""}`}>
-            <a
+            <SiteLink
               href={pathFor("features", locale)}
               className="nav__link"
               aria-current={route.page === "features" ? "page" : undefined}
@@ -141,7 +142,7 @@ export function SiteHeader({ pathname, locale, copy }: Props) {
             >
               <span>{copy.nav.features}</span>
               <ChevronSvg />
-            </a>
+            </SiteLink>
             <button
               type="button"
               className="nav__expand"
@@ -158,10 +159,10 @@ export function SiteHeader({ pathname, locale, copy }: Props) {
                   <div key={col.title} className="menu-col span-3">
                     <p className="t-label">{col.title}</p>
                     {col.links.map((link) => (
-                      <a key={link.href} href={link.href} onClick={() => setOpen(false)}>
+                      <SiteLink key={link.href} href={link.href} onClick={() => setOpen(false)}>
                         {link.label}
                         <span>{link.desc}</span>
-                      </a>
+                      </SiteLink>
                     ))}
                   </div>
                 ))}
@@ -186,14 +187,14 @@ export function SiteHeader({ pathname, locale, copy }: Props) {
 
           {navItems.map((item) => (
             <div key={item.page} className="nav__item">
-              <a
+              <SiteLink
                 href={pathFor(item.page, locale)}
                 className="nav__link"
                 aria-current={route.page === item.page ? "page" : undefined}
                 onClick={() => setOpen(false)}
               >
                 {item.label}
-              </a>
+              </SiteLink>
             </div>
           ))}
 

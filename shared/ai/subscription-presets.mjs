@@ -219,7 +219,7 @@ export const AI_SUBSCRIPTION_PRESETS = Object.freeze([
     name: "玄语 AI Pro · 年卡",
     shortName: "Pro",
     tagline: "专业优选",
-    description: "年付 8 折（合 ¥79.2/月，按年计费 ¥950）。每月到账 54,000 积分（超 7 倍 Go 积分），附带 10 GB 专属云盘空间，畅享全音色播报、会员精选皮肤与典藏买断 8 折。",
+    description: "年付 8 折（合 ¥79.2/月，按年计费 ¥950）。每月到账 54,000 积分（超 7 倍 Go 积分），附带 10 GB 专属云盘空间，畅享全量官方播报音色与重度深度研究。",
     amountFen: 95000,
     durationDays: 365,
     dailyUnits: 1800,

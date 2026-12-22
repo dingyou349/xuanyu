@@ -7,13 +7,13 @@ use crate::tarot_draw_engine::compute_tarot_reading_core;
 use crate::tarot_meaning_engine::source_card;
 fn original()->&'static Value{
  static S:OnceLock<Value>=OnceLock::new();
- S.get_or_init(||serde_json::from_str(include_str!("tarot_reading_envelope_original.json"))
+ S.get_or_init(||serde_json::from_str(xuanyu_ephe::pack_str!("tarot", "tarot_reading_envelope_original.json", "tarot_reading_envelope_original.json"))
   .expect("Original deck metadata and static display names"))
 }
 pub(crate) use xuanyu_core::shared_primitives::truthy_js as truthy;
 pub(crate) fn spreads()->&'static Value{
  static S:OnceLock<Value>=OnceLock::new();
- S.get_or_init(||serde_json::from_str(include_str!("tarot_spreads_original.json"))
+ S.get_or_init(||serde_json::from_str(xuanyu_ephe::pack_str!("tarot", "tarot_spreads_original.json", "tarot_spreads_original.json"))
   .expect("Original spread metadata"))
 }
 pub(crate) fn js_num(v:&Value,empty_zero:bool)->Option<i64>{
@@ -143,15 +143,15 @@ pub(crate) fn deck_meta(deck:&str)->Value{
  if core.get(deck).is_some(){return core[deck].clone();}
  if deck=="etteilla"{
   static ETTEILLA:OnceLock<Value>=OnceLock::new();
-  return ETTEILLA.get_or_init(||serde_json::from_str::<Value>(include_str!("tarot_etteilla_source.json"))
+  return ETTEILLA.get_or_init(||serde_json::from_str::<Value>(xuanyu_ephe::pack_str!("tarot", "tarot_etteilla_source.json", "tarot_etteilla_source.json"))
     .expect("Original Etteilla deck facts")["deck"].clone()).clone();
  }
  static CONT:OnceLock<Value>=OnceLock::new();
- let cont=CONT.get_or_init(||serde_json::from_str(include_str!("tarot_continental_source.json"))
+ let cont=CONT.get_or_init(||serde_json::from_str(xuanyu_ephe::pack_str!("tarot", "tarot_continental_source.json", "tarot_continental_source.json"))
    .expect("Original continental deck facts"));
  if cont["decks"].get(deck).is_some(){return cont["decks"][deck].clone();}
  static HIST:OnceLock<Value>=OnceLock::new();
- let hist=HIST.get_or_init(||serde_json::from_str(include_str!("tarot_historical_source.json"))
+ let hist=HIST.get_or_init(||serde_json::from_str(xuanyu_ephe::pack_str!("tarot", "tarot_historical_source.json", "tarot_historical_source.json"))
    .expect("Original historical deck facts"));
  if hist["decks"].get(deck).is_some(){return hist["decks"][deck].clone();}
  Value::Null

@@ -1,5 +1,4 @@
 import { useMemo, useState } from "react";
-import { KeyValueRow as SharedKeyValueRow } from "@/components/shared/KeyValueRow";
 import { shusuanShowValue } from "../../ai/original/shusuan/index";
 import { asRecord, type ShuSuanInfoTab } from "./shusuanConstants";
 import "./nanji-workbench.css";
@@ -7,6 +6,7 @@ import { shusuanReferenceTabs } from "./shusuanReferenceTabs";
 import { buildShusuanInspectorItems, ShuSuanInspectorPane } from "./ShuSuanInspectorPane";
 import { ShuSuanCorpusNote, ShuSuanVerseCard } from "./ShuSuanVerseCard";
 import { ShuSuanVerseToolbar } from "./ShuSuanVerseToolbar";
+import { ShuSuanEditorialMasthead } from "./ShuSuanEditorialMasthead";
 import { makeShuSuanBookmarkId, useShuSuanBookmarks } from "./shusuanBookmarks";
 import { asObjectList, computeNominalAge, useShusuanDirectSnapshot } from "./shusuanDisplayHelpers";
 
@@ -73,44 +73,40 @@ export function NanjiWorkbench({
   return (
     <>
       <main className="xuanyu-kinastro-board nanji-board" aria-label="南极神数盘面">
-        <header className="nanji-board-heading">
-          <h2>南极神数</h2>
-          <span>
-            {show(result.dateStr)} {show(result.timeStr)}
-          </span>
-        </header>
+        <ShuSuanEditorialMasthead
+          title="南极神数"
+          badge={available ? `${show(nanji.modeLabel)} · 年干${show(pillars.yearYinyang)}` : undefined}
+          timestamp={`${show(result.dateStr)} ${show(result.timeStr)}`}
+          pillars={
+            available
+              ? [
+                  { label: "年柱", value: show(pillars.year) },
+                  { label: "月柱", value: show(pillars.month) },
+                  { label: "日柱", value: show(pillars.day) },
+                  { label: "时柱", value: show(pillars.hour) },
+                ]
+              : undefined
+          }
+          metrics={
+            available
+              ? [
+                  { label: "宫部", value: show(nanji.palaceSection), accent: true },
+                  { label: "星图 · 推演宫", value: `第${show(divine.chart)}图 · ${show(divine.palace)}宫` },
+                  { label: "宿度", value: show(divine.degree) },
+                  { label: "宫部条文", value: `${palaceEntries.length} 条` },
+                  { label: "密码查询", value: `${show(query.code)}（命中 ${show(query.count)} 条）` },
+                ]
+              : undefined
+          }
+          footnote={available && nanji.dayPillarNote ? show(nanji.dayPillarNote) : undefined}
+        />
+
         {!available ? (
           <p role="status" className="nanji-empty">
             当前盘未取得南极神数结果，请重新起盘。
           </p>
         ) : (
           <>
-            <dl className="nanji-meta-grid">
-              {([
-                ["宫部", nanji.palaceSection],
-                ["起盘方式", `${show(nanji.modeLabel)} · 年干${show(pillars.yearYinyang)}`],
-                ["宫部条文", `${palaceEntries.length} 条`],
-                ["密码查询", `${show(query.code)}（命中 ${show(query.count)} 条）`],
-                ["星图 · 推演宫", `第${show(divine.chart)}图 · ${show(divine.palace)}宫`],
-                ["宿度", divine.degree],
-              ] as ReadonlyArray<readonly [string, unknown]>).map(([label, value]) => (
-                <SharedKeyValueRow as="div" key={label} label={<>{label}</>} value={<>{show(value)}</>} />
-              ))}
-            </dl>
-            <div className="nanji-pillars" aria-label="四柱">
-              {([
-                ["年柱", pillars.year],
-                ["月柱", pillars.month],
-                ["日柱", pillars.day],
-                ["时柱", pillars.hour],
-              ] as ReadonlyArray<readonly [string, unknown]>).map(([label, value]) => (
-                <div key={label}>
-                  <span>{label}</span>
-                  <strong>{show(value)}</strong>
-                </div>
-              ))}
-            </div>
-            {Boolean(nanji.dayPillarNote) && <p className="nanji-note">{show(nanji.dayPillarNote)}</p>}
             <section className="shusuan-result-group" aria-label={groupTitle}>
               <h3 className="shusuan-result-group-title">{groupTitle}</h3>
               {allEntries.length > 0 ? (

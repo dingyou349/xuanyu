@@ -1,18 +1,68 @@
 import { quantifiedViewFor, TECHNIQUE_MENU, type QuantifiedView } from "../design/techniqueMenu";
+import { resolveRouterBasepath } from "../platform/appBaseUrl";
 
 export type RouteMode = "natal" | "direction";
 
+export type AppPageId =
+  | "home"
+  | "techniques"
+  | "chart"
+  | "ai"
+  | "community"
+  | "lidian"
+  | "dianji"
+  | "xuanshi"
+  | "profile"
+  | "member"
+  | "payment-return";
+
+export type LidianKnowledgeSubtab = "astrodata" | "planetarium" | "verify";
+export const LIDIAN_KNOWLEDGE_SUBTABS = new Set<string>(["astrodata", "planetarium", "verify"]);
+
+export type XuanShiSubtab =
+  | "overview"
+  | "events"
+  | "celestial"
+  | "micro"
+  | "figures"
+  | "map"
+  | "persons"
+  | "stories"
+  | "timeline"
+  | "encyclopedia"
+  | "search"
+  | "desk";
+export const XUANSHI_SUBTABS = new Set<string>([
+  "overview",
+  "events",
+  "celestial",
+  "micro",
+  "figures",
+  "map",
+  "persons",
+  "stories",
+  "timeline",
+  "encyclopedia",
+  "search",
+  "desk",
+]);
+
+export type ProfileTab = "profiles" | "charts" | "journal" | "settings" | "sages";
+export const PROFILE_TABS = new Set<string>(["profiles", "charts", "journal", "settings", "sages"]);
+
 export interface Route {
-  page: string;
+  page: AppPageId;
   step: "input" | "result";
-  /** Chart workbench mode; `direction` maps the legacy `#direction` deep link. */
+  /** Chart workbench mode; `direction` identifies the 星运 board. */
   mode?: RouteMode;
-  /** Original main-menu id (30-menu navigation), e.g. `auxchart`. */
+  /** Main-menu id (e.g. `auxchart`). */
   menu?: string;
-  /** Active sub-tab inside the menu, e.g. `hellenastro`. */
+  /** Active sub-tab inside a menu, `/lidian/$subtab`, or `/xuanshi/$subtab`. */
   subtab?: string;
   /** Target view inside 量化盘. */
   view?: QuantifiedView;
+  /** Active tab on `/profile?tab=...`. */
+  tab?: ProfileTab;
   /** Date carried from 观象 to the matching workbench in browser history. */
   referenceDate?: string;
   /** Selected engine on the input form; retained in this history entry. */
@@ -27,87 +77,66 @@ export interface Route {
 
 const MENU_IDS = new Set<string>(TECHNIQUE_MENU.map((item) => item.id));
 
-/** Bottom navigation tab ids. 历典 is the content root for the reference library. */
 export type BottomTab = "home" | "technique" | "ai" | "lidian" | "profile";
 
-export const APP_PAGES = new Set([
+export const APP_PAGES = new Set<string>([
   "home",
+  "techniques",
   "chart",
-  "community",
-  "direction",
-  "history",
   "ai",
+  "community",
+  "lidian",
+  "dianji",
+  "xuanshi",
+  "profile",
   "member",
   "payment-return",
-  "profile",
-  "techniques",
-  "lidian",
-  "astrodata",
-  "xuanshi",
-  "dianji",
-  "verify",
-  "planetarium",
-  "horary",
-  "election",
-  "mundane",
-  "babylon",
 ]);
 
-/**
- * 星运是独立顶层模块（参考端 `navigationPages` 的 `direction` 同位）。
- * 它和占星共用本命盘的引擎 kind（`astrology`）取基准盘，但模块身份由**菜单 id** 决定：
- * 只要落在 `direction` 菜单，就是星运板；占星菜单永远是本命占星。
- * 因此 mode 只看 menu，不再依赖「direction 菜单的 direction 子页」。
- */
 function chartModeFor(menu?: string): RouteMode | undefined {
   return menu === "direction" ? "direction" : undefined;
 }
 
-export function readRoute(): Route {
-  const hash = location.hash.replace(/^#/, "");
-  if (!hash) {
-    if (/\/payment-return\/?$/.test(location.pathname)) {
-      return { page: "payment-return", step: "input" };
-    }
+/** Strips the configured basepath (`/app` or `/`) and returns a canonical leading-slash pathname. */
+export function stripAppBasepath(pathname: string): string {
+  const clean = pathname.split(/[?#]/, 1)[0] || "/";
+  const base = resolveRouterBasepath(clean);
+  if (base !== "/" && (clean === base || clean.startsWith(`${base}/`))) {
+    const rest = clean.slice(base.length);
+    return rest.startsWith("/") ? rest : `/${rest}`;
+  }
+  return clean.startsWith("/") ? clean : `/${clean}`;
+}
+
+/** Prepends the configured basepath (`/app` or `/`) when writing directly to `window.history` or external links. */
+export function withAppBasepath(routerHref: string): string {
+  const normalized = routerHref.startsWith("/") ? routerHref : `/${routerHref}`;
+  const base = resolveRouterBasepath(
+    typeof window !== "undefined" ? window.location.pathname : "/",
+  );
+  if (base === "/") return normalized;
+  if (normalized === base || normalized.startsWith(`${base}/`) || normalized.startsWith(`${base}?`)) {
+    return normalized;
+  }
+  return `${base}${normalized}`;
+}
+
+/** Parses a clean Browser History pathname + search into a canonical `Route`. Unknown paths resolve to `/home`. */
+export function parseRouteFromLocation(pathname = "/", search = ""): Route {
+  const localPath = stripAppBasepath(pathname);
+  const parts = localPath.split("/").filter(Boolean);
+  if (parts.length === 0 || parts[0] === "index.html") {
     return { page: "home", step: "input" };
   }
 
-  const parts = hash.split("/");
-  const rawPage = parts[0] === "database" ? "astrodata" : parts[0];
+  const head = parts[0];
 
-  // Legacy standalone star-luck page now lives inside the chart workbench.
-  if (rawPage === "direction") {
-    return { page: "chart", step: "input", mode: "direction", menu: "direction" };
-  }
-
-  // Legacy history page is part of the profile area; keep the page id so the
-  // archive tab can open directly, while the bottom bar still highlights 我的.
-  if (rawPage === "history") {
-    return { page: "history", step: "input" };
-  }
-
-  // The old standalone auxiliary panels now live inside the 辅盘 workbench.
-  const legacyAux: Record<string, string> = {
-    horary: "horary",
-    election: "election",
-    mundane: "mundane",
-    babylon: "babylon",
-  };
-  if (legacyAux[rawPage]) {
-    return {
-      page: "chart",
-      step: "input",
-      menu: "auxchart",
-      subtab: legacyAux[rawPage],
-    };
-  }
-
-  if (rawPage === "chart") {
+  if (head === "chart") {
     if (parts[1] === "direction") {
       return { page: "chart", step: "input", mode: "direction", menu: "direction" };
     }
     if (parts[1] === "local" && parts[2]) {
-      return { page: "chart", step: "result", localId: parts[2] };
+      return { page: "chart", step: "result", localId: decodeURIComponent(parts[2]) };
     }
     if (parts[1] === "input" || parts[1] === "result") {
       const menu = parts[2] && MENU_IDS.has(parts[2]) ? parts[2] : undefined;
@@ -122,27 +151,25 @@ export function readRoute(): Route {
         ...(chartModeFor(menu) ? { mode: "direction" } : {}),
       };
     }
-    if (MENU_IDS.has(parts[1])) {
-      const subtab = parts[2] || undefined;
-      return {
-        page: "chart",
-        step: "input",
-        menu: parts[1],
-        ...(subtab ? { subtab } : {}),
-        ...(chartModeFor(parts[1]) ? { mode: "direction" } : {}),
-      };
-    }
     return { page: "chart", step: "input" };
   }
 
-  // 历典是一级内容主场，子栏目（节气通书 / 名人库 / 玄学史 / 天文馆）以 subtab
-  // 形式保留在 hash 中；解析只做纯映射，不产生任何导航副作用。
-  if (rawPage === "lidian") {
+  if (head === "lidian") {
     const subtab = parts[1] || undefined;
     return { page: "lidian", step: "input", ...(subtab ? { subtab } : {}) };
   }
 
-  if (rawPage === "community") {
+  if (head === "dianji") {
+    return { page: "dianji", step: "input" };
+  }
+
+  if (head === "xuanshi") {
+    const rawSub = parts[1];
+    const subtab = rawSub && XUANSHI_SUBTABS.has(rawSub) ? rawSub : undefined;
+    return { page: "xuanshi", step: "input", ...(subtab ? { subtab } : {}) };
+  }
+
+  if (head === "community") {
     if (parts[1] === "post" && parts[2]) {
       return { page: "community", step: "input", communityPostId: decodeURIComponent(parts[2]) };
     }
@@ -152,43 +179,88 @@ export function readRoute(): Route {
     return { page: "community", step: "input" };
   }
 
-  if (!APP_PAGES.has(rawPage)) return { page: "home", step: "input" };
-  return { page: rawPage, step: "input" };
+  if (head === "profile") {
+    const params = new URLSearchParams(search);
+    const rawTab = params.get("tab") ?? undefined;
+    const tab = rawTab && PROFILE_TABS.has(rawTab) ? (rawTab as ProfileTab) : undefined;
+    return { page: "profile", step: "input", ...(tab ? { tab } : {}) };
+  }
+
+  if (!APP_PAGES.has(head)) {
+    return { page: "home", step: "input" };
+  }
+  return { page: head as AppPageId, step: "input" };
 }
 
-/** Reuse the current history entry's private identifiers after a reload. */
-export function readInitialRoute(): Route {
-  const fallback = readRoute();
-  try {
-    const saved = history.state?.xuanyu as Route | undefined;
-    if (saved && APP_PAGES.has(saved.page) && (saved.step === "input" || saved.step === "result") && routeHash(saved) === location.hash) {
-      // Modal payloads live in memory and cannot be reconstructed after reload.
-      return { ...saved, modal: undefined, save: undefined };
-    }
-  } catch { /* use the public deep link */ }
-  return fallback;
-}
-
-export function routeHash(route: Route): string {
-  if (route.page === "home") return "#home";
+/** Converts a `Route` into a basepath-relative TanStack Router href (`/home`, `/profile?tab=charts`, ...). */
+export function routeToRouterPath(route: Route): string {
+  if (route.page === "home") return "/home";
   if (route.page === "chart") {
-    if (route.localId) return `#chart/local/${route.localId}`;
-    if (route.mode === "direction" || route.menu === "direction") return "#chart/direction";
+    if (route.localId) return `/chart/local/${encodeURIComponent(route.localId)}`;
+    if (route.mode === "direction" || route.menu === "direction") return "/chart/direction";
     const menu = route.menu ? `/${route.menu}` : "";
     const subtab = route.menu && route.subtab ? `/${route.subtab}` : "";
     const view = quantifiedViewFor(route.menu, route.subtab, route.view);
-    return `#chart/${route.step}${menu}${subtab}${view ? `/${view}` : ""}`;
+    return `/chart/${route.step}${menu}${subtab}${view ? `/${view}` : ""}`;
   }
-  if (route.page === "direction") return "#direction";
   if (route.page === "lidian") {
-    return route.subtab ? `#lidian/${route.subtab}` : "#lidian";
+    return route.subtab ? `/lidian/${route.subtab}` : "/lidian";
+  }
+  if (route.page === "dianji") {
+    return "/dianji";
+  }
+  if (route.page === "xuanshi") {
+    return route.subtab && route.subtab !== "overview" ? `/xuanshi/${route.subtab}` : "/xuanshi";
   }
   if (route.page === "community") {
-    if (route.communityPostId) return `#community/post/${encodeURIComponent(route.communityPostId)}`;
-    if (route.inviteCode) return `#community/invite/${encodeURIComponent(route.inviteCode)}`;
-    return "#community";
+    if (route.communityPostId) return `/community/post/${encodeURIComponent(route.communityPostId)}`;
+    if (route.inviteCode) return `/community/invite/${encodeURIComponent(route.inviteCode)}`;
+    return "/community";
   }
-  return `#${route.page}`;
+  if (route.page === "profile") {
+    return route.tab && route.tab !== "profiles" ? `/profile?tab=${encodeURIComponent(route.tab)}` : "/profile";
+  }
+  return `/${route.page}`;
+}
+
+/** Reads the current browser pathname + search as a canonical `Route`. */
+export function readRouteFromWindow(): Route {
+  if (typeof window === "undefined") return { page: "home", step: "input" };
+  return parseRouteFromLocation(window.location.pathname, window.location.search);
+}
+
+/** Reads the initial route on app boot, reusing private identifiers in `history.state.xuanyu` when the path matches. */
+export function readInitialRoute(): Route {
+  const fallback = readRouteFromWindow();
+  if (typeof window === "undefined") return fallback;
+  try {
+    const saved = window.history.state?.xuanyu as Route | undefined;
+    const currentHref = `${stripAppBasepath(window.location.pathname)}${window.location.search}`;
+    if (
+      saved &&
+      APP_PAGES.has(saved.page) &&
+      (saved.step === "input" || saved.step === "result") &&
+      routeToRouterPath(saved) === currentHref
+    ) {
+      return { ...saved, modal: undefined, save: undefined };
+    }
+  } catch {
+    /* use the URL pathname */
+  }
+  return fallback;
+}
+
+/** Returns whether a route should be treated as a secondary push-stack page (`/chart`, `/lidian/astrodata|planetarium|verify`, `/member`, `/payment-return`). */
+export function isPushStackRoute(route: Pick<Route, "page" | "step" | "subtab">): boolean {
+  if (route.page === "chart") return true;
+  if (route.page === "lidian" && route.subtab && LIDIAN_KNOWLEDGE_SUBTABS.has(route.subtab)) return true;
+  if (route.page === "member" || route.page === "payment-return") return true;
+  return false;
+}
+
+/** Returns whether a route is the embedded planetarium view under `/lidian/planetarium`. */
+export function isPlanetariumRoute(route: Pick<Route, "page" | "subtab">): boolean {
+  return route.page === "lidian" && route.subtab === "planetarium";
 }
 
 export function bottomTabForPage(page: string): BottomTab {
@@ -196,41 +268,25 @@ export function bottomTabForPage(page: string): BottomTab {
     case "home":
       return "home";
     case "chart":
-    case "direction":
     case "techniques":
       return "technique";
     case "ai":
       return "ai";
     case "lidian":
-    case "astrodata":
-    case "xuanshi":
     case "dianji":
-    case "verify":
-    case "planetarium":
+    case "xuanshi":
       return "lidian";
     case "profile":
-    case "history":
     case "member":
     case "payment-return":
-      return "profile";
     default:
       return "profile";
   }
 }
 
-/**
- * 二级沉浸页（推栈页）判定：排盘工作台与 3D 天文馆隐藏一级根底栏。
- * 纯判定函数，供 App 壳层传入 `hideBottomBar`；不读 hash、不改历史记录。
- */
-export function isPushStackRoute(route: Pick<Route, "page" | "step">): boolean {
-  return (
-    route.page === "chart" ||
-    route.page === "planetarium" ||
-    route.page === "xuanshi" ||
-    route.page === "astrodata" ||
-    route.page === "dianji" ||
-    route.page === "verify"
-  );
+export function normalizeXuanShiSubtab(raw?: string): XuanShiSubtab {
+  if (raw && XUANSHI_SUBTABS.has(raw)) return raw as XuanShiSubtab;
+  return "overview";
 }
 
 export const ASTRO_HOUSE_SYSTEMS = [

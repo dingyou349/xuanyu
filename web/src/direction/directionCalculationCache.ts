@@ -1,4 +1,5 @@
 /** Session-only reuse for derived direction charts. Natal calculations never use this cache. */
+import { appQueryClient, queryKeys } from '../platform/queryClient';
 import { techniqueProviderFingerprint } from '../techniques/settings';
 // One pass through the 33 techniques can include several follow-up chart requests.
 const MAX_ENTRIES = 48;
@@ -18,6 +19,7 @@ function invalidate(): void {
   results.clear();
   flights.clear();
   resultBytes = 0;
+  appQueryClient.removeQueries({ queryKey: queryKeys.direction.all });
 }
 
 export function setDirectionCalculationCacheSource(calculationId: string | null): void {

@@ -28,7 +28,7 @@ it("出生输入按数值坐标与秒级时间序列化", async () => {
     }
     return Response.json({ coreConfigured: true });
   });
-  window.history.replaceState(null, "", "/#chart/input");
+  window.history.replaceState(null, "", "/chart/input");
   render(<App />);
   fireEvent.change(screen.getByLabelText("出生时间"), {
     target: { value: "06:15" },
@@ -60,7 +60,7 @@ it("退出登录清理实际会话与用户屏幕", async () => {
   setSession(session);
   vi.stubGlobal("fetch", async () => Response.json(session.user));
   // 排盘工作台是二级沉浸推栈，不渲染一级根底栏；从观象首页经「我的」进入。
-  window.history.replaceState(null, "", "/#home");
+  window.history.replaceState(null, "", "/home");
   render(<App />);
   fireEvent.click(screen.getByRole("button", { name: "档案" }));
   fireEvent.click(await screen.findByRole("tab", { name: "设置" }));

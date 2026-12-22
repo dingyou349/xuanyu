@@ -38,28 +38,17 @@ body {
   letter-spacing: 0.01em;
   font-kerning: normal;
   font-size-adjust: from-font;
-  /* 禁止对单字重屏幕文楷生成粘连伪粗体与伪斜体（可变字库如思源宋体/等宽仍原生支持全字重）。 */
-  font-synthesis: none;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   text-rendering: optimizeLegibility;
   overflow-x: clip;
 }
 
-/* 静奢博物三层光学画布：色阶底色 + 极克制同色系博物馆天光景深 + 细腻纸纤/乌漆/矿石微纹。
-   仅作用于全局底布，信息卡面/表单/正文一律实底不透明；studio 排盘工作台与高对比模式自动回归纯净纯色。 */
-@media (prefers-contrast: no-preference) and (forced-colors: none) {
-  body,
-  .xy-app.xy-shell:not([data-liquid-glass-background]) {
-    background-color: var(--xy-bg);
-    background-image:
-      var(--xy-canvas-skylight, none),
-      var(--xy-canvas-vignette, none),
-      var(--xy-canvas-grain, none);
-    background-repeat: no-repeat, no-repeat, repeat;
-    background-size: 100% min(100dvh, 920px), 100% 100%, 160px 160px;
-    background-position: center top, center bottom, 0 0;
-  }
+/* iOS 27 纯色中性画布：浅色 #F2F2F7 / 深色 #000000，取消根页渐变底光与纹理。 */
+body,
+.xy-app.xy-shell:not([data-liquid-glass-background]) {
+  background-color: var(--xy-bg);
+  background-image: none;
 }
 
 :root[data-surface-mood="studio"] body,

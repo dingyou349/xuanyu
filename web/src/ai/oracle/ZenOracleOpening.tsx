@@ -1,3 +1,4 @@
+import { navigateAppPath } from "../../routes/router";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button as ShadcnButton } from "@/components/ui/button";
 import { AlertCircle, ArrowUpRight, BookOpen, User } from "lucide-react";
@@ -223,7 +224,7 @@ export function ZenOracleOpening({
             setStoredProfile(profile);
           }}
           onManage={() => {
-            window.location.hash = "#profile";
+            navigateAppPath("/profile");
           }}
         />
       )}

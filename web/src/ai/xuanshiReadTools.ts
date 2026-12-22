@@ -1,4 +1,5 @@
 import { ensureScriptConverter, scriptQueryVariants } from '../locale/scriptMode';
+import { searchWorldKnowledge } from '../dianshi/data/dianshiBridge';
 import { resolveAssetUrl } from '../utils/assetPath';
 import { encodedToolContentLength, isIntIn, isOneOf, isRecord, isSafeText, own, safeTextPrefix } from './readOnlyToolHelpers';
 import type { ReadOnlyToolCall, ReadOnlyToolData, XuanshiItemKind, XuanshiSearchKind } from './readOnlyTools';
@@ -79,8 +80,37 @@ async function search(call: Extract<ReadOnlyToolCall, { name: 'search_xuanshi' }
   const matching = items.filter(item => (!tradition || value(item, 'tradition') === (tradition === 'zhengshi' ? '正史' : '野载')) &&
     cfg.fields.some(field => { const text = value(item, field).toLocaleLowerCase(); return queries.some(term => text.includes(term)); }));
   const page: ReturnType<typeof card>[] = [];
+  const worldHits = offset === 0 ? searchWorldKnowledge(query) : null;
+  const worldReferences = worldHits
+    ? [
+        ...worldHits.canons.slice(0, 3).map((c) => ({
+          type: 'world_canon',
+          id: c.id,
+          title: c.title,
+          author: c.author,
+          era: c.eraLabel,
+          bookId: c.dianjiBookId || '',
+          summary: brief(c.plainSummary, 140),
+        })),
+        ...worldHits.masters.slice(0, 2).map((m) => ({
+          type: 'world_master',
+          id: m.id,
+          title: m.name,
+          era: `${m.eraLabel} · ${m.region}`,
+          summary: brief(m.oneLiner, 140),
+        })),
+        ...worldHits.epochs.slice(0, 1).map((ep) => ({
+          type: 'world_epoch',
+          id: ep.id,
+          title: `${ep.periodLabel} · ${ep.title}`,
+          era: ep.spanYears,
+          summary: brief(ep.convergenceNote, 140),
+        })),
+      ]
+    : [];
   const payload = () => ({ source, kind, query, scriptVariantsAvailable, total: matching.length, totalExact: true, offset,
-    nextOffset: offset + page.length < matching.length ? offset + page.length : null, items: page });
+    nextOffset: offset + page.length < matching.length ? offset + page.length : null, items: page,
+    ...(worldReferences.length > 0 ? { worldReferences } : {}) });
   for (const item of matching.slice(offset, offset + limit)) {
     page.push(card(item, kind));
     if (encodedToolContentLength(JSON.stringify(payload())) > 7800) { page.pop(); break; }

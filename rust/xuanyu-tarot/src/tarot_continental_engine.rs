@@ -8,7 +8,7 @@ use crate::tarot_pair_engine::pair_reading;
 
 fn src()->&'static Value{
  static V:OnceLock<Value>=OnceLock::new();
- V.get_or_init(||serde_json::from_str(include_str!("tarot_continental_source.json"))
+ V.get_or_init(||serde_json::from_str(xuanyu_ephe::pack_str!("tarot", "tarot_continental_source.json", "tarot_continental_source.json"))
    .expect("Genuine original StarQue continental cards/decks"))
 }
 use crate::tarot_reading_envelope::spreads;

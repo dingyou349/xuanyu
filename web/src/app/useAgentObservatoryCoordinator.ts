@@ -199,6 +199,10 @@ export function useAgentObservatoryCoordinator({
     [store],
   );
 
+  const hydrateOverviewTechniqueRef = useRef<(techniqueKey: string, bypassFilter?: boolean) => Promise<void>>(
+    async () => {},
+  );
+
   const focusStageTarget = useCallback(
     (target: { kind?: string; anchor?: ChartAnchorRef; switchToChart?: boolean }) => {
       const orch = store.getSnapshot().orchestration;
@@ -226,6 +230,17 @@ export function useAgentObservatoryCoordinator({
         );
       } else if (targetKind) {
         setSelectedStageKind(targetKind);
+        const hydrateKey =
+          targetKind === "astrology"
+            ? "natal"
+            : targetKind === "qizhengkin"
+              ? "qizheng"
+              : targetKind === "india"
+                ? "vedic"
+                : targetKind;
+        if (["natal", "bazi", "ziwei", "qizheng", "vedic"].includes(hydrateKey)) {
+          void hydrateOverviewTechniqueRef.current(hydrateKey, true);
+        }
       }
 
       if (target.switchToChart !== false) {
@@ -259,10 +274,15 @@ export function useAgentObservatoryCoordinator({
     return appChart;
   }, [appChart, selectedStageKind, snapshot.orchestration]);
 
-  const activeStageKind = activeStageChart?.kind || snapshot.orchestration?.projection.primaryKind || "bazi";
+  const activeStageKind =
+    (selectedStageKind && hydratingKeys.length > 0 ? selectedStageKind : undefined) ||
+    activeStageChart?.kind ||
+    selectedStageKind ||
+    snapshot.orchestration?.projection.primaryKind ||
+    "bazi";
 
   const hydrateOverviewTechnique = useCallback(
-    async (techniqueKey: string) => {
+    async (techniqueKey: string, bypassExtensionFilter = false) => {
       const epoch = subjectEpochRef.current;
       const extKey = canonicalizeOverviewExtensionKey(techniqueKey);
       const trackKey = extKey ?? techniqueKey;
@@ -280,7 +300,7 @@ export function useAgentObservatoryCoordinator({
           calculateChart: computeChartForAgent,
         });
         if (subjectEpochRef.current !== epoch) return;
-        if (extKey && !selectedExtensionsRef.current.includes(extKey)) return;
+        if (!bypassExtensionFilter && extKey && !selectedExtensionsRef.current.includes(extKey)) return;
         store.patchOrchestration((current) => mergeOverviewTechnique(current, computed));
       } finally {
         setHydratingKeys((prev) => prev.filter((k) => k !== trackKey));
@@ -288,6 +308,7 @@ export function useAgentObservatoryCoordinator({
     },
     [activeProfile, store],
   );
+  hydrateOverviewTechniqueRef.current = hydrateOverviewTechnique;
 
   const removeOverviewExtension = useCallback(
     (techniqueKey: string) => {

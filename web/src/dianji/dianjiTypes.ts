@@ -86,9 +86,9 @@ export interface DianjiBasePage {
 }
 
 export type DianjiLayer = "reading" | "base" | "both";
-export type DianjiShelfSort = "cat" | "title" | "author" | "comp" | "chars" | "vol";
+export type DianjiShelfSort = "cat" | "recent" | "title" | "author" | "comp" | "chars" | "vol";
 export type DianjiShelfSortDir = "asc" | "desc";
-export type DianjiInspectorTab = "entities" | "notes" | "cite" | "find" | "book";
+export type DianjiInspectorTab = "entities" | "connections" | "notes" | "cite" | "find" | "book";
 
 export interface DianjiNoteAiLink {
   materialId: string;

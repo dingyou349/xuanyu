@@ -6,7 +6,10 @@ let databasePromise;
 async function database() {
   if (!databasePromise) {
     databasePromise = (async () => {
-      const response = await fetch(new URL('astrodata-aa.sqlite.gz', self.location.href));
+      let response = await fetch(new URL('astrodata-aa.sqlite.gz', self.location.href)).catch(() => null);
+      if (!response || !response.ok) {
+        response = await fetch(new URL('astrodata-aa.sqlite', self.location.href));
+      }
       if (!response.ok) throw Error('随包名人库读取失败。');
       let bytes = new Uint8Array(await response.arrayBuffer());
       if (bytes[0] === 0x1f && bytes[1] === 0x8b) bytes = self.fflate.gunzipSync(bytes);

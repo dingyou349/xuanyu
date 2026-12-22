@@ -16,7 +16,7 @@ beforeEach(() => {
   vi.mocked(streamChatCompletion).mockReset().mockResolvedValue('回答');
 });
 afterEach(() => vi.restoreAllMocks());
-async function advanced() { await openAiSettingsTab(/进阶/); }
+async function advanced() { await openAiSettingsTab("个性化"); }
 async function chat() { await closeAiSettings(); }
 async function composeQuestion(text: string) {
   fireEvent.change(screen.getByRole('textbox', { name: '输入研判问题' }), { target: { value: text } });

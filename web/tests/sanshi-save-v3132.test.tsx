@@ -25,7 +25,7 @@ beforeEach(() => {
   vi.stubGlobal('fetch', async () => Response.json([]));
   saveWorkbenchView('sanshi-save-test', {chart, provenance: {origin: 'anonymous'}});
   const route = {page: 'chart', step: 'result', menu: 'sanshi', viewId: 'sanshi-save-test'};
-  history.replaceState({xuanyu: route}, '', '/#chart/result/sanshi');
+  history.replaceState({xuanyu: route}, '', "/chart/result/sanshi");
 });
 afterEach(() => { vi.restoreAllMocks(); vi.unstubAllGlobals(); });
 

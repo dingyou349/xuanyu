@@ -1,3 +1,4 @@
+import { navigateAppPath } from "../../routes/router";
 import { useEffect, useMemo, useState } from "react";
 import { CalendarClock, Compass, Sparkles, UserPlus, Users } from "lucide-react";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
@@ -65,7 +66,7 @@ function navigateToProfileSetup() {
   const evt = new CustomEvent("xuanyu:open-new-profile", { cancelable: true });
   window.dispatchEvent(evt);
   if (!evt.defaultPrevented) {
-    window.location.hash = "#profile";
+    navigateAppPath("/profile");
   }
 }
 

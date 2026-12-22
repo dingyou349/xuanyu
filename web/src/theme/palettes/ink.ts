@@ -3,23 +3,23 @@ import { APP_THEMES } from "../../design/tokens";
 
 const colors = APP_THEMES.ink.colors;
 
-/** 墨夜 · 松墨素金：松烟黑漆底面与素金沉香强调，古朱印泥判定、温润宣白正文。 */
+/** 深色 · iOS 27 纯黑与系统蓝。 */
 export const INK_THEME: ThemeDefinition = {
   meta: {
     id: "ink",
-    name: "墨夜",
-    enName: "Pine-Soot Urushi",
-    title: "墨夜 · 松墨素金",
+    name: "深色",
+    enName: "iOS Dark",
+    title: "深色",
     icon: "●",
     isDark: true,
-    description: "松烟黑漆底面、暖象牙细线与素金沉香刻度，静谧典雅的宋刻观象台。",
+    description: "纯净深黑底色、中性暗灰卡片与系统蓝强调。",
   },
   brand: {
     primary: colors.accent,
-    primaryLight: "#E8D4AE",
-    primaryDeep: "#9F8050",
-    primaryGlow: "rgba(213, 184, 134, 0.16)",
-    gradient: `linear-gradient(135deg, #E8D4AE 0%, ${colors.accent} 52%, ${colors.accentFill} 100%)`,
+    primaryLight: "#F0A88D",
+    primaryDeep: "#8E3A1F",
+    primaryGlow: "rgba(217, 119, 87, 0.22)",
+    gradient: `linear-gradient(135deg, #F0A88D 0%, ${colors.accent} 52%, ${colors.accentFill} 100%)`,
     accent: colors.accent,
     glowButtonShadow: "none",
   },
@@ -33,8 +33,8 @@ export const INK_THEME: ThemeDefinition = {
     bgGlassCard: colors.surface,
     borderSubtle: colors.border,
     borderHairline: colors.borderStrong,
-    borderPrimary: "rgba(213, 184, 134, 0.36)",
-    borderPrimaryGlow: "rgba(213, 184, 134, 0.62)",
+    borderPrimary: "rgba(226, 135, 104, 0.42)",
+    borderPrimaryGlow: "rgba(226, 135, 104, 0.68)",
     glassSurfaceBg: colors.surface,
     glassSheen: "none",
     glassSpecularBorder: "rgba(234, 224, 206, 0.15)",

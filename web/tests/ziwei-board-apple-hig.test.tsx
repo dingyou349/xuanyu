@@ -91,13 +91,20 @@ describe("紫微斗数盘面 Apple HIG 结构与三主题防退化契约", () =>
     expect(container.querySelector(".ziwei-square-matrix")).not.toHaveClass("xy-song-double-frame");
   });
 
-  it("中宫挂载真液态玻璃属性并保留读屏语义标题，顶栏去重运限按钮收口至盘下液态玻璃运限条", () => {
+  it("中宫去硬盒透明排版且提供一键隐藏切换，顶栏去重运限按钮收口至盘下液态玻璃运限条", () => {
     const { container } = render(<ZiWeiStudio chart={TEST_CHART} />);
 
     const shield = container.querySelector(".ziwei-center-shield") as HTMLElement;
     expect(shield).not.toBeNull();
-    expect(shield).toHaveAttribute("data-liquid-glass", "floating");
+    expect(shield).toHaveAttribute("data-center-transparent", "true");
+    expect(shield).not.toHaveAttribute("data-liquid-glass");
     expect(screen.getByRole("heading", { name: "命盘核心总览" })).toHaveClass("sr-only");
+
+    const toggleBtn = screen.getByRole("button", { name: "隐藏中宫信息" });
+    expect(toggleBtn).toHaveAttribute("aria-pressed", "false");
+    fireEvent.click(toggleBtn);
+    expect(shield).toHaveAttribute("data-center-hidden", "true");
+    expect(screen.getByRole("button", { name: "显示中宫信息" })).toHaveAttribute("aria-pressed", "true");
 
     const luckStrip = screen.getByTestId("ziwei-luck-strip");
     expect(luckStrip).toHaveAttribute("data-liquid-glass", "pill");

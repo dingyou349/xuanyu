@@ -267,30 +267,12 @@
   gap: 9px;
   min-width: 0;
   padding: 16px 18px;
-  border: 1px solid var(--xy-hairline);
-  border-top: 1px solid var(--xy-hairline-strong);
-  border-radius: var(--xy-radius-sm);
-  background: var(--xy-surface);
-  box-shadow: none;
+  border-radius: var(--xy-radius-lg, 16px);
   overflow-wrap: anywhere;
-  transition: border-color 140ms var(--xy-ease-snap, ease), background-color 140ms var(--xy-ease-snap, ease);
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .xy-archive .archive-item:hover {
-    border-color: var(--xy-hairline-strong);
-    background: var(--xy-surface-raised);
-  }
 }
 
 .xy-archive .archive-item.is-pinned {
   border-top-color: var(--xy-accent);
-  box-shadow: inset 2px 0 0 var(--xy-seal);
-}
-
-.xy-archive .archive-item.is-selected {
-  border-color: var(--xy-accent);
-  background: color-mix(in srgb, var(--xy-accent-soft) 45%, var(--xy-surface));
 }
 
 .xy-archive .archive-item .tag {
@@ -619,7 +601,7 @@
   }
   .xy-archive-edit-drawer {
     width: 100%;
-    height: min(90vh, 90dvh);
+    height: 90dvh;
     border-left: 0;
     border-top: 1px solid var(--xy-hairline-strong);
     border-radius: var(--xy-radius-lg) var(--xy-radius-lg) 0 0;

@@ -3,6 +3,7 @@ import { buildZiWeiFieldAlignedGuarded } from "../../ai/original/eastern/ziweiFi
 import { buildZiWeiVerbatimGuarded } from "../../ai/original/eastern/ziweiVerbatimIndex";
 import { registerAiSnapshot } from "../../ai/snapshotRegistry";
 import { saveTechniqueSnapshot } from "../../ai/techniqueSnapshots";
+import { scheduleDeferredSideEffect } from "../../platform/deferredIdleWork";
 import { calculateZiweiViaVerbatimEngine } from "../../platform/ziwei/verbatimEngine";
 import { calculateZiweiFull } from "../../platform/ziwei/ziweiCalculation";
 import {
@@ -287,79 +288,80 @@ export function useZiWeiStudioEngine({
       }`
     : null;
 
-  // ── AI 挂载快照（键 `ziwei`）：逐字版优先，不可用时回退字段对齐版 ──
+  // ── AI 挂载快照（键 `ziwei`）：逐字版优先，不可用时回退字段对齐版（首帧绘制后空闲执行） ──
   useEffect(() => {
     if (normalizedHouses.length === 0) return;
-    try {
-      const paramsRec = asRecord(chart?.params);
-      const verbatimParams = {
-        date: chart?.params?.date,
-        time: chart?.params?.time,
-        zone: chart?.params?.zone,
-        lon: paramsRec?.lon ?? paramsRec?.longitude,
-        lat: paramsRec?.lat ?? paramsRec?.latitude,
-        gender: chart?.params?.gender,
-        timeAlg: localEngineActive ? engineOptions.timeAlg : (paramsRec?.timeAlg ?? 1),
-        lateZi: engineOptions.lateZi,
-        leapMonth: engineOptions.leapMonth,
-        yearBoundary: engineOptions.yearBoundary,
-        tianmaBasis: engineOptions.tianmaBasis,
-        chartType: engineOptions.chartType,
-        localEngine: localEngineActive,
-      };
-      const verbatimInput = {
-        chart: { ...activeChart, houses: rawHouses },
-        houses: rawHouses,
-        patterns: effectiveResult.patterns ?? activeChart.patterns,
-      };
-      const verbatimText = buildZiWeiVerbatimGuarded(verbatimParams, verbatimInput);
-      if (verbatimText) {
-        saveTechniqueSnapshot("ziwei", verbatimText, {
-          tab: "ziwei",
-          builder: "ziweiVerbatim",
-          verbatim: true,
-          source: "ai/original/eastern/ziweiSnapshot",
+    return scheduleDeferredSideEffect(() => {
+      try {
+        const paramsRec = asRecord(chart?.params);
+        const verbatimParams = {
+          date: chart?.params?.date,
+          time: chart?.params?.time,
+          zone: chart?.params?.zone,
+          lon: paramsRec?.lon ?? paramsRec?.longitude,
+          lat: paramsRec?.lat ?? paramsRec?.latitude,
+          gender: chart?.params?.gender,
+          timeAlg: localEngineActive ? engineOptions.timeAlg : (paramsRec?.timeAlg ?? 1),
+          lateZi: engineOptions.lateZi,
+          leapMonth: engineOptions.leapMonth,
+          yearBoundary: engineOptions.yearBoundary,
+          tianmaBasis: engineOptions.tianmaBasis,
+          chartType: engineOptions.chartType,
+          localEngine: localEngineActive,
+        };
+        const verbatimInput = {
+          chart: { ...activeChart, houses: rawHouses },
+          houses: rawHouses,
+          patterns: effectiveResult.patterns ?? activeChart.patterns,
+        };
+        const verbatimText = buildZiWeiVerbatimGuarded(verbatimParams, verbatimInput);
+        if (verbatimText) {
+          saveTechniqueSnapshot("ziwei", verbatimText, {
+            tab: "ziwei",
+            builder: "ziweiVerbatim",
+            verbatim: true,
+            source: "ai/original/eastern/ziweiSnapshot",
+          });
+          return;
+        }
+        const fallbackText = buildZiWeiFieldAlignedGuarded({
+          ...verbatimInput,
+          lifePalace: effectiveResult.lifePalace,
+          bodyPalace: effectiveResult.bodyPalace,
+          dayMaster: effectiveResult.dayMaster,
+          lifeLord: effectiveResult.lifeLord,
+          bodyLord: effectiveResult.bodyLord,
         });
-        return;
+        if (!fallbackText) return;
+        saveTechniqueSnapshot("ziwei", fallbackText, {
+          tab: "ziwei",
+          builder: "ziweiFieldAligned",
+          verbatim: false,
+          fallbackReason: "verbatim-unavailable",
+          source: "ai/original/eastern/ziweiFieldAligned",
+        });
+      } catch {
+        /* 快照失败不影响盘面；绝不写入占位内容 */
       }
-      const fallbackText = buildZiWeiFieldAlignedGuarded({
-        ...verbatimInput,
-        lifePalace: effectiveResult.lifePalace,
-        bodyPalace: effectiveResult.bodyPalace,
-        dayMaster: effectiveResult.dayMaster,
-        lifeLord: effectiveResult.lifeLord,
-        bodyLord: effectiveResult.bodyLord,
-      });
-      if (!fallbackText) return;
-      saveTechniqueSnapshot("ziwei", fallbackText, {
-        tab: "ziwei",
-        builder: "ziweiFieldAligned",
-        verbatim: false,
-        fallbackReason: "verbatim-unavailable",
-        source: "ai/original/eastern/ziweiFieldAligned",
-      });
-    } catch {
-      /* 快照失败不影响盘面；绝不写入占位内容 */
-    }
+    });
   }, [activeChart, rawHouses, effectiveResult, engineOptions, localEngineActive, chart?.params, normalizedHouses.length]);
 
-  // AI 快照注册（ziwei.chart）
+  // AI 快照注册（ziwei.chart，按需懒生成，避免首帧同步拼装）
   useEffect(() => {
     if (normalizedHouses.length === 0) return;
-    const text = buildZiWeiAiSnapshotText({
-      chartName: chart?.name,
-      activeChart,
-      normalizedHouses,
-      lunarStr,
-      genderLabel,
-      birthYearGan,
-      birthSiHua,
-      detectedPatternsList,
-    });
     return registerAiSnapshot("ziwei.chart", () => ({
       id: "ziwei.chart",
       title: "紫微斗数十二宫",
-      text,
+      text: buildZiWeiAiSnapshotText({
+        chartName: chart?.name,
+        activeChart,
+        normalizedHouses,
+        lunarStr,
+        genderLabel,
+        birthYearGan,
+        birthSiHua,
+        detectedPatternsList,
+      }),
     }));
   }, [normalizedHouses, activeChart, birthYearGan, birthSiHua, detectedPatternsList, chart?.name, lunarStr, genderLabel]);
 

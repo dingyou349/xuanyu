@@ -1,7 +1,6 @@
 import React from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { fireEvent, render, screen, within } from "@testing-library/react";
-import { chooseSelectValue } from "./helpers/select";
 import { XuanShiView } from "../src/xuanshi/XuanShiView";
 
 vi.mock("../src/xuanshi/XuanShiCelestial", () => {
@@ -19,7 +18,7 @@ describe("玄学史工作台入口", () => {
   beforeEach(() => {
     localStorage.clear();
     vi.stubGlobal("fetch", async () => Response.json({}));
-    history.replaceState(null, "", "/#xuanshi/celestial");
+    history.replaceState(null, "", "/xuanshi/celestial");
   });
   afterEach(() => { vi.restoreAllMocks(); vi.unstubAllGlobals(); });
 
@@ -61,7 +60,7 @@ describe("玄学史工作台入口", () => {
     expect(screen.getByRole("region", { name: "玄学史正文" })).toHaveAttribute("tabindex", "0");
     expect(entry).toHaveFocus();
     expect(entry).toHaveAttribute("aria-current", "page");
-    expect(location.hash).toBe("#xuanshi/events");
+    expect(window.location.pathname).toBe("/xuanshi/events");
   });
 
   it("手机切换分馆时滚动整页到新内容顶部", () => {
@@ -75,14 +74,14 @@ describe("玄学史工作台入口", () => {
     const scrollToTop = vi.fn();
     Object.defineProperty(stage.parentElement, "scrollIntoView", { value: scrollToTop });
 
-    chooseSelectValue("玄学史分馆", "events");
+    fireEvent.click(screen.getByRole("tab", { name: "玄学万象" }));
 
     expect(scrollToTop).toHaveBeenCalledExactlyOnceWith({ block: "start", behavior: "instant" });
     expect(stage).not.toHaveAttribute("tabindex");
   });
 
   it("短窗口打开深链时把当前分馆滚入目录的可见范围", () => {
-    history.replaceState(null, "", "/#xuanshi/desk");
+    history.replaceState(null, "", "/xuanshi/desk");
     vi.spyOn(HTMLElement.prototype, "clientHeight", "get").mockReturnValue(380);
     vi.spyOn(HTMLElement.prototype, "offsetTop", "get").mockReturnValue(440);
     vi.spyOn(HTMLElement.prototype, "offsetHeight", "get").mockReturnValue(32);
@@ -129,7 +128,17 @@ describe("玄学史工作台入口", () => {
     fireEvent.click(within(pill).getByRole("button", { name: "回顶" }));
     expect(scrollToSpy).toHaveBeenCalledWith(expect.objectContaining({ top: 0 }));
 
-    chooseSelectValue("玄学史分馆", "events");
+    fireEvent.click(screen.getByRole("tab", { name: "玄学万象" }));
     expect(progressFill.style.transform).toBe("scaleX(0)");
+  });
+
+  it("玄学史侧栏与独立顶栏使用专属玻璃徽标而不重复渲染主项目 Logo，点击馆名可返回总览", () => {
+    const { container } = render(<XuanShiView embedded />);
+    expect(container.querySelector(".xy-brand-mark")).toBeNull();
+    expect(container.querySelector(".xuanshi-side .xuanshi-module-seal")).not.toBeNull();
+
+    fireEvent.click(screen.getByRole("button", { name: "返回玄学史总览" }));
+    expect(screen.getByRole("button", { name: "总览" })).toHaveAttribute("aria-current", "page");
+    expect(window.location.pathname).toBe("/xuanshi");
   });
 });

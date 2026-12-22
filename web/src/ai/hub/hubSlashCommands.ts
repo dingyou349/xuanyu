@@ -1,3 +1,4 @@
+import { AI_AUTO_RESUME_EVENT } from "../../settings/settingsEvents";
 import type { CustomApiConfig } from "../../aiModelService";
 import { isSampleProfile, type UserProfile } from "../../profile/profileManager";
 import type { Chart } from "../../types";
@@ -265,6 +266,9 @@ export function saveAutoResumePref(
 ): { ok: true } | { ok: false; error: string } {
   try {
     localStorage.setItem(buildResumeStorageKey(owner), JSON.stringify(next));
+    if (typeof window !== "undefined") {
+      window.dispatchEvent(new CustomEvent(AI_AUTO_RESUME_EVENT, { detail: { owner: owner || "", pref: next } }));
+    }
     return { ok: true };
   } catch {
     return { ok: false, error: "自动继续设置保存失败，本机存储受限。" };

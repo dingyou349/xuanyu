@@ -1,6 +1,10 @@
 import { useMediaQuery } from "@/hooks/useMediaQuery";
 import { RESPONSIVE_QUERIES } from "@/design/breakpoints";
-import { useBoundedFloating } from "@/components/shared/floatingPosition";
+import {
+  readVisualViewportBounds,
+  subscribeVisualViewport,
+  useBoundedFloating,
+} from "@/components/shared/floatingPosition";
 import { X } from "lucide-react";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Button as ShadcnButton } from "@/components/ui/button";
@@ -107,10 +111,14 @@ export function PdColumnModal({
         setPosition(null);
         return;
       }
-      const left = Math.max(8, Math.min(window.innerWidth - 213, rect.right - 205));
+      const vp = readVisualViewportBounds();
+      const left = Math.max(vp.left + 8, Math.min(vp.right - 213, rect.right - 205));
       const below = rect.bottom + 19;
-      const above = below + 220 > window.innerHeight;
-      const top = above ? Math.max(8, rect.top - 239) : below;
+      const panelH = panelRef.current?.getBoundingClientRect().height || 220;
+      const above = below + panelH > vp.bottom - 8 && rect.top - 19 - panelH >= vp.top + 8;
+      const top = above
+        ? Math.max(vp.top + 8, rect.top - 19 - panelH)
+        : Math.max(vp.top + 8, Math.min(below, vp.bottom - panelH - 8));
       setPosition((current) =>
         current?.left === left && current.top === top && current.above === above
           ? current
@@ -118,12 +126,7 @@ export function PdColumnModal({
       );
     };
     update();
-    window.addEventListener("resize", update);
-    window.addEventListener("scroll", update, true);
-    return () => {
-      window.removeEventListener("resize", update);
-      window.removeEventListener("scroll", update, true);
-    };
+    return subscribeVisualViewport(update, [panelRef.current]);
   }, [isOpen, mobile]);
 
   if (!isOpen) return null;

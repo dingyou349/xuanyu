@@ -210,10 +210,43 @@ export function useHubWorkspaceEvents(params: {
     }
   }, [handleSubmit, setQuestion, visible]);
 
+  const followStreamRef = useRef(true);
+  const prevTurnCountRef = useRef(turns.length);
+
   useEffect(() => {
     const el = streamScrollRef.current;
-    if (!el || !turns.length) return;
-    el.scrollTop = el.scrollHeight;
+    if (!el) return;
+    const onScroll = () => {
+      const distance = el.scrollHeight - el.scrollTop - el.clientHeight;
+      if (distance > 72) followStreamRef.current = false;
+      else if (distance <= 36) followStreamRef.current = true;
+    };
+    const onTouchStart = () => {
+      const distance = el.scrollHeight - el.scrollTop - el.clientHeight;
+      if (distance > 36) followStreamRef.current = false;
+    };
+    el.addEventListener("scroll", onScroll, { passive: true });
+    el.addEventListener("touchstart", onTouchStart, { passive: true });
+    return () => {
+      el.removeEventListener("scroll", onScroll);
+      el.removeEventListener("touchstart", onTouchStart);
+    };
+  }, [streamScrollRef]);
+
+  useEffect(() => {
+    const el = streamScrollRef.current;
+    if (!el || !turns.length) {
+      prevTurnCountRef.current = turns.length;
+      return;
+    }
+    const addedTurn = turns.length > prevTurnCountRef.current;
+    prevTurnCountRef.current = turns.length;
+    if (addedTurn) {
+      followStreamRef.current = true;
+    }
+    if (followStreamRef.current) {
+      el.scrollTop = el.scrollHeight;
+    }
   }, [streamScrollRef, turns]);
 
   const handleFocusAnchor = useCallback(

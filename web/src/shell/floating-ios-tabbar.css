@@ -1,0 +1,210 @@
+@layer components {
+  @media (max-width: 1023px) {
+    .xy-ios-dock-wrap {
+      position: fixed;
+      inset-inline: 14px;
+      bottom: calc(12px + var(--xy-safe-bottom, 0px));
+      z-index: var(--xy-z-navigation, 30);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      pointer-events: none;
+      transition: transform 240ms var(--xy-ease-spring), opacity 200ms ease;
+    }
+
+    :root[data-mobile-keyboard="open"] .xy-ios-dock-wrap,
+    :root[data-reader-immersive] .xy-ios-dock-wrap,
+    :root:has(.xy-dianji-root--reader) .xy-ios-dock-wrap,
+    :root[data-mobile-keyboard="open"] .xy-ios-edge-bottom,
+    :root[data-reader-immersive] .xy-ios-edge-bottom,
+    :root:has(.xy-dianji-root--reader) .xy-ios-edge-bottom {
+      opacity: 0;
+      transform: translate3d(0, 120%, 0);
+      pointer-events: none;
+    }
+
+    /* 固定满宽透明舞台，展开/收拢全程零 Flex 重排 */
+    .xy-ios-dock-bar {
+      position: relative;
+      pointer-events: auto;
+      flex: 1 1 auto;
+      max-width: calc(100% - 68px);
+      height: 60px;
+      padding: 0;
+      border: 0;
+      touch-action: pan-y;
+      user-select: none;
+    }
+
+    /* 最小化时释放右侧空白区点击穿透，仅保留左侧单胶囊可点 */
+    .xy-ios-dock-wrap.is-minimized .xy-ios-dock-bar {
+      pointer-events: none;
+    }
+
+    /* 独立 0 子节点液态玻璃主壳：独立布局边界，完整保持 360° 菲涅尔细边与投影 */
+    .xy-ios-dock-bar > .xy-ios-dock-shell {
+      position: absolute;
+      inset-block-start: 0;
+      inset-inline-start: 0;
+      z-index: 0;
+      pointer-events: none;
+      contain: layout style;
+      will-change: width, height, transform;
+    }
+
+    /* 内层液态选中透镜：独立于按钮槽位，展开时弹性滑动，收拢时无缝融进外框 */
+    .xy-ios-dock-bar > .xy-ios-dock-lens {
+      position: absolute;
+      inset-block-start: 0;
+      inset-inline-start: 0;
+      z-index: 1;
+      pointer-events: none;
+      border-radius: var(--xy-radius-full, 999px);
+      background: rgb(255 255 255 / 0.16);
+      box-shadow:
+        0 2px 8px rgb(0 0 0 / 0.28),
+        inset 0 0.5px 0 rgb(255 255 255 / 0.28);
+      will-change: transform, width, opacity;
+    }
+
+    :root[data-theme="paper"] .xy-ios-dock-lens {
+      background: rgb(255 255 255 / 0.92);
+      box-shadow:
+        0 2px 10px rgb(15 18 24 / 0.08),
+        inset 0 1px 0 rgb(255 255 255 / 1);
+    }
+
+    /* 绝对定位定宽槽位，彻底消除 flex-direction 跳变与文字挤压截断 */
+    .xy-ios-dock-tab {
+      position: absolute;
+      inset-block-start: 0;
+      inset-inline-start: 0;
+      z-index: 2;
+      padding: 0;
+      border: 0;
+      border-radius: var(--xy-radius-full, 999px);
+      background: transparent;
+      color: var(--xy-text-secondary);
+      cursor: pointer;
+      white-space: nowrap;
+      pointer-events: auto;
+      -webkit-tap-highlight-color: transparent;
+      transition: color 180ms ease;
+      will-change: transform, opacity;
+    }
+
+    .xy-ios-dock-tab.is-active {
+      color: var(--xy-accent);
+      z-index: 3;
+    }
+
+    .xy-ios-dock-tab:active .xy-ios-dock-icon,
+    .xy-ios-dock-tab:active .xy-ios-dock-label {
+      opacity: 0.78;
+    }
+
+    .xy-ios-dock-tab:active .xy-ios-dock-icon {
+      transform: scale(0.92);
+    }
+
+    .xy-ios-dock-tab:focus-visible {
+      outline: 2px solid var(--xy-focus);
+      outline-offset: -2px;
+    }
+
+    .xy-ios-dock-wrap.is-minimized .xy-ios-dock-tab:not(.is-active) {
+      pointer-events: none;
+    }
+
+    .xy-ios-dock-wrap.is-minimized .xy-ios-dock-tab.is-active {
+      pointer-events: auto;
+    }
+
+    /* 图标与文字分别锚定在按钮正中心，独立 GPU 轨迹平移缩放 */
+    .xy-ios-dock-icon-layer {
+      position: absolute;
+      inset-block-start: 50%;
+      inset-inline-start: 50%;
+      width: 21px;
+      height: 21px;
+      margin-block-start: -10.5px;
+      margin-inline-start: -10.5px;
+      display: grid;
+      place-items: center;
+      pointer-events: none;
+      will-change: transform;
+    }
+
+    .xy-ios-dock-icon {
+      display: block;
+      flex: none;
+      transition: opacity 140ms ease, transform 180ms var(--xy-ease-spring);
+    }
+
+    .xy-ios-dock-label-anchor {
+      position: absolute;
+      inset-block-start: 50%;
+      inset-inline-start: 50%;
+      transform: translate3d(-50%, -50%, 0);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+    }
+
+    .xy-ios-dock-label {
+      display: block;
+      font-family: var(--xy-font-ui);
+      font-size: 13px;
+      font-weight: 600;
+      line-height: 1.15;
+      letter-spacing: -0.01em;
+      transform-origin: center center;
+      transition: opacity 140ms ease;
+      will-change: transform;
+    }
+
+    /* 右侧独立搜索球外槽（承接弹簧呼吸缩放与微沉，不与按钮按压缩放冲突） */
+    .xy-ios-dock-search-slot {
+      flex: none;
+      pointer-events: none;
+      transform-origin: center center;
+      will-change: transform;
+    }
+
+    .xy-ios-dock-search {
+      pointer-events: auto;
+      width: 58px;
+      height: 58px;
+      border: 0;
+      display: grid;
+      place-items: center;
+      color: var(--xy-text);
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+      transition: transform 220ms cubic-bezier(0.22, 1.2, 0.36, 1);
+    }
+
+    .xy-ios-dock-search:active {
+      transform: scale(0.9);
+    }
+
+    .xy-ios-dock-search:focus-visible {
+      outline: 2px solid var(--xy-focus);
+      outline-offset: 2px;
+    }
+
+    .xy-shell.has-ios-tabbar .xy-shell-main {
+      padding-bottom: calc(var(--xy-tabbar-h, 64px) + var(--xy-safe-bottom, 0px) + 32px);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .xy-ios-dock-wrap,
+    .xy-ios-dock-tab,
+    .xy-ios-dock-search {
+      transition: none;
+    }
+  }
+}

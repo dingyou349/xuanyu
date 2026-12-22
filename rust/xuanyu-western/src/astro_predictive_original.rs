@@ -294,6 +294,22 @@ pub fn prenatal_syzygy(params: &Value) -> Result<Value, String> {
             ("Moon", moon)
         }
     };
+    // 地平上下判断用的是回归黄经(赤道坐标按本日真春分点);判完再换成本命盘的黄道制
+    let sidereal_offset = if chart_parameters::is_sidereal(params) {
+        let (_, mode) = chart_parameters::ayanamsa(params);
+        session.ayanamsa_in_sidereal_mode(jd, mode)
+    } else {
+        0.0
+    };
+    let (sun, moon, hyleg_deg) = if sidereal_offset != 0.0 {
+        (
+            norm360(sun - sidereal_offset),
+            norm360(moon - sidereal_offset),
+            norm360(hyleg_deg - sidereal_offset),
+        )
+    } else {
+        (sun, moon, hyleg_deg)
+    };
     let (sign, signlon) = sign_by_longitude(hyleg_deg);
     let dt = local_datetime(jd, zone);
     Ok(json!({

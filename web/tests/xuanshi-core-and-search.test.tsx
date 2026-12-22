@@ -182,8 +182,8 @@ describe("玄学史多维动态检索与级联缩小范围 (XuanShi Facet Search
 describe("玄学史 · 子页持久化、深链与统一搜索", () => {
   const STATE_KEY = "horosa.xuanshi.state.v1";
 
-  beforeEach(() => { localStorage.clear(); window.location.hash = ""; vi.restoreAllMocks(); });
-  afterEach(() => { window.location.hash = ""; vi.restoreAllMocks(); });
+  beforeEach(() => { localStorage.clear(); window.history.replaceState(null, "", "/"); vi.restoreAllMocks(); });
+  afterEach(() => { window.history.replaceState(null, "", "/"); vi.restoreAllMocks(); });
 
   describe("玄学史 · 子页持久化与深链", () => {
     it("切换子页后写入 horosa.xuanshi.state.v1；重新挂载恢复同一子页", async () => {
@@ -197,8 +197,8 @@ describe("玄学史 · 子页持久化、深链与统一搜索", () => {
       await waitFor(() => expect(activeNavTexts()).toContain("玄学地图"));
     });
 
-    it("#xuanshi/timeline 深链直接打开朝代时间轴子页", async () => {
-      window.location.hash = "#xuanshi/timeline";
+    it("/xuanshi/timeline 深链直接打开朝代时间轴子页", async () => {
+      window.history.replaceState(null, "", "/xuanshi/timeline");
       render(<XuanShiView theme="obsidian" />);
       await waitFor(() => expect(activeNavTexts()).toContain("朝代时间轴"));
     });

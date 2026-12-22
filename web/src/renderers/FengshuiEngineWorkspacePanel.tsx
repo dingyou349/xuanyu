@@ -17,6 +17,7 @@ import { requestQuickAsk } from "../ai/quickAskBridge";
 import { useCompactViewport } from "../hooks/useCompactViewport";
 import "../components/workbench/workbench-canvas.css";
 import "@/styles/modules/metaphysics/metaphysics-fengshui.css";
+import "@/styles/modules/metaphysics/metaphysics-ios27.css";
 import fengshuiStyles from "./FengshuiEngineWorkspacePanel.module.css";
 import {
   BAGUA_METHODS,

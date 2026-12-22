@@ -164,12 +164,12 @@ export function dmsText(value: number): string {
 }
 
 export function godTextSize(count: number): number {
-  if (count > 22) return 11;
-  if (count > 18) return 13;
-  if (count > 14) return 15;
-  if (count > 10) return 17;
-  if (count > 6) return 19;
-  return 21;
+  if (count > 22) return 13;
+  if (count > 18) return 15;
+  if (count > 14) return 17;
+  if (count > 10) return 19;
+  if (count > 6) return 21;
+  return 23;
 }
 
 export function godColumnStep(count: number): { minStep: number; maxStep: number; arc: number } {

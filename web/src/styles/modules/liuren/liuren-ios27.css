@@ -1,0 +1,474 @@
+/* ==========================================================================
+   iOS 27 · Da Liu Ren Studio Refinement (liuren-ios27.css)
+   - 桌面端单屏直出完整式盘（课头 + 三传四课 + 完整 4×4 十二宫天地盘与中庭，零裁切）；
+   - 天地盘十二宫由 1px 细格升级为 22px 外盘托 + 14px 同心圆角宫格，保留古栻朱墨/青铜语义；
+   - 清除三传发用左硬条、四课贼克顶硬条与直断首卡左硬条，改为淡色洗染与同心圆角卡；
+   - 十二宫与初→中→末三传交错浮现及按压微物理（严格遵守降动效协议）。
+   ========================================================================== */
+@layer components {
+  /* 1. 十二宫古栻同心方盘与透明融合中庭 */
+  .liuren-board-frame {
+    padding: 7px;
+    border: 1px solid var(--xy-hairline);
+    border-radius: 22px;
+    background: var(--liuren-cell-sunken);
+  }
+
+  .liuren-square-grid {
+    gap: 6px;
+  }
+
+  .liuren-palace {
+    border: 1px solid var(--xy-hairline);
+    border-radius: 14px;
+    background: var(--liuren-cell-raised);
+    box-shadow: 0 1px 2px color-mix(in srgb, var(--xy-text) 4%, transparent);
+    transition:
+      background-color 170ms ease,
+      border-color 170ms ease,
+      box-shadow 190ms ease,
+      transform 140ms var(--xy-ios-ease-snappy);
+  }
+
+  :root[data-theme="ink"] .liuren-palace {
+    box-shadow: inset 0 0.5px 0 color-mix(in srgb, var(--xy-text) 10%, transparent);
+  }
+
+  .liuren-palace.is-kong {
+    outline: 0;
+    border-style: dashed;
+    border-color: color-mix(in srgb, var(--liuren-kong) 62%, var(--xy-hairline));
+  }
+
+  .liuren-palace.is-time {
+    border-color: color-mix(in srgb, var(--liuren-bronze) 62%, var(--xy-hairline));
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--liuren-bronze) 35%, transparent);
+  }
+
+  .liuren-palace.is-chuan {
+    border-color: color-mix(in srgb, var(--liuren-cinnabar) 52%, var(--xy-hairline));
+    background: color-mix(in srgb, var(--liuren-cinnabar) 6%, var(--liuren-cell-raised));
+    box-shadow: none;
+  }
+
+  .liuren-palace.is-related {
+    outline: 0;
+    border-color: color-mix(in srgb, var(--liuren-cinnabar) 65%, var(--xy-hairline));
+    background: var(--liuren-link-bg);
+  }
+
+  .liuren-palace.is-selected {
+    outline: 0;
+    border-color: var(--liuren-sel-ring);
+    background: var(--liuren-sel-bg);
+    box-shadow: 0 0 0 1.5px color-mix(in srgb, var(--liuren-sel-ring) 48%, transparent);
+  }
+
+  .liuren-atrium {
+    border-radius: 14px;
+    background: transparent;
+  }
+
+  .liuren-atrium-seal,
+  .liuren-atrium-panstyle,
+  .liuren-seal-chip,
+  .liuren-anchor {
+    border-radius: var(--xy-radius-full, 999px);
+  }
+
+  .liuren-seal-chip {
+    padding: 2px 10px;
+  }
+
+  .liuren-anchor {
+    padding: 1px 6px;
+  }
+
+  .liuren-atrium-fact {
+    border-radius: 10px;
+    border: 1px solid var(--xy-hairline);
+    background: var(--liuren-cell-raised);
+  }
+
+  /* 2. 三传与四课卡：清除 2–3px 硬边条，转为同心圆角卡与柔和语义洗染 */
+  .liuren-chuan-card {
+    padding: 9px 12px;
+    border: 1px solid var(--xy-hairline);
+    border-radius: 14px;
+    background: var(--liuren-cell-raised);
+    transition:
+      background-color 160ms ease,
+      border-color 160ms ease,
+      transform 140ms var(--xy-ios-ease-snappy);
+  }
+
+  .liuren-chuan-card.is-fayong {
+    border-left: 1px solid color-mix(in srgb, var(--liuren-cinnabar) 52%, var(--xy-hairline));
+    border-color: color-mix(in srgb, var(--liuren-cinnabar) 52%, var(--xy-hairline));
+    background: color-mix(in srgb, var(--liuren-cinnabar) 7%, var(--liuren-cell-raised));
+  }
+
+  .liuren-sike-col {
+    padding: 9px 6px;
+    border: 1px solid var(--xy-hairline);
+    border-radius: 14px;
+    background: var(--liuren-cell-raised);
+    transition:
+      background-color 160ms ease,
+      border-color 160ms ease,
+      transform 140ms var(--xy-ios-ease-snappy);
+  }
+
+  .liuren-sike-col.is-zei {
+    border-top: 1px solid color-mix(in srgb, var(--liuren-cinnabar) 52%, var(--xy-hairline));
+    border-color: color-mix(in srgb, var(--liuren-cinnabar) 52%, var(--xy-hairline));
+    background: color-mix(in srgb, var(--liuren-cinnabar) 7%, var(--liuren-cell-raised));
+  }
+
+  .liuren-sike-col.is-ke {
+    border-top: 1px solid color-mix(in srgb, var(--liuren-bronze) 52%, var(--xy-hairline));
+    border-color: color-mix(in srgb, var(--liuren-bronze) 52%, var(--xy-hairline));
+    background: color-mix(in srgb, var(--liuren-bronze) 7%, var(--liuren-cell-raised));
+  }
+
+  /* 3. 解读区直断首卡与走势时间轴按钮 */
+  .liuren-plain-lead {
+    padding: 11px 13px;
+    border-left: 0;
+    border: 1px solid color-mix(in srgb, var(--liuren-cinnabar) 34%, var(--xy-hairline));
+    border-radius: 16px;
+    background: color-mix(in srgb, var(--liuren-cinnabar) 6%, var(--liuren-cell-raised));
+  }
+
+  .liuren-timeline-btn {
+    padding: 9px 12px;
+    border: 1px solid var(--xy-hairline);
+    border-radius: 14px;
+    background: var(--liuren-cell-raised);
+    transition:
+      background-color 160ms ease,
+      border-color 160ms ease,
+      transform 140ms var(--xy-ios-ease-snappy);
+  }
+
+  .liuren-state-box {
+    border-radius: 18px;
+    border-color: var(--xy-hairline);
+  }
+
+  /* 4. 桌面端单屏完整展示大六壬全貌（课头 + 三传四课 + 完整 4×4 十二宫天地盘，零裁切） */
+  @media (min-width: 1024px) {
+    @container xy-studio (min-width: 920px) {
+      .liuren-studio .liuren-stage-col {
+        display: flex;
+        flex-direction: column;
+        gap: 7px;
+        height: 100%;
+        min-height: 0;
+      }
+    }
+
+    .liuren-studio .liuren-masthead {
+      flex: 0 0 auto;
+      flex-wrap: wrap;
+      align-items: center;
+      row-gap: 2px;
+      column-gap: 10px;
+      padding: 0 2px 5px;
+      line-height: 1.25;
+    }
+
+    .liuren-studio .liuren-masthead-pillars {
+      flex-wrap: wrap;
+      align-items: baseline;
+      gap: 2px 8px;
+      min-width: 0;
+    }
+
+    .liuren-studio .liuren-pillar-badge {
+      font-size: 14px;
+      white-space: nowrap;
+    }
+
+    .liuren-studio .liuren-masthead-time {
+      font-size: 11.5px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .liuren-studio .liuren-masthead-meta {
+      flex: 0 0 auto;
+      gap: 5px;
+      font-size: 11.5px;
+      white-space: nowrap;
+    }
+
+    .liuren-studio .liuren-course-stage {
+      flex: 0 0 auto;
+      gap: 8px;
+    }
+
+    .liuren-studio .liuren-course-block {
+      gap: 4px;
+      padding: 0;
+    }
+
+    .liuren-studio .liuren-course-block-head {
+      padding-bottom: 4px;
+    }
+
+    .liuren-studio .liuren-course-block-title {
+      font-size: 13px;
+    }
+
+    .liuren-studio .liuren-course-block-sub {
+      font-size: 11px;
+    }
+
+    .liuren-studio .liuren-chuan-step {
+      gap: 1px;
+    }
+
+    .liuren-studio .liuren-chuan-card {
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr);
+      align-items: center;
+      column-gap: 8px;
+      row-gap: 2px;
+      padding: 4px 9px;
+      border-radius: 12px;
+    }
+
+    .liuren-studio .liuren-chuan-top {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .liuren-studio .liuren-chuan-main {
+      gap: 6px;
+      align-items: center;
+    }
+
+    .liuren-studio .liuren-chuan-zhi {
+      font-size: 17px;
+    }
+
+    .liuren-studio .liuren-chuan-jiang {
+      font-size: 12px;
+    }
+
+    .liuren-studio .liuren-chuan-foot {
+      grid-column: 1 / -1;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .liuren-studio .liuren-chuan-plain-role {
+      font-size: 10.5px;
+      line-height: 1.2;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .liuren-studio .liuren-chuan-connector {
+      padding: 0;
+      min-height: 14px;
+      line-height: 1;
+    }
+
+    .liuren-studio .liuren-chuan-rel {
+      font-size: 10px;
+    }
+
+    .liuren-studio .liuren-sike-grid {
+      gap: 5px;
+    }
+
+    .liuren-studio .liuren-sike-col {
+      padding: 6px 4px;
+      gap: 2px;
+      border-radius: 12px;
+    }
+
+    .liuren-studio .liuren-sike-up {
+      font-size: 18px;
+    }
+
+    .liuren-studio .liuren-sike-down {
+      font-size: 13px;
+    }
+
+    .liuren-studio .liuren-sike-rel {
+      font-size: 10.5px;
+      padding: 1px 4px;
+    }
+
+    /* 十二宫方盘自适应占据剩余全高，四行与中庭单屏完整可见 */
+    @container xy-studio (min-width: 920px) {
+      .liuren-studio .liuren-board-frame {
+        flex: 1 1 0;
+        display: flex;
+        flex-direction: column;
+        width: 100%;
+        max-width: 680px;
+        min-height: 316px;
+        max-height: 520px;
+        padding: 6px;
+        border-radius: 20px;
+      }
+
+      .liuren-studio .liuren-square-grid {
+        flex: 1 1 0;
+        height: 100%;
+        min-height: 0;
+        grid-template-rows: repeat(4, minmax(72px, 1fr));
+        gap: 5px;
+      }
+    }
+
+    .liuren-studio .liuren-palace {
+      padding: 5px 7px 4px;
+      border-radius: 12px;
+    }
+
+    .liuren-studio .liuren-palace-jiang {
+      font-size: 11.5px;
+    }
+
+    .liuren-studio .liuren-palace-up {
+      font-size: clamp(19px, 2.3vh, 24px);
+      margin: 0;
+    }
+
+    .liuren-studio .liuren-palace-dun,
+    .liuren-studio .liuren-palace-down {
+      font-size: 11px;
+    }
+
+    .liuren-studio .liuren-atrium {
+      padding: 6px 8px;
+      gap: 5px;
+      border-radius: 12px;
+    }
+
+    .liuren-studio .liuren-atrium-seal {
+      font-size: 14.5px;
+      padding: 2px 10px;
+    }
+
+    .liuren-studio .liuren-atrium-panstyle {
+      font-size: 11.5px;
+      padding: 1px 7px;
+    }
+
+    .liuren-studio .liuren-atrium-facts {
+      gap: 4px 6px;
+    }
+
+    .liuren-studio .liuren-atrium-fact {
+      padding: 3px 6px;
+    }
+
+    .liuren-studio .liuren-atrium-fact span {
+      font-size: 10px;
+    }
+
+    .liuren-studio .liuren-atrium-fact strong {
+      font-size: 11.5px;
+    }
+
+    .liuren-studio .liuren-atrium-summary {
+      padding-top: 4px;
+      font-size: 11px;
+      line-height: 1.35;
+    }
+
+    @container xy-studio (min-width: 920px) {
+      .liuren-studio .liuren-circle-frame {
+        flex: 1 1 0;
+        min-height: 0;
+        padding: 6px;
+      }
+
+      .liuren-studio .liuren-astrolabe-svg {
+        width: auto;
+        max-width: 100%;
+        max-height: 100%;
+      }
+    }
+  }
+
+  /* 5. 桌面悬停与交错浮现微动效 */
+  @media (hover: hover) and (pointer: fine) {
+    .liuren-palace:hover:not(.is-selected) {
+      border-color: var(--xy-border-strong);
+      background: color-mix(in srgb, var(--xy-accent) 4%, var(--liuren-cell-raised));
+    }
+
+    .liuren-chuan-card:hover,
+    .liuren-sike-col:hover,
+    .liuren-timeline-btn:hover {
+      border-color: var(--xy-border-strong);
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    @keyframes xy-liuren-enter {
+      from {
+        opacity: 0;
+        scale: 0.965;
+        translate: 0 5px;
+      }
+
+      to {
+        opacity: 1;
+        scale: 1;
+        translate: 0 0;
+      }
+    }
+
+    .liuren-chuan-step {
+      animation: xy-liuren-enter 320ms var(--xy-ios-ease-smooth) backwards;
+    }
+
+    .liuren-chuan-step:nth-child(2) { animation-delay: 40ms; }
+    .liuren-chuan-step:nth-child(3) { animation-delay: 80ms; }
+
+    .liuren-palace {
+      animation: xy-liuren-enter 300ms var(--xy-ios-ease-smooth) backwards;
+    }
+
+    .liuren-palace:nth-child(3n + 2) { animation-delay: 28ms; }
+    .liuren-palace:nth-child(3n + 3) { animation-delay: 56ms; }
+
+    .liuren-palace:active,
+    .liuren-chuan-card:active,
+    .liuren-sike-col:active,
+    .liuren-timeline-btn:active {
+      transform: scale(0.975);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .liuren-chuan-step,
+    .liuren-palace,
+    .liuren-chuan-card,
+    .liuren-sike-col,
+    .liuren-timeline-btn {
+      animation: none;
+      transition: background-color 140ms ease, border-color 140ms ease, opacity 140ms ease;
+    }
+
+    .liuren-palace:active,
+    .liuren-chuan-card:active,
+    .liuren-sike-col:active,
+    .liuren-timeline-btn:active {
+      transform: none;
+    }
+  }
+}

@@ -41,6 +41,8 @@ export interface MultiDimOrchestrationInput {
     startDate?: string;
     includeCelestialScan?: boolean;
   };
+  /** Previously computed self charts for the exact same birth profile (0ms cross-turn reuse). */
+  existingCharts?: Record<string, Chart>;
   calculateChart?: ChartCalculatorFn;
   signal?: AbortSignal;
 }
@@ -119,42 +121,61 @@ export async function orchestrateMultiDimServices(
     };
 
     const computedKinds = new Set<string>();
-    for (const tech of divTechs) {
-      if (signal?.aborted) throw new DOMException("请求已取消", "AbortError");
+    const uniqueDivTechs = divTechs.filter((tech) => {
       const kind = kindForKey(tech.key);
-      if (computedKinds.has(kind)) continue;
+      if (computedKinds.has(kind)) return false;
       computedKinds.add(kind);
-      try {
-        const chart = await calculateChartUnified(
-          kind,
-          `${tech.label} · 即时起课`,
-          resolved.params,
-          signal,
-          calculateChart,
-        );
-        secondaryCharts[kind] = chart;
-        groundedFacts.push({
-          key: tech.key,
-          label: tech.label,
-          status: "computed",
-          summary: extractChartFactSummary(chart, tech.key),
-          detail: extractChartFullSnapshotDetail(chart, tech.key) || undefined,
-          sourceSignature: sourceSignature(chart),
-          disclosure: resolved.locationDisclosure,
-          ...factAnchorFields(tech.key),
-        });
-      } catch (error) {
-        if (signal?.aborted) throw error;
-        groundedFacts.push({
-          key: tech.key,
-          label: tech.label,
-          status: "missing",
-          summary: toUserFriendlyError(error, "即时起课暂未成盘，你可前往工作台起盘查看。"),
-          sourceSignature: "",
-          disclosure: resolved.locationDisclosure,
-          ...factAnchorFields(tech.key),
-        });
-      }
+      return true;
+    });
+
+    const divResults = await Promise.all(
+      uniqueDivTechs.map(async (tech) => {
+        if (signal?.aborted) throw new DOMException("请求已取消", "AbortError");
+        const kind = kindForKey(tech.key);
+        try {
+          const chart = await calculateChartUnified(
+            kind,
+            `${tech.label} · 即时起课`,
+            resolved.params,
+            signal,
+            calculateChart,
+          );
+          return {
+            kind,
+            chart,
+            fact: {
+              key: tech.key,
+              label: tech.label,
+              status: "computed" as const,
+              summary: extractChartFactSummary(chart, tech.key),
+              detail: extractChartFullSnapshotDetail(chart, tech.key) || undefined,
+              sourceSignature: sourceSignature(chart),
+              disclosure: resolved.locationDisclosure,
+              ...factAnchorFields(tech.key),
+            },
+          };
+        } catch (error) {
+          if (signal?.aborted) throw error;
+          return {
+            kind,
+            chart: null,
+            fact: {
+              key: tech.key,
+              label: tech.label,
+              status: "missing" as const,
+              summary: toUserFriendlyError(error, "即时起课暂未成盘，你可前往工作台起盘查看。"),
+              sourceSignature: "",
+              disclosure: resolved.locationDisclosure,
+              ...factAnchorFields(tech.key),
+            },
+          };
+        }
+      }),
+    );
+
+    for (const item of divResults) {
+      if (item.chart) secondaryCharts[item.kind] = item.chart;
+      groundedFacts.push(item.fact);
     }
   } else if (plan.intent === "relationship") {
     const { runRelationshipOrchestration } = await import("./relationshipOrchestrator");
@@ -184,11 +205,57 @@ export async function orchestrateMultiDimServices(
         ["natal", "aspects", "profection", "solarreturn"].includes(k),
       );
 
-      const [baziRes, ziweiRes, astroRes] = await Promise.all([
-        needsBazi ? computeBirthChartSafe("bazi", selfProfile, signal, calculateChart) : Promise.resolve(null),
-        needsZiwei ? computeBirthChartSafe("ziwei", selfProfile, signal, calculateChart) : Promise.resolve(null),
-        needsAstro ? computeBirthChartSafe("astrology", selfProfile, signal, calculateChart) : Promise.resolve(null),
+      const extraKindSet = new Set<string>();
+      for (const tech of plan.recommendedTechniques) {
+        if (
+          tech.key === "bazi" ||
+          tech.key === "dayun" ||
+          tech.key === "ziwei" ||
+          tech.key === "sihua" ||
+          ["natal", "aspects", "profection", "solarreturn"].includes(tech.key)
+        ) {
+          continue;
+        }
+        const customKind = normalizeAgentChartKind(resolveTechniqueRoute(tech.key)?.kind || tech.key);
+        if (customKind) extraKindSet.add(customKind);
+      }
+      const extraKinds = Array.from(extraKindSet);
+
+      const reusable = !calculateChart ? input.existingCharts : undefined;
+      const reuseChart = (chart: Chart): { chart: Chart | null; error?: string; workbenchOnly?: boolean } => ({
+        chart,
+      });
+      const [baziRes, ziweiRes, astroRes, ...extraResults] = await Promise.all([
+        needsBazi
+          ? reusable?.bazi
+            ? Promise.resolve(reuseChart(reusable.bazi))
+            : computeBirthChartSafe("bazi", selfProfile, signal, calculateChart)
+          : Promise.resolve(null),
+        needsZiwei
+          ? reusable?.ziwei
+            ? Promise.resolve(reuseChart(reusable.ziwei))
+            : computeBirthChartSafe("ziwei", selfProfile, signal, calculateChart)
+          : Promise.resolve(null),
+        needsAstro
+          ? reusable?.astrology
+            ? Promise.resolve(reuseChart(reusable.astrology))
+            : computeBirthChartSafe("astrology", selfProfile, signal, calculateChart)
+          : Promise.resolve(null),
+        ...extraKinds.map((customKind) =>
+          reusable?.[customKind]
+            ? Promise.resolve(reuseChart(reusable[customKind]))
+            : computeBirthChartSafe(customKind, selfProfile, signal, calculateChart),
+        ),
       ]);
+
+      const extraResultByKind = new Map<string, { chart: Chart | null; error?: string; workbenchOnly?: boolean }>();
+      extraKinds.forEach((customKind, idx) => {
+        const res = extraResults[idx];
+        if (res) {
+          extraResultByKind.set(customKind, res);
+          if (res.chart) secondaryCharts[customKind] = res.chart;
+        }
+      });
 
       if (baziRes?.chart) secondaryCharts.bazi = baziRes.chart;
       if (ziweiRes?.chart) secondaryCharts.ziwei = ziweiRes.chart;
@@ -264,7 +331,7 @@ export async function orchestrateMultiDimServices(
           );
         } else {
           const customKind = normalizeAgentChartKind(resolveTechniqueRoute(tech.key)?.kind || tech.key);
-          const res = await computeBirthChartSafe(customKind, selfProfile, signal, calculateChart);
+          const res = extraResultByKind.get(customKind) ?? { chart: null };
           if (res.chart) {
             secondaryCharts[customKind] = res.chart;
             groundedFacts.push({

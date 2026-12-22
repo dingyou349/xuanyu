@@ -1,11 +1,11 @@
 <!doctype html>
-<html lang="zh-CN" data-theme="paper" data-horosa-appearance="light" data-xuanyu-tone="xuan">
+<html lang="zh-CN" data-theme="paper" data-horosa-appearance="light" data-accent="claude">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1.0,viewport-fit=cover,interactive-widget=resizes-content" />
     <meta name="text-scale" content="scale" />
-    <meta name="theme-color" content="#FAF8F3" />
-    <meta name="color-scheme" content="light" />
+    <meta name="theme-color" content="#F2F2F7" />
+    <meta name="color-scheme" content="light dark" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-title" content="玄语" />
@@ -26,9 +26,8 @@
     <style>
       @layer theme, tokens, base, components, utilities;
       @layer base {
-        :where(html, body, html[data-theme="paper"], html[data-theme="paper"] body, html[data-theme="paper"][data-xuanyu-tone="xuan"], html[data-theme="paper"][data-xuanyu-tone="xuan"] body) { background-color: #FAF8F3; }
-        :where(html[data-theme="ink"], html[data-theme="ink"] body) { background-color: #0B0A09; }
-        :where(html[data-theme="paper"][data-xuanyu-tone="snow"], html[data-theme="paper"][data-xuanyu-tone="snow"] body) { background-color: #F3F4F7; }
+        :where(html, body, html[data-theme="paper"], html[data-theme="paper"] body) { background-color: #F2F2F7; }
+        :where(html[data-theme="ink"], html[data-theme="ink"] body) { background-color: #000000; }
       }
       @layer components {
         #xy-boot-splash {
@@ -41,20 +40,15 @@
           justify-content: center;
           gap: 14px;
           pointer-events: none;
-          background-color: #0B0A09;
-          color: rgba(244, 236, 220, 0.78);
+          background-color: #000000;
+          color: rgba(255, 255, 255, 0.78);
           opacity: 1;
           transition: opacity 240ms cubic-bezier(0.22, 1, 0.36, 1), transform 240ms cubic-bezier(0.22, 1, 0.36, 1);
           will-change: opacity, transform;
         }
-        html[data-theme="paper"] #xy-boot-splash,
-        html[data-theme="paper"][data-xuanyu-tone="xuan"] #xy-boot-splash {
-          background-color: #FAF8F3;
-          color: rgba(31, 28, 24, 0.76);
-        }
-        html[data-theme="paper"][data-xuanyu-tone="snow"] #xy-boot-splash {
-          background-color: #F3F4F7;
-          color: rgba(24, 28, 34, 0.72);
+        html[data-theme="paper"] #xy-boot-splash {
+          background-color: #F2F2F7;
+          color: rgba(0, 0, 0, 0.72);
         }
         #xy-boot-splash.is-ready {
           opacity: 0;
@@ -107,71 +101,7 @@
         }
       }
     </style>
-    <script>
-      (function() {
-        try {
-          // v2 只有 ink/paper 两套主题；未设置时默认温润宣纸（paper + xuan），
-          // 旧版本可能留下 moonlit/suxue → paper，obsidian/celadon/amethyst/ios26/system → ink。
-          var queryTheme = null;
-          try { queryTheme = new URLSearchParams(window.location.search).get("theme"); } catch (e0) {}
-          var raw = localStorage.getItem("xuanyu-theme");
-          var siteRaw = null;
-          try { siteRaw = localStorage.getItem("xuanyu-site-theme"); } catch (e1) {}
-          var toneKey = null;
-          try { toneKey = localStorage.getItem("xuanyu.paper.tone"); } catch (e2) {}
-          var theme = "paper";
-          var paperTone = toneKey === "snow" ? "snow" : "xuan";
-          if (queryTheme === "snow") {
-            theme = "paper";
-            paperTone = "snow";
-          } else if (queryTheme === "paper" || queryTheme === "moonlit" || queryTheme === "suxue") {
-            theme = "paper";
-            paperTone = "xuan";
-          } else if (queryTheme) {
-            theme = "ink";
-          } else if (raw) {
-            theme = raw === "paper" || raw === "moonlit" || raw === "suxue" ? "paper" : "ink";
-          } else if (siteRaw === "snow") {
-            theme = "paper";
-            if (!toneKey) paperTone = "snow";
-          } else if (siteRaw === "paper") {
-            theme = "paper";
-          } else if (siteRaw === "ink") {
-            theme = "ink";
-          }
-          var scheme = theme === "paper" ? "light" : "dark";
-          document.documentElement.setAttribute("data-theme", theme);
-          document.documentElement.setAttribute("data-horosa-appearance", scheme);
-          if (theme === "paper") {
-            document.documentElement.setAttribute("data-xuanyu-tone", paperTone);
-          } else {
-            document.documentElement.removeAttribute("data-xuanyu-tone");
-          }
-          document.documentElement.style.colorScheme = scheme;
-          var colorSchemeMeta = document.querySelector('meta[name="color-scheme"]');
-          if (colorSchemeMeta) colorSchemeMeta.setAttribute("content", scheme);
-          // theme-color 跟随应用内主题（类切换而非系统明暗）：宣纸温润纸、素白画廊白、松墨暗房。
-          // 运行时由 design/themeColor.ts 接管；这里只保证第一帧正确。
-          var themeColorMeta = document.querySelector('meta[name="theme-color"]');
-          if (themeColorMeta) {
-            themeColorMeta.setAttribute("content",
-              theme === "paper" ? (paperTone === "snow" ? "#F3F4F7" : "#FAF8F3") : "#0B0A09");
-          }
-          var readingScale = null;
-          try { readingScale = localStorage.getItem("xuanyu.reading.scale"); } catch (e3) {}
-          if (readingScale === "comfortable" || readingScale === "large") {
-            document.documentElement.setAttribute("data-reading-scale", readingScale);
-          } else {
-            document.documentElement.removeAttribute("data-reading-scale");
-          }
-          var icons = document.querySelectorAll("link[data-xuanyu-icon-scheme]");
-          for (var i = 0; i < icons.length; i++) {
-            var match = icons[i].getAttribute("data-xuanyu-icon-scheme") === scheme;
-            icons[i].setAttribute("media", match ? "all" : "not all");
-          }
-        } catch (e) {}
-      })();
-    </script>
+    <script src="%BASE_URL%boot-theme.js"></script>
   </head>
   <body>
     <div id="root"></div>

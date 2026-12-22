@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { sha256, occurrences, undoNormalizations, bodyOf, extractFunction, extractConst } from "./helpers/vendoredSourceParity";
 import { restoreProjectDisplaySource } from "./helpers/restoreProjectDisplaySource";
-import { restoreV3161Source } from "./helpers/restoreV3161Source";
+import { restoreV3161Source, restoreV3170Source } from "./helpers/restoreV3161Source";
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { readdir, readFile } from "node:fs/promises";
@@ -167,7 +167,8 @@ describe("卜卦逐字提取产物 · 片断 sha256 复核", () => {
   it("horaryCore.js：函数体 / 常量 / 行区间块从落盘文件重新抠出后 sha256 等于原版片断", async () => {
     const core = EXTRACTED["horaryCore.js"];
     expect(core).toBeTruthy();
-    const rawText = await readFile(path.join(ROOT, "horaryCore.js"), "utf8");
+    const coreFile = path.join(ROOT, "horaryCore.js");
+    const rawText = restoreV3170Source(await readFile(coreFile), coreFile).toString("utf8");
     expect(rawText, "horaryCore.js 面向终端用户文案已统一使用「你」").not.toContain("不替您下命定结论");
     const text = undoNormalizations(
       rawText,

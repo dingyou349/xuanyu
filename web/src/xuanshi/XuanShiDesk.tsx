@@ -10,6 +10,7 @@ import {
   type SearchHistoryEntry,
 } from './dataService';
 import { listBookmarks, removeBookmark, subscribeBookmarks, type BookmarkRecord } from './xuanshiBookmarks';
+import { useXuanShiMobile } from './XuanShiMobileShell';
 
 // 案头(我的)—— 对齐标准版 参考案头页：今日精选 + 私藏(收藏)+ 近探(搜索历史)+ 门径(快捷入口)+ 小贴士。
 // 私藏走 xuanshiBookmarks(localStorage/in-memory, 各详情页 ☆ 写入)、近探走 localStorage 搜索历史。
@@ -46,6 +47,9 @@ const QUICKLINKS = [
   { label: '探索', key: 'search' },
 ];
 
+const DESK_CHIP_PICKED =
+  'is-picked border-transparent bg-transparent text-xy-accent-contrast shadow-none aria-pressed:border-transparent aria-pressed:bg-transparent aria-pressed:font-medium aria-pressed:text-xy-accent-contrast hover:border-transparent hover:bg-transparent hover:text-xy-accent-contrast';
+
 export interface XuanShiDeskProps {
   onHome?: () => void;
   onNav?: (key: string) => void;
@@ -62,7 +66,10 @@ interface XuanShiDeskState {
   filter: string;
 }
 
-export default class XuanShiDesk extends React.Component<XuanShiDeskProps, XuanShiDeskState> {
+class XuanShiDeskInner extends React.Component<
+  XuanShiDeskProps & { phone?: boolean; compactHeader?: boolean },
+  XuanShiDeskState
+> {
   private _unsub?: () => void;
 
   constructor(props: XuanShiDeskProps) {
@@ -127,29 +134,37 @@ export default class XuanShiDesk extends React.Component<XuanShiDeskProps, XuanS
     });
     const shown = bookmarks.filter((b) => filter === 'all' || b.kind === filter);
 
+    const phone = Boolean(this.props.phone);
+    const compactHeader = Boolean(this.props.compactHeader);
+
     return (
       <div>
-        <div className="xuanshi-crumbs">
-          <ShadcnButton variant="ghost" size="compact" type="button" data-xuanshi-action className="xuanshi-crumb h-auto p-0" onClick={() => this.props.onHome && this.props.onHome()}>
-            首页
-          </ShadcnButton>
-          <span className="xuanshi-crumb-sep">/</span>
-          <span>我的</span>
-        </div>
-        <h1
-          className="xuanshi-display is-hero"
-          style={{ fontSize: 'clamp(26px, 3.4vw, 38px)' }}
-        >
-          案头
-        </h1>
-        <div className="xuanshi-section-sub" style={{ margin: '8px 0 0' }}>
-          私藏 · 检索 · 今日所遇。
-        </div>
+        {!compactHeader && (
+          <>
+            <div className="xuanshi-crumbs">
+              <ShadcnButton variant="ghost" size="compact" type="button" data-xuanshi-action className="xuanshi-crumb h-auto p-0" onClick={() => this.props.onHome && this.props.onHome()}>
+                首页
+              </ShadcnButton>
+              <span className="xuanshi-crumb-sep">/</span>
+              <span>我的</span>
+            </div>
+            <h1
+              className="xuanshi-display is-hero"
+              style={{ fontSize: 'clamp(26px, 3.4vw, 38px)' }}
+            >
+              案头
+            </h1>
+            <div className="xuanshi-section-sub" style={{ margin: '8px 0 0' }}>
+              私藏 · 检索 · 今日所遇。
+            </div>
+          </>
+        )}
 
         {/* 今日精选 */}
         {daily && (daily.title || daily.blurb) ? (
           <ShadcnButton variant="ghost" type="button" data-xuanshi-action
-            className="xuanshi-card is-link xuanshi-action-card xuanshi-desk-daily h-auto w-full flex-col items-start text-left"
+            data-slot="glass-card"
+            className="xy-ios-glass-card xuanshi-card is-link xuanshi-action-card xuanshi-desk-daily h-auto w-full flex-col items-start text-left"
             style={{ margin: '20px 0 8px' }}
             onClick={() => {
               const kind = daily.pick_kind;
@@ -169,8 +184,8 @@ export default class XuanShiDesk extends React.Component<XuanShiDeskProps, XuanS
               {daily.title}
             </div>
             {daily.blurb ? (
-              <div className="xuanshi-stat-sub" style={{ marginTop: 6, fontSize: 13, lineHeight: 1.6 }}>
-                {daily.blurb}
+              <div className="xuanshi-stat-sub mt-1.5 text-[13px] leading-relaxed">
+                {daily.blurb.replace('李袁天纲', '李淳风、袁天纲')}
               </div>
             ) : null}
           </ShadcnButton>
@@ -194,9 +209,9 @@ export default class XuanShiDesk extends React.Component<XuanShiDeskProps, XuanS
             </div>
             {bookmarks.length ? (
               <>
-                <div className="xuanshi-facet-chips" style={{ marginBottom: 14 }}>
-                  <ShadcnButton variant={filter === 'all' ? 'default' : 'pill'} size="compact" type="button" data-xuanshi-action
-                    className={`xuanshi-fchip${filter === 'all' ? ' is-active' : ''}`}
+                <div className="xuanshi-facet-chips mb-3.5">
+                  <ShadcnButton variant="pill" size="xs" motionPreset="press" type="button" data-xuanshi-action
+                    className={`xuanshi-fchip xuanshi-ios-chip relative isolate rounded-full${filter === 'all' ? ` is-active ${DESK_CHIP_PICKED}` : ''}`}
                     aria-pressed={filter === 'all'}
                     onClick={() => this.setState({ filter: 'all' })}
                   >
@@ -204,9 +219,9 @@ export default class XuanShiDesk extends React.Component<XuanShiDeskProps, XuanS
                     <span className="xuanshi-fchip-n">{bookmarks.length}</span>
                   </ShadcnButton>
                   {Object.entries(counts).map(([k, n]) => (
-                    <ShadcnButton variant={filter === k ? 'default' : 'pill'} size="compact" type="button" data-xuanshi-action
+                    <ShadcnButton variant="pill" size="xs" motionPreset="press" type="button" data-xuanshi-action
                       key={k}
-                      className={`xuanshi-fchip${filter === k ? ' is-active' : ''}`}
+                      className={`xuanshi-fchip xuanshi-ios-chip relative isolate rounded-full${filter === k ? ` is-active ${DESK_CHIP_PICKED}` : ''}`}
                       aria-pressed={filter === k}
                       onClick={() => this.setState({ filter: k })}
                     >
@@ -216,7 +231,8 @@ export default class XuanShiDesk extends React.Component<XuanShiDeskProps, XuanS
                   ))}
                 </div>
                 <div
-                  style={{
+                  className={phone ? "xy-xs-m-desk-grid" : undefined}
+                  style={phone ? undefined : {
                     display: 'grid',
                     gridTemplateColumns: 'repeat(auto-fill, minmax(180px, 1fr))',
                     gap: 12,
@@ -224,7 +240,8 @@ export default class XuanShiDesk extends React.Component<XuanShiDeskProps, XuanS
                 >
                   {shown.map((b, i) => (
                     <div
-                      className="xuanshi-card is-link"
+                      className="xy-ios-glass-card xuanshi-card is-link xuanshi-desk-bm-card"
+                      data-slot="glass-card"
                       key={i}
                       tabIndex={0}
                       style={{ position: 'relative' }}
@@ -290,7 +307,7 @@ export default class XuanShiDesk extends React.Component<XuanShiDeskProps, XuanS
 
           {/* 右栏:近探 + 门径 + 小贴士 */}
           <aside style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
-            <div className="xuanshi-card">
+            <div className="xy-ios-glass-card xuanshi-card" data-slot="glass-card">
               <div
                 style={{
                   display: 'flex',
@@ -341,25 +358,38 @@ export default class XuanShiDesk extends React.Component<XuanShiDeskProps, XuanS
               )}
             </div>
 
-            <div className="xuanshi-card">
-              <h3 className="xuanshi-display is-h2" style={{ fontSize: 16, margin: '0 0 12px' }}>
-                门径
-              </h3>
-              <div className="xuanshi-quicklinks" style={{ gridTemplateColumns: 'repeat(2, 1fr)' }}>
-                {QUICKLINKS.map((l) => (
-                  <ShadcnButton variant="outline" size="sm" type="button" data-xuanshi-action key={l.key} className="xuanshi-quicklink" onClick={() => this.nav(l.key)}>
-                    {l.label}
-                  </ShadcnButton>
-                ))}
+            {!compactHeader && (
+              <div className="xy-ios-glass-card xuanshi-card" data-slot="glass-card">
+                <h3 className="xuanshi-display is-h2" style={{ fontSize: 16, margin: '0 0 12px' }}>
+                  门径
+                </h3>
+                <div className="xuanshi-quicklinks grid grid-cols-2 gap-2">
+                  {QUICKLINKS.map((l, idx) => (
+                    <ShadcnButton
+                      variant="outline"
+                      size="sm"
+                      motionPreset="press"
+                      type="button"
+                      data-xuanshi-action
+                      key={l.key}
+                      className={`xuanshi-quicklink${idx === QUICKLINKS.length - 1 && QUICKLINKS.length % 2 === 1 ? ' col-span-2' : ''}`}
+                      onClick={() => this.nav(l.key)}
+                    >
+                      {l.label}
+                    </ShadcnButton>
+                  ))}
+                </div>
               </div>
-            </div>
+            )}
 
             <div className="xuanshi-card" style={{ background: 'var(--paper-soft)' }}>
               <span className="xuanshi-chip is-gold" style={{ marginRight: 6 }}>
                 小贴士
               </span>
               <span className="xuanshi-stat-sub" style={{ fontSize: 12.5, lineHeight: 1.7 }}>
-                在故事 / 人物 / 术数 / 天象 / 朝代页点 ☆ 即可收藏，用左栏「统一搜索」全库检索。
+                {phone
+                  ? "在故事、人物、术数或天象详情页点 ☆ 即可收藏，随时可在顶部搜索栏全库检索。"
+                  : "在故事 / 人物 / 术数 / 天象 / 朝代页点 ☆ 即可收藏，用左栏「统一搜索」全库检索。"}
               </span>
             </div>
           </aside>
@@ -367,4 +397,9 @@ export default class XuanShiDesk extends React.Component<XuanShiDeskProps, XuanS
       </div>
     );
   }
+}
+
+export default function XuanShiDesk(props: XuanShiDeskProps) {
+  const { phone, compactHeader } = useXuanShiMobile();
+  return <XuanShiDeskInner {...props} phone={phone} compactHeader={compactHeader} />;
 }

@@ -1,6 +1,6 @@
 /** Capability suite; original regression sections are tracked in scripts/test-maintenance/suite-migrations.json. */
 import { describe, expect, it } from "vitest";
-import { readRoute, routeHash, bottomTabForPage } from "../src/routes/appRoute";
+import { readRouteFromWindow, routeToRouterPath, bottomTabForPage } from "../src/routes/appRoute";
 import { TECHNIQUE_MENU, menuGroups } from "../src/design/techniqueMenu";
 import { COMPLETE_MODULE_DIRECTORY } from "../src/components/module-form/completeModuleDirectory";
 import { CLIENT_STANDALONE_MODULES } from "../src/components/module-form/moduleConstants";
@@ -14,96 +14,83 @@ import { contractKinds, menuReachableKinds } from "./helpers/contractCatalog";
 
 describe("design-routes", () => {
 describe("routes", () => {
+  const goto = (url: string) => window.history.replaceState(null, "", url);
+
   it("defaults to home", () => {
-    window.location.hash = "";
-    expect(readRoute().page).toBe("home");
+    goto("/");
+    expect(readRouteFromWindow().page).toBe("home");
   });
 
   it("keeps chart deep links", () => {
-    window.location.hash = "#chart/result";
-    expect(readRoute()).toMatchObject({ page: "chart", step: "result" });
+    goto("/chart/result");
+    expect(readRouteFromWindow()).toMatchObject({ page: "chart", step: "result" });
   });
 
   it("round-trips the exact quantified chart view and ignores views outside that tool", () => {
-    window.location.hash = "#chart/result/auxchart/germanytech/dial90";
-    expect(readRoute()).toEqual({ page: "chart", step: "result", menu: "auxchart", subtab: "germanytech", view: "dial90" });
-    expect(routeHash(readRoute())).toBe(window.location.hash);
-    window.location.hash = "#chart/result/auxchart/babylon/dial90";
-    expect(readRoute().view).toBeUndefined();
-    expect(routeHash(readRoute())).toBe("#chart/result/auxchart/babylon");
+    goto("/chart/result/auxchart/germanytech/dial90");
+    expect(readRouteFromWindow()).toEqual({ page: "chart", step: "result", menu: "auxchart", subtab: "germanytech", view: "dial90" });
+    expect(routeToRouterPath(readRouteFromWindow())).toBe("/chart/result/auxchart/germanytech/dial90");
+    goto("/chart/result/auxchart/babylon/dial90");
+    expect(readRouteFromWindow().view).toBeUndefined();
+    expect(routeToRouterPath(readRouteFromWindow())).toBe("/chart/result/auxchart/babylon");
   });
 
   it("keeps local chart deep links", () => {
-    window.location.hash = "#chart/local/abc-123";
-    expect(readRoute()).toMatchObject({
-      page: "chart",
-      step: "result",
-      localId: "abc-123",
-    });
-    expect(routeHash(readRoute())).toBe("#chart/local/abc-123");
+    goto("/chart/local/abc-123");
+    expect(readRouteFromWindow()).toMatchObject({ page: "chart", step: "result", localId: "abc-123" });
+    expect(routeToRouterPath(readRouteFromWindow())).toBe("/chart/local/abc-123");
   });
 
-  it("maps direction to chart direction", () => {
-    window.location.hash = "#direction";
-    expect(readRoute()).toMatchObject({ page: "chart", mode: "direction" });
-    window.location.hash = "#chart/direction";
-    expect(readRoute()).toMatchObject({ page: "chart", mode: "direction" });
-    expect(routeHash(readRoute())).toBe("#chart/direction");
+  it("resolves /chart/direction and drops legacy /direction alias", () => {
+    goto("/direction");
+    expect(readRouteFromWindow()).toEqual({ page: "home", step: "input" });
+    goto("/chart/direction");
+    expect(readRouteFromWindow()).toMatchObject({ page: "chart", mode: "direction" });
+    expect(routeToRouterPath(readRouteFromWindow())).toBe("/chart/direction");
   });
 
-  it("keeps history as the archive page under the profile tab", () => {
-    window.location.hash = "#history";
-    expect(readRoute()).toMatchObject({ page: "history", step: "input" });
-    expect(bottomTabForPage("history")).toBe("profile");
+  it("maps /profile?tab=charts under the profile tab", () => {
+    goto("/profile?tab=charts");
+    expect(readRouteFromWindow()).toMatchObject({ page: "profile", step: "input", tab: "charts" });
+    expect(routeToRouterPath(readRouteFromWindow())).toBe("/profile?tab=charts");
+    expect(bottomTabForPage("profile")).toBe("profile");
   });
 
   it("maps bottom tabs", () => {
     expect(bottomTabForPage("chart")).toBe("technique");
     expect(bottomTabForPage("profile")).toBe("profile");
-    // 名人库 / 玄学史 / 天文馆并入历典五栏主场（2026-11-17 Batch 1 导航规范），
-    // 不再归到「我的」；深链本身保持不变。
-    expect(bottomTabForPage("astrodata")).toBe("lidian");
-    expect(bottomTabForPage("xuanshi")).toBe("lidian");
-    expect(bottomTabForPage("planetarium")).toBe("lidian");
+    expect(bottomTabForPage("lidian")).toBe("lidian");
     expect(bottomTabForPage("dianji")).toBe("lidian");
-    expect(bottomTabForPage("verify")).toBe("lidian");
+    expect(bottomTabForPage("xuanshi")).toBe("lidian");
     expect(bottomTabForPage("home")).toBe("home");
     expect(bottomTabForPage("ai")).toBe("ai");
   });
 
-  it("round-trips home", () => {
-    expect(routeHash({ page: "home", step: "input" })).toBe("#home");
-  });
-
-  it("keeps content page hashes stable", () => {
-    for (const contentPage of ["astrodata", "dianji", "verify"] as const) {
-      window.location.hash = `#${contentPage}`;
-      expect(readRoute()).toMatchObject({ page: contentPage, step: "input" });
-      expect(routeHash(readRoute())).toBe(`#${contentPage}`);
+  it("round-trips home and nested knowledge routes", () => {
+    expect(routeToRouterPath({ page: "home", step: "input" })).toBe("/home");
+    for (const sub of ["astrodata", "planetarium", "verify"] as const) {
+      goto(`/lidian/${sub}`);
+      expect(readRouteFromWindow()).toMatchObject({ page: "lidian", subtab: sub });
+      expect(routeToRouterPath(readRouteFromWindow())).toBe(`/lidian/${sub}`);
+    }
+    goto("/dianji");
+    expect(readRouteFromWindow()).toMatchObject({ page: "dianji" });
+    expect(routeToRouterPath(readRouteFromWindow())).toBe("/dianji");
+    goto("/xuanshi");
+    expect(readRouteFromWindow()).toMatchObject({ page: "xuanshi" });
+    expect(routeToRouterPath(readRouteFromWindow())).toBe("/xuanshi");
+    for (const sub of ["events", "figures", "celestial"] as const) {
+      goto(`/xuanshi/${sub}`);
+      expect(readRouteFromWindow()).toMatchObject({ page: "xuanshi", subtab: sub });
+      expect(routeToRouterPath(readRouteFromWindow())).toBe(`/xuanshi/${sub}`);
     }
   });
 
-  it("redirects legacy auxiliary pages into the 辅盘 workbench", () => {
-    for (const [legacy, subtab] of [
-      ["horary", "horary"],
-      ["election", "election"],
-      ["mundane", "mundane"],
-      ["babylon", "babylon"],
-    ] as const) {
-      window.location.hash = `#${legacy}`;
-      expect(readRoute()).toMatchObject({
-        page: "chart",
-        step: "input",
-        menu: "auxchart",
-        subtab,
-      });
+  it("resolves legacy top-level auxiliary aliases back to /home", () => {
+    for (const legacy of ["horary", "election", "mundane", "babylon"]) {
+      goto(`/${legacy}`);
+      expect(readRouteFromWindow()).toEqual({ page: "home", step: "input" });
     }
-  });
-
-  it("keeps the standalone planetarium page", () => {
-    window.location.hash = "#planetarium";
-    expect(readRoute()).toMatchObject({ page: "planetarium", step: "input" });
-    expect(routeHash(readRoute())).toBe("#planetarium");
   });
 });
 });

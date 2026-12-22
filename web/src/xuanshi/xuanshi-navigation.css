@@ -1,51 +1,132 @@
 @reference "tailwindcss";
 @layer components {
-.xuanshi-side {
-  @apply flex min-h-0 shrink-0 flex-col border-e;
-  flex-basis: clamp(144px, 13vw, 186px);
-  border-color: var(--xy-border);
-  background-color: var(--xy-surface);
+.xuanshi-root.is-embedded .xuanshi-app {
+  transition: padding-inline-start 240ms var(--xy-ease);
 }
-.xuanshi-nav-panel {
-  @apply flex min-h-0 flex-col;
-}
-@media (min-width: 1024px) {
-  .xuanshi-nav-panel {
-    @apply flex-auto;
+@media (min-width: 768px) {
+  .xy-shell.is-rail-collapsed:not(.has-icon-rail) .xuanshi-root.is-embedded .xuanshi-app {
+    padding-inline-start: 52px;
   }
 }
+.xuanshi-side {
+  @apply flex min-h-0 shrink-0 flex-col;
+  width: 206px;
+  height: calc(100% - 20px);
+  margin: 10px 0 10px 10px;
+  border-radius: 24px;
+  border: 0.5px solid var(--xy-glass-sheet-rim, var(--xy-hairline-strong));
+  background: var(--xy-glass-sheet-bg, var(--xy-surface));
+  box-shadow: var(--xy-glass-sheet-shadow, var(--xy-shadow-instrument)), inset 0 0.5px 0 var(--xy-glass-sheet-rim-top);
+  overflow: hidden;
+}
+@supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
+  .xuanshi-side {
+    -webkit-backdrop-filter: blur(28px) saturate(1.85);
+    backdrop-filter: blur(28px) saturate(1.85);
+  }
+}
+.xuanshi-nav-panel {
+  @apply flex min-h-0 flex-auto flex-col;
+}
 .xuanshi-side .xuanshi-brand {
-  @apply flex shrink-0 items-center gap-2.5 border-b px-1.5 pb-3 pt-4;
-  margin-inline: var(--xy-space-3);
-  border-color: var(--xy-border);
+  @apply flex shrink-0 items-center gap-1.5 border-b py-2.5;
+  margin-inline: 10px;
+  border-color: var(--xy-hairline);
+}
+.xuanshi-brand-btn {
+  @apply inline-flex items-center;
+  border-radius: 12px;
+  border: 0;
+  background: transparent;
+  color: var(--xy-text);
+  transition: background-color 150ms ease, transform 160ms var(--xy-ios-ease-liquid, ease);
+}
+.xuanshi-module-seal {
+  @apply inline-flex shrink-0 items-center justify-center;
+  width: 30px;
+  height: 30px;
+  border-radius: 10px;
+  border: 0.5px solid color-mix(in srgb, var(--xy-accent) 28%, var(--xy-glass-sheet-rim, var(--xy-hairline)));
+  background: color-mix(in srgb, var(--xy-accent) 13%, var(--xy-glass-inset-group, var(--xy-surface-raised)));
+  box-shadow: inset 0 0.5px 0 var(--xy-glass-sheet-rim-top);
+  color: var(--xy-accent);
+  transition: background-color 150ms ease, border-color 150ms ease;
+}
+.xuanshi-side .xuanshi-brand-name {
+  font-size: 16.5px;
+  letter-spacing: 0.08em;
+  line-height: 1.2;
+}
+.xuanshi-side-collapse-btn {
+  @apply ms-auto size-7 rounded-full;
+  color: var(--xy-text-muted);
+  transition: transform 160ms var(--xy-ios-ease-liquid, ease), background-color 140ms ease, color 140ms ease;
+}
+.xuanshi-side-collapse-btn:active {
+  transform: scale(0.92);
+}
+.xuanshi-side-companion-wrap {
+  padding: 10px 12px 4px;
+}
+.xuanshi-side-companion-btn {
+  border-radius: 999px;
+  border: 0.5px solid color-mix(in srgb, var(--xy-accent) 28%, var(--xy-hairline));
+  background: color-mix(in srgb, var(--xy-accent) 8%, var(--xy-glass-inset-group, var(--xy-surface-raised)));
+  transition: transform 160ms var(--xy-ios-ease-liquid, ease), background-color 160ms ease, border-color 160ms ease;
+}
+.xuanshi-side-companion-btn:active {
+  transform: scale(0.97);
 }
 .xuanshi-nav-list {
-  @apply relative grid min-h-0 content-start gap-2.5 overflow-x-hidden overflow-y-auto overscroll-contain p-2.5;
+  @apply relative grid min-h-0 flex-auto content-start gap-2 overflow-x-hidden overflow-y-auto overscroll-contain p-2.5;
+  scrollbar-width: none;
+}
+@supports not (scrollbar-width: none) {
+  .xuanshi-nav-list::-webkit-scrollbar { display: none; }
 }
 .xuanshi-nav-group {
   @apply grid gap-0.5;
 }
 .xuanshi-nav-label {
   @apply flex items-center gap-2 px-2.5 py-0.5 font-semibold tracking-wider;
-  color: var(--xy-text-secondary);
-  font-size: var(--xy-text-xs);
+  color: var(--xy-text-muted);
+  font-size: 11px;
 }
 .xuanshi-nav-label::after {
   @apply h-px flex-1;
   content: "";
-  background-color: var(--xy-border);
+  background-color: var(--xy-hairline);
 }
 .xuanshi-nav-group:has(> [aria-current="page"]) .xuanshi-nav-label { color: var(--xy-accent); }
-.xuanshi-nav-group:has(> [aria-current="page"]) .xuanshi-nav-label::after { background-color: color-mix(in srgb, var(--xy-accent) 36%, var(--xy-border)); }
+.xuanshi-nav-group:has(> [aria-current="page"]) .xuanshi-nav-label::after { background-color: color-mix(in srgb, var(--xy-accent) 34%, var(--xy-hairline)); }
 .xuanshi-nav-item {
-  @apply relative h-8 w-full min-w-0 justify-start gap-2 px-2 text-start;
-  border-radius: var(--xy-radius-md);
+  @apply relative h-9 w-full min-w-0 justify-start gap-2.5 px-2.5 text-start;
+  border-radius: 13px;
+  border: 0.5px solid transparent;
   color: var(--xy-text-secondary);
-  font-size: var(--xy-text-sm);
+  font-size: 13.5px;
+  transition: color 150ms ease, background-color 150ms ease, transform 160ms var(--xy-ios-ease-liquid, ease);
+}
+.xuanshi-nav-item:active {
+  transform: scale(0.975);
+}
+.xuanshi-nav-text {
+  position: relative;
+  z-index: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.xuanshi-nav-active-pill {
+  border-radius: 13px;
+  border: 0.5px solid color-mix(in srgb, var(--xy-accent) 26%, var(--xy-glass-sheet-rim, var(--xy-hairline)));
+  background: color-mix(in srgb, var(--xy-accent) 13%, var(--xy-glass-inset-group, transparent));
+  box-shadow: inset 0 0.5px 0 var(--xy-glass-sheet-rim-top);
 }
 .xuanshi-nav-icon {
-  @apply grid size-6 shrink-0 place-items-center;
-  border-radius: var(--xy-radius-sm);
+  @apply relative z-1 grid size-6 shrink-0 place-items-center;
+  border-radius: 8px;
   color: var(--xy-text-secondary);
 }
 .xuanshi-nav-icon > svg {
@@ -53,22 +134,50 @@
 }
 .xuanshi-nav-item[aria-current="page"] {
   @apply font-semibold;
-  border-color: color-mix(in srgb, var(--xy-accent) 24%, var(--xy-border));
-  background-color: var(--xy-accent-soft);
   color: var(--xy-accent);
 }
 .xuanshi-nav-item[aria-current="page"]::after {
-  @apply ms-auto me-1 size-1 shrink-0 rounded-full;
+  @apply relative z-1 ms-auto me-0.5 size-1.5 shrink-0 rounded-full;
   content: "";
   background-color: currentColor;
 }
 .xuanshi-nav-item[aria-current="page"] .xuanshi-nav-icon, .xuanshi-mobile-picker > .xuanshi-nav-icon {
-  background-color: color-mix(in srgb, var(--xy-accent) 13%, transparent);
+  background-color: color-mix(in srgb, var(--xy-accent) 14%, transparent);
   color: var(--xy-accent);
 }
+.xuanshi-side-reopen-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+.xuanshi-side-reopen-pill {
+  border-radius: 999px;
+  border: 0.5px solid var(--xy-glass-sheet-rim, var(--xy-hairline-strong));
+  background: var(--xy-glass-sheet-bg, var(--xy-surface-raised));
+  box-shadow: var(--xy-glass-seg-shadow, var(--xy-shadow-instrument)), inset 0 0.5px 0 var(--xy-glass-sheet-rim-top);
+  color: var(--xy-text);
+  padding-inline: 12px;
+  min-height: 32px;
+  transition: transform 160ms var(--xy-ios-ease-liquid, ease), border-color 150ms ease;
+}
+.xuanshi-side-reopen-pill:active {
+  transform: scale(0.96);
+}
+.xuanshi-side-reopen-cur {
+  color: var(--xy-text-muted);
+  font-weight: 400;
+}
 @media (hover: hover) and (pointer: fine) {
-  .xuanshi-nav-item:not([aria-current="page"]):hover { border-color: var(--xy-border); background-color: var(--xy-surface-raised); color: var(--xy-text); }
+  .xuanshi-brand-btn:hover { background-color: var(--xy-glass-inset-hover, var(--xy-surface-raised)); }
+  .xuanshi-brand-btn:hover .xuanshi-module-seal {
+    border-color: color-mix(in srgb, var(--xy-accent) 44%, var(--xy-glass-sheet-rim, var(--xy-hairline)));
+    background: color-mix(in srgb, var(--xy-accent) 18%, var(--xy-glass-inset-group, var(--xy-surface-raised)));
+  }
+  .xuanshi-nav-item:not([aria-current="page"]):hover { background-color: var(--xy-glass-inset-hover, var(--xy-surface-raised)); color: var(--xy-text); }
   .xuanshi-nav-item:hover .xuanshi-nav-icon { color: currentColor; }
+  .xuanshi-side-companion-btn:hover { border-color: color-mix(in srgb, var(--xy-accent) 44%, var(--xy-hairline)); background: color-mix(in srgb, var(--xy-accent) 13%, var(--xy-glass-inset-group, var(--xy-surface-raised))); }
+  .xuanshi-side-reopen-pill:hover { border-color: color-mix(in srgb, var(--xy-accent) 36%, var(--xy-hairline-strong)); }
 }
 @media (pointer: coarse) {
   .xuanshi-nav-item { min-block-size: var(--xy-touch); }
@@ -131,9 +240,19 @@
 }
 .xuanshi-reading-pill button:active:not(:disabled), .xuanshi-mobile-pill:active:not(:disabled) { transform: scale(0.97); }
 .xuanshi-root.is-embedded .xuanshi-mobile-navigation { inset-block-start: calc(var(--xy-header-h) + var(--xy-safe-top)); }
+@media (min-width: 768px) and (max-width: 1023px) {
+  .xuanshi-root.is-embedded .xuanshi-app {
+    overflow: clip;
+  }
+  .xuanshi-root.is-embedded .xuanshi-app > .xy-motion-rail-clip:has(.xuanshi-side) {
+    @apply sticky self-start;
+    inset-block-start: var(--xy-safe-top, 0px);
+    height: calc(100dvh - var(--xy-safe-top, 0px) - var(--xy-safe-bottom, 0px));
+  }
+}
 @media (max-width: 1023px) {
   .xuanshi-root.is-embedded .xuanshi-app { scroll-margin-block-start: calc(var(--xy-header-h) + var(--xy-safe-top)); }
-  .xuanshi-root.is-embedded .xuanshi-app:has(> .xuanshi-side) { overflow: clip; }
+  .xuanshi-root.is-embedded .xuanshi-app:has(.xuanshi-side) { overflow: clip; }
   .xuanshi-root.is-embedded .xuanshi-nav-panel {
     @apply sticky;
     inset-block-start: calc(var(--xy-header-h) + var(--xy-safe-top));
@@ -145,7 +264,7 @@
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .xuanshi-mobile-navigation, .xuanshi-reading-progress-fill, .xuanshi-reading-pill, .xuanshi-reading-pill button, .xuanshi-mobile-pill {
+  .xuanshi-root.is-embedded .xuanshi-app, .xuanshi-brand-btn, .xuanshi-module-seal, .xuanshi-mobile-navigation, .xuanshi-reading-progress-fill, .xuanshi-reading-pill, .xuanshi-reading-pill button, .xuanshi-mobile-pill {
     transition: none;
   }
   .xuanshi-reading-pill button:active:not(:disabled), .xuanshi-mobile-pill:active:not(:disabled) { transform: none; }

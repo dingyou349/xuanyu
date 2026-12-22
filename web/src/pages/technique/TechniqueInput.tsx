@@ -4,6 +4,8 @@ import { useEffect, useId, useRef, useState, type FormEvent } from "react";
 import type { ModuleDefinition } from "../../types";
 import { getStoredProfiles, type UserProfile } from "../../profile/profileManager";
 import { MobileSheetScopeProvider } from "../../components/shared/MobileSheetScope";
+import { techniqueManualCoordsSchema } from "../../components/shared/form/schemas";
+import { validateWithSchema } from "../../components/shared/form/xuanyuForm";
 import { Input } from "../../components/ui/input";
 import { Icon } from "../../design/icons";
 import { resolveTechniqueCapabilities, techniqueTimeLabels } from "../../design/techniqueCapabilities";
@@ -130,9 +132,16 @@ export function TechniqueInput({
     const values = new FormData(event.currentTarget);
     const errors: ManualErrors = {};
     if (caps.requiresLocation) {
-      if (!validCoordinate(values.get("latitude"), 90)) errors.latitude = "纬度须在 −90～90° 之间。";
-      if (!validCoordinate(values.get("longitude"), 180)) errors.longitude = "经度须在 −180～180° 之间。";
-      if (!validZone(values.get("zone"))) errors.zone = "请输入有效的时区偏移，例如 +08:00。";
+      const check = validateWithSchema(techniqueManualCoordsSchema, {
+        latitude: String(values.get("latitude") ?? ""),
+        longitude: String(values.get("longitude") ?? ""),
+        zone: String(values.get("zone") ?? ""),
+      });
+      if (!check.ok) {
+        if (check.fieldErrors.latitude) errors.latitude = check.fieldErrors.latitude;
+        if (check.fieldErrors.longitude) errors.longitude = check.fieldErrors.longitude;
+        if (check.fieldErrors.zone) errors.zone = check.fieldErrors.zone;
+      }
     }
     setManualErrors(errors);
     const first = (Object.keys(errors) as ManualField[])[0];

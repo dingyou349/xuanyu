@@ -74,8 +74,8 @@ export function DianjiStatusBar({
   onCites,
 }: DianjiStatusBarProps) {
   return (
-    <div
-      className="xy-dj-statusbar"
+    <footer
+      className="xy-dj-statusbar xy-dj-statusbar-folio"
       role="group"
       aria-label="当前位置与出处"
       data-testid="dianji-status-bar"
@@ -87,17 +87,17 @@ export function DianjiStatusBar({
           </span>
         )}
         {page && (
-          <span className="xy-dj-statusbar-item xy-telemetry-num" title={`原书${page}`}>
+          <span className="xy-dj-statusbar-item xy-dj-statusbar-leaf xy-telemetry-num" title={`原书${page}`}>
             {page}
           </span>
         )}
         {punct && (
-          <span className="xy-dj-statusbar-item" title={punct.long}>
+          <span className="xy-dj-statusbar-item xy-dj-statusbar-subtle" title={punct.long}>
             {punct.short}
           </span>
         )}
         {source && (
-          <span className="xy-dj-statusbar-src xuanyu-script-keep" title={source}>
+          <span className="xy-dj-statusbar-src xy-dj-statusbar-subtle xuanyu-script-keep" title={source}>
             {source}
           </span>
         )}
@@ -135,6 +135,6 @@ export function DianjiStatusBar({
           </button>
         )}
       </div>
-    </div>
+    </footer>
   );
 }

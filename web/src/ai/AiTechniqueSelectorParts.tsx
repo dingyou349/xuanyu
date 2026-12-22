@@ -114,13 +114,11 @@ export function TechniquePreviewItem({
           )}
         </span>
       </summary>
-      {expanded && (
-        <pre className="ai-context-preview-pre">
-          {layer.status === "loading"
-            ? "正在计算当前盘的技法资料…"
-            : [layer.detail, layer.sourceNote, layer.content].filter(Boolean).join("\n\n")}
-        </pre>
-      )}
+      <pre className="ai-context-preview-pre">
+        {layer.status === "loading"
+          ? "正在计算当前盘的技法资料…"
+          : [layer.detail, layer.sourceNote, layer.content].filter(Boolean).join("\n\n")}
+      </pre>
     </details>
   );
 }

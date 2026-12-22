@@ -15,12 +15,15 @@ import {civilInputDateToSlash} from "../platform/calendar/civilCalendar";
 import {AstroReturnComparisonWheel,type ReturnComparisonChart} from "./AstroReturnComparisonWheel";
 import {ReturnMobilePositions} from "./ReturnMobilePositions";
 import {useAstroChartDisplay} from "./useAstroChartDisplay";
-import {buildVerifiedAstroRadix} from '../renderers/astro/astroOriginalRadixParams';
+import {buildVerifiedAstroRadix,chartZoneCurrentCivil} from '../renderers/astro/astroOriginalRadixParams';
+import type {AstroCivilStep} from '../renderers/astroSettings/astroCivilStep';
 import {ASTRO_SIDEREAL_AYANAMSA_OPTIONS} from '../renderers/astroSettings/astroOriginalSettingsOptions';
 import {ayanamsaParamOf,canonicalAyanamsa,validateSiderealAyanamsa} from '../renderers/astroSettings/astroCustomAyanamsa';
 import {loadMinorVariant, progressionToday, saveMinorVariant} from './progressionSettings';
 import {useProgressionSnapshot} from './useProgressionSnapshot';
-import {buildComparisonWheelSettings,loadVerifiedNativeChart,loadVerifiedProgressions,mobileDisplayProps,PROGRESSION_CN} from './directionPanelHelpers';
+import {buildComparisonWheelSettings,loadVerifiedNativeChart,loadVerifiedProgressions,mobileDisplayProps,PROGRESSION_CN,shiftDirectionCivilTime} from './directionPanelHelpers';
+import {DirectionMobileQuickTimeBar} from './DirectionMobileQuickTimeBar';
+import {useCompactViewport} from '../hooks/useCompactViewport';
 import {ProgressionAspectControls} from './DirectionSharedControls';
 import {progressionSpeed} from './progressionPosition';
 import {PROGRESSION_MINOR_VARIANTS,ProgressionTimeControls} from './ProgressionSideControls';
@@ -45,6 +48,8 @@ const METHODS=[{key:"secondary",label:"二次推运 (Secondary)"},{key:"tertiary
 // 47 original Swiss SIDM enums + request-level SIDM_USER, shared with natal.
 export function AstroSiderealProgressionPanel({chart,chartParams}:Props){
  const display=useAstroChartDisplay();
+ const phone=useCompactViewport("(max-width: 767px)");
+ const [quickStep,setQuickStep]=useState<AstroCivilStep>("1y");
  const chartRec=asRecord(chart);
  const cpRec=asRecord(chartParams);
  const [targetDate,setTargetDate]=useState(()=>progressionToday(cpRec.zone??asRecord(chartRec.params).zone));
@@ -243,8 +248,12 @@ export function AstroSiderealProgressionPanel({chart,chartParams}:Props){
        </tr>)}</tbody>
       </SharedTable>
      </>;
+ const moveQuick=(dir:1|-1)=>{try{const next=shiftDirectionCivilTime(targetDate,targetTime,quickStep,dir);setTargetDate(next.date);setTargetTime(next.time.slice(0,5));}catch{/* keep draft */}};
+ const nowQuick=()=>{try{const next=chartZoneCurrentCivil(new Date(),params.zone||"+08:00");setTargetDate(next.date);setTargetTime(next.time.slice(0,5));}catch{/* keep draft */}};
  const stage = <div className="sidereal-mobile-stage">
-  <h2>恒星推运</h2>{status}{wheelView}{summary}
+  <h2>恒星推运</h2>{status}{wheelView}
+  {phone&&<DirectionMobileQuickTimeBar label="恒星推运" valueText={targetDate} step={quickStep} busy={busy} onMove={moveQuick} onNow={nowQuick} onStepChange={setQuickStep}/>}
+  {summary}
  </div>;
  return <section className="technique-sub-panel direction-sidereal-progression" aria-label="恒星制推运盘" aria-busy={busy}>
   <ResponsiveWorkbench title="恒星推运" className="sidereal-workbench" overlayClassName="direction-sidereal-overlay"

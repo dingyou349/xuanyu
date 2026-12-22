@@ -4,6 +4,7 @@ import { invalidateTechniqueSnapshot, saveTechniqueSnapshot } from '../../ai/tec
 import { sourceSignature } from '../../ai/sourceIdentity';
 import { buildIndiaSnapshotTextGuarded } from '../../ai/original/eastern';
 import { appendAvailableIndiaTransit, indiaSnapshotFields, indiaTablesSnapshotMeta } from '../../ai/indiaTablesMount';
+import { scheduleDeferredSideEffect } from '../../platform/deferredIdleWork';
 import type { IndiaTablePreferences } from '../../platform/india/indiaTableSettings';
 import { pulseAnchorElement, useChartAnchorFocus } from '../../components/workbench/useChartAnchorFocus';
 import { buildIndiaSnapshot } from './vedicAiSnapshot';
@@ -66,36 +67,38 @@ export function useVedicStudioSnapshots({
     }
     const indiaResult = chartObj && typeof chartObj === 'object' && chartObj.chart ? chartObj : null;
     if (!indiaResult) return;
-    try {
-      const gochara = asRecord(asRecord(indiaResult.jyotish)?.gochara);
-      const chartParams = asRecord(chart?.params);
-      const fieldsForSnapshot: VedicFields = {
-        ...effectiveParams,
-        ...fields,
-        transitDate: fields.transitDate || gochara?.transitDate,
-        indiaNakScheme: String(tableSettings.indiaNakshatraCount),
-        indiaTransitPlanet: tableSettings.transitPlanet,
-        indiaTransitKind: tableSettings.transitKind,
-        indiaTransitDays: tableSettings.transitDays,
-      };
-      const chartnum = Number(indiaResult.params?.chartnum ?? chartParams?.chartnum ?? 1) || 1;
-      const text = appendAvailableIndiaTransit(
-        buildIndiaSnapshotTextGuarded(indiaResult, indiaSnapshotFields(fieldsForSnapshot), chartnum),
-        fieldsForSnapshot,
-      );
-      if (!text) return;
-      const chartRecord = (asRecord(chart) ?? {}) as Record<string, unknown>;
-      const meta = {
-        tab: key,
-        chartnum,
-        source: 'ai/original/eastern/indiaSnapshot',
-        ...indiaTablesSnapshotMeta(chartRecord, fieldsForSnapshot),
-      };
-      saveTechniqueSnapshot(key, text, meta);
-      if (!zeriMode) saveTechniqueSnapshot('indiachart_current', text, { ...meta, alias: 'indiachart' });
-    } catch (reason) {
-      console.warn('印占判读快照未生成', reason);
-    }
+    return scheduleDeferredSideEffect(() => {
+      try {
+        const gochara = asRecord(asRecord(indiaResult.jyotish)?.gochara);
+        const chartParams = asRecord(chart?.params);
+        const fieldsForSnapshot: VedicFields = {
+          ...effectiveParams,
+          ...fields,
+          transitDate: fields.transitDate || gochara?.transitDate,
+          indiaNakScheme: String(tableSettings.indiaNakshatraCount),
+          indiaTransitPlanet: tableSettings.transitPlanet,
+          indiaTransitKind: tableSettings.transitKind,
+          indiaTransitDays: tableSettings.transitDays,
+        };
+        const chartnum = Number(indiaResult.params?.chartnum ?? chartParams?.chartnum ?? 1) || 1;
+        const text = appendAvailableIndiaTransit(
+          buildIndiaSnapshotTextGuarded(indiaResult, indiaSnapshotFields(fieldsForSnapshot), chartnum),
+          fieldsForSnapshot,
+        );
+        if (!text) return;
+        const chartRecord = (asRecord(chart) ?? {}) as Record<string, unknown>;
+        const meta = {
+          tab: key,
+          chartnum,
+          source: 'ai/original/eastern/indiaSnapshot',
+          ...indiaTablesSnapshotMeta(chartRecord, fieldsForSnapshot),
+        };
+        saveTechniqueSnapshot(key, text, meta);
+        if (!zeriMode) saveTechniqueSnapshot('indiachart_current', text, { ...meta, alias: 'indiachart' });
+      } catch (reason) {
+        console.warn('印占判读快照未生成', reason);
+      }
+    });
   }, [chartObj, chart, effectiveParams, fields, zeriMode, tableSettings, transitRevision, visible, loading, error, hasPendingRequest, primaryMismatch]);
 }
 

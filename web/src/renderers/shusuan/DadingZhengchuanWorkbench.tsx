@@ -4,6 +4,7 @@ import { INFO_CARD } from "@/components/shared/surfaces";
 import { SectionHeader as SharedSectionHeader } from "@/components/shared/SectionHeader";
 import { ShuSuanInspectorPane } from "./ShuSuanInspectorPane";
 import { ShuSuanDerivationChain } from "./ShuSuanDerivationChain";
+import { ShuSuanEditorialMasthead } from "./ShuSuanEditorialMasthead";
 import type { ShuSuanLivePlainSummary } from "./shusuanPlainInsights";
 import { useEffect, useMemo } from "react";
 import { buildZhengChuanSnapshotText } from "../../ai/original/shusuan/adapters-b";
@@ -148,25 +149,34 @@ export function DadingZhengchuanWorkbench({
   return (
     <>
       <main className="xuanyu-kinastro-board nanji-board zhengchuan-board" aria-label="神数正传盘面">
-        <header className="nanji-board-heading">
-          <h2>神数正传 · 大定正传</h2>
-          <span>{gender === "male" ? "乾造" : "坤造"}</span>
-        </header>
+        <ShuSuanEditorialMasthead
+          title="神数正传 · 大定正传"
+          badge={gender === "male" ? "乾造" : "坤造"}
+          pillars={
+            model
+              ? (["年柱", "月柱", "日柱", "时柱"] as const).map((label, i) => ({
+                  label,
+                  value: model.input.pillars[i],
+                }))
+              : undefined
+          }
+          metrics={
+            model
+              ? [
+                  { label: "七位策积", value: String(model.year.sum), accent: true },
+                  { label: "45 除取余", value: `${model.year.r45}${model.year.exhausted ? "（整除＝尽期）" : "（不满45，三因）"}` },
+                  { label: "12 除取余", value: String(model.year.r12) },
+                  { label: "死月", value: model.month?.hit ? `${model.month.hit.monthNo}月 ${model.month.hit.gz}` : "（未至尽数）" },
+                ]
+              : undefined
+          }
+        />
         {!model ? (
           <p role="status" className="nanji-empty">
             暂无数据：{optionError || calendar.error || "无法推算所推年份的八字推运表"}
           </p>
         ) : (
           <>
-            <div className="nanji-pillars" aria-label="四柱">
-              {(["年", "月", "日", "时"] as const).map((label, i) => (
-                <div key={label}>
-                  <span>{label}柱</span>
-                  <strong>{model.input.pillars[i]}</strong>
-                </div>
-              ))}
-            </div>
-            <p className="nanji-note">{gender === "male" ? "乾造" : "坤造"}</p>
             <SharedCard as="section" size="sm" className={`${INFO_CARD} nanji-info-card`}>
               <SharedSectionHeader title={<>所推之年{model.derived.year ? ` · ${model.derived.year}` : ""}</>} titleAs="h3" />
               {!model.derived.year && (
@@ -192,16 +202,6 @@ export function DadingZhengchuanWorkbench({
                 </dl>
               )}
             </SharedCard>
-            <dl className="nanji-meta-grid">
-              {[
-                ["七位策积", String(model.year.sum)],
-                ["45 除取余", `${model.year.r45}${model.year.exhausted ? "（整除＝尽期）" : "（不满45，三因）"}`],
-                ["12 除取余", String(model.year.r12)],
-                ["死月", model.month?.hit ? `${model.month.hit.monthNo}月 ${model.month.hit.gz}` : "（未至尽数）"],
-              ].map(([label, value]) => (
-                <SharedKeyValueRow as="div" key={String(label)} label={<>{label}</>} value={<>{value}</>} />
-              ))}
-            </dl>
             <ShuSuanDerivationChain
               title="起推人生死数"
               ariaLabel="大定推算步骤"

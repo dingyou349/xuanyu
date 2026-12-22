@@ -67,14 +67,14 @@
   .direction-return-result { grid-column: 1; grid-row: 1; }
   .direction-return-side { grid-column: 2; grid-row: 1; height: 100%; max-height: 100%; overflow-y: auto; overscroll-behavior: auto; }
   .direction-return-details { grid-column: 1 / -1; }
-  .direction-return-wheel { max-width: none; height: calc(100vh - 156px); aspect-ratio: auto; margin: 0; }
+  .direction-return-wheel { max-width: none; height: calc(100dvh - 156px); aspect-ratio: auto; margin: 0; }
   .direction-return-wheel .pc-astro-wheel-container { height: 100%; padding: 8px 10px; box-shadow: var(--xy-shadow-instrument); border-radius: var(--xy-radius-lg); }
   .direction-return-wheel .wheel-svg-viewport { width: min(100%, calc(100dvh - 196px), var(--xy-wheel-max-size, 760px)); max-width: none; max-height: 100%; transform: none; }
   .direction-return-wheel .wheel-toolbar { position: relative; top: auto; right: auto; width: 100%; }
   .direction-return-wheel .wheel-aspect-legend { position: absolute; bottom: 4px; left: 8px; }
-  .direction-return-wheel:has(.pc-astro-svg) { height: calc(100vh - 154px); }
+  .direction-return-wheel:has(.pc-astro-svg) { height: calc(100dvh - 154px); }
   .direction-return-wheel:has(.pc-astro-svg) .wheel-aspect-legend { display: none; }
-  .direction-return-comparison .reference-fill-desktop-canvas { height: auto; max-height: calc(100vh - 190px); }
+  .direction-return-comparison .reference-fill-desktop-canvas { height: auto; max-height: calc(100dvh - 190px); }
   .direction-return-side > .xuanyu-pd-toolbar {
     padding: 0;
     gap: 0;
@@ -122,7 +122,7 @@
   } }
 @media (min-width: 1024px) {
   .direction-return:has(.reference-wheelart) { grid-template-columns: minmax(0,17fr) minmax(0,7fr); }
-  .direction-return-wheel:has(.reference-wheelart) { height: calc(100vh - 142px); }
+  .direction-return-wheel:has(.reference-wheelart) { height: calc(100dvh - 142px); }
   .direction-return-wheel:has(.reference-wheelart) .pc-astro-wheel-container {
     background: var(--xy-surface);
     border-color: var(--xy-border-strong);
@@ -142,7 +142,7 @@
   }
   .direction-return-wheel:has(.reference-wheelart) .wheel-toolbar, .direction-return-wheel:has(.reference-wheelart) .wheel-aspect-legend { display: none; }
   .direction-return-wheel .reference-wheelart .wheelart-board {
-    width: min(max(900px,86vh),calc(100% - min(44px,7%)),calc(100vh - 126px - min(44px,7%)));
+    width: min(max(900px,86dvh),calc(100% - min(44px,7%)),calc(100dvh - 126px - min(44px,7%)));
     height: auto;
   } }
 .direction-givenyear .givenyear-side, .direction-solar-lunar .return-v3132-side, .givenyear-workbench-overlay .givenyear-side, .return-workbench-overlay .return-v3132-side {

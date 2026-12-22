@@ -12,6 +12,7 @@ import { randomBytes, randomUUID } from "node:crypto";
 import { chmodSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import http from "node:http";
 import net from "node:net";
+import { userInfo } from "node:os";
 import { spawn, spawnSync } from "node:child_process";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -102,6 +103,34 @@ function validateKeyringFile(filePath) {
   }
 }
 
+function restrictSecretFilePermissions(filePath) {
+  if (!filePath || !existsSync(filePath)) return;
+  if (process.platform !== "win32") {
+    try { chmodSync(filePath, 0o600); } catch { /* ignore */ }
+    return;
+  }
+  try {
+    const username = userInfo().username;
+    if (!username) return;
+    const domain = process.env.USERDOMAIN?.trim();
+    const account = domain ? `${domain}\\${username}` : username;
+    spawnSync(
+      "icacls",
+      [
+        filePath,
+        "/inheritance:r",
+        "/grant:r",
+        `${account}:(F)`,
+        "*S-1-5-18:(F)",
+        "*S-1-5-32-544:(F)",
+      ],
+      { stdio: "ignore" },
+    );
+  } catch {
+    // Best-effort Windows ACL tightening.
+  }
+}
+
 function ensureKeyring() {
   mkdirSync(RUNTIME_DIR, { recursive: true });
   if (existsSync(KEYRING_PATH)) {
@@ -111,6 +140,7 @@ function ensureKeyring() {
         `Existing local keyring at ${KEYRING_PATH} is invalid (${status.reason}). Refusing to overwrite it automatically.`,
       );
     }
+    restrictSecretFilePermissions(KEYRING_PATH);
     return { created: false, path: KEYRING_PATH, ...status };
   }
   const encKey = randomBytes(32).toString("base64url");
@@ -123,9 +153,7 @@ function ensureKeyring() {
     commandKeys: { "cmd-local-dev-1": cmdKey },
   };
   writeFileSync(KEYRING_PATH, `${JSON.stringify(payload, null, 2)}\n`, { encoding: "utf8", mode: 0o600 });
-  if (process.platform !== "win32") {
-    try { chmodSync(KEYRING_PATH, 0o600); } catch { /* ignore */ }
-  }
+  restrictSecretFilePermissions(KEYRING_PATH);
   return { created: true, path: KEYRING_PATH, encKeyId: "enc-local-dev-1", cmdKeyId: "cmd-local-dev-1" };
 }
 
@@ -293,9 +321,8 @@ function runInit(args) {
   lines.push("");
 
   writeFileSync(STACK_ENV_PATH, lines.join("\n"), { encoding: "utf8", mode: 0o600 });
-  if (process.platform !== "win32") {
-    try { chmodSync(STACK_ENV_PATH, 0o600); } catch { /* ignore */ }
-  }
+  restrictSecretFilePermissions(STACK_ENV_PATH);
+  restrictSecretFilePermissions(LOCAL_OVERRIDE_ENV_PATH);
 
   console.log("[ai:dev:init] Local AI dev stack environment is ready.");
   console.log(`  - Stack env : ${STACK_ENV_PATH} (${hadExisting ? "updated, existing secrets preserved" : "created"})`);

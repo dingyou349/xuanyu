@@ -5,11 +5,12 @@ import { createBinaryDelta } from "../src/platform/binaryDelta";
 import {
   inspectBrowserAssetCache,
   loadBrowserAssetGroup,
+  loadBrowserDataPack,
   planRemoteEngineUpdate,
   removeBrowserAssetCache,
   verifyBrowserAssetCache,
 } from "../src/platform/browserCalculationCache";
-import type { BrowserAsset, BrowserCalculationAssets } from "../src/platform/browserCalculationAssets";
+import type { BrowserAsset, BrowserCalculationAssets, DataPackAsset } from "../src/platform/browserCalculationAssets";
 
 const root = "https://xuanyu.test/app/";
 const cacheName = "xuanyu-engine-%2Fapp%2F";
@@ -356,4 +357,40 @@ it("verifies integrity, purges only corrupted entries, skips in-memory URLs, and
   expect(engineUpdatePlan.kind).toBe("engine-update");
   expect(engineUpdatePlan.reusedFiles).toBe(1);
   expect(engineUpdatePlan.downloadBytes).toBe(nextEngine.size);
+});
+
+it("downloads, caches, protects from obsolete pruning, and heals external Data Packs", async () => {
+  const packPayload = "tarot-entry-a|tarot-entry-b";
+  const tarotPack: DataPackAsset = {
+    id: "tarot",
+    ...asset("datapack-tarot.bin", packPayload),
+    files: [
+      { name: "a.json", offset: 0, size: 13 },
+      { name: "b.json", offset: 14, size: 13 },
+    ],
+  };
+  const manifestWithPack: BrowserCalculationAssets = { ...manifest, dataPacks: [tarotPack] };
+
+  fetchAsset.mockResolvedValueOnce(bytes(packPayload));
+  const first = await loadBrowserDataPack(root, tarotPack);
+  expect(new TextDecoder().decode(first)).toBe(packPayload);
+  expect(fetchAsset).toHaveBeenCalledTimes(1);
+
+  // Second load hits persisted cache with 0 network calls.
+  const second = await loadBrowserDataPack(root, tarotPack);
+  expect(new TextDecoder().decode(second)).toBe(packPayload);
+  expect(fetchAsset).toHaveBeenCalledTimes(1);
+
+  // Active Data Packs are not flagged or deleted as obsolete entries.
+  const summary = await inspectBrowserAssetCache(root, manifestWithPack);
+  expect(summary.obsoleteFiles).toBe(0);
+  await removeBrowserAssetCache(root, manifestWithPack, "obsolete");
+  expect(entries(cacheName).has(root + tarotPack.url)).toBe(true);
+
+  // Corrupted cached bytes are evicted and re-fetched cleanly.
+  entries(cacheName).set(root + tarotPack.url, bytes("corrupted-tarot-pack-payload"));
+  fetchAsset.mockResolvedValueOnce(bytes(packPayload));
+  const healed = await loadBrowserDataPack(root, tarotPack);
+  expect(new TextDecoder().decode(healed)).toBe(packPayload);
+  expect(fetchAsset).toHaveBeenCalledTimes(2);
 });

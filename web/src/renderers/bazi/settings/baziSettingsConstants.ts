@@ -13,9 +13,13 @@ export interface BaZiOpt {
   tianyiSchool?: "xieji" | "ziping";
   godKeyPos?: "年" | "日" | "年日"; // 按年柱查 / 按日柱查 / 年日都查
   ziHourMode?: "zichu" | "zichuToday" | "yezi" | "zizheng"; // 晚子时四态
-  minggongMethod?: "tongxing" | "shufa"; // 通行版 / 子平数法
+  minggongMethod?: "tongxing" | "shufa" | "fengyou"; // 通行版 / 子平数法 / 星命式（逢酉安身）
   fenyeVersion?: "common" | "fajue"; // 通行版 / 法诀版
   southMonth?: "none" | "chong"; // 不对冲 / 对冲
+  jieqiFrame?: "apparent" | "absolute"; // 交节比较：按真太阳时 / 按绝对时刻
+  adjustJieqi?: 0 | 1; // 节气按纬度调整：0 不调 / 1 按纬度调整
+  luRenGe?: "luren" | "benqi"; // 禄刃定格：按禄刃位 / 按月令本气比劫
+  guaScheme?: "najia" | "fangwei"; // 卦释配卦：天干按纳甲 / 天干按方位
   dayunPrecision?: "precise" | "integer"; // 精确(年月日时) / 取整岁
   cangVersion?: "common" | "fenye"; // 通行版 / 分野加权
   zodiacBoundary?: "lichun" | "lunar"; // 立春 / 正月初一
@@ -89,6 +93,10 @@ export const DEFAULT_BAZI_OPT: BaZiOpt = {
   minggongMethod: "tongxing",
   fenyeVersion: "common",
   southMonth: "none",
+  jieqiFrame: "apparent",
+  adjustJieqi: 0,
+  luRenGe: "luren",
+  guaScheme: "najia",
   dayunPrecision: "precise",
   cangVersion: "common",
   zodiacBoundary: "lichun",

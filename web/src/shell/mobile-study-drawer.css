@@ -1,6 +1,6 @@
 @layer components {
   .xy-mobile-drawer {
-    --xy-drawer-width: min(316px, 84dvw);
+    --xy-drawer-width: min(312px, 84dvw);
     --xy-drawer-backdrop: 0;
     position: fixed;
     inset: 0;
@@ -17,347 +17,378 @@
     overscroll-behavior: contain;
     z-index: var(--xy-z-modal, 60);
   }
-
-  .xy-mobile-drawer:not([open]) {
-    display: none;
-  }
-
+  .xy-mobile-drawer:not([open]) { display: none; opacity: 0; }
   .xy-mobile-drawer::backdrop {
     overflow: hidden;
     overscroll-behavior: contain;
-    background: color-mix(in oklab, var(--xy-bg-deep, var(--xy-text)) 42%, transparent);
-    opacity: var(--xy-drawer-backdrop);
-    transition: opacity 220ms var(--xy-ease, cubic-bezier(0.22, 1, 0.36, 1));
+    background: rgb(0 0 0 / 0.44);
+    -webkit-backdrop-filter: blur(8px);
+    backdrop-filter: blur(8px);
+    opacity: 0;
   }
+  :root[data-theme="paper"] .xy-mobile-drawer::backdrop { background: rgb(15 18 24 / 0.2); }
+  .xy-mobile-drawer[open]::backdrop { opacity: var(--xy-drawer-backdrop); }
+  .xy-mobile-drawer.is-dragging::backdrop { transition: none; }
 
-  .xy-mobile-drawer.is-dragging::backdrop {
-    transition: none;
-  }
-
+  /* iOS 26/27 Floating Unified Liquid Glass Sheet */
   .xy-mobile-drawer-sheet {
     position: relative;
     display: flex;
     flex-direction: column;
     width: var(--xy-drawer-width);
-    height: 100svh;
-    max-height: 100dvh;
-    padding-top: max(10px, var(--xy-safe-top, 0px));
-    padding-left: env(safe-area-inset-left, 0px);
-    background: var(--xy-surface-sunken);
-    border-right: 1px solid var(--xy-hairline);
-    box-shadow: var(--xy-shadow-floating);
-    transform: translate3d(0, 0, 0);
-    transition: transform 240ms var(--xy-ease, cubic-bezier(0.22, 1, 0.36, 1));
+    height: calc(100svh - max(20px, var(--xy-safe-top, 0px) + var(--xy-safe-bottom, 0px) + 16px));
+    max-height: calc(100dvh - 16px);
+    margin: max(10px, var(--xy-safe-top, 0px)) 0 max(10px, var(--xy-safe-bottom, 0px)) max(10px, env(safe-area-inset-left, 0px));
+    padding-top: 10px;
+    border-radius: 32px;
+    border: 0.5px solid var(--xy-glass-sheet-rim);
+    background-color: var(--xy-surface-raised);
+    box-shadow: var(--xy-glass-sheet-shadow), inset 0 1px 0.5px var(--xy-glass-sheet-rim-top);
+    transform: translate3d(-112%, 0, 0) scale(0.97);
+    transform-origin: left center;
     overscroll-behavior: contain;
+    overflow: hidden;
   }
-
-  .xy-mobile-drawer.is-dragging .xy-mobile-drawer-sheet {
-    transition: none;
+  @supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
+    .xy-mobile-drawer-sheet.xy-ios-glass-panel {
+      background-color: var(--xy-glass-sheet-bg);
+      -webkit-backdrop-filter: blur(var(--xy-glass-sheet-blur)) saturate(1.9) brightness(1.03);
+      backdrop-filter: blur(var(--xy-glass-sheet-blur)) saturate(1.9) brightness(1.03);
+    }
   }
+  .xy-mobile-drawer-sheet.xy-ios-glass-panel::before { opacity: 0.36; }
+  .xy-mobile-drawer[open] .xy-mobile-drawer-sheet { transform: translate3d(0, 0, 0) scale(1); }
+  .xy-mobile-drawer.is-dragging .xy-mobile-drawer-sheet { transition: none; }
 
+  /* Header: Brand + Circular iOS 26 Glass Orbs */
   .xy-mobile-drawer-head {
     display: flex;
     flex: none;
     align-items: center;
     justify-content: space-between;
     gap: 8px;
-    padding: 4px 10px 8px 16px;
+    padding: 4px 14px 10px 18px;
   }
-
-  .xy-mobile-drawer-brand {
-    display: inline-flex;
-    align-items: center;
-    gap: 9px;
-    min-width: 0;
-  }
-
+  .xy-mobile-drawer-brand { display: inline-flex; align-items: center; gap: 9px; min-width: 0; }
   .xy-mobile-drawer-wordmark {
     font-family: var(--xy-font-display);
-    font-size: 18px;
-    font-weight: 600;
-    letter-spacing: 0.1em;
+    font-size: 18.5px;
+    font-weight: 700;
+    letter-spacing: -0.025em;
     color: var(--xy-text);
   }
-
-  .xy-mobile-drawer-head-actions {
+  .xy-mobile-drawer-head-actions { display: inline-flex; align-items: center; gap: 8px; }
+  .xy-mobile-drawer-icon-btn {
+    position: relative;
     display: inline-flex;
     align-items: center;
-    gap: 2px;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    min-width: 36px;
+    min-height: 36px;
+    border: 0;
+    border-radius: var(--xy-radius-full, 999px);
+    background: var(--xy-glass-orb-bg);
+    color: var(--xy-text);
+    box-shadow: inset 0 0.5px 0 var(--xy-glass-sheet-rim-top);
+    cursor: pointer;
+    touch-action: manipulation;
+    transition: transform 200ms var(--xy-ios-ease-liquid, cubic-bezier(0.22, 1.12, 0.36, 1)), background-color 140ms ease;
   }
+  .xy-mobile-drawer-icon-btn::after { content: ""; position: absolute; inset: -4px; }
+  .xy-mobile-drawer-icon-btn:active { transform: scale(0.9); background: var(--xy-glass-orb-press); }
 
-  .xy-mobile-drawer-icon-btn {
-    width: var(--xy-touch, 44px);
-    height: var(--xy-touch, 44px);
-    min-width: var(--xy-touch, 44px);
-    min-height: var(--xy-touch, 44px);
-    border-radius: var(--xy-radius-full);
-    color: var(--xy-text-secondary);
-  }
-
-  .xy-mobile-drawer-search-wrap {
-    flex: none;
-    padding: 0 14px 10px;
-  }
-
+  /* Native Apple Recessed Frosted Search Well */
+  .xy-mobile-drawer-search-wrap { flex: none; padding: 0 14px 10px; }
   .xy-mobile-drawer-search {
     display: flex;
     align-items: center;
-    gap: 9px;
+    gap: 8px;
     width: 100%;
-    min-height: 44px;
+    min-height: 40px;
     padding: 0 14px;
-    border: 1px solid var(--xy-hairline);
-    border-radius: var(--xy-radius-full);
-    background: var(--xy-surface-raised);
+    border: 0;
+    border-radius: var(--xy-radius-full, 999px);
+    background: var(--xy-glass-search-well);
     color: var(--xy-text-muted);
     font-family: var(--xy-font-ui);
     font-size: 14px;
     text-align: left;
     cursor: pointer;
     touch-action: manipulation;
+    transition: background-color 140ms ease, transform 180ms ease;
   }
-
+  .xy-mobile-drawer-search:active { transform: scale(0.985); background: var(--xy-glass-orb-press); }
   .xy-mobile-drawer-scroll {
     flex: 1 1 0%;
     min-height: 0;
     overflow-y: auto;
     overscroll-behavior: contain;
-    padding: 4px 10px 14px;
+    padding: 2px 12px 12px;
     scrollbar-width: none;
   }
 
-  .xy-mobile-drawer-spaces {
-    display: flex;
-    flex-direction: column;
-    gap: 2px;
-  }
-
+  /* Primary Spaces: Borderless Luminous Capsule Selection */
+  .xy-mobile-drawer-spaces { display: flex; flex-direction: column; gap: 3px; }
   .xy-mobile-drawer-space-item {
+    position: relative;
     display: flex;
     align-items: center;
-    gap: 12px;
+    gap: 11px;
     width: 100%;
     min-height: 44px;
     padding: 0 12px;
     border: 0;
-    border-radius: var(--xy-radius-md);
+    border-radius: 14px;
     background: transparent;
     color: var(--xy-text);
     font-family: var(--xy-font-ui);
     font-size: 15px;
     font-weight: 500;
+    letter-spacing: -0.01em;
     text-align: left;
     cursor: pointer;
     touch-action: manipulation;
-    transition: background-color 140ms var(--xy-ease), color 140ms var(--xy-ease);
+    transition: background-color 140ms ease, color 140ms ease, transform 160ms var(--xy-ios-ease-liquid, ease);
   }
-
-  .xy-mobile-drawer-space-item.is-active {
-    background: var(--xy-accent-soft);
+  .xy-mobile-drawer-space-item:active { transform: scale(0.98); }
+  .xy-mobile-drawer-space-icon {
+    position: relative;
+    z-index: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    border-radius: 8px;
+    color: var(--xy-text-secondary);
+    transition: background-color 160ms ease, color 160ms ease;
+  }
+  .xy-mobile-drawer-space-item.is-active { color: var(--xy-accent); font-weight: 600; }
+  .xy-mobile-drawer-space-item.is-active .xy-mobile-drawer-space-icon {
+    background: color-mix(in srgb, var(--xy-accent) 14%, transparent);
     color: var(--xy-accent);
-    font-weight: 600;
+  }
+  .xy-mobile-drawer-space-pill {
+    border: 0;
+    border-radius: 14px;
+    background: color-mix(in srgb, var(--xy-accent) 16%, rgb(255 255 255 / 0.05));
+    box-shadow: inset 0 0.5px 0 rgb(255 255 255 / 0.14);
+  }
+  :root[data-theme="paper"] .xy-mobile-drawer-space-pill {
+    background: color-mix(in srgb, var(--xy-accent) 10%, rgb(255 255 255 / 0.88));
+    box-shadow: 0 2px 10px rgb(15 18 24 / 0.06), inset 0 1px 0 rgb(255 255 255 / 1);
   }
 
-  .xy-mobile-drawer-history {
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
-    margin-top: 14px;
-    padding-top: 12px;
-    border-top: 1px solid var(--xy-hairline);
-  }
-
-  .xy-mobile-drawer-history-group {
-    display: flex;
-    flex-direction: column;
-    gap: 2px;
-  }
-
+  /* Recent Conversations */
+  .xy-mobile-drawer-history { display: flex; flex-direction: column; gap: 10px; margin-top: 12px; padding: 10px 4px 2px; }
+  .xy-mobile-drawer-history-group { display: flex; flex-direction: column; gap: 2px; }
   .xy-mobile-drawer-group-label {
-    padding: 2px 12px 4px;
+    padding: 2px 10px 4px;
     font-family: var(--xy-font-ui);
-    font-size: 12px;
-    font-weight: 500;
+    font-size: 11.5px;
+    font-weight: 600;
+    letter-spacing: 0.02em;
     color: var(--xy-text-muted);
   }
-
   .xy-mobile-drawer-chat-row {
     display: flex;
     align-items: center;
     width: 100%;
-    min-height: 42px;
-    padding: 6px 12px;
+    min-height: 40px;
+    padding: 6px 10px;
     border: 0;
-    border-radius: var(--xy-radius-md);
+    border-radius: 12px;
     background: transparent;
     color: var(--xy-text-secondary);
     font-family: var(--xy-font-prose);
-    font-size: 14.5px;
-    text-align: left;
-    cursor: pointer;
-    touch-action: manipulation;
-  }
-
-  .xy-mobile-drawer-chat-row:active {
-    background: var(--xy-surface);
-    color: var(--xy-text);
-  }
-
-  .xy-mobile-drawer-chat-title {
-    min-width: 0;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-
-  .xy-mobile-drawer-utils {
-    display: flex;
-    flex-direction: column;
-    gap: 2px;
-    margin-top: 14px;
-    padding-top: 10px;
-    border-top: 1px solid var(--xy-hairline);
-  }
-
-  .xy-mobile-drawer-util-item {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    width: 100%;
-    min-height: 44px;
-    padding: 0 12px;
-    border: 0;
-    border-radius: var(--xy-radius-md);
-    background: transparent;
-    color: var(--xy-text-secondary);
-    font-family: var(--xy-font-ui);
     font-size: 14px;
     text-align: left;
     cursor: pointer;
     touch-action: manipulation;
   }
+  .xy-mobile-drawer-chat-row:active { background: var(--xy-glass-inset-group); color: var(--xy-text); }
+  .xy-mobile-drawer-chat-title { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
+  /* iOS Inset Grouped Utilities Card */
+  .xy-mobile-drawer-utils {
+    display: flex;
+    flex-direction: column;
+    margin-top: 14px;
+    padding: 3px;
+    border-radius: 18px;
+    background: var(--xy-glass-inset-group);
+    box-shadow: inset 0 0.5px 0 var(--xy-glass-sheet-rim-top);
+  }
+  .xy-mobile-drawer-util-item {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    min-height: 42px;
+    padding: 0 12px;
+    border: 0;
+    border-radius: 14px;
+    background: transparent;
+    color: var(--xy-text-secondary);
+    font-family: var(--xy-font-ui);
+    font-size: 14px;
+    font-weight: 500;
+    text-align: left;
+    cursor: pointer;
+    touch-action: manipulation;
+    transition: background-color 140ms ease, color 140ms ease;
+  }
+  .xy-mobile-drawer-util-item + .xy-mobile-drawer-util-item::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    inset-inline: 38px 12px;
+    height: 0.5px;
+    background: var(--xy-hairline);
+    opacity: 0.7;
+  }
+  .xy-mobile-drawer-util-item:active { background: var(--xy-glass-inset-hover); color: var(--xy-text); }
+  .xy-mobile-drawer-util-chevron { color: var(--xy-text-muted); opacity: 0.6; }
+
+  /* Seamless Unified Bottom Dock (Zero Opaque Slab Cut!) */
   .xy-mobile-drawer-foot {
     display: flex;
     flex: none;
     flex-direction: column;
     gap: 10px;
-    padding: 12px 14px max(14px, var(--xy-safe-bottom, 0px));
-    border-top: 1px solid var(--xy-hairline);
-    background: var(--xy-surface-sunken);
+    padding: 10px 12px max(14px, var(--xy-safe-bottom, 0px));
+    background: transparent;
   }
-
   .xy-mobile-drawer-profile {
     display: flex;
     align-items: center;
-    justify-content: space-between;
-    gap: 8px;
+    gap: 10px;
     width: 100%;
-    min-height: 48px;
-    padding: 8px 12px;
-    border: 1px solid var(--xy-hairline);
-    border-radius: var(--xy-radius-md);
-    background: var(--xy-surface);
+    min-height: 54px;
+    padding: 9px 12px;
+    border: 0;
+    border-radius: 18px;
+    background: var(--xy-glass-inset-group);
+    box-shadow: inset 0 0.5px 0 var(--xy-glass-sheet-rim-top);
     color: var(--xy-text);
     text-align: left;
     cursor: pointer;
     touch-action: manipulation;
+    transition: transform 180ms var(--xy-ios-ease-liquid, ease), background-color 140ms ease;
   }
-
-  .xy-mobile-drawer-profile-main {
-    display: flex;
-    flex-direction: column;
-    min-width: 0;
-    gap: 2px;
+  .xy-mobile-drawer-profile:active { transform: scale(0.985); background: var(--xy-glass-inset-hover); }
+  .xy-mobile-drawer-profile-avatar {
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 34px;
+    height: 34px;
+    border-radius: var(--xy-radius-full, 999px);
+    background: color-mix(in srgb, var(--xy-accent) 16%, var(--xy-surface-raised));
+    color: var(--xy-accent);
+    font-family: var(--xy-font-display);
+    font-size: 14px;
+    font-weight: 700;
   }
-
+  .xy-mobile-drawer-profile-main { display: flex; flex: 1 1 0%; flex-direction: column; min-width: 0; gap: 1px; }
   .xy-mobile-drawer-profile-name {
-    font-size: 13.5px;
+    font-size: 14px;
     font-weight: 600;
+    letter-spacing: -0.01em;
     color: var(--xy-text);
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
   }
-
   .xy-mobile-drawer-profile-meta {
-    font-size: 12px;
+    font-size: 11.5px;
     color: var(--xy-text-muted);
     font-variant-numeric: tabular-nums;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
   }
+  .xy-mobile-drawer-profile-cta { flex: none; font-size: 12px; font-weight: 600; color: var(--xy-accent); }
 
-  .xy-mobile-drawer-profile-cta {
-    flex: none;
-    font-size: 12px;
-    font-weight: 500;
-    color: var(--xy-accent);
-  }
-
+  /* Native Apple Segmented Appearance Row */
   .xy-mobile-drawer-theme {
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 8px;
-    padding: 0 2px;
+    padding: 6px 8px 6px 12px;
+    border-radius: 16px;
+    background: var(--xy-glass-inset-group);
+    box-shadow: inset 0 0.5px 0 var(--xy-glass-sheet-rim-top);
   }
-
-  .xy-mobile-drawer-theme-label {
-    font-size: 12.5px;
-    color: var(--xy-text-muted);
-  }
-
+  .xy-mobile-drawer-theme-label { font-size: 12.5px; font-weight: 500; color: var(--xy-text-secondary); white-space: nowrap; }
   .xy-mobile-drawer-theme-pills {
     display: inline-flex;
     align-items: center;
-    gap: 4px;
+    gap: 2px;
+    padding: 3px;
+    border-radius: var(--xy-radius-full, 999px);
+    background: var(--xy-glass-seg-track);
   }
-
   .xy-mobile-drawer-theme-btn {
-    min-width: 48px;
-    min-height: 36px;
-    padding: 0 11px;
-    border: 1px solid var(--xy-hairline);
-    border-radius: var(--xy-radius-full);
+    position: relative;
+    min-width: 44px;
+    min-height: 30px;
+    padding: 0 9px;
+    border: 0;
+    border-radius: var(--xy-radius-full, 999px);
     background: transparent;
     color: var(--xy-text-secondary);
-    font-size: 12.5px;
+    font-size: 12px;
     font-weight: 500;
+    white-space: nowrap;
     cursor: pointer;
     touch-action: manipulation;
+    transition: color 160ms ease;
   }
-
-  .xy-mobile-drawer-theme-btn.is-active {
-    border-color: var(--xy-accent);
-    background: var(--xy-accent-soft);
-    color: var(--xy-accent);
-    font-weight: 600;
+  .xy-mobile-drawer-theme-btn.is-active { color: var(--xy-text); font-weight: 600; }
+  .xy-mobile-drawer-theme-pill-bg {
+    border: 0;
+    border-radius: var(--xy-radius-full, 999px);
+    background: var(--xy-glass-seg-thumb);
+    box-shadow: var(--xy-glass-seg-shadow);
   }
-
-  .xy-mobile-drawer-account {
+  .xy-mobile-drawer-account { display: flex; align-items: center; width: 100%; }
+  .xy-mobile-drawer-account > * { width: 100%; }
+  .xy-mobile-drawer-account .xy-btn,
+  .xy-mobile-drawer-account .xy-account-trigger {
     display: flex;
     align-items: center;
+    justify-content: center;
+    gap: 8px;
+    width: 100%;
+    min-height: 42px;
+    padding: 0 14px;
+    border: 0;
+    border-radius: 16px;
+    background: var(--xy-glass-inset-group);
+    box-shadow: inset 0 0.5px 0 var(--xy-glass-sheet-rim-top);
+    color: var(--xy-text);
+    font-size: 13.5px;
+    font-weight: 500;
   }
+  .xy-mobile-drawer-sheet :focus-visible { outline: 2px solid var(--xy-focus); outline-offset: 2px; }
 
-  .xy-mobile-drawer-sheet :focus-visible {
-    outline: 2px solid var(--xy-focus);
-    outline-offset: 2px;
+  @media (hover: hover) and (pointer: fine) {
+    .xy-mobile-drawer-icon-btn:hover { background: var(--xy-glass-orb-press); }
+    .xy-mobile-drawer-space-item:hover:not(.is-active),
+    .xy-mobile-drawer-util-item:hover,
+    .xy-mobile-drawer-profile:hover { background: var(--xy-glass-inset-hover); color: var(--xy-text); }
   }
-
   @media (prefers-reduced-motion: reduce) {
     .xy-mobile-drawer::backdrop,
-    .xy-mobile-drawer-sheet {
-      transition: none;
-    }
-  }
-  @starting-style {
-    .xy-mobile-drawer[open] .xy-mobile-drawer-sheet {
-      transform: translate3d(-100%, 0, 0);
-    }
-    .xy-mobile-drawer[open]::backdrop {
-      opacity: 0;
-    }
+    .xy-mobile-drawer-sheet,
+    .xy-mobile-drawer-icon-btn,
+    .xy-mobile-drawer-space-item,
+    .xy-mobile-drawer-profile { transition: none; }
   }
 }

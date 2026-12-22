@@ -256,9 +256,9 @@
   --india-house-hover: color-mix(in srgb, var(--vedic-drishti-fill) 55%, var(--vedic-board-bg));
   --india-aspect-edge: var(--vedic-board-frame);
   isolation: isolate;
-  width: min(calc(100vh - 150px), calc(100% - 8px));
+  width: min(calc(100dvh - 150px), calc(100% - 8px));
   max-width: calc(100% - 8px);
-  max-height: calc(100vh - 150px);
+  max-height: calc(100dvh - 150px);
   aspect-ratio: 1 / 1;
   position: relative;
   display: grid;
@@ -272,10 +272,9 @@
   container-type: inline-size;
 }
 @media (min-width: 1024px) {
-  .vedic-chart-viewport[data-chart-view="single"] { container-type: size; }
-  .vedic-chart-viewport[data-chart-view="single"] .xuanyu-india-square-board {
-    width: min(calc(100% - 16px), calc(100cqh - 20px));
-    max-height: none;
+  @container xy-studio (min-width: 920px) {
+    .vedic-chart-viewport[data-chart-view="single"] { container-type: size; }
+    .vedic-chart-viewport[data-chart-view="single"] .xuanyu-india-square-board { width: min(calc(100% - 16px), calc(100cqh - 20px)); max-height: none; }
   }
 }
 .xuanyu-india-square-cell {
@@ -841,7 +840,7 @@
     grid-template-columns: minmax(0, 1fr);
   }
   .vedic-studio .vedic-column-left, .vedic-studio .vedic-column-center, .vedic-studio .vedic-column-right, .vedic-studio .xuanyu-sidebar-pane { height: auto; max-height: none; }
-  .xuanyu-india-square-board { width: min(calc(100vh - 180px), calc(100vw - 24px)); max-height: calc(100vh - 180px); }
+  .xuanyu-india-square-board { width: min(calc(100dvh - 180px), calc(100vw - 24px)); max-height: calc(100dvh - 180px); }
 }
 .xuanyu-india-stack { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
 .xuanyu-india-stack .xuanyu-info-card { min-width: 0; }

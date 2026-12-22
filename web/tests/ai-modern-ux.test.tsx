@@ -72,7 +72,7 @@ describe("OpenRouter OAuth PKCE 一键授权", () => {
     const authUrl = await prepareOpenRouterOAuthRedirect({
       origin: "http://127.0.0.1:5173",
       pathname: "/",
-      hash: "#ai",
+      returnPath: "/ai",
     });
     const parsed = new URL(authUrl);
     expect(parsed.origin).toBe("https://openrouter.ai");

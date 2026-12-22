@@ -14,6 +14,7 @@ import { baziStyleOnSchoolChange, type BaZiChartStyle } from "./baziSchoolStyleO
 import { saveTechniqueSnapshot } from "../../ai/techniqueSnapshots";
 import { buildBaziSnapshotTextGuarded } from "../../ai/original/eastern";
 import { dispatchOracleAsk } from "../../ai/oracleBridge";
+import { scheduleDeferredSideEffect } from "../../platform/deferredIdleWork";
 import { BaZiSettingsSidebar, type BaZiOpt } from "./BaZiSettingsSidebar";
 import { loadSavedBaZiOpt, saveBaZiOpt } from "./settings/baziSettingsConstants";
 import { projectTechniqueText } from "../../techniques/client";
@@ -194,22 +195,24 @@ export function BaZiStudio({
   );
 
   useEffect(() => {
-    try {
-      const scope = `${paramsData.techniqueScope || "bazi"}`;
-      const text = techniqueResult
-        ? projectTechniqueText(techniqueResult)
-        : buildBaziSnapshotTextGuarded(isRecord(chartParams) ? chartParams : {}, { bazi: baziResult });
-      if (!text) return;
-      saveTechniqueSnapshot(scope, text, {
-        tab: "bazi",
-        scope,
-        chartStyle: baziChartStyle,
-        source: techniqueResult ? "horosa-skill" : "ai/original/eastern/baziSnapshot",
-        ...(techniqueResult ? techniqueSnapshotMeta(techniqueResult) : {}),
-      });
-    } catch {
-      /* snapshot errors never affect chart rendering */
-    }
+    return scheduleDeferredSideEffect(() => {
+      try {
+        const scope = `${paramsData.techniqueScope || "bazi"}`;
+        const text = techniqueResult
+          ? projectTechniqueText(techniqueResult)
+          : buildBaziSnapshotTextGuarded(isRecord(chartParams) ? chartParams : {}, { bazi: baziResult });
+        if (!text) return;
+        saveTechniqueSnapshot(scope, text, {
+          tab: "bazi",
+          scope,
+          chartStyle: baziChartStyle,
+          source: techniqueResult ? "horosa-skill" : "ai/original/eastern/baziSnapshot",
+          ...(techniqueResult ? techniqueSnapshotMeta(techniqueResult) : {}),
+        });
+      } catch {
+        /* snapshot errors never affect chart rendering */
+      }
+    });
   }, [baziResult, chartParams, paramsData.techniqueScope, baziChartStyle, techniqueResult]);
 
   const { xiElements, jiElements } = useMemo(

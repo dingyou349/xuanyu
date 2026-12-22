@@ -1,5 +1,5 @@
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
-import {openAiTechniqueDetails,closeAiTechniqueDetails} from './helpers/aiWorkspaceNavigation';
+import {openAiTechniqueDetails,openAiTechniqueTab,closeAiTechniqueDetails} from './helpers/aiWorkspaceNavigation';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { AIPanel } from '../src/AIPanel';
 import * as api from '../src/api';
@@ -37,9 +37,10 @@ it('已选择的纯本命技法随页面设置和全局三分体系更新，发�
     coreVersion: 'fixture', receivedAt: '2026-04-01T12:00:00Z',
   } as any);
   render(<AIPanel session={null} currentChart={source as any}/>);
-  await openAiTechniqueDetails();
+  const dialog = await openAiTechniqueDetails();
   fireEvent.click(screen.getByRole('checkbox', { name: '星运-数字相位' }));
   fireEvent.click(screen.getByRole('checkbox', { name: '星运-三分主星' }));
+  openAiTechniqueTab(dialog, 'preview');
   await waitFor(() => {
     expect(preview()).toContain('释放点=身');
     expect(preview()).toContain('三分体系＝多罗特三主');

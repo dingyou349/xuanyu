@@ -239,7 +239,7 @@ export function readSkeletonPreviewMode(): SkeletonPreviewMode {
     const params = new URLSearchParams(window.location.search);
     const val = params.get("skeletonPreview");
     if (val === "blueprint" || val === "inplace") return val;
-    const hashQuery = window.location.hash.split("?")[1];
+    const hashQuery = window.location.search.replace(/^\?/, "");
     if (hashQuery) {
       const hVal = new URLSearchParams(hashQuery).get("skeletonPreview");
       if (hVal === "blueprint" || hVal === "inplace") return hVal;

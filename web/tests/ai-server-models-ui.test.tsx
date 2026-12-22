@@ -45,6 +45,7 @@ it('authorizes examples for the selected model and cancels obsolete and active-c
   requests.mockImplementationOnce(() => new Promise(resolve => { finishFirst = resolve; }));
   requests.mockImplementationOnce(() => new Promise(resolve => { finishSecond = resolve; }));
   render(<AIPanel session={session} currentChart={null} />);
+  fireEvent.click(screen.getByRole('button', { name: '更多' }));
   fireEvent.click(await screen.findByRole('button', { name: '启用 AI 例题' }));
   await waitFor(() => expect(requests).toHaveBeenCalledTimes(1));
   const first = requests.mock.calls[0][0];
@@ -199,5 +200,66 @@ it('首次发布后刷新可清除旧的未配置提示并开启服务端命令'
   fireEvent.change(screen.getByRole('textbox', { name: '输入研判问题' }), { target: { value: '/tools 分析资料' } });
   fireEvent.click(screen.getByRole('button', { name: '发送消息' }));
   expect(screen.getByRole('dialog', { name: '只读工具对话' })).toBeVisible();
+  view.unmount();
+});
+
+it('商业化不限量模式加载后台配置模型时不会误报默认模型不可用并正常发起会话', async () => {
+  vi.mocked(apiV2).mockImplementation(async path => {
+    if (path === '/ai/mode') {
+      return {
+        mode: 'commerce',
+        paused: false,
+        unlimited: true,
+        guestTrial: { enabled: true, dailyLimit: 1_000_000, requireTurnstile: false },
+      } as never;
+    }
+    if (path === '/ai/models?limit=100') {
+      return {
+        items: [
+          {
+            id: 'grok-4.7',
+            displayName: 'grok-4.7',
+            description: null,
+            available: true,
+            supportsChat: true,
+            supportsAnalysis: true,
+            maxOutputTokens: 8192,
+            isDefault: true,
+            freeAllowed: true,
+            creditMultiplier: 0,
+            freeUnitsRequired: 0,
+            freeDailyLimit: 1_000_000,
+            freeUsed: 0,
+            freeRemaining: 1_000_000,
+            bonusUnits: 0,
+            benefits: [],
+          },
+        ],
+        nextCursor: null,
+        bonusUnits: 0,
+      } as never;
+    }
+    throw new Error(`Unexpected v2 request: ${path}`);
+  });
+
+  const view = render(<AIPanel session={session} currentChart={null} />);
+  const trigger = screen.getByRole('button', { name: '切换推演模型' });
+  await waitFor(() => expect(trigger).toHaveTextContent('grok-4.7'));
+  fireEvent.click(trigger);
+  expect(screen.getByRole('button', { name: 'grok-4.7' })).toBeInTheDocument();
+  expect(screen.queryByText(/服务端默认模型不可用/)).toBeNull();
+  fireEvent.click(trigger);
+
+  fireEvent.change(screen.getByRole('textbox', { name: '输入研判问题' }), { target: { value: '请测试后台模型接入' } });
+  await waitFor(() => expect(screen.getByRole('button', { name: '发送消息' })).toBeEnabled());
+  await act(async () => fireEvent.click(screen.getByRole('button', { name: '发送消息' })));
+  await waitFor(() =>
+    expect(apiV2Stream).toHaveBeenCalledWith(
+      '/ai/agent/turn',
+      expect.objectContaining({ model: 'grok-4.7' }),
+      expect.any(Object),
+    ),
+  );
+  expect(await screen.findByText('测试回答')).toBeVisible();
   view.unmount();
 });

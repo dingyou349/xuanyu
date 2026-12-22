@@ -18,7 +18,7 @@ function mountPage() {
 }
 
 describe("术数境界分类", () => {
-  it("默认展示所有章节，方向键可移动焦点并按需跳转", () => {
+  it("默认展示所有章节，方向键可移动焦点并支持严格分类筛选", () => {
     mountPage();
     const nav = screen.getByRole("navigation", { name: "术数境界分类" });
     const buttons = within(nav).getAllByRole("button");
@@ -34,14 +34,17 @@ describe("术数境界分类", () => {
       expect(buttons[0]).toHaveAttribute("aria-current", "location");
     }
     fireEvent.click(buttons[3]);
-    expect(screen.getByRole("heading", { name: "工具工作台" })).toHaveFocus();
-    expect(screen.getByRole("button", { name: "八字" })).toBeVisible();
-    expect(screen.getByRole("button", { name: "遁甲" })).toBeVisible();
+    expect(buttons[3]).toHaveAttribute("aria-current", "location");
+    expect(screen.getByRole("heading", { name: "工具工作台" })).toBeVisible();
+    expect(screen.queryByRole("heading", { name: "命盘与推运" })).toBeNull();
+    expect(screen.queryByRole("heading", { name: "易与三式" })).toBeNull();
     fireEvent.click(buttons[0]);
     expect(screen.getByRole("heading", { name: "技法库" })).toHaveFocus();
+    expect(screen.getByRole("button", { name: "八字" })).toBeVisible();
+    expect(screen.getByRole("button", { name: "遁甲" })).toBeVisible();
   });
 
-  it("搜索覆盖全部章节，无结果的章节为零且不可跳转", () => {
+  it("搜索覆盖全部章节，无结果的章节为零且不可选中，并自动回退到全部以免隐藏命中项", () => {
     mountPage();
     const nav = within(screen.getByRole("navigation", { name: "术数境界分类" }));
     expect(screen.queryByRole("button", { name: "编辑快捷" })).toBeNull();
@@ -51,7 +54,7 @@ describe("术数境界分类", () => {
     expect(nav.getByRole("button", { name: "命盘与推运 0" })).toBeDisabled();
     expect(screen.getByRole("button", { name: "遁甲" })).toBeVisible();
     fireEvent.click(nav.getByRole("button", { name: /易与三式/ }));
-    expect(screen.getByRole("heading", { name: "易与三式" })).toHaveFocus();
+    expect(nav.getByRole("button", { name: /易与三式/ })).toHaveAttribute("aria-current", "location");
     fireEvent.click(nav.getByRole("button", { name: /全部/ }));
     expect(search).toHaveValue("法奇门");
     fireEvent.click(screen.getByRole("button", { name: "清空搜索" }));
@@ -63,6 +66,8 @@ describe("术数境界分类", () => {
     const onSelectTarget = mountPage();
     expect(screen.queryByRole("button", { name: /联合速算/ })).toBeNull();
     const subtabs = within(screen.getByRole("group", { name: "其他易卜子技法" }));
+    const expandBtn = subtabs.queryByRole("button", { name: /其余 \d+ 项/ });
+    if (expandBtn) fireEvent.click(expandBtn);
     fireEvent.click(subtabs.getByRole("button", { name: /^小六壬$/ }));
     fireEvent.click(subtabs.getByRole("button", { name: /^皇极轨策$/ }));
     expect(onSelectTarget.mock.calls).toEqual([["cnyibu", "xiaoliuren"], ["cnyibu", "guice"]]);
@@ -82,7 +87,7 @@ describe("术数境界分类", () => {
 });
 
 
-it("桌面分类为纵向导航，切换为手机布局时保留章节 DOM", () => {
+it("桌面与手机统一使用横向分类筛选栏，切换视口时保留章节 DOM", () => {
   let desktop = true;
   vi.stubGlobal("matchMedia", () => ({
     get matches() { return desktop; },
@@ -93,7 +98,7 @@ it("桌面分类为纵向导航，切换为手机布局时保留章节 DOM", () 
     mountPage();
     const list = screen.getByRole("navigation", { name: "术数境界分类" });
     const heading = screen.getByRole("heading", { name: "命盘与推运" });
-    expect(list).toHaveAttribute("data-orientation", "vertical");
+    expect(list).toHaveAttribute("data-orientation", "horizontal");
     desktop = false;
     fireEvent(window, new Event("resize"));
     expect(list).toHaveAttribute("data-orientation", "horizontal");

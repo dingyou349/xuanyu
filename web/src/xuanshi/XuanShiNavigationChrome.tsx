@@ -1,13 +1,14 @@
-import { BrandMark } from "@/components/shared/BrandMark";
-import { FieldSelect } from "@/components/shared/FieldSelect";
+import { MotionDockedRail, MotionSharedPill, MotionSideDrawer } from "@/components/motion/MotionPrimitives";
 import { Button as ShadcnButton } from "@/components/ui/button";
 import { Input as ShadcnInput } from "@/components/ui/input";
-import { Compass, Search } from "lucide-react";
+import { PanelLeftClose, PanelLeftOpen, ScrollText, Sparkles, X } from "lucide-react";
 import React, { useEffect, useRef, useState } from "react";
 import { Button } from "../components/ui/button";
+import { IosLargeTitleHeader } from "../components/shared/IosLargeTitleHeader";
 import { LidianScriptToggle } from "../pages/lidian/LidianScriptToggle";
 import { preferredScrollBehavior } from "../design/motion";
 import { getShellScrollContainer, getShellScrollTop, scrollShellTo, subscribeShellScroll } from "../shell/shellScroll";
+import { XuanShiMobileSubpageBar } from "./XuanShiMobileSubpageBar";
 import {
   NAV_SECTIONS,
   SUBPAGES,
@@ -110,10 +111,12 @@ export function useXuanShiReadingChrome({
 
 export const XuanShiTopbar: React.FC<{
   onNavigateBack?: () => void;
+  onHome?: () => void;
   searchQuery: string;
   onSearchQueryChange: (value: string) => void;
   onSubmitSearch: (kw: string) => void;
-}> = ({ onNavigateBack, searchQuery, onSearchQueryChange, onSubmitSearch }) => (
+  onOpenCompanion?: () => void;
+}> = ({ onNavigateBack, onHome, searchQuery, onSearchQueryChange, onSubmitSearch, onOpenCompanion }) => (
   <div className="xuanshi-topbar">
     <div className="xuanshi-brand-group">
       {onNavigateBack && (
@@ -127,12 +130,32 @@ export const XuanShiTopbar: React.FC<{
           ← 返回
         </ShadcnButton>
       )}
-      <span className="xuanshi-seal xuanshi-seal--brand">
-        <BrandMark />
-      </span>
-      <div className="xuanshi-title-wrap">
-        <h1 className="xuanshi-title">玄学史</h1>
-      </div>
+      {onHome ? (
+        <Button
+          type="button"
+          variant="ghost"
+          size="sm"
+          motionPreset="press"
+          className="xuanshi-brand-btn h-auto gap-2.5 px-1.5 py-1"
+          aria-label="返回玄学史总览"
+          title="返回玄学史总览"
+          onClick={onHome}
+        >
+          <span className="xuanshi-module-seal" aria-hidden="true">
+            <ScrollText className="size-4" />
+          </span>
+          <h1 className="xuanshi-title">玄学史</h1>
+        </Button>
+      ) : (
+        <>
+          <span className="xuanshi-module-seal" aria-hidden="true">
+            <ScrollText className="size-4" />
+          </span>
+          <div className="xuanshi-title-wrap">
+            <h1 className="xuanshi-title">玄学史</h1>
+          </div>
+        </>
+      )}
     </div>
     <div className="xuanshi-topbar-search-wrap" style={{ flex: 1, maxWidth: 360, marginLeft: "auto" }}>
       <ShadcnInput
@@ -152,6 +175,12 @@ export const XuanShiTopbar: React.FC<{
       />
     </div>
     <LidianScriptToggle />
+    {onOpenCompanion && (
+      <Button variant="outline" size="xs" type="button" onClick={onOpenCompanion} data-testid="xuanshi-companion-btn">
+        <Sparkles className="size-3.5 text-xy-accent" aria-hidden="true" />
+        <span>灵枢伴读</span>
+      </Button>
+    )}
   </div>
 );
 
@@ -160,125 +189,210 @@ export const XuanShiMobileNav: React.FC<{
   readingImmersive: boolean;
   readingProgress: number;
   onSelectSubpage: (key: SubpageKey) => void;
-}> = ({ subpage, readingImmersive, readingProgress, onSelectSubpage }) => {
-  const CurrentSubpageIcon = SUBPAGES.find((item) => item.key === subpage)?.icon ?? Compass;
-  return (
-    <nav
-      className="xuanshi-mobile-navigation"
-      data-immersive={readingImmersive ? "true" : undefined}
-      aria-label="玄学史分馆导航"
-    >
-      <div className="xuanshi-mobile-bar-row">
-        <div className="xuanshi-mobile-picker">
-          <span className="xuanshi-nav-icon" aria-hidden="true">
-            <CurrentSubpageIcon />
-          </span>
-          <FieldSelect
-            className="w-full"
-            ariaLabel="玄学史分馆"
-            density="compact"
-            value={subpage}
-            onChange={(next) => onSelectSubpage(next as SubpageKey)}
-            groups={[
-              { header: "总览", options: [{ value: "overview", label: "总览" }] },
-              ...NAV_SECTIONS.map(({ group, items }) => ({
-                header: group,
-                options: items.map((item) => ({ value: item.key, label: item.label })),
-              })),
-            ]}
-          />
-        </div>
-        <Button
-          variant="outline"
-          size="icon"
-          type="button"
-          className="xuanshi-mobile-search"
-          aria-label="打开统一搜索"
-          aria-current={subpage === "search" ? "page" : undefined}
-          onClick={() => onSelectSubpage("search")}
-        >
-          <Search aria-hidden="true" />
-        </Button>
-      </div>
-      <div className="xuanshi-reading-progress" aria-hidden="true">
-        <span className="xuanshi-reading-progress-fill" style={{ transform: `scaleX(${readingProgress})` }} />
-      </div>
-    </nav>
-  );
-};
+  onOpenCompanion?: () => void;
+}> = (props) => (
+  <>
+    <IosLargeTitleHeader title="中国玄学史" subtitle="二十四史天象与方术" className="px-3.5 pt-1" />
+    <XuanShiMobileSubpageBar {...props} />
+  </>
+);
 
 export const XuanShiDesktopSideNav: React.FC<{
   subpage: SubpageKey;
   embedded: boolean;
-  searchQuery: string;
+  collapsed?: boolean;
+  overlayOpen?: boolean;
   navListRef: React.RefObject<HTMLDivElement | null>;
-  onSearchQueryChange: (value: string) => void;
-  onSubmitSearch: (kw: string) => void;
+  onToggleCollapsed?: () => void;
+  onCloseOverlay?: () => void;
   onSelectSubpage: (key: SubpageKey) => void;
+  onOpenCompanion?: () => void;
 }> = ({
   subpage,
   embedded,
-  searchQuery,
+  collapsed = false,
+  overlayOpen = false,
   navListRef,
-  onSearchQueryChange,
-  onSubmitSearch,
+  onToggleCollapsed,
+  onCloseOverlay,
   onSelectSubpage,
+  onOpenCompanion,
 }) => {
-  const renderNavItem = ({ key, label, icon: Icon }: SubpageItem) => (
-    <Button
-      type="button"
-      key={key}
-      size="sm"
-      variant="ghost"
-      className={`xuanshi-nav-item${subpage === key ? " is-active" : ""}`}
-      aria-current={subpage === key ? "page" : undefined}
-      onClick={() => onSelectSubpage(key)}
-    >
-      <span className="xuanshi-nav-icon" aria-hidden="true">
-        <Icon />
-      </span>
-      {label}
-    </Button>
+  const renderNavItem = (item: SubpageItem, isOverlay: boolean) => {
+    const { key, label, icon: Icon } = item;
+    const active = subpage === key;
+    return (
+      <Button
+        type="button"
+        key={key}
+        size="sm"
+        variant="ghost"
+        className={`xuanshi-nav-item w-full justify-start px-2.5 text-left${active ? " is-active" : ""}`}
+        aria-current={active ? "page" : undefined}
+        onClick={() => {
+          onSelectSubpage(key);
+          if (isOverlay) onCloseOverlay?.();
+        }}
+      >
+        {active && (
+          <MotionSharedPill
+            layoutId={isOverlay ? "xuanshi-side-overlay-pill" : "xuanshi-side-active-pill"}
+            variant="nav"
+            className="xuanshi-nav-active-pill"
+          />
+        )}
+        <span className="xuanshi-nav-icon" aria-hidden="true">
+          <Icon />
+        </span>
+        <span className="xuanshi-nav-text">{label}</span>
+      </Button>
+    );
+  };
+
+  const renderPanelBody = (isOverlay: boolean) => (
+    <div className="xuanshi-nav-panel">
+      <div className="xuanshi-brand">
+        <Button
+          type="button"
+          variant="ghost"
+          size="sm"
+          motionPreset="press"
+          className="xuanshi-brand-btn h-auto min-w-0 justify-start gap-2.5 px-1.5 py-1"
+          aria-label="返回玄学史总览"
+          title="返回玄学史总览"
+          onClick={() => {
+            onSelectSubpage("overview");
+            if (isOverlay) onCloseOverlay?.();
+          }}
+        >
+          <span className="xuanshi-module-seal" aria-hidden="true">
+            <ScrollText className="size-4" />
+          </span>
+          <span className="xuanshi-brand-name">玄学史</span>
+        </Button>
+        {isOverlay ? (
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon-sm"
+            className="xuanshi-side-collapse-btn"
+            aria-label="关闭分馆目录"
+            onClick={onCloseOverlay}
+          >
+            <X className="size-4" aria-hidden="true" />
+          </Button>
+        ) : (
+          onToggleCollapsed && (
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon-sm"
+              className="xuanshi-side-collapse-btn"
+              aria-label="收起分馆目录"
+              title="收起分馆目录，释放宽幅阅读与图谱画布"
+              onClick={onToggleCollapsed}
+            >
+              <PanelLeftClose className="size-4" aria-hidden="true" />
+            </Button>
+          )
+        )}
+      </div>
+      {embedded && onOpenCompanion && (
+        <div className="xuanshi-side-companion-wrap">
+          <Button
+            variant="outline"
+            size="xs"
+            type="button"
+            className="xuanshi-side-companion-btn w-full justify-center"
+            data-testid={isOverlay ? "xuanshi-overlay-companion-btn" : "xuanshi-companion-btn"}
+            onClick={() => {
+              if (isOverlay) onCloseOverlay?.();
+              onOpenCompanion();
+            }}
+          >
+            <Sparkles className="size-3.5 text-xy-accent" aria-hidden="true" />
+            <span>灵枢伴读</span>
+          </Button>
+        </div>
+      )}
+      <div ref={isOverlay ? undefined : navListRef} className="xuanshi-nav-list">
+        {renderNavItem(SUBPAGES[0], isOverlay)}
+        {NAV_SECTIONS.map(({ group, items }) => (
+          <div className="xuanshi-nav-group" key={group} role="group" aria-label={group}>
+            <div className="xuanshi-nav-label" aria-hidden="true">
+              {group}
+            </div>
+            {items.map((item) => renderNavItem(item, isOverlay))}
+          </div>
+        ))}
+      </div>
+    </div>
   );
 
   return (
-    <nav className="xuanshi-side" aria-label="玄学史分馆">
-      <div className="xuanshi-nav-panel">
-        <div className="xuanshi-brand">
-          <span className="xuanshi-seal xuanshi-seal--brand" aria-hidden="true">
-            <BrandMark />
-          </span>
-          <span className="xuanshi-brand-name">玄学史</span>
-        </div>
-        {embedded && (
-          <div className="px-2 pb-2">
-            <ShadcnInput
-              type="search"
-              className="h-8 text-xs"
-              placeholder="搜史实、天象、宗师…"
-              aria-label="桌面内嵌搜索玄学史"
-              value={searchQuery}
-              onChange={(e) => onSearchQueryChange(e.target.value)}
-              onKeyDown={(e) => {
-                if (e.nativeEvent.isComposing || e.keyCode === 229) return;
-                if (e.key === "Enter") onSubmitSearch(searchQuery);
-              }}
-            />
-          </div>
-        )}
-        <div ref={navListRef} className="xuanshi-nav-list">
-          {renderNavItem(SUBPAGES[0])}
-          {NAV_SECTIONS.map(({ group, items }) => (
-            <div className="xuanshi-nav-group" key={group} role="group" aria-label={group}>
-              <div className="xuanshi-nav-label" aria-hidden="true">
-                {group}
-              </div>
-              {items.map(renderNavItem)}
-            </div>
-          ))}
-        </div>
-      </div>
-    </nav>
+    <>
+      <MotionDockedRail open={!collapsed} width={220} side="left">
+        <nav className="xuanshi-side" aria-label="玄学史分馆">
+          {renderPanelBody(false)}
+        </nav>
+      </MotionDockedRail>
+      {onCloseOverlay && (
+        <MotionSideDrawer
+          open={overlayOpen}
+          side="left"
+          width="min(82vw, 256px)"
+          ariaLabel="玄学史分馆目录"
+          testId="xuanshi-side-overlay-drawer"
+          className="xy-xs-side-drawer"
+          onClose={onCloseOverlay}
+        >
+          <nav className="xuanshi-side xuanshi-side--drawer" aria-label="玄学史分馆浮层">
+            {renderPanelBody(true)}
+          </nav>
+        </MotionSideDrawer>
+      )}
+    </>
+  );
+};
+
+export const XuanShiSideReopenBar: React.FC<{
+  subpage: SubpageKey;
+  autoYielded?: boolean;
+  onExpand: () => void;
+  onOpenCompanion?: () => void;
+}> = ({ subpage, autoYielded = false, onExpand, onOpenCompanion }) => {
+  const current = SUBPAGES.find((s) => s.key === subpage) ?? SUBPAGES[0];
+  return (
+    <div
+      className={`xuanshi-side-reopen-bar${autoYielded ? " is-auto-yielded" : ""}`}
+      data-testid="xuanshi-side-reopen"
+    >
+      <Button
+        type="button"
+        variant="ghost"
+        size="xs"
+        className="xuanshi-side-reopen-pill"
+        aria-label={autoYielded ? "浮层展开分馆目录" : "展开分馆目录"}
+        onClick={onExpand}
+      >
+        <PanelLeftOpen className="size-3.5 text-xy-accent" aria-hidden="true" />
+        <span>分馆目录</span>
+        <span className="xuanshi-side-reopen-cur" aria-hidden="true">· {current.label}</span>
+      </Button>
+      {onOpenCompanion && (
+        <Button
+          type="button"
+          variant="ghost"
+          size="xs"
+          className="xuanshi-side-reopen-pill"
+          data-testid="xuanshi-companion-btn"
+          onClick={onOpenCompanion}
+        >
+          <Sparkles className="size-3.5 text-xy-accent" aria-hidden="true" />
+          <span>灵枢伴读</span>
+        </Button>
+      )}
+    </div>
   );
 };
 

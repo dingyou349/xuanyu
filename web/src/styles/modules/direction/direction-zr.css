@@ -249,9 +249,9 @@
   :root[data-theme="paper"] .zr-periods h3::before, :root[data-theme="paper"] .zr-periods h3::after, :root[data-theme="paper"] .zr-settings h3::before, :root[data-theme="paper"] .zr-settings h3::after {
     border-color: var(--xy-border);
   }
-  .zr-tree { height: max(160px, calc(100vh - 172px)); max-height: none; box-sizing: border-box; }
+  .zr-tree { height: max(160px, calc(100dvh - 172px)); max-height: none; box-sizing: border-box; }
   .zr-settings {
-    max-height: calc(100vh - 96px);
+    max-height: calc(100dvh - 96px);
     overflow-y: auto;
   }
   @supports not (scrollbar-color: auto) {

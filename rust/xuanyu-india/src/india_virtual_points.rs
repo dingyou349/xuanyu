@@ -299,7 +299,7 @@ fn round_even(value: f64) -> f64 {
     }
 }
 fn time_based_upagrahas(context: &Context, session: &EphemerisSession) -> Result<Value, String> {
-    let sunrise = context.transit(session, context.jd - 1.0, true)?;
+    let sunrise = crate::india_kernel::last_sun_event_with_session(session, context.jd, context.lat, context.lon, true)?;
     let sunset = context.transit(session, sunrise, false)?;
     let (night, origin, span) = if context.jd < sunset {
         (false, sunrise, sunset - sunrise)
@@ -339,7 +339,7 @@ pub fn compute_upagraha(d1: &Value, params: &Value) -> Result<Value, String> {
     if let Ok(context) = context {
         if let Ok(session) = context.session() {
             let special = || -> Result<Value, String> {
-                let sunrise = context.transit(&session, context.jd - 1.0, true)?;
+                let sunrise = crate::india_kernel::last_sun_event_with_session(&session, context.jd, context.lat, context.lon, true)?;
                 let elapsed = (context.jd - sunrise) * 1440.0;
                 let sun_at_sunrise = primitive::norm(sun - 0.98565 * (elapsed / 1440.0));
                 // getattr(missing_object, "lon", 0) defaults to zero; an

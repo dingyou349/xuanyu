@@ -10,6 +10,7 @@
 import { personBazi, hehunPair } from './pairChineseAdapters';
 import { pairStemRelations, pairBranchRelations, crossBranchFormations } from '../platform/baziOfflineRelationsOriginal';
 import { calcZiwei, deriveSanPan } from '../platform/zeri/ZiweiCalc';
+import { sanPanLifeMasterOf } from '../platform/zeri/ziweiOptions';
 import { normalizeSihuaCustomTable } from '../platform/zeri/ZWConst';
 import { sihuaTableFor, zwSihuaSchoolLabel, ZWSchool } from './pairChineseAdapters';
 
@@ -189,7 +190,9 @@ const SAN_PAN_LABEL = { di: '地盘', ren: '人盘' };
 function pairChartOf(person){
 	if(person.chart){ return person.chart; }
 	const chart = calcZiwei(person.birth, person.opts || {});
-	return person.sanPan && SAN_PAN_LABEL[person.sanPan] ? deriveSanPan(chart, person.sanPan) : chart;
+	return person.sanPan && SAN_PAN_LABEL[person.sanPan]
+		? deriveSanPan(chart, person.sanPan, sanPanLifeMasterOf({ sanPanLifeMaster: person.sanPanLifeMaster, lifeMasterBy: (person.opts || {}).lifeMasterBy }))
+		: chart;
 }
 function huaInto(fromChart, intoChart, table){
 	const gan = fromChart && fromChart.yearGan;

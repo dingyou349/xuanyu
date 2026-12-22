@@ -4,6 +4,7 @@ import {
   isSessionCurrent, startOAuth, subscribeSession, unlinkOAuthProvider, type DesktopOAuthReturn, type OAuthEmailProof, type OAuthIntent,
 } from "../api";
 import { isMobileDevice } from "../platform/tauriBridge";
+import { stripAppBasepath } from "../routes/appRoute";
 import type { Session } from "../types";
 import {
   cancelDesktopOAuthReturn, closeOAuthAuthorizationTab, isOAuthAuthorizationUrl, navigateSameTabOAuthAuthorization,
@@ -233,14 +234,20 @@ export function useOAuth(intent: OAuthIntent, enabled: boolean, onSignedIn?: (se
 
       // Seamless same-tab redirect when popup opening was blocked on Web.
       if (webReturnUrl && !attempt.desktopReturn && !attempt.tab) {
-        const returnHash = window.location.hash || (intent === "link" ? "#profile" : "");
+        const localPath = stripAppBasepath(window.location.pathname);
+        const returnPath =
+          intent === "link"
+            ? "/profile"
+            : localPath !== "/" && localPath !== "/index.html"
+              ? `${localPath}${window.location.search}`
+              : "/home";
         savePendingSameTabOAuth({
           provider,
           intent,
           attemptId: authorization.id,
           verifier,
           deadline: authorization.deadline,
-          returnHash,
+          returnPath,
         });
         if (navigateSameTabOAuthAuthorization(provider, authorization.url)) {
           setStatus({ stage: "waiting" });
@@ -387,14 +394,20 @@ export function useOAuth(intent: OAuthIntent, enabled: boolean, onSignedIn?: (se
     if (attempt.needsEmail) return;
     if (!opened) {
       if (attempt.webReturnUrl && !attempt.desktopReturn) {
-        const returnHash = window.location.hash || (intent === "link" ? "#profile" : "");
+        const localPath = stripAppBasepath(window.location.pathname);
+        const returnPath =
+          intent === "link"
+            ? "/profile"
+            : localPath !== "/" && localPath !== "/index.html"
+              ? `${localPath}${window.location.search}`
+              : "/home";
         savePendingSameTabOAuth({
           provider: attempt.provider,
           intent,
           attemptId: authorization.id,
           verifier: authorization.verifier,
           deadline: authorization.deadline,
-          returnHash,
+          returnPath,
         });
         if (navigateSameTabOAuthAuthorization(attempt.provider, authorization.url)) {
           setStatus({ stage: "waiting" });

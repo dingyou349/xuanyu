@@ -29,7 +29,7 @@ type SurfaceTone = keyof typeof SURFACE_TONES;
 export const PANEL_SHELL = "rounded-xl border p-4 text-xs text-xy-text";
 
 /** 弹层面板（对话框 / 抽屉）的背景与字色。 */
-export const OVERLAY_PANEL = "bg-xy-surface-raised border-xy-border text-xy-text";
+export const OVERLAY_PANEL = "xy-ios27-overlay-panel text-xy-text";
 
 /** 弹层正文滚动区（抽屉用；对话框/底部抽屉的留白由 .xy-overlay-body 负责）。 */
 export const OVERLAY_BODY = "flex-1 overflow-y-auto p-5 text-xs text-xy-text";

@@ -4,7 +4,7 @@
   "enforceZeroCssDebt": true,
   "sizeRatchet": {
     "web/src/ai/original/eastern/indiaSnapshot.ts": 1186,
-    "web/src/platform/contract/api.v1.ts": 1269
+    "web/src/platform/contract/api.v1.ts": 1309
   },
   "boundaryExceptions": [
     "platform-no-ui|web/src/platform/babylon/mountSnapshot.ts|../../renderers/astroClassical/classicalChartGlobals",

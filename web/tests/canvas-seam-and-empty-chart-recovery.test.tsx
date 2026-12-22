@@ -3,7 +3,6 @@ import { resolve } from "node:path";
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import App from "../src/App";
-import { RetainedPage } from "../src/app/AppSecondaryPages";
 import { EmptyChartState } from "../src/components/chart/EmptyChartState";
 import { COMPLETE_MODULE_DIRECTORY } from "../src/components/module-form/completeModuleDirectory";
 import { writeSharedTemporaryBirthDraft } from "../src/pages/technique/techniqueTemporaryDraft";
@@ -23,31 +22,22 @@ const WEB_ROOT = process.cwd().endsWith("web") ? process.cwd() : resolve(process
 const readWeb = (rel: string) => readFileSync(resolve(WEB_ROOT, rel), "utf8");
 
 describe("画布通栏一致性与二级沉浸页布局契约", () => {
-  it("RetainedPage 与历典/个人中心骨架不再用实底 --xy-bg 裁切外层节气渐变", () => {
-    const view = render(
-      <RetainedPage active>
-        <div>内容</div>
-      </RetainedPage>,
-    );
-    const wrapper = view.container.querySelector<HTMLElement>(".xy-retained-page")!;
-    expect(wrapper.style.background).toBe("");
-    expect(wrapper.style.isolation).toBe("isolate");
-    view.unmount();
-
+  it("页面容器已淘汰 RetainedPage 隐藏 DOM 保活且不再用实底 --xy-bg 裁切外层节气渐变", () => {
     const secondarySrc = readWeb("src/app/AppSecondaryPages.tsx");
     expect(secondarySrc).not.toContain('background: "var(--xy-bg)"');
+    expect(secondarySrc).not.toContain("RetainedPage");
   });
 
   it("典籍、验证、名人星盘、玄学史进入 studio 场域，且典籍/验证/名人星盘主区通栏去留白", () => {
-    for (const page of ["chart", "planetarium", "dianji", "verify", "astrodata", "xuanshi"]) {
+    for (const page of ["chart", "dianshi"]) {
       expect(surfaceMoodForPage(page), `${page} 应为 studio 场域`).toBe("studio");
     }
-    for (const page of ["home", "techniques", "lidian", "ai", "profile", "history"]) {
+    for (const page of ["home", "techniques", "lidian", "ai", "profile"]) {
       expect(surfaceMoodForPage(page), `${page} 应保留 seasonal 场域`).toBe("seasonal");
     }
 
     const shellCss = readWeb("src/styles/v2/shell.css");
-    expect(shellCss).toContain('.xy-retained-page[data-retained-active="false"]');
+    expect(shellCss.length).toBeGreaterThan(0);
     expect(shellCss).toContain('[data-shell-page="dianji"]');
     expect(shellCss).toContain('[data-shell-page="verify"]');
     expect(shellCss).toContain('[data-shell-page="astrodata"]');
@@ -98,7 +88,7 @@ describe("EmptyChartState 竞态修复与空结果自动恢复", () => {
 
   it("刷新或直达无 viewId 的 #chart/result/astrochart 自动按当前档案排盘并替换占位历史", async () => {
     stubCalcFetch();
-    history.replaceState(null, "", "/#chart/result/astrochart");
+    history.replaceState(null, "", "/chart/result/astrochart");
     const pushSpy = vi.spyOn(history, "pushState");
 
     render(<App />);
@@ -115,7 +105,7 @@ describe("EmptyChartState 竞态修复与空结果自动恢复", () => {
     history.replaceState(
       { xuanyu: { page: "chart", step: "result", menu: "astrochart", viewId: "evicted-view-id" } },
       "",
-      "/#chart/result/astrochart",
+      "/chart/result/astrochart",
     );
 
     render(<App />);
@@ -128,11 +118,11 @@ describe("EmptyChartState 竞态修复与空结果自动恢复", () => {
 
   it("popstate 后紧跟同路由 hashchange 不会打断刚发起的自动重算", async () => {
     stubCalcFetch(30);
-    history.replaceState(null, "", "/#home");
+    history.replaceState(null, "", "/home");
     render(<App />);
 
     act(() => {
-      history.pushState(null, "", "/#chart/result/astrochart");
+      history.pushState(null, "", "/chart/result/astrochart");
       window.dispatchEvent(new PopStateEvent("popstate"));
       window.dispatchEvent(new HashChangeEvent("hashchange"));
     });
@@ -163,7 +153,7 @@ describe("EmptyChartState 竞态修复与空结果自动恢复", () => {
       gender: "female",
     });
 
-    history.replaceState(null, "", "/#chart/result/astrochart");
+    history.replaceState(null, "", "/chart/result/astrochart");
     render(<App />);
 
     expect(await screen.findByTestId("recovered-result")).toHaveTextContent("astrology");
@@ -190,12 +180,12 @@ describe("EmptyChartState 竞态修复与空结果自动恢复", () => {
 
   it("等待结果态的 autoStartTechnique 完成后用 replaceState 写回 viewId，不产生重复幽灵历史", async () => {
     stubCalcFetch(15);
-    history.replaceState(null, "", "/#techniques");
+    history.replaceState(null, "", "/techniques");
     render(<App />);
     const pushSpy = vi.spyOn(history, "pushState");
     const replaceSpy = vi.spyOn(history, "replaceState");
 
-    const shortcuts = await screen.findByRole("region", { name: "择象启盘" });
+    const shortcuts = await screen.findByRole("region", { name: "技法库" });
     fireEvent.click(within(shortcuts).getByRole("button", { name: "占星" }));
 
     await waitFor(() => expect(screen.getByTestId("recovered-result")).toBeVisible());

@@ -329,7 +329,7 @@ export function applyLifeMasterOption(chart, lifeMasterBy){
 	return chart;
 }
 
-export function deriveSanPan(tianChart, anchor){
+export function deriveSanPan(tianChart, anchor, lm){
 	if(!tianChart || anchor === 'tian' || !anchor){ return tianChart; }
 	const houses = tianChart.houses;
 	// 新命宫所在物理宫:地盘=身宫宫位;人盘=福德宫宫位。
@@ -361,9 +361,9 @@ export function deriveSanPan(tianChart, anchor){
 		...tianChart, houses: out,
 		lifeHouseIndex: newMingIdx,
 		wuxingJu: newJu, wuxingJuText: juInfo.juText, ziweiIndex: newZiwei,
-		// 命主保留基盘值(生年支口径,与 bodyMaster 一致):三盘只重排宫名/局/主星,命主是【生年属性】不随太极点移动;
-		// 若按新命宫支重算会致「切地盘/人盘→命主跳」(与亮度/切开关同类的误改坑)。
-		lifeMaster: tianChart.lifeMaster,
+		// 命主缺省保留天盘值(三盘命主 = 固定取天盘);选「随观察盘命宫重取」且非生年支档才按新命宫支重取。
+		lifeMaster: (lm && lm.lifeMaster === 'follow' && lm.lifeMasterBy !== 'year_branch' && LIFE_MASTER[mg.charAt(1)])
+			? LIFE_MASTER[mg.charAt(1)] : tianChart.lifeMaster,
 		sanPan: anchor,
 	};
 }

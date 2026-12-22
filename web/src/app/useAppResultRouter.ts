@@ -1,3 +1,4 @@
+import type { AnyRouter } from "@tanstack/react-router";
 import type { MutableRefObject } from "react";
 import { caseSourceFromChart, type CaseLaunch } from "../ai/caseConversation";
 import type { ChartAnchorRef } from "../ai/provenanceContracts";
@@ -12,28 +13,34 @@ import {
   type TechniqueMenuItem,
   type TechniqueSubtab,
 } from "../design/techniqueMenu";
-import { runViewTransition } from "../design/viewTransition";
+import { isViewTransitionActive, resolveRouteTransitionForRoutes, runViewTransition } from "../design/viewTransition";
+import { markPendingPopDirection } from "../design/sharedElementMorph";
 import { menuById, subtabTarget } from "../design/workbench";
 import { temporaryDirectionSource } from "../direction/temporaryDirectionSource";
 import type { PageMotionMode } from "../hooks/usePageMotion";
 import { clearObservationReturnState, type ObservationTraceTarget } from "../pages/home/observation/observationTrace";
 import type { PcChart } from "../pc/contract";
-import { routeHash, type Route } from "../routes/appRoute";
+import {
+  normalizeXuanShiSubtab,
+  type Route,
+} from "../routes/appRoute";
 import {
   computeWorkbenchHistoryMeta,
   resolvePushStackBackAction,
   shouldReplacePeerHistory,
+  type PushStackFallbackPage,
 } from "../routes/workbenchNavigationHistory";
 import { loadWorkbenchView, type WorkbenchView } from "../routes/workbenchSession";
 import { spatialModeForPage } from "../shell/PrecisionTopRail";
 import { getShellScrollTop } from "../shell/shellScroll";
 import type { Chart, Kind, ResultProvenance, SavedCalculation, Session } from "../types";
-import { resolveRouteMotion } from "./appRouteHelpers";
+import { resolveNavigateTargetRoute, resolveRouteMotion, routerHistoryHrefFor } from "./appRouteHelpers";
 import { executeOpenResult } from "./openResultHelper";
 
 type DirectionSourceValue = ReturnType<typeof temporaryDirectionSource>;
 
 export function useAppResultRouter(deps: {
+  tanstackRouter: AnyRouter;
   page: string;
   step: string;
   kind: Kind;
@@ -74,6 +81,7 @@ export function useAppResultRouter(deps: {
   setMenuId: (v: string | undefined) => void;
   setSubtabId: (v: string | undefined) => void;
   setLidianSubtab: (v: string | undefined) => void;
+  setXuanshiSubtab?: (v: string | undefined) => void;
   setPage: (v: Route["page"]) => void;
   setStep: (v: Route["step"]) => void;
   setPageMotionMode: (v: PageMotionMode) => void;
@@ -159,20 +167,39 @@ export function useAppResultRouter(deps: {
       ...historyMeta,
       ...(next.page === "ai" ? { aiUsesDirectionSource: deps.aiUsesDirectionSourceRef.current } : {}),
     };
-    if (effectiveReplace) history.replaceState(historyState, "", routeHash(next));
-    else history.pushState(historyState, "", routeHash(next));
-    deps.setPage(next.page);
-    deps.setStep(next.step);
-    if (next.page === "lidian") deps.setLidianSubtab(next.subtab);
-    if (next.page === "chart") {
-      if (next.mode === "direction") deps.setMenuId("direction");
-      else if (next.menu) deps.setMenuId(next.menu);
-      deps.setSubtabId(next.subtab);
-    }
+    const historyHref = routerHistoryHrefFor(deps.tanstackRouter.basepath, next);
+    if (effectiveReplace) deps.tanstackRouter.history.replace(historyHref, historyState);
+    else deps.tanstackRouter.history.push(historyHref, historyState);
+    deps.tanstackRouter.history.flush();
+    const commitState = () => {
+      deps.setPage(next.page);
+      deps.setStep(next.step);
+      if (next.page === "lidian") deps.setLidianSubtab(next.subtab);
+      if (next.page === "xuanshi") deps.setXuanshiSubtab?.(normalizeXuanShiSubtab(next.subtab));
+      if (next.page === "chart") {
+        if (next.mode === "direction") deps.setMenuId("direction");
+        else if (next.menu) deps.setMenuId(next.menu);
+        deps.setSubtabId(next.subtab);
+      }
+    };
+    const isPendingChartHydration =
+      effectiveReplace && prevRoute.page === "chart" && next.page === "chart" && prevRoute.step === "result" && next.step === "result" &&
+      !prevRoute.viewId && Boolean(next.viewId) && (!next.menu || next.menu === prevRoute.menu);
+    const routeVisualChanged = !isPendingChartHydration && (prevRoute.page !== next.page || prevRoute.subtab !== next.subtab || prevRoute.step !== next.step || prevRoute.menu !== next.menu || prevRoute.mode !== next.mode);
+    const autoVtType = routeVisualChanged ? resolveRouteTransitionForRoutes(prevRoute, next, spatialModeForPage(prevRoute.page), spatialModeForPage(next.page)) : undefined;
+    if (!isViewTransitionActive() && autoVtType) runViewTransition(commitState, { type: autoVtType });
+    else commitState();
   }
 
   function navigate(next: string) {
     const performNavigation = () => {
+      if (next.startsWith("/")) {
+        const target = resolveNavigateTargetRoute(next, deps.route.current, deps.lidianSubtab);
+        if (target.page !== "chart") deps.setActiveObservationTrace(null);
+        push(target);
+        deps.setNotice("");
+        return;
+      }
       if (next !== "chart") {
         deps.setActiveObservationTrace(null);
         if (next !== "home") clearObservationReturnState();
@@ -183,24 +210,14 @@ export function useAppResultRouter(deps: {
           return;
         }
         if (deps.route.current.step !== "result" || (!deps.chart && !deps.pcChart && !deps.directionContext)) {
-          push({
-            ...deps.route.current,
-            page: "techniques",
-            step: "input",
-            viewId: undefined,
-            localId: undefined,
-            modal: undefined,
-            save: undefined,
-          });
+          push({ ...deps.route.current, page: "techniques", step: "input", viewId: undefined, localId: undefined, modal: undefined, save: undefined });
           deps.setNotice("");
           return;
         }
       }
-      if (next !== deps.route.current.page) {
+      if (next !== deps.route.current.page || next === "lidian") {
         const previousAi = deps.lastAiRoute.current;
-        if (next === "lidian") {
-          push({ ...deps.route.current, page: next, subtab: deps.lidianSubtab, modal: undefined, save: undefined });
-        } else if (next === "ai" && previousAi?.generation === deps.generation) {
+        if (next === "ai" && previousAi?.generation === deps.generation) {
           const aiRoute = previousAi.route;
           if (previousAi.direction) {
             const id = aiRoute.viewId;
@@ -211,23 +228,24 @@ export function useAppResultRouter(deps: {
           }
           push({ ...aiRoute, modal: undefined, save: undefined }, previousAi.direction);
         } else {
-          push({ ...deps.route.current, page: next as Route["page"], modal: undefined, save: undefined });
+          const resolved = resolveNavigateTargetRoute(next, deps.route.current, deps.lidianSubtab);
+          if (next !== deps.route.current.page || resolved.subtab !== deps.route.current.subtab) {
+            push(resolved);
+          }
         }
       }
       deps.setNotice("");
     };
-    const isRouteSwitch =
-      (next !== deps.route.current.page && !(next === "chart" && deps.route.current.page === "techniques")) ||
-      (next === "chart" && deps.route.current.page === "chart");
-    const isPrimarySectionSwitch =
-      spatialModeForPage(deps.route.current.page) !== spatialModeForPage(next);
-    runViewTransition(performNavigation, {
-      enabled: isRouteSwitch && !isPrimarySectionSwitch,
-      type: "route",
-    });
+    const prevRoute = deps.route.current;
+    const resolvedTarget = next === "chart" && prevRoute.page !== "chart" && prevRoute.page !== "techniques" && (prevRoute.step !== "result" || (!deps.chart && !deps.pcChart && !deps.directionContext))
+      ? { ...prevRoute, page: "techniques" as const, step: "input" as const }
+      : resolveNavigateTargetRoute(next, prevRoute, deps.lidianSubtab);
+    const isRouteSwitch = resolvedTarget.page !== prevRoute.page || resolvedTarget.subtab !== prevRoute.subtab || resolvedTarget.step !== prevRoute.step;
+    const vtType = isRouteSwitch ? resolveRouteTransitionForRoutes(prevRoute, resolvedTarget, spatialModeForPage(prevRoute.page), spatialModeForPage(resolvedTarget.page)) : undefined;
+    runViewTransition(performNavigation, { enabled: isRouteSwitch && Boolean(vtType), type: vtType });
   }
 
-  function navigatePushStackBack(fallbackPage: "lidian" | "techniques") {
+  function navigatePushStackBack(fallbackPage: PushStackFallbackPage) {
     deps.setPageMotionMode("pop");
     const action = resolvePushStackBackAction(
       deps.route.current,
@@ -236,18 +254,20 @@ export function useAppResultRouter(deps: {
       fallbackPage,
     );
     if (action.type === "history-back") {
-      history.back();
+      markPendingPopDirection();
+      deps.tanstackRouter.history.back();
       return;
     }
     if (action.type === "history-go") {
-      history.go(action.delta);
+      markPendingPopDirection();
+      deps.tanstackRouter.history.go(action.delta);
       return;
     }
     navigate(action.page);
   }
 
   function exitAskPage() {
-    if (Boolean(history.state?.xuanyuCanBack) && window.history.length > 1) history.back();
+    if (Boolean(history.state?.xuanyuCanBack) && window.history.length > 1) deps.tanstackRouter.history.back();
     else navigate("home");
   }
 
@@ -285,7 +305,7 @@ export function useAppResultRouter(deps: {
 
   function closeModal() {
     if (typeof history !== "undefined" && Boolean(history.state?.xuanyuCanBack) && history.length > 1) {
-      history.back();
+      deps.tanstackRouter.history.back();
       return;
     }
     push({ ...deps.route.current, modal: undefined, save: undefined }, undefined, true);

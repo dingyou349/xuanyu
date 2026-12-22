@@ -1,0 +1,129 @@
+@reference "tailwindcss";
+@layer components {
+/* ============================================================================
+ * 塔罗沉浸占卜仪式台移动端首屏聚焦适配（<= 767px）
+ * - 单行步骤轨 + 横向滑动快捷问事与牌阵胶囊轨，确保主按钮一屏直达
+ * ============================================================================ */
+
+@media (max-width: 767px) {
+  .tarot-ritual-stage {
+    min-height: calc(100svh - 140px);
+    padding: 12px 12px 14px;
+    gap: 8px;
+    justify-content: flex-start;
+  }
+
+  .tarot-ritual-topbar {
+    flex-wrap: nowrap;
+    gap: 6px;
+  }
+
+  .tarot-ritual-eyebrow {
+    font-size: 11.5px;
+    letter-spacing: 0.04em;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .tarot-ritual-stepper {
+    flex-wrap: nowrap;
+    justify-content: space-between;
+    overflow-x: auto;
+    scrollbar-width: none;
+    gap: 3px;
+    width: 100%;
+    padding: 2px 0;
+  }
+
+  .tarot-ritual-step-btn,
+  .tarot-ritual-step-label {
+    padding: 3px 6px;
+    gap: 3px;
+    font-size: 11px;
+    white-space: nowrap;
+  }
+
+  .tarot-ritual-step-num {
+    font-size: 10.5px;
+  }
+
+  .tarot-ritual-center {
+    justify-content: flex-start;
+    padding-top: 4px;
+  }
+
+  .tarot-ritual-step-body {
+    gap: 10px;
+  }
+
+  .tarot-ritual-headline {
+    font-size: 19px;
+    line-height: 1.3;
+  }
+
+  .tarot-ritual-subtitle {
+    font-size: 12.5px;
+    line-height: 1.5;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  .tarot-ritual-intent-box {
+    gap: 8px;
+  }
+
+  .tarot-ritual-question-field {
+    min-height: 40px;
+    padding: 8px 12px;
+    font-size: 14px;
+    border-radius: 14px;
+    text-align: left;
+  }
+
+  .tarot-ritual-chip-row {
+    width: 100%;
+    flex-wrap: nowrap;
+    justify-content: flex-start;
+    overflow-x: auto;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+    scroll-snap-type: x proximity;
+    gap: 6px;
+    padding: 1px 2px;
+  }
+
+  .tarot-ritual-chip {
+    flex: 0 0 auto;
+    scroll-snap-align: start;
+    min-height: 32px;
+    padding: 0 11px;
+    font-size: 12px;
+    white-space: nowrap;
+  }
+
+  .tarot-ritual-step-body > .tarot-altar-actions {
+    width: 100%;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 7px;
+    padding-top: 2px;
+  }
+
+  .tarot-ritual-start-btn {
+    width: 100%;
+    min-height: 44px;
+    font-size: 14.5px;
+  }
+
+  .tarot-fan-card-btn {
+    flex: 0 0 64px;
+    width: 64px;
+    height: 106px;
+    margin-left: -26px;
+  }
+}
+}

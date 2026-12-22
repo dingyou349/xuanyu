@@ -70,7 +70,7 @@ beforeEach(() => {
   __resetAiSnapshots();
   clearProvenanceMemoryCache();
   clearPendingChartFocusAnchor();
-  window.location.hash = "#home";
+  window.history.replaceState(null, "", "/home");
 });
 
 afterEach(() => {
@@ -900,7 +900,7 @@ describe("Wave 2 AI 溯源与全透明上下文综合验收", () => {
     unmountSecond();
 
     // 2) 原地 stayOnHome：在 #home 派发 xuanyu:oracle-project({ stayOnHome: true }) 时切换右侧活体盘面且保持 #home 不跳转
-    window.location.hash = "#home";
+    window.history.replaceState(null, "", "/home");
     vi.stubGlobal("matchMedia", (q: string) => ({
       matches: q.includes("min-width: 1024px"),
       media: q,
@@ -953,7 +953,7 @@ describe("Wave 2 AI 溯源与全透明上下文综合验收", () => {
       });
     });
 
-    expect(window.location.hash).toBe("#home");
+    expect(window.location.pathname).toBe("/home");
     expect(container.querySelector(".xy-obs-shell")).toHaveAttribute("data-stage-mode", "chart");
     expect(screen.getByTestId("live-bazi-stage")).toBeVisible();
     expect(screen.getByText(/实时盘面 · 八字 · 命主丙（命主丁）/)).toBeVisible();

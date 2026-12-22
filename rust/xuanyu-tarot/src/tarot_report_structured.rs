@@ -12,8 +12,7 @@ use crate::tarot_draw_engine::summarize_source;
 
 fn rules()->&'static Value{
  static V:OnceLock<Value>=OnceLock::new();
- V.get_or_init(||serde_json::from_str(include_str!(
-   "tarot_report_verdict_rules_original.json"))
+ V.get_or_init(||serde_json::from_str(xuanyu_ephe::pack_str!("tarot", "tarot_report_verdict_rules_original.json", "tarot_report_verdict_rules_original.json"))
    .expect("Original StarQue report rule table"))
 }
 use crate::tarot_reading_envelope::{js_num as env_js_num,reduce_digits,truthy};

@@ -25,7 +25,7 @@ function stubCatalog() {
 describe("新 IA：首页 / 技法 / 更多 / 我的", () => {
   beforeEach(() => {
     localStorage.clear();
-    window.location.hash = "#home";
+    window.history.replaceState(null, "", "/home");
   });
 
   afterEach(() => {
@@ -41,17 +41,17 @@ describe("新 IA：首页 / 技法 / 更多 / 我的", () => {
     const nav = await screen.findByRole("navigation", { name: "主导航" });
     expect(within(nav).getByRole("button", { name: "排盘" })).toBeVisible();
     fireEvent.click(within(nav).getByRole("button", { name: "排盘" }));
-    await waitFor(() => expect(window.location.hash).toBe("#techniques"));
+    await waitFor(() => expect(window.location.pathname).toBe("/techniques"));
 
     const library = await screen.findByRole("region", { name: "技法库" });
     fireEvent.click(within(library).getByRole("button", { name: "占星" }));
-    await waitFor(() => expect(window.location.hash).toBe("#chart/result"));
+    await waitFor(() => expect(window.location.pathname).toBe("/chart/result"));
     expect(await screen.findByRole("heading", { name: "占星星盘" })).toBeVisible();
   });
 
   it("接口目录缺失塔罗/风水时，深链仍使用本机技法目录的工作台标题", async () => {
     stubCatalog();
-    window.location.hash = "#chart/input/tarot";
+    window.history.replaceState(null, "", "/chart/input/tarot");
     render(<App />);
 
     expect(
@@ -59,7 +59,7 @@ describe("新 IA：首页 / 技法 / 更多 / 我的", () => {
     ).toBeTruthy();
     expect(screen.queryByRole("heading", { name: "占星星盘" })).toBeNull();
 
-    await act(async () => { window.location.hash = "#chart/input/fengshui"; });
+    await act(async () => { window.history.replaceState(null, "", "/chart/input/fengshui"); });
     expect(
       await screen.findByRole("heading", { name: "二十四山风水" }),
     ).toBeTruthy();
@@ -79,21 +79,21 @@ describe("新 IA：首页 / 技法 / 更多 / 我的", () => {
       "档案",
     ]);
     fireEvent.click(within(nav).getByRole("button", { name: "排盘" }));
-    await waitFor(() => expect(window.location.hash).toBe("#techniques"));
+    await waitFor(() => expect(window.location.pathname).toBe("/techniques"));
 
     fireEvent.click(screen.getByRole("button", { name: "打开更多" }));
     expect(await screen.findByRole("dialog", { name: "更多与偏好" })).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "关闭" }));
 
     fireEvent.click(within(nav).getByRole("button", { name: "历典" }));
-    await waitFor(() => expect(window.location.hash).toBe("#lidian"));
+    await waitFor(() => expect(window.location.pathname).toBe("/lidian"));
     fireEvent.click(await screen.findByRole("button", { name: /名人星盘/ }, { timeout: 10000 }));
-    await waitFor(() => expect(window.location.hash).toBe("#astrodata"));
+    await waitFor(() => expect(window.location.pathname).toBe("/lidian/astrodata"));
   });
 
   it("技法切换器可移除与重新收藏常用技法并持久化至本机", async () => {
     stubCatalog();
-    window.location.hash = "#chart/input";
+    window.history.replaceState(null, "", "/chart/input");
     localStorage.setItem("xuanyu.custom_shortcuts", JSON.stringify(["astrology"]));
 
     const first = render(<App />);
@@ -114,7 +114,7 @@ describe("新 IA：首页 / 技法 / 更多 / 我的", () => {
 
   it("我的设置可切换墨夜/宣纸并持久化", async () => {
     stubCatalog();
-    window.location.hash = "#profile";
+    window.history.replaceState(null, "", "/profile");
     render(<App />);
 
     fireEvent.click(await screen.findByRole("tab", { name: "设置" }));
@@ -126,7 +126,7 @@ describe("新 IA：首页 / 技法 / 更多 / 我的", () => {
 
   it("工作台可打开技法切换抽屉并切换到八字", async () => {
     stubCatalog();
-    window.location.hash = "#chart/input";
+    window.history.replaceState(null, "", "/chart/input");
     render(<App />);
 
     fireEvent.click(screen.getByRole("button", { name: "导航：切换技法与页面" }));

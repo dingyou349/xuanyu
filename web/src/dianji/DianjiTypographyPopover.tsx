@@ -1,8 +1,11 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { RotateCcw, SlidersHorizontal } from "lucide-react";
+import { BottomSheet } from "../components/ui/adaptive-dialog";
 import { Button } from "../components/ui/button";
 import { Popover, PopoverContent, PopoverTrigger } from "../components/ui/popover";
 import { SegmentedControl } from "../components/ui/segmented-control";
+import { RESPONSIVE_QUERIES } from "../design/breakpoints";
+import { useMediaQuery } from "../hooks/useMediaQuery";
 import {
   DEFAULT_DIANJI_TYPOGRAPHY,
   type DianjiTypographyPreset,
@@ -44,6 +47,7 @@ export const DianjiTypographyPopover = React.memo(function DianjiTypographyPopov
   onToggleAutoScroll,
   triggerClassName,
 }: DianjiTypographyPopoverProps) {
+  const isPhone = useMediaQuery(RESPONSIVE_QUERIES.workbenchPhone, false, { widthFallback: true });
   const [studioTab, setStudioTab] = useState<StudioTab>("font");
   const [draft, setDraft] = useState<SliderDraft>({
     fontSize: state.fontSize,
@@ -137,6 +141,100 @@ export const DianjiTypographyPopover = React.memo(function DianjiTypographyPopov
   const atDefault = isDefaultTypography(state);
   const specimenSize = Math.min(20, Math.max(13, draft.fontSize - 1));
 
+  const panelBody = (
+    <>
+      <div className="flex shrink-0 items-center justify-between gap-2 pb-1">
+        <div className="flex items-baseline gap-2">
+          {!isPhone && (
+            <span className="font-serif text-[14px] font-semibold tracking-[0.04em] text-xy-text">
+              书房排版工坊
+            </span>
+          )}
+          <span className="text-[11px] text-xy-text-muted">实时生效</span>
+        </div>
+        <Button
+          size="xs"
+          variant="ghost"
+          disabled={atDefault}
+          aria-label="恢复默认排版"
+          onClick={handleResetDefaults}
+          className="h-6 px-2 text-[11px] text-xy-text-muted hover:text-xy-accent disabled:opacity-40"
+        >
+          <RotateCcw className="size-3" /> 恢复默认
+        </Button>
+      </div>
+
+      <div
+        className={`xy-dianji-specimen-card shrink-0${state.firstLineIndent ? " is-indent" : ""}`}
+        data-paper-tint={state.paperTint}
+        aria-label="当前排版样文预览"
+        data-testid="dianji-specimen-preview"
+        style={{
+          fontFamily: DIANJI_FONT_STACK[state.fontFamily],
+          fontWeight: state.fontWeight,
+          fontSize: `${specimenSize}px`,
+          lineHeight: Math.min(2.15, Math.max(1.45, draft.lineHeight * 0.92)),
+          letterSpacing: `${draft.letterSpacing}em`,
+        }}
+      >
+        <div className="xy-dianji-specimen-meta">
+          <span>{FONT_OPTIONS.find((f) => f.value === state.fontFamily)?.label}</span>
+          <span className="xy-telemetry-num">
+            {draft.fontSize}px · W{state.fontWeight} · 行{draft.lineHeight.toFixed(1)}
+          </span>
+        </div>
+        <p className="xy-dianji-specimen-text">
+          天地之初，有太易、太初、太始、太素。气与形质合而未离，故曰浑沦。
+        </p>
+      </div>
+
+      <div className="shrink-0">
+        <SegmentedControl<StudioTab>
+          ariaLabel="排版工坊分区"
+          fullWidth
+          value={studioTab}
+          onValueChange={setStudioTab}
+          options={[
+            { value: "font", label: "字体 · 纸色" },
+            { value: "layout", label: "版面 · 细节" },
+          ]}
+        />
+      </div>
+
+      {studioTab === "font" ? (
+        <DianjiTypographyFontTab
+          state={state}
+          onPatchState={onPatchState}
+          onLivePreviewCssVar={onLivePreviewCssVar}
+          onApplyPreset={handleApplyPreset}
+        />
+      ) : (
+        <DianjiTypographyLayoutTab
+          state={state}
+          draft={draft}
+          autoScrollActive={autoScrollActive}
+          onPatchState={onPatchState}
+          onLiveSlider={handleLiveSlider}
+          onFlushCommit={flushCommit}
+          onToggleAutoScroll={onToggleAutoScroll}
+        />
+      )}
+    </>
+  );
+
+  if (isPhone) {
+    return (
+      <BottomSheet open={open} title="书房排版工坊" onClose={() => onOpenChange(false)}>
+        <div
+          className="xy-dianji-aa-popover xy-dianji-studio-popover flex max-h-[70dvh] flex-col gap-3 overflow-y-auto px-4 pb-5"
+          data-testid="dianji-aa-panel"
+        >
+          {panelBody}
+        </div>
+      </BottomSheet>
+    );
+  }
+
   return (
     <Popover open={open} onOpenChange={onOpenChange}>
       <PopoverTrigger
@@ -153,78 +251,7 @@ export const DianjiTypographyPopover = React.memo(function DianjiTypographyPopov
         className="xy-dianji-aa-popover xy-dianji-studio-popover w-[396px] max-w-[94vw] p-3.5"
         data-testid="dianji-aa-panel" aria-label="书房排版工坊"
       >
-        <div className="flex items-center justify-between gap-2 pb-1">
-          <div className="flex items-baseline gap-2">
-            <span className="font-serif text-[14px] font-semibold tracking-[0.04em] text-xy-text">
-              书房排版工坊
-            </span>
-            <span className="text-[11px] text-xy-text-muted">实时生效</span>
-          </div>
-          <Button
-            size="xs"
-            variant="ghost"
-            disabled={atDefault}
-            aria-label="恢复默认排版"
-            onClick={handleResetDefaults}
-            className="h-6 px-2 text-[11px] text-xy-text-muted hover:text-xy-accent disabled:opacity-40"
-          >
-            <RotateCcw className="size-3" /> 恢复默认
-          </Button>
-        </div>
-
-        <div
-          className={`xy-dianji-specimen-card${state.firstLineIndent ? " is-indent" : ""}`}
-          data-paper-tint={state.paperTint}
-          aria-label="当前排版样文预览"
-          data-testid="dianji-specimen-preview"
-          style={{
-            fontFamily: DIANJI_FONT_STACK[state.fontFamily],
-            fontWeight: state.fontWeight,
-            fontSize: `${specimenSize}px`,
-            lineHeight: Math.min(2.15, Math.max(1.45, draft.lineHeight * 0.92)),
-            letterSpacing: `${draft.letterSpacing}em`,
-          }}
-        >
-          <div className="xy-dianji-specimen-meta">
-            <span>{FONT_OPTIONS.find((f) => f.value === state.fontFamily)?.label}</span>
-            <span className="xy-telemetry-num">
-              {draft.fontSize}px · W{state.fontWeight} · 行{draft.lineHeight.toFixed(1)}
-            </span>
-          </div>
-          <p className="xy-dianji-specimen-text">
-            天地之初，有太易、太初、太始、太素。气与形质合而未离，故曰浑沦。
-          </p>
-        </div>
-
-        <SegmentedControl<StudioTab>
-          ariaLabel="排版工坊分区"
-          fullWidth
-          value={studioTab}
-          onValueChange={setStudioTab}
-          options={[
-            { value: "font", label: "字体 · 纸色" },
-            { value: "layout", label: "版面 · 细节" },
-          ]}
-        />
-
-        {studioTab === "font" ? (
-          <DianjiTypographyFontTab
-            state={state}
-            onPatchState={onPatchState}
-            onLivePreviewCssVar={onLivePreviewCssVar}
-            onApplyPreset={handleApplyPreset}
-          />
-        ) : (
-          <DianjiTypographyLayoutTab
-            state={state}
-            draft={draft}
-            autoScrollActive={autoScrollActive}
-            onPatchState={onPatchState}
-            onLiveSlider={handleLiveSlider}
-            onFlushCommit={flushCommit}
-            onToggleAutoScroll={onToggleAutoScroll}
-          />
-        )}
+        {panelBody}
       </PopoverContent>
     </Popover>
   );

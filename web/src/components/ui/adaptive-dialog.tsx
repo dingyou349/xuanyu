@@ -1,4 +1,4 @@
-import { useLayoutEffect, useState, type ReactNode } from "react"
+import { useLayoutEffect, useRef, useState, type ReactNode } from "react"
 import { Button } from "@/components/ui/button"
 import { Icon } from "@/design/icons"
 import { cn } from "@/design/cn"
@@ -137,6 +137,8 @@ export function AppModal({
   const { Root, Portal, Viewport, Backdrop, Popup, Close, Title } = phoneSheet ? sheetParts : dialogParts
   const viewportStyle = usePhoneOverlayViewport(phoneSheet && isOpen)
   const [retained, setRetained] = useState(isOpen && animateExit)
+  const isOpenRef = useRef(isOpen)
+  isOpenRef.current = isOpen
   useLayoutEffect(() => {
     if (isOpen && animateExit) setRetained(true)
     else if (!animateExit) setRetained(false)
@@ -160,7 +162,7 @@ export function AppModal({
   const closeButton = closable ? (
     <Close
       render={
-        <Button variant="ghost" size="icon-xs" className="xy-sheet-close-btn rounded-full" aria-label="关闭" title="关闭" type="button">
+        <Button variant="ghost" size="icon-xs" className="xy-sheet-close-btn xy-ios-close-orb size-8 rounded-full border border-xy-border/65 bg-xy-text/[0.08] text-xy-text-secondary hover:bg-xy-text/[0.14] hover:text-xy-text" aria-label="关闭" title="关闭" type="button">
           <Icon name="close" size={16} />
         </Button>
       }
@@ -179,7 +181,7 @@ export function AppModal({
       disablePointerDismissal
       onOpenChange={(val) => !val && requestClose(true)}
       onOpenChangeComplete={(val) => {
-        if (animateExit && !val && !isOpen) setRetained(false)
+        if (animateExit && !val && !isOpenRef.current) setRetained(false)
       }}
       {...drawerRootProps}
     >

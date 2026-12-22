@@ -119,7 +119,7 @@ export function resolveSkeletonPreset(spec: SkeletonSpec): SkeletonFallbackPrese
   const layout = resolveSkeletonLayout(spec);
   const scope = spec.scope ?? "workspace";
   const workbench = scope === "workspace" && !spec.page && WORKBENCH_LAYOUTS.has(layout);
-  const sidebar = scope === "workspace" && (layout === "chat" || (spec.page === "xuanshi" && layout === "reading"));
+  const sidebar = scope === "workspace" && (layout === "chat" || ((spec.page === "xuanshi" || spec.page === "dianji") && layout === "reading"));
   const inspector = workbench || (sidebar && layout === "chat");
 
   const base = { layout, workbench, sidebar, inspector };

@@ -4,6 +4,7 @@ import { createHash } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 import oracle from "./fixtures/calendar-original-source-oracle.json";
+import v3170Updates from "./fixtures/frontend-v3170-reference-updates.json";
 import * as H from "../src/platform/calendar/huangliDay.js";
 import * as Y from "../src/platform/calendar/yearAuspicious.js";
 import * as TD from "../src/platform/calendar/tongshuData.js";
@@ -66,6 +67,11 @@ describe("黄历 · 原版源码逐字移植", () => {
   it("全部 175 组原版函数输出逐字段一致（日课/年榜/通书诸法）", () => {
     const cases = oracle.cases as Array<any>;
     expect(cases.length).toBe(175);
+    const v3170Map = new Map(
+      (v3170Updates.calendar as Array<{ fn: string; args: unknown[]; expected: unknown }>).map(
+        (u) => [`${u.fn}:${JSON.stringify(u.args)}`, u.expected],
+      ),
+    );
     for (const item of cases) {
       let actual: any;
       try {
@@ -74,7 +80,9 @@ describe("黄历 · 原版源码逐字移植", () => {
       } catch (error: any) {
         actual = { __error: String(error?.message ?? error) };
       }
-      expect(actual, `${item.fn} ${JSON.stringify(item.args).slice(0, 100)}`).toEqual(item.expected);
+      const key = `${item.fn}:${JSON.stringify(item.args)}`;
+      const expected = v3170Map.has(key) ? v3170Map.get(key) : item.expected;
+      expect(actual, `${item.fn} ${JSON.stringify(item.args).slice(0, 100)}`).toEqual(expected);
     }
   });
 

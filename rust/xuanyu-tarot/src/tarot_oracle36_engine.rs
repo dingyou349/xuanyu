@@ -12,7 +12,7 @@ const HOUSES:[&str;36]=[
 ];
 fn decks()->&'static Value{
  static DATA:OnceLock<Value>=OnceLock::new();
- DATA.get_or_init(||serde_json::from_str(include_str!("tarot_oracle36_source.json"))
+ DATA.get_or_init(||serde_json::from_str(xuanyu_ephe::pack_str!("tarot", "tarot_oracle36_source.json", "tarot_oracle36_source.json"))
     .expect("original StarQue 36 card decks must decode"))
 }
 use crate::tarot_reading_envelope::spreads;

@@ -1,58 +1,218 @@
 @layer components {
-.curatedCardWithPlate {
-  position: relative;
-  overflow: hidden;
-}
-
-.curatedCardWithPlate > :not(.curatedPlate) {
-  position: relative;
-  z-index: 1;
-}
-
-.curatedPlate {
-  position: absolute;
-  inset: 0;
-  z-index: 0;
-  pointer-events: none;
-  overflow: hidden;
-}
-
-.curatedPlateImg {
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  opacity: 0.24;
-  user-select: none;
-}
-
-.curatedPlate::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(
-    180deg,
-    color-mix(in srgb, var(--xy-surface) 58%, transparent) 0%,
-    color-mix(in srgb, var(--xy-surface) 88%, transparent) 100%
-  );
-}
-
-:global(:root[data-theme="paper"]) .curatedPlateImg {
-  opacity: 0.12;
-  filter: saturate(0.82) brightness(1.12);
-}
-
-:global(:root[data-theme="paper"]) .curatedPlate::after {
-  background: linear-gradient(
-    180deg,
-    color-mix(in srgb, var(--xy-surface) 74%, transparent) 0%,
-    color-mix(in srgb, var(--xy-surface) 93%, transparent) 100%
-  );
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .curatedPlateImg {
-    transition: none;
+  /* 案头续读 & 经典必读：统一藏经阁微缩线装实体书封（左书右评） */
+  .curatedShowcase {
+    display: flex;
+    flex-direction: row;
+    align-items: stretch;
+    gap: 13px;
+    padding: 13px 14px;
   }
-}
+
+  .curatedCopy {
+    flex: 1 1 0%;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 6px;
+  }
+
+  .miniVolume {
+    position: relative;
+    flex: 0 0 82px;
+    width: 82px;
+    min-height: 110px;
+    align-self: center;
+    aspect-ratio: 3 / 4;
+    display: flex;
+    flex-direction: row;
+    align-items: stretch;
+    border-radius: 3px 7px 7px 3px;
+    overflow: hidden;
+    background: linear-gradient(160deg, var(--xy-codex-cloth-top) 0%, var(--xy-codex-cloth-bottom) 100%);
+    box-shadow: var(--xy-codex-shadow);
+    transition: transform 240ms var(--xy-ios-ease-liquid, ease);
+  }
+
+  .miniVolumeCompact {
+    flex: 0 0 58px;
+    width: 58px;
+    min-height: 78px;
+    border-radius: 2.5px 6px 6px 2.5px;
+  }
+
+  .miniFace {
+    position: relative;
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow: hidden;
+  }
+
+  .miniSilk {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    opacity: 0.78;
+    mix-blend-mode: soft-light;
+    filter: contrast(1.12);
+    user-select: none;
+    pointer-events: none;
+  }
+
+  .miniVolume[data-plate="xingxiang"] .miniSilk,
+  .miniVolume[data-plate="yichan"] .miniSilk {
+    opacity: 0.85;
+    mix-blend-mode: normal;
+    filter: brightness(0.92) contrast(1.06);
+  }
+
+  .miniTint {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    pointer-events: none;
+    background:
+      linear-gradient(155deg, var(--xy-codex-specular) 0%, transparent 38%),
+      linear-gradient(180deg, transparent 50%, var(--xy-codex-spine-shade) 100%);
+  }
+
+  .miniEdge {
+    position: absolute;
+    inset-block: 0;
+    left: 0;
+    z-index: 2;
+    width: 4px;
+    pointer-events: none;
+    background: linear-gradient(90deg, var(--xy-codex-paper-edge) 0%, transparent 100%);
+  }
+
+  .miniSlip {
+    position: absolute;
+    top: 6px;
+    left: 7px;
+    z-index: 3;
+    max-height: calc(100% - 22px);
+    padding: 2px;
+    border: 0.5px solid var(--xy-codex-slip-border);
+    border-radius: 1.5px;
+    background: linear-gradient(172deg, var(--xy-codex-slip-bg) 0%, var(--xy-codex-slip-bg-end) 100%);
+    box-shadow: 0 2px 6px oklch(8% 0.015 55 / 0.45);
+  }
+
+  .miniVolumeCompact .miniSlip {
+    top: 5px;
+    left: 6px;
+    max-height: calc(100% - 10px);
+    padding: 1.5px;
+  }
+
+  .miniSlipText {
+    display: block;
+    padding: 3px 2.5px;
+    border: 0.5px solid var(--xy-codex-slip-inner);
+    writing-mode: vertical-rl;
+    text-orientation: upright;
+    white-space: nowrap;
+    font-family: var(--xy-font-serif);
+    font-size: 10.5px;
+    font-weight: 700;
+    line-height: 1.08;
+    letter-spacing: 0.06em;
+    color: var(--xy-codex-slip-ink);
+    max-height: 78px;
+    overflow: hidden;
+  }
+
+  .miniVolume[data-dense="true"] .miniSlipText {
+    padding: 2.5px 2px;
+    font-size: 9.5px;
+    letter-spacing: 0.02em;
+    line-height: 1.04;
+  }
+
+  .miniVolumeCompact .miniSlipText {
+    padding: 2px 1.5px;
+    font-size: 9.5px;
+    letter-spacing: 0.04em;
+    max-height: 62px;
+  }
+
+  .miniVolumeCompact[data-dense="true"] .miniSlipText {
+    font-size: 8.5px;
+    letter-spacing: 0.01em;
+    line-height: 1;
+  }
+
+  .miniSeal {
+    position: absolute;
+    left: 7px;
+    bottom: 6px;
+    z-index: 3;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 14px;
+    height: 14px;
+    border-radius: 2px;
+    background: var(--xy-codex-seal-bg);
+    color: var(--xy-codex-seal-ink);
+    font-family: var(--xy-font-serif);
+    font-size: 8px;
+    font-weight: 700;
+    line-height: 1;
+  }
+
+  .miniBind {
+    position: relative;
+    flex: 0 0 8px;
+    width: 8px;
+    border-left: 0.5px solid oklch(8% 0.015 248 / 0.45);
+    background: oklch(10% 0.02 248 / 0.34);
+  }
+
+  .miniVolumeCompact .miniBind {
+    flex: 0 0 6px;
+    width: 6px;
+  }
+
+  .miniBind i {
+    position: absolute;
+    left: 2px;
+    width: 2px;
+    height: 2px;
+    margin-top: -1px;
+    border-radius: var(--xy-radius-full, 999px);
+    background: var(--xy-codex-hole);
+    box-shadow: 0 0 0 0.5px var(--xy-codex-thread);
+  }
+
+  .miniBind i::after {
+    content: "";
+    position: absolute;
+    left: 2px;
+    top: 0.5px;
+    width: 4px;
+    height: 1px;
+    background: var(--xy-codex-thread);
+  }
+
+  .miniBind i:nth-child(1) { top: 16%; }
+  .miniBind i:nth-child(2) { top: 39%; }
+  .miniBind i:nth-child(3) { top: 61%; }
+  .miniBind i:nth-child(4) { top: 84%; }
+
+  @media (hover: hover) and (pointer: fine) {
+    .curatedShowcase:hover .miniVolume {
+      transform: translateY(-2px) scale(1.02);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .miniVolume {
+      transition: none;
+    }
+  }
 }

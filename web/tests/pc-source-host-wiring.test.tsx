@@ -38,7 +38,7 @@ const pcRecord = {
 beforeEach(() => {
   localStorage.clear();
   sessionStorage.clear();
-  window.location.hash = "#chart/local/pc-1";
+  window.history.replaceState(null, "", "/chart/local/pc-1");
   getLocal.mockResolvedValue(pcRecord);
   vi.stubGlobal("fetch", async (url: string) => {
     if (String(url).endsWith("/modules")) return Response.json([]);
@@ -49,7 +49,7 @@ beforeEach(() => {
 afterEach(() => {
   vi.unstubAllGlobals();
   vi.restoreAllMocks();
-  window.location.hash = "";
+  window.history.replaceState(null, "", "/");
 });
 
 describe("旧格式本命档案入口（pc-v1）", () => {

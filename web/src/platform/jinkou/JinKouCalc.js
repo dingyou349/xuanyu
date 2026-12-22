@@ -193,12 +193,26 @@ const JinKouGuiRuleLiuReng = {
 		night: { start: '卯', reverse: false },
 	},
 };
-// 大六壬古法贵人表（A2）：严格按大六壬昼夜贵人歌取——
-//   甲戊庚牛羊（昼丑·夜未）、乙己鼠猴乡（昼子·夜申）、丙丁猪鸡位（昼亥·夜酉）、
-//   六辛逢马虎（昼午·夜寅）、壬癸兔蛇藏（昼卯·夜巳）。
-// 与「实务派」的差异面只在壬癸两干（实务派此二干昼夜与歌诀相反）。
+// 六壬古法贵人表（A2，手册表）：与大六壬模块的「遁甲」昼夜贵人表逐干一致——
+//   昼：甲未 乙申 丙酉 丁亥 戊丑 己子 庚丑 辛寅 壬卯 癸巳；夜：甲丑 乙子 丙亥 丁酉 戊未 己申 庚未 辛午 壬巳 癸卯。
+// 与「实务派」相比，甲乙丙辛壬五干昼夜互换。
 // 顺逆一律按贵人落支重判（巳午未申酉戌逆、亥子丑寅卯辰顺），故只存 start。
 const JinKouGuiRuleLiuRenClassic = {
+	'甲': { day: { start: '未' }, night: { start: '丑' } },
+	'乙': { day: { start: '申' }, night: { start: '子' } },
+	'丙': { day: { start: '酉' }, night: { start: '亥' } },
+	'丁': { day: { start: '亥' }, night: { start: '酉' } },
+	'戊': { day: { start: '丑' }, night: { start: '未' } },
+	'己': { day: { start: '子' }, night: { start: '申' } },
+	'庚': { day: { start: '丑' }, night: { start: '未' } },
+	'辛': { day: { start: '寅' }, night: { start: '午' } },
+	'壬': { day: { start: '卯' }, night: { start: '巳' } },
+	'癸': { day: { start: '巳' }, night: { start: '卯' } },
+};
+// 贵人歌读法表：昼夜贵人歌每句两支，前一支作昼贵、后一支作夜贵——
+//   甲戊庚牛羊（昼丑·夜未）、乙己鼠猴乡（昼子·夜申）、丙丁猪鸡位（昼亥·夜酉）、
+//   六辛逢马虎（昼午·夜寅）、壬癸兔蛇藏（昼卯·夜巳）。
+const JinKouGuiRuleGeJue = {
 	'甲': { day: { start: '丑' }, night: { start: '未' } },
 	'乙': { day: { start: '子' }, night: { start: '申' } },
 	'丙': { day: { start: '亥' }, night: { start: '酉' } },
@@ -480,9 +494,10 @@ function getGuiShenAtDiFen(dayGan, timeZi, diFen, guirengType, isDiurnal, school
 	const isDay = dayInfo.isDay;
 	let startZi = '';
 	let reverse = false;
-	if(guiTable === 'liuren' && JinKouGuiRuleLiuRenClassic[dayGan]){
-		// A2 大六壬古法贵人表：起例(start)按古法表，顺逆按贵人落支重判。
-		const cfg = JinKouGuiRuleLiuRenClassic[dayGan][isDay ? 'day' : 'night'];
+	const classicTable = guiTable === 'liuren' ? JinKouGuiRuleLiuRenClassic : (guiTable === 'gejue' ? JinKouGuiRuleGeJue : null);
+	if(classicTable && classicTable[dayGan]){
+		// A2 六壬古法表 / 贵人歌读法表：起例(start)按所选表，顺逆按贵人落支重判。
+		const cfg = classicTable[dayGan][isDay ? 'day' : 'night'];
 		startZi = cfg ? cfg.start : '';
 		reverse = containsVal(GuiReverseStartZi, startZi);
 	}else if(idx === 0 && JinKouGuiRuleLiuReng[dayGan]){
@@ -2415,9 +2430,9 @@ export function buildJinKouData(liureng, options){
 	const timeZi = (opt.zhanShi && opt.zhanShi !== 'auto' && containsVal(LRConst.ZiList, opt.zhanShi)) ? opt.zhanShi : autoTimeZi;
 	const diFen = normalizeDiFen(opt.diFen, timeZi);
 	const renYuanGan = getStemByWuZiDun(dayGan, diFen);
-	// 排盘流派(P0-1)：月将换将(中气/交节)、贵人昼夜表(实务/古法)、起贵神盘(地盘/天盘)、盘式(阳/阴占位)。
+	// 排盘流派(P0-1)：月将换将(中气/交节)、贵人昼夜表(实务/六壬古法/贵人歌)、起贵神盘(地盘/天盘)、盘式(阳/阴占位)。
 	const schoolYueJiang = opt.schoolYueJiang === 'jiaojie' ? 'jiaojie' : 'zhongqi';
-	const schoolGuiTable = opt.schoolGuiTable === 'liuren' ? 'liuren' : 'shiwu';
+	const schoolGuiTable = opt.schoolGuiTable === 'liuren' || opt.schoolGuiTable === 'gejue' ? opt.schoolGuiTable : 'shiwu';
 	const schoolGuiPan = opt.schoolGuiPan === 'tian' ? 'tian' : 'di';
 	const panShi = opt.panShi === 'yin' ? 'yin' : 'yang';
 	// 土之十二长生：默认「水土同宫」(申)，少数派「火土同宫」(寅)；默认值即现状，零回归。

@@ -3,6 +3,7 @@ import type { OracleProjectPayload } from "./oracleBridge";
 import { resolveTechniqueRoute, type AnchoredEvidenceEntry, type ChartAnchorRef } from "./provenanceContracts";
 import type { TurnEvidenceEntry } from "./turnEvidence";
 import { COMBINED_REGEX, resolveMatchedEntity, type CitationRule } from "./celestialCitationRules";
+import { resolveCelestialEntityTone, type CelestialEntityTone } from "./celestialCitationTones";
 
 export interface CelestialCitationContext {
   /** 本轮实算已挂载技法键列表；传入时仅对确实计算或引用的技法生成微章。 */
@@ -18,9 +19,13 @@ export interface ResolvedCelestialChipPayload extends OracleProjectPayload {
   anchorRef?: ChartAnchorRef;
   /** 若该实体命中了本轮某条依据，附带对应依据 id。 */
   evidenceId?: string;
+  /** 五行/四化/星象彩墨语义色相。 */
+  tone?: CelestialEntityTone;
+  /** 中文术数语义分类标签（如「五行·火」「紫微·化忌」）。 */
+  category?: string;
 }
 
-const MAX_CITATIONS_PER_ANSWER = 10;
+const MAX_CITATIONS_PER_ANSWER = 28;
 
 function escapeAttr(value: string): string {
   return value.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
@@ -209,28 +214,22 @@ export function enhanceCelestialCitationsHtml(
         total += 1;
 
         const evidenceId = findMatchingEvidenceId(rule, match, scope);
+        const { tone, category } = resolveCelestialEntityTone(match, rule);
         const subtabAttr = rule.subtab ? ` data-celestial-subtab="${escapeAttr(rule.subtab)}"` : "";
         const entityTypeAttr = rule.entityType ? ` data-celestial-entity-type="${escapeAttr(rule.entityType)}"` : "";
         const entityKeyAttr = rule.entityKey ? ` data-celestial-entity-key="${escapeAttr(rule.entityKey)}"` : "";
         const techniqueAttr = ` data-celestial-technique="${escapeAttr(rule.techniqueKey)}"`;
         const evidenceAttr = evidenceId ? ` data-celestial-evidence-id="${escapeAttr(evidenceId)}"` : "";
+        const toneAttr = ` data-celestial-tone="${escapeAttr(tone)}" data-celestial-category="${escapeAttr(category)}"`;
 
-        return `<button type="button" class="xy-celestial-chip" data-celestial-kind="${escapeAttr(rule.kind)}" data-celestial-menu="${escapeAttr(rule.menu)}"${subtabAttr}${entityTypeAttr}${entityKeyAttr}${techniqueAttr}${evidenceAttr} data-celestial-anchor="${escapeAttr(match)}" title="点击在星台投影并定位「${escapeAttr(match)}」"><span class="xy-celestial-chip-dot" aria-hidden="true"></span>${match}</button>`;
+        return `<button type="button" class="xy-celestial-chip" data-celestial-kind="${escapeAttr(rule.kind)}" data-celestial-menu="${escapeAttr(rule.menu)}"${subtabAttr}${entityTypeAttr}${entityKeyAttr}${techniqueAttr}${evidenceAttr}${toneAttr} data-celestial-anchor="${escapeAttr(match)}" title="悬停预览实盘 · 点击定位「${escapeAttr(match)}」"><span class="xy-celestial-chip-dot" aria-hidden="true"></span>${match}</button>`;
       });
     })
     .join("");
 }
 
-/**
- * Inspect a click event inside `.ai-markdown-body` and return the projection payload
- * (along with structured `anchorRef` and optional `evidenceId`) when the user clicked
- * a `.xy-celestial-chip` citation button.
- */
-export function resolveCelestialChipClick(event: MouseEvent): ResolvedCelestialChipPayload | null {
-  const target = event.target;
-  if (!(target instanceof Element)) return null;
-  const chip = target.closest<HTMLButtonElement>("button.xy-celestial-chip");
-  if (!chip) return null;
+export function resolveCelestialChipFromElement(chip: Element | null): ResolvedCelestialChipPayload | null {
+  if (!(chip instanceof HTMLButtonElement) || !chip.classList.contains("xy-celestial-chip")) return null;
   const rawKind = chip.getAttribute("data-celestial-kind");
   if (!rawKind) return null;
 
@@ -241,6 +240,8 @@ export function resolveCelestialChipClick(event: MouseEvent): ResolvedCelestialC
   const entityKey = chip.getAttribute("data-celestial-entity-key") || undefined;
   const techniqueKey = chip.getAttribute("data-celestial-technique") || undefined;
   const evidenceId = chip.getAttribute("data-celestial-evidence-id") || undefined;
+  const tone = (chip.getAttribute("data-celestial-tone") as CelestialEntityTone | null) || undefined;
+  const category = chip.getAttribute("data-celestial-category") || undefined;
   const label = chip.textContent?.trim() || anchorText || undefined;
 
   const resolved = resolveTechniqueRoute(techniqueKey || rawMenu || rawKind);
@@ -270,5 +271,18 @@ export function resolveCelestialChipClick(event: MouseEvent): ResolvedCelestialC
     label,
     anchorRef,
     ...(evidenceId ? { evidenceId } : {}),
+    ...(tone ? { tone } : {}),
+    ...(category ? { category } : {}),
   };
+}
+
+/**
+ * Inspect a click event inside `.ai-markdown-body` and return the projection payload
+ * (along with structured `anchorRef` and optional `evidenceId`) when the user clicked
+ * a `.xy-celestial-chip` citation button.
+ */
+export function resolveCelestialChipClick(event: MouseEvent): ResolvedCelestialChipPayload | null {
+  const target = event.target;
+  if (!(target instanceof Element)) return null;
+  return resolveCelestialChipFromElement(target.closest<HTMLButtonElement>("button.xy-celestial-chip"));
 }

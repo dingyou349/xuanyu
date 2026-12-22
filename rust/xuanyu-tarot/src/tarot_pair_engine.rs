@@ -7,7 +7,7 @@ use crate::tarot_meaning_engine::source_card;
 
 fn rules()->&'static Value{
  static DATA:OnceLock<Value>=OnceLock::new();
- DATA.get_or_init(||serde_json::from_str(include_str!("tarot_pair_rules_original.json"))
+ DATA.get_or_init(||serde_json::from_str(xuanyu_ephe::pack_str!("tarot", "tarot_pair_rules_original.json", "tarot_pair_rules_original.json"))
     .expect("Original StarQue pair gaze/couple table"))
 }
 fn major(c:&Value)->bool{

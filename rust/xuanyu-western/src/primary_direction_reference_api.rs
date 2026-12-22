@@ -36,7 +36,7 @@ pub fn java_params(params: &Value) -> Result<Value, String> {
     }
     out.insert("asporb".into(), json!(java_parameters::double(lookup(params, "asporb"), 1.0)));
     out.insert("datetime".into(), lookup(params, "datetime").cloned().unwrap_or(Value::Null));
-    out.insert("_wireRev".into(), json!("pd_method_sync_v28"));
+    out.insert("_wireRev".into(), json!("pd_method_sync_v30"));
     out.insert("_runtimeVer".into(), json!("3.14.0-runtime1"));
     const FORWARDED: &[&str] = &[
         "pdtype", "pdMethod", "pdTimeKey", "pdDirect", "pdConverse", "pdAntiscia", "pdTerms", "pdYears",

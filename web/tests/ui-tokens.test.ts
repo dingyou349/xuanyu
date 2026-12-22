@@ -92,21 +92,18 @@ describe("设计 token 与参考工程数值对齐", () => {
     expect(single("--xy-font-mono")).toContain('"Noto Sans SC Variable"');
   });
 
-  it("展示标题、长文与古典衬线遵循三分法分工，且均含自托管字体与 HorosaRareCJK", () => {
+  it("全站统一原生无衬线字族，且保留自托管 Noto Sans SC Variable 与 HorosaRareCJK", () => {
     const display = single("--xy-font-display");
-    expect(display).toContain('"LXGW WenKai Screen"');
-    expect(display).toContain('"Noto Serif SC Variable"');
-    expect(display).toContain("Songti SC");
+    expect(display).toContain('"SF Pro Display"');
+    expect(display).toContain('"Noto Sans SC Variable"');
     expect(display).toContain('"HorosaRareCJK"');
+    expect(display).not.toContain('"LXGW WenKai Screen"');
 
     const prose = single("--xy-font-prose");
-    expect(prose).toContain('"LXGW WenKai Screen"');
-    expect(prose).toContain('"HorosaRareCJK"');
+    expect(prose).toBe("var(--xy-font-ui)");
 
     const serif = single("--xy-font-serif");
-    expect(serif).toContain('"Noto Serif SC Variable"');
-    expect(serif).toContain("Songti SC");
-    expect(serif).toContain('"HorosaRareCJK"');
+    expect(serif).toBe("var(--xy-font-ui)");
   });
 
   it("页签动效 200ms / cubic-bezier(0.2, 0, 0, 1) 且被页签组件引用（app.less:126-127）", () => {

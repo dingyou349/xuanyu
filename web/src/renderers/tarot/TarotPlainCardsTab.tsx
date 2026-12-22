@@ -2,7 +2,7 @@ import React from "react";
 import { BookOpen } from "lucide-react";
 import { Button as ShadcnButton } from "@/components/ui/button";
 import { TarotCardBack } from "./TarotCardBack";
-import { TarotVectorCardFace } from "./TarotVectorCardFace";
+import { TarotCardArtImage } from "./TarotCardArtImage";
 import { sourceCardArtUrl } from "./starqueCardArt";
 import {
   drawOrientation,
@@ -54,10 +54,14 @@ export function TarotPlainCardsTab({
             <div className="tarot-inspector-thumb" aria-hidden="true">
               {!isRev ? (
                 <TarotCardBack deckId={deck.id} compact />
-              ) : artUrl ? (
-                <img src={artUrl} alt="" className={d.isReversed ? "is-reversed" : undefined} loading="lazy" decoding="async" />
               ) : (
-                <TarotVectorCardFace card={card} deckId={deck.id} isReversed={Boolean(d.isReversed)} compact />
+                <TarotCardArtImage
+                  card={card}
+                  deckId={deck.id}
+                  artUrl={artUrl}
+                  isReversed={Boolean(d.isReversed)}
+                  compact
+                />
               )}
             </div>
             <div className="tarot-plain-card-body">

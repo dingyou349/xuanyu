@@ -1,9 +1,12 @@
+import type { AnyRouter } from "@tanstack/react-router";
+import { useChartFormSync } from "./useChartFormSync";
 import { useEffect, useRef, type Dispatch, type MutableRefObject, type SetStateAction } from "react";
 import { getSession, getSessionGeneration } from "../api";
 import { archiveRepository } from "../archive/repository";
 import { resolveWorkbench } from "../design/workbench";
 import { resolveTechniqueCapabilities } from "../design/techniqueCapabilities";
 import { resolveUnhydratedRecovery, sameRoute } from "./routeRecovery";
+import { routerHistoryHrefFor } from "./appRouteHelpers";
 import { temporaryDirectionSource, type TemporaryDirectionSource } from "../direction/temporaryDirectionSource";
 import type { PageMotionMode } from "../hooks/usePageMotion";
 import type { PcChart } from "../pc/contract";
@@ -15,31 +18,27 @@ import { zeriCaseSubtab } from "../platform/zeri/zeriCase";
 import { directionProfileKey as profileKey } from "../profile/profileIdentity";
 import { getActiveProfile, setActiveProfileId, type UserProfile } from "../profile/profileManager";
 import { SHUSUAN_KINDS } from "../renderers/shusuan/shusuanPageSettings";
-import { readRoute, routeHash, type Route, type RouteMode } from "../routes/appRoute";
-import {
-  loadWorkbenchDraft,
-  loadWorkbenchSource,
-  loadWorkbenchView,
-  saveWorkbenchDraft,
-  saveWorkbenchSource,
-  workbenchDraftIdentity,
-  type WorkbenchSource,
-  type WorkbenchView,
-} from "../routes/workbenchSession";
+import { parseRouteFromLocation, routeToRouterPath, stripAppBasepath, type AppPageId, type Route, type RouteMode } from "../routes/appRoute";
+import { loadWorkbenchDraft, loadWorkbenchSource, loadWorkbenchView, saveWorkbenchDraft, saveWorkbenchSource, workbenchDraftIdentity, type WorkbenchSource, type WorkbenchView } from "../routes/workbenchSession";
 import type { Chart, Kind, ModuleDefinition, ResultProvenance, SavedCalculation } from "../types";
+import { consumePendingPopDirection, consumeSkipNextPopViewTransition } from "../design/sharedElementMorph";
+import { resolveRouteTransitionForRoutes, runViewTransition } from "../design/viewTransition";
+import { spatialModeForPage } from "../shell/PrecisionTopRail";
 
 export interface UseAppRouteRestoreDeps {
+  tanstackRouter: AnyRouter;
   kind: Kind;
   setKind: Dispatch<SetStateAction<Kind>>;
   modules: ModuleDefinition[];
   page: string;
-  setPage: Dispatch<SetStateAction<string>>;
+  setPage: Dispatch<SetStateAction<AppPageId>>;
   step: "input" | "result";
   setStep: Dispatch<SetStateAction<"input" | "result">>;
   mode: RouteMode;
   setMenuId: Dispatch<SetStateAction<string | undefined>>;
   setSubtabId: Dispatch<SetStateAction<string | undefined>>;
   setLidianSubtab: Dispatch<SetStateAction<string | undefined>>;
+  setXuanshiSubtab?: Dispatch<SetStateAction<string | undefined>>;
   chart: Chart | null;
   setPcChart: Dispatch<SetStateAction<PcChart | null>>;
   setActiveProfile: Dispatch<SetStateAction<UserProfile>>;
@@ -88,10 +87,11 @@ export interface UseAppRouteRestoreDeps {
 
 /**
  * Manages DOM form synchronization, cross-component active profile switching,
- * and browser popstate/hashchange route restoration for AppContent.
+ * and Browser History route restoration for AppContent.
  */
 export function useAppRouteRestore(deps: UseAppRouteRestoreDeps) {
   const {
+    tanstackRouter,
     kind,
     setKind,
     modules,
@@ -103,6 +103,7 @@ export function useAppRouteRestore(deps: UseAppRouteRestoreDeps) {
     setMenuId,
     setSubtabId,
     setLidianSubtab,
+    setXuanshiSubtab,
     chart,
     setPcChart,
     setActiveProfile,
@@ -140,36 +141,7 @@ export function useAppRouteRestore(deps: UseAppRouteRestoreDeps) {
     triggerTechnique,
   } = deps;
 
-  useEffect(() => {
-    if (!chart) return;
-    const params = (chart.params ?? {}) as unknown as Record<string, unknown>;
-    const form = document.querySelector("#xy-technique-form") as HTMLFormElement | null;
-    if (form?.dataset.techniqueKind && form.dataset.techniqueKind !== chart.kind) return;
-    const draft: Record<string, string> = {};
-    const setField = (name: string, value: unknown) => {
-      if (value === undefined || value === null || value === "") return;
-      const text = String(value);
-      draft[name] = text;
-      const field = form?.elements.namedItem(name) as HTMLInputElement | null;
-      if (field) field.value = text;
-    };
-    setField("date", params.date);
-    setField("time", params.time);
-    setField("zone", params.zone);
-    setField("latitude", params.latitude);
-    setField("longitude", params.longitude);
-    setField("gender", params.gender);
-    setField("cityName", params.cityName ?? params.place);
-    setField("place", params.place ?? params.cityName);
-    if (chart.kind === "synastry" || chart.kind === "composite") {
-      setField("name", params.name ?? chart.name);
-      const pairOptions = chart.params.options ?? {};
-      for (const [key, value] of Object.entries(pairOptions)) setField(`option.${key}`, value);
-      draft["option.secondName"] = String(params.secondName ?? pairOptions.secondName ?? "");
-      draft["option.secondCityName"] = String(params.secondCityName ?? pairOptions.secondCityName ?? "");
-    }
-    if (Object.keys(draft).length) setFormDraft((previous) => ({ ...previous, ...draft }));
-  }, [chart, setFormDraft]);
+  useChartFormSync(chart, setFormDraft);
 
   const applyProfileToForm = (profile: UserProfile) => {
     setFormError("");
@@ -199,7 +171,8 @@ export function useAppRouteRestore(deps: UseAppRouteRestoreDeps) {
       if (route.current.viewId) {
         const { viewId: _temporaryViewId, ...next } = route.current;
         route.current = next;
-        history.replaceState({ ...history.state, xuanyu: next }, "", routeHash(next));
+        tanstackRouter.history.replace(routeToRouterPath(next), { ...tanstackRouter.history.location.state, xuanyu: next });
+        tanstackRouter.history.flush();
       }
       return;
     }
@@ -252,12 +225,15 @@ export function useAppRouteRestore(deps: UseAppRouteRestoreDeps) {
   triggerTechniqueRef.current = triggerTechnique;
 
   useEffect(() => {
-    const restore = async (event?: Event) => {
-      const stored: Route | undefined = history.state?.xuanyu;
-      const next: Route = stored && routeHash(stored) === location.hash ? stored : readRoute();
-      // 浏览器在 hash 跳转/后退时会连续派发 popstate 与 hashchange；若路由完全相同则跳过，避免取消刚发起的重算或触发冗余刷新。
-      const needsLocalRestore = Boolean(next.localId && !currentView.current && event?.type === "popstate");
-      if (!needsLocalRestore && (event?.type === "hashchange" || (event?.type === "popstate" && next.page !== "ai")) && sameRoute(route.current, next)) return;
+    const restore = async (actionType?: string) => {
+      const loc = tanstackRouter.history.location;
+      const currentHref = `${stripAppBasepath(loc.pathname)}${loc.search}`;
+      const stored = ((loc.state ?? (typeof history !== "undefined" ? history.state : undefined)) as { xuanyu?: Route } | undefined)?.xuanyu;
+      const next: Route = stored && routeToRouterPath(stored) === currentHref ? stored : parseRouteFromLocation(loc.pathname, loc.search);
+      const isPopAction = actionType === "POP" || actionType === "BACK" || actionType === "FORWARD" || actionType === "GO";
+      const isSameOwnPush = (actionType === "PUSH" || actionType === "REPLACE") && sameRoute(route.current, next);
+      const needsLocalRestore = Boolean(next.localId && !currentView.current && isPopAction);
+      if (isSameOwnPush || (!needsLocalRestore && isPopAction && next.page !== "ai" && sameRoute(route.current, next))) return;
       calculateEpoch.current++;
       setCalculating(false);
       setFormError("");
@@ -277,30 +253,49 @@ export function useAppRouteRestore(deps: UseAppRouteRestoreDeps) {
         }
       }
       route.current = next;
-      const ownsRoute = () => token === routeEpoch.current && route.current === next && routeHash(next) === location.hash;
-      setPage(next.page);
-      setStep(next.step);
-      if (next.page === "lidian") setLidianSubtab(next.subtab);
-      if (next.page === "chart") {
-        setMenuId(next.mode === "direction" ? "direction" : next.menu);
-        setSubtabId(next.subtab);
-        if (next.step === "input" && next.inputKind) {
-          setKind(next.inputKind as Kind);
-          const source = loadWorkbenchSource(next.inputKind, profileIdentityRef.current);
-          setFormSource(source);
-          setFormDraft(loadWorkbenchDraft(next.inputKind, workbenchDraftIdentity(profileIdentityRef.current, source)));
-        } else if (next.menu) {
-          const selection = resolveWorkbench(next.menu, next.subtab);
-          if (selection?.kind) setKind(selection.kind as Kind);
+      const isCurrentPath = () => {
+        const cur = tanstackRouter.history.location;
+        return routeToRouterPath(next) === `${stripAppBasepath(cur.pathname)}${cur.search}`;
+      };
+      const ownsRoute = () => token === routeEpoch.current && route.current === next && isCurrentPath();
+      const commitRestoreState = () => {
+        setPage(next.page);
+        setStep(next.step);
+        if (next.page === "lidian") setLidianSubtab(next.subtab);
+        if (next.page === "xuanshi") setXuanshiSubtab?.(next.subtab);
+        if (next.page === "chart") {
+          setMenuId(next.mode === "direction" ? "direction" : next.menu);
+          setSubtabId(next.subtab);
+          if (next.step === "input" && next.inputKind) {
+            setKind(next.inputKind as Kind);
+            const source = loadWorkbenchSource(next.inputKind, profileIdentityRef.current);
+            setFormSource(source);
+            setFormDraft(loadWorkbenchDraft(next.inputKind, workbenchDraftIdentity(profileIdentityRef.current, source)));
+          } else if (next.menu) {
+            const selection = resolveWorkbench(next.menu, next.subtab);
+            if (selection?.kind) setKind(selection.kind as Kind);
+          }
         }
-      }
-      setAuth(next.modal === "auth" ? "login" : null);
-      setSaveChart(next.modal === "save" || next.save ? (pendingSave.current?.chart ?? null) : null);
+        setAuth(next.modal === "auth" ? "login" : null);
+        setSaveChart(next.modal === "save" || next.save ? (pendingSave.current?.chart ?? null) : null);
+      };
+      const skipPopVt = consumeSkipNextPopViewTransition();
+      const forcedPop = consumePendingPopDirection();
+      const restoreVtType =
+        isPopAction &&
+        !skipPopVt &&
+        (previous.page !== next.page || previous.subtab !== next.subtab || previous.step !== next.step)
+          ? (forcedPop
+              ? "pop"
+              : resolveRouteTransitionForRoutes(previous, next, spatialModeForPage(previous.page), spatialModeForPage(next.page)))
+          : undefined;
+      if (restoreVtType) runViewTransition(commitRestoreState, { type: restoreVtType });
+      else commitRestoreState();
 
       const recoverUnhydratedResult = async () => {
         const recoveryEpoch = routeEpoch.current;
         await Promise.resolve();
-        if (recoveryEpoch !== routeEpoch.current || route.current !== next || routeHash(next) !== location.hash || currentView.current) {
+        if (recoveryEpoch !== routeEpoch.current || route.current !== next || !isCurrentPath() || currentView.current) {
           return;
         }
         const plan = resolveUnhydratedRecovery(next, kindRef.current, modulesRef.current);
@@ -394,7 +389,8 @@ export function useAppRouteRestore(deps: UseAppRouteRestoreDeps) {
                 next.subtab = caseSubtab;
                 setMenuId(caseMenu);
                 setSubtabId(caseSubtab);
-                history.replaceState({ ...history.state, xuanyu: next }, "", routeHash(next));
+                tanstackRouter.history.replace(routerHistoryHrefFor(tanstackRouter.basepath, next), { ...tanstackRouter.history.location.state, xuanyu: next });
+                tanstackRouter.history.flush();
               }
             }
             const restoredChart = record.chart.kind === "bazi" ? alignBaziChartIfRaw(record.chart) : record.chart;
@@ -427,18 +423,25 @@ export function useAppRouteRestore(deps: UseAppRouteRestoreDeps) {
     };
     const scrollRestoration = history.scrollRestoration;
     if (scrollRestoration) history.scrollRestoration = "manual";
-    history.replaceState({ ...history.state, xuanyu: route.current }, "", routeHash(route.current));
-    window.addEventListener("popstate", restore);
-    window.addEventListener("hashchange", restore);
-    void restore();
+    const fullInitialHref = routerHistoryHrefFor(tanstackRouter.basepath, route.current);
+    const curLoc = tanstackRouter.history.location;
+    if (`${curLoc.pathname}${curLoc.search}` !== fullInitialHref || !(curLoc.state as { xuanyu?: Route } | undefined)?.xuanyu) {
+      tanstackRouter.history.replace(fullInitialHref, { ...curLoc.state, xuanyu: route.current });
+      tanstackRouter.history.flush();
+    }
+    const unsubscribeHistory = tanstackRouter.history.subscribe(({ action }: { action: { type: string } }) => {
+      if (action.type === "BACK" || action.type === "FORWARD" || action.type === "GO" || action.type === "PUSH" || action.type === "REPLACE") {
+        void restore(action.type);
+      }
+    });
+    void restore("INIT");
     return () => {
       calculateEpoch.current++;
       routeEpoch.current++;
-      window.removeEventListener("popstate", restore);
-      window.removeEventListener("hashchange", restore);
+      unsubscribeHistory();
       if (scrollRestoration) history.scrollRestoration = scrollRestoration;
     };
-  }, []);
+  }, [tanstackRouter]);
 
   return { applyProfileToForm };
 }

@@ -166,7 +166,9 @@ fn catalog_numbers(input: &str) -> Vec<f64> {
 fn catalog() -> Result<&'static Vec<CatalogStar>, String> {
     static CATALOG: OnceLock<Result<Vec<CatalogStar>, String>> = OnceLock::new();
     let result = CATALOG.get_or_init(|| {
-        let rows: Vec<Value> = serde_json::from_str(include_str!(
+        let rows: Vec<Value> = serde_json::from_str(xuanyu_ephe::pack_str!(
+            "planetarium",
+            "bsc5-horosa.json",
             "../../../web/public/data/planetarium/bsc5-horosa.json"
         ))
         .map_err(|e| format!("无法读取 BSC5 目录: {e}"))?;
@@ -231,7 +233,13 @@ fn swiss_catalog_count() -> usize {
     static COUNT: OnceLock<usize> = OnceLock::new();
     *COUNT.get_or_init(|| {
         let mut seen = HashSet::new();
-        for line in include_str!("../../../web/src-tauri/resources/ephe/fixstars.cat").lines() {
+        for line in xuanyu_ephe::pack_str!(
+            "planetarium",
+            "fixstars.cat",
+            "../../../web/src-tauri/resources/ephe/fixstars.cat"
+        )
+        .lines()
+        {
             let line = line.trim();
             if line.is_empty() || line.starts_with('#') {
                 continue;

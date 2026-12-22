@@ -325,22 +325,26 @@ fn eight_char_auxiliary(
 fn nongli(
     local: &Lunar,
     solar: Solar,
-    clock_solar: Solar,
+    frame_solar: Solar,
     ziwei: &Lunar,
     absolute: &Lunar,
     prev_qi: &Term,
-    shift: i32,
+    term_shift_secs: i64,
 ) -> Result<Value, String> {
     let t = shouxing::tables();
-    let local_prev = prev_qi.shifted(-shift)?;
+    let local_prev = prev_qi.shifted_seconds(-term_shift_secs)?;
     let year = local
         .year
         .to_string()
         .chars()
         .map(|ch| {
-            ch.to_digit(10)
-                .map(|i| t.number[i as usize].as_str())
-                .unwrap_or("undefined")
+            if ch == '-' {
+                "前"
+            } else {
+                ch.to_digit(10)
+                    .map(|i| t.number[i as usize].as_str())
+                    .unwrap_or("")
+            }
         })
         .collect::<String>();
     let month = format!(
@@ -351,10 +355,11 @@ fn nongli(
     let mut out = json!({
         "year":year,"month":month,"day":t.day[local.day as usize],"leap":local.month < 0,
         "monthNum":local.month.abs(),"dayNum":local.day,"ziweiMonthNum":ziwei.month.abs(),"ziweiDayNum":ziwei.day,"ziweiLeap":ziwei.month < 0,
+        "ziweiYearGZByLunar":ganzi(ziwei.year_cycle),
         "yearGZByLunar":ganzi(local.year_cycle),
-        "shengXiaoLichun":t.shengxiao[absolute.year_lichun_cycle as usize % 12 + 1],
+        "shengXiaoLichun":t.shengxiao[absolute.year_exact_cycle as usize % 12 + 1],
         "shengXiaoLunar":t.shengxiao[local.year_cycle as usize % 12 + 1],
-        "birth":solar.text(),"jieqi":local_prev.name(),"jiedelta":format!("{}后第{}天",local_prev.name(),(clock_solar.subtract(local_prev.solar) + 1).max(1)),"chef":""
+        "birth":solar.text(),"jieqi":local_prev.name(),"jiedelta":format!("{}后第{}天",local_prev.name(),(frame_solar.subtract(local_prev.solar) + 1).max(1)),"chef":""
     });
     if ziwei.month < 0 {
         let first = Solar::from_jd(ziwei.month_info.first_jd)?.date();
@@ -475,8 +480,33 @@ fn yun(
     )
 }
 
+fn latitude_jieqi_shift_days(params: &Value) -> f64 {
+    let enabled = match params.get("adjustJieqi") {
+        Some(Value::Bool(b)) => *b,
+        Some(v) => js_number(Some(v)) == 1.0,
+        None => false,
+    };
+    if !enabled {
+        return 0.0;
+    }
+    let Some(lat) = coordinate(params.get("lat"), 90.0)
+        .or_else(|| coordinate(params.get("gpsLat"), 90.0))
+    else {
+        return 0.0;
+    };
+    if !lat.is_finite() || lat.abs() < 23.5 || lat.abs() > 66.5 {
+        return 0.0;
+    }
+    if lat < 0.0 {
+        (lat + 35.0) * 2.0
+    } else {
+        (lat - 35.0) * 2.0
+    }
+}
+
 /// Exact original UI calendar basis. Local civil dates feed lunar/day/hour;
-/// the absolute instant expressed in Beijing feeds year/month/solar terms.
+/// jieqiFrame ("apparent" default / "absolute") and latitude adjustJieqi control
+/// the solar-term comparison coordinate for year/month/luck/jiedelta.
 /// Raw `ad` is not consumed by the original UI; signed BCE dates are rejected
 /// by its domain guard. Java's BCE-capable path is a separate engine.
 pub fn compute_ui_calendar(params: &Value) -> Result<Value, String> {
@@ -495,23 +525,25 @@ pub fn compute_ui_calendar(params: &Value) -> Result<Value, String> {
     } else {
         0
     };
-    // v3.16.0: 交节是天文瞬间，年柱/月柱/交节距离/起运按钟表绝对时刻（clock_solar）折北京时间比。
-    let absolute = if shift == 0 && clock_solar.jd().to_bits() == solar.jd().to_bits() {
+    let jieqi_by_clock = params.get("jieqiFrame").and_then(Value::as_str) == Some("absolute");
+    let lat_secs = (latitude_jieqi_shift_days(params) * 86400.0).round() as i64;
+    let term_shift_secs = i64::from(shift) * 60 - lat_secs;
+    // v3.17.0: 交节比较口径缺省为 apparent（拿换算后的视时比交节）；absolute 才按钟表时刻比交节。
+    // 节气按纬度调整（lat_secs）平移节气等效于比较时刻减 lat_secs，显示节气时刻加回 lat_secs。
+    let frame_solar = if jieqi_by_clock { clock_solar } else { solar };
+    let absolute = if term_shift_secs == 0 && frame_solar.jd().to_bits() == solar.jd().to_bits() {
         local.clone()
-    } else if shift == 0 {
-        years.lunar(clock_solar)?
+    } else if term_shift_secs == 0 {
+        years.lunar(frame_solar)?
     } else {
-        years.lunar(clock_solar.shift_minutes(shift)?)?
+        years.lunar(frame_solar.shift_seconds(term_shift_secs)?)?
     };
-    // The original uses EightChar.fromLunar(clockFrameLunar(rawSolar, ...))
-    // for Yun, including XiaoYun's time pillar. The displayed local chart
-    // retains its independent apparent-solar time pillar.
-    let clock_time_cycle = if clock_solar.jd().to_bits() == solar.jd().to_bits() {
+    let frame_time_cycle = if frame_solar.jd().to_bits() == solar.jd().to_bits() {
         local.time_cycle
-    } else if shift == 0 {
+    } else if term_shift_secs == 0 {
         absolute.time_cycle
     } else {
-        years.lunar(clock_solar)?.time_cycle
+        years.lunar(frame_solar)?.time_cycle
     };
     let south = params.get("southMonth").and_then(Value::as_str) == Some("chong")
         && coordinate(params.get("lat"), 90.0)
@@ -549,9 +581,20 @@ pub fn compute_ui_calendar(params: &Value) -> Result<Value, String> {
     let next = absolute.near(true, true, false);
     let prev_qi = absolute.near(false, false, false).ok_or(source_null)?;
     let next_qi = absolute.near(true, false, false);
-    let local_prev = prev.shifted(-shift)?;
-    let local_next = next.as_ref().map(|term| term.shifted(-shift)).transpose()?;
-    let mut nongli = nongli(&local, solar, clock_solar, &ziwei, &absolute, &prev_qi, shift)?;
+    let local_prev = prev.shifted_seconds(-term_shift_secs)?;
+    let local_next = next
+        .as_ref()
+        .map(|term| term.shifted_seconds(-term_shift_secs))
+        .transpose()?;
+    let mut nongli = nongli(
+        &local,
+        solar,
+        frame_solar,
+        &ziwei,
+        &absolute,
+        &prev_qi,
+        term_shift_secs,
+    )?;
     // The independently calculated true-solar display may cross the 1582
     // gap even after the selected calendar and clock have succeeded.
     nongli["clockTime"] = json!(clock_solar.text());
@@ -571,10 +614,10 @@ pub fn compute_ui_calendar(params: &Value) -> Result<Value, String> {
     let gender = js_number(params.get("gender")) != 0.0;
     let luck = yun(
         &mut years,
-        clock_solar,
+        frame_solar,
         &absolute,
         month_cycle,
-        clock_time_cycle,
+        frame_time_cycle,
         gender,
         &local_prev,
         local_next.as_ref(),
@@ -585,8 +628,8 @@ pub fn compute_ui_calendar(params: &Value) -> Result<Value, String> {
         "pillars":{"year":ganzi(year_cycle),"month":ganzi(month_cycle),"day":ganzi(selected_day),"hour":ganzi(selected_time)},
         "eightChar":eight_char_auxiliary(year_cycle,month_cycle,selected_day,local.time_cycle),
         "gender":if gender {"Male"} else {"Female"},"dayPillarShift":day_shift,"lateZiHourUseNextDay":if use_today {0} else {1},
-        "prevJie":local_prev.value(),"nextJie":local_next.as_ref().map(Term::value),"prevJieQi":prev_qi.shifted(-shift)?.value(),"nextJieQi":next_qi.as_ref().map(|term|term.shifted(-shift).map(|term|term.value())).transpose()?,
-        "daysAfterJie":clock_solar.jd() - local_prev.solar.jd(),"jieQiTable":table,"yun":luck}),
+        "prevJie":local_prev.value(),"nextJie":local_next.as_ref().map(Term::value),"prevJieQi":prev_qi.shifted_seconds(-term_shift_secs)?.value(),"nextJieQi":next_qi.as_ref().map(|term|term.shifted_seconds(-term_shift_secs).map(|term|term.value())).transpose()?,
+        "daysAfterJie":frame_solar.jd() - local_prev.solar.jd(),"jieQiTable":table,"yun":luck}),
     )
 }
 

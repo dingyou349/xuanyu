@@ -11,7 +11,7 @@ const deferred = vi.hoisted(() => {
 vi.mock("../src/ResultPanel", async () => await deferred.promise);
 beforeEach(() => {
   sessionStorage.clear(); localStorage.clear();
-  history.replaceState(null, "", "/#chart/input/auxchart/hellenastro");
+  history.replaceState(null, "", "/chart/input/auxchart/hellenastro");
   vi.stubGlobal("fetch", async (input: string, init?: RequestInit) => {
     const url = String(input);
     if (url.endsWith("/modules")) return Response.json(COMPLETE_MODULE_DIRECTORY);

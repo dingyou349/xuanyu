@@ -125,6 +125,7 @@ export function useHubSubmitHandler(params: {
       const raw = (explicitText ?? question).trim();
       if (!raw) return;
       setErrorAlert("");
+      runtime.catalog.setServerUncertainty("");
 
       if (!prefs.routingRead.valid) {
         setErrorAlert("模型方案数据损坏，请检查本机存储后重试。");
@@ -391,14 +392,15 @@ export function useHubSubmitHandler(params: {
         ? await sharedCoordinator.submitTurn(payload)
         : await fallbackStore.submitTurn(payload);
       if (completed) {
-        if (runtime.executionMode === "server" && (completed.status === "partial" || completed.status === "aborted")) {
-          runtime.catalog.setServerUncertainty(
-            completed.status === "aborted" || completed.errorMessage === "已停止生成"
-              ? "已停止等待，模型请求结果可能未知。请先查看用量记录，勿重复发送。"
-              : "模型请求结果未知。请先查看用量记录。",
-          );
+        if (completed.status === "done") runtime.catalog.setServerUncertainty("");
+        else if (runtime.executionMode === "server" && (completed.status === "partial" || completed.status === "aborted") && completed.errorMessage !== "已开启新对话" && completed.errorMessage !== "已开始新一轮推演") {
+          const stopped = completed.status === "aborted" || completed.errorMessage === "已停止生成";
+          runtime.catalog.setServerUncertainty(stopped ? "已停止等待，模型请求结果可能未知。请先查看用量记录，勿重复发送。" : "模型请求结果未知。请先查看用量记录。");
         }
-        const latestTurns = sharedCoordinator ? sharedCoordinator.snapshot.turns : fallbackStore.getSnapshot().turns;
+        const baseTurns = sharedCoordinator ? sharedCoordinator.snapshot.turns : fallbackStore.getSnapshot().turns;
+        const latestTurns = baseTurns.some((t) => t.id === completed.id)
+          ? baseTurns.map((t) => (t.id === completed.id ? completed : t))
+          : [...baseTurns, completed];
         const newest = latestTurns[latestTurns.length - 1];
         if (newest?.markdown && evidenceEntries.length > 0) {
           const finished = evidenceRegistry.finish(newest.markdown);

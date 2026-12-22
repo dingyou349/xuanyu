@@ -10,6 +10,7 @@
  */
 
 import { apiOrigin } from "../platform/apiTransport";
+import { tryDispatchXuanshiWasm } from "./worker/xuanshiWorkerDispatch";
 import { getCoreBundle } from "./xuanshiCoreLoader";
 import {
   CELESTIAL_CANONICAL_OMENS,
@@ -232,6 +233,11 @@ async function dispatchLocalOrWasm(
       );
       if (qRes.rows && qRes.rows.length > 0) return qRes.rows[0];
     }
+  }
+
+  if (driver === "local-fast") {
+    const wasmResult = await tryDispatchXuanshiWasm(normAction, payload);
+    if (wasmResult !== null) return wasmResult;
   }
 
   switch (normAction) {

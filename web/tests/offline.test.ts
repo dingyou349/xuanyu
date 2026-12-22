@@ -12,8 +12,8 @@ const root = "https://xuanyu.test/app/",
   ];
 it("cache policy whitelists shell/assets and bypasses API, account, AI, payment and non-GET", () => {
   expect(isShellRequest(root, "GET", root, assets)).toBe(true);
-  expect(isShellRequest(root + "#history", "GET", root, assets)).toBe(true);
-  expect(isShellRequest(root + "index.html#chart/input", "GET", root, assets)).toBe(true);
+  expect(isShellRequest(root + "profile?tab=charts", "GET", root, assets, undefined, "navigate")).toBe(true);
+  expect(isShellRequest(root + "chart/input/auxchart/horary", "GET", root, assets, undefined, "navigate")).toBe(true);
   expect(isShellRequest(root + "index.html", "GET", root, assets)).toBe(true);
   expect(isShellRequest(assets[0], "GET", root, assets)).toBe(true);
   for (const url of [
@@ -22,8 +22,8 @@ it("cache policy whitelists shell/assets and bypasses API, account, AI, payment 
     root + "auth/login",
     root + "ai/jobs",
     root + "orders",
-    root + "?private=1#history",
-    root + "index.html?private=1#chart/input",
+    root + "?private=1",
+    root + "index.html?private=1",
     assets[0] + "?private=1",
     "https://evil.test/app/assets/app-abc.js",
   ])
@@ -32,8 +32,8 @@ it("cache policy whitelists shell/assets and bypasses API, account, AI, payment 
 });
 it("only the matching offline shell may serve an explicit versioned navigation", () => {
   const versioned = { key: "_xuanyu_release", version: "current" };
-  expect(isShellRequest(root + "?theme=paper&_xuanyu_release=current#history", "GET", root, assets, versioned)).toBe(true);
-  expect(isShellRequest(root + "index.html?_xuanyu_release=next#history", "GET", root, assets, versioned)).toBe(false);
+  expect(isShellRequest(root + "?theme=paper&_xuanyu_release=current", "GET", root, assets, versioned, "navigate")).toBe(true);
+  expect(isShellRequest(root + "index.html?_xuanyu_release=next", "GET", root, assets, versioned, "navigate")).toBe(false);
   expect(isShellRequest(root + "version.json?_xuanyu_release=current", "GET", root, assets, versioned)).toBe(false);
   expect(isShellRequest(assets[0] + "?_xuanyu_release=current", "GET", root, assets, versioned)).toBe(false);
   expect(isShellRequest(root + "?_xuanyu_release=current&_xuanyu_release=next", "GET", root, assets, versioned)).toBe(false);
@@ -95,7 +95,7 @@ it("generated worker installs before deleting only this scope's older app caches
     },
   });
   await wait;
-  expect(deleted).toEqual(["xuanyu-shell-%2Fapp%2F-old", "horosa-shell-%2Fapp%2F-legacy"]);
+  expect(deleted).toEqual(["xuanyu-shell-%2Fapp%2F-old"]);
   // Do not take over an uncontrolled document that might be an older build.
   expect(self.clients.claim).not.toHaveBeenCalled();
   for (const request of [
@@ -314,15 +314,15 @@ it("installed version serves the shell and hashed asset while offline without mi
     },
   });
   await pending;
-  for (const [url, expected] of [
-    [root, "installed-shell"],
-    [root + "#history", "installed-shell"],
-    [root + "index.html#chart/input", "installed-shell"],
-    [assets[0], "installed-asset"],
-  ]) {
+  for (const [url, expected, mode] of [
+    [root, "installed-shell", "navigate"],
+    [root + "profile?tab=charts", "installed-shell", "navigate"],
+    [root + "chart/direction", "installed-shell", "navigate"],
+    [assets[0], "installed-asset", undefined],
+  ] as const) {
     let response!: Promise<Response>;
     listeners.fetch({
-      request: { url, method: "GET" },
+      request: { url, method: "GET", ...(mode ? { mode } : {}) },
       respondWith: (p: Promise<Response>) => {
         response = p;
       },

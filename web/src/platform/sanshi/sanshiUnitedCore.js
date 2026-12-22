@@ -48,9 +48,9 @@ import {
 	buildDunJiaSnapshotText,
 } from '../qimen/DunJiaCalc.js';
 import { BAGONG_PALACE_ORDER, BAGONG_PALACE_NAME, buildQimenBaGongPanelData, XUN_SHOU_TO_LIUYI } from '../qimen/DunJiaBaGongRules.js';
-import { TAIYI_STYLE_OPTIONS, TAIYI_ACCUM_OPTIONS, buildTaiyiSnapshotLines } from './core/TaiYiCore.js';
+import { TAIYI_STYLE_OPTIONS, TAIYI_ACCUM_OPTIONS, TAIYI_YEAR_BOUND_OPTIONS, TAIYI_DAY_CONST_OPTIONS, buildTaiyiSnapshotLines } from './core/TaiYiCore.js';
 import { applyTaiyiSchool, DEFAULT_TAIYI_SCHOOL, TAIYI_SCHOOL_OPTIONS } from '../taiyi/taiyiSchool.js';
-import { buildTaiyiSnapshotText, TIME_BASIS_OPTIONS as TAIYI_TIME_BASIS_OPTIONS } from './taiyiSnapshotSlice.js';
+import { buildTaiyiSnapshotText, taiyiCalibreLines, TIME_BASIS_OPTIONS as TAIYI_TIME_BASIS_OPTIONS } from './taiyiSnapshotSlice.js';
 import { appendPlanetHouseInfo } from './planetHouseInfo.js';
 import { buildSanShiZiweiSihuaSnapshotLines } from './sanShiZiWeiSihuaSlice.js';
 import { definePageSettings } from '../acg/pageSettingsStore.js';
@@ -365,6 +365,8 @@ export const SANSHI_PAGE_SETTINGS = definePageSettings('horosa.sanshi.settings.v
 	taiyiStyle: { def: 3, oneOf: optVals(TAIYI_STYLE_OPTIONS) },
 	taiyiAccum: { def: 0, oneOf: optVals(TAIYI_ACCUM_OPTIONS) },
 	taiyiTimeBasis: { def: 'direct', oneOf: optVals(TAIYI_TIME_BASIS_OPTIONS) },
+	taiyiYearBound: { def: 'pillar', oneOf: optVals(TAIYI_YEAR_BOUND_OPTIONS) },
+	taiyiDayConst: { def: 'sync', oneOf: optVals(TAIYI_DAY_CONST_OPTIONS) },
 	gameTheory: { def: 0, oneOf: [0, 1] },
 	taiyiSchool: { type: 'map', keys: Object.keys(DEFAULT_TAIYI_SCHOOL).reduce((acc, k)=>{
 		acc[k] = { def: DEFAULT_TAIYI_SCHOOL[k], oneOf: (TAIYI_SCHOOL_OPTIONS[k] || []).map((o)=>o.value) };
@@ -1443,7 +1445,7 @@ export function buildSanShiUnitedSnapshotText(data){
 		...(dunjia.allKong ? [`四柱空亡：年空${safe(dunjia.allKong.年空, '—')}、月空${safe(dunjia.allKong.月空, '—')}、日空${safe(dunjia.allKong.日空, '—')}、时空${safe(dunjia.allKong.时空, '—')}`] : []),
 	]);
 	if(taiyi){
-		appendSection(lines, '太乙', buildTaiyiSnapshotLines(taiyi));
+		appendSection(lines, '太乙', [...buildTaiyiSnapshotLines(taiyi), ...taiyiCalibreLines(taiyi)]);
 		// 太乙动态派生段(主客定算/八门与宿曜/断法/七大兵法/博弈/命法/命宫行限):复用独立 buildTaiyiSnapshotText,
 		// 切其按 pan.sections 产出的段(单一真值源,同 formatSnapshotValue 口径),以「太乙」前缀重发(三式合一缺这些 → 导出/挂载贫)。
 		const taiyiSectionTitles = Array.isArray(taiyi.sections)

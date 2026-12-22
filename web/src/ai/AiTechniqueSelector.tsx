@@ -68,7 +68,7 @@ type PreviewProps = Pick<
   | "onRetryPreview"
   | "budgetLayerStats"
   | "onOpenTechniqueSettings"
->;
+> & { defaultCollapsed?: boolean };
 
 export function AiTechniqueContextPreview({
   techniqueContext,
@@ -82,6 +82,7 @@ export function AiTechniqueContextPreview({
   onRetryPreview,
   budgetLayerStats,
   onOpenTechniqueSettings,
+  defaultCollapsed = false,
 }: PreviewProps) {
   useSyncExternalStore(
     techniqueContentStore.subscribe,
@@ -93,7 +94,7 @@ export function AiTechniqueContextPreview({
     dynamicTechniqueSectionsStore.serialized,
     dynamicTechniqueSectionsStore.serialized,
   );
-  const compact = previewLayers.length > 8;
+  const compact = defaultCollapsed || previewLayers.length > 8;
   return (
     <section
       className="ai-technique-context-preview"
@@ -113,7 +114,7 @@ export function AiTechniqueContextPreview({
       ) : (
         <>
           {previewSourceText && (
-            <details className="ai-technique-preview-item" open>
+            <details className="ai-technique-preview-item" open={!defaultCollapsed}>
               <summary>
                 <span className="ai-technique-preview-title">案例前提</span>
                 <span className="ai-technique-preview-badges">
@@ -139,7 +140,7 @@ export function AiTechniqueContextPreview({
               );
             })
           ) : (
-            <details className="ai-technique-preview-item" open>
+            <details className="ai-technique-preview-item" open={!defaultCollapsed}>
               <summary>
                 <span className="ai-technique-preview-title">合参资料</span>
                 <span className="ai-technique-preview-badges">
@@ -319,9 +320,9 @@ export function AiTechniqueSelector({
           className={`ai-preset-chip ${isDefaultPreset ? "is-active-preset" : ""}`}
           aria-current={isDefaultPreset ? "true" : undefined}
           onClick={onSelectRecommended}
-          title="默认选用：占星 + 八字 + 紫微斗数 + 印度占星"
+          title="默认选用：占星 + 八字 + 紫微斗数 + 七政四余 + 印度占星"
         >
-          <span>默认四相合参 (占星+八字+紫微+印占)</span>
+          <span>默认五维合参 (占星+八字+紫微+七政+印占)</span>
         </ShadcnButton>
 
         {onApplyPreset && (

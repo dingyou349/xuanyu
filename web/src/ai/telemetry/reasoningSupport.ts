@@ -1,9 +1,11 @@
 import type { CustomApiConfig, ThinkingLevel } from "../../aiModelService";
-import type {
-  ModelReasoningSupport,
-  ReasoningOffWireFormat,
-  UpstreamModelMetadata,
+import {
+  SERVER_CATALOG_META_PROVIDER_ID,
+  type ModelReasoningSupport,
+  type ReasoningOffWireFormat,
+  type UpstreamModelMetadata,
 } from "./types";
+import { getModelUpstreamMetadata } from "./upstreamModelMeta";
 
 const KNOWN_REASONING_OPENAI_RE = /^(?:o[1-9]\d*(?:\b|[-_.:])|gpt-?[5-9])/i;
 const KNOWN_REASONING_ANTHROPIC_RE =
@@ -100,10 +102,23 @@ export function clampThinkingLevelToSupport(
   return "default";
 }
 
+export function resolveServerReasoningEffort(
+  modelId: string,
+  thinkingLevel?: ThinkingLevel,
+): string | undefined {
+  if (!thinkingLevel || thinkingLevel === "default") return undefined;
+  const support = resolveModelReasoningSupport(modelId, "server");
+  if (!support.supported) return undefined;
+  const clamped = clampThinkingLevelToSupport(thinkingLevel, support);
+  if (clamped === "default") return undefined;
+  if (clamped === "off") return support.supportsOff ? "none" : undefined;
+  return clamped;
+}
+
 /**
  * Automatically determine whether the active model supports reasoning / thinking effort control,
  * prioritizing real upstream `/models` metadata and falling back to known reasoning model families
- * across OpenAI, OpenAI Responses, Anthropic, Gemini, and OpenAI-compatible providers.
+ * across OpenAI, OpenAI Responses, Anthropic, Gemini, cloud gateway, and OpenAI-compatible providers.
  */
 export function resolveModelReasoningSupport(
   modelId: string,
@@ -112,18 +127,25 @@ export function resolveModelReasoningSupport(
   endpoint?: string,
 ): ModelReasoningSupport {
   const cleanId = modelId.trim();
-  if (!cleanId || protocol === "server") {
+  if (!cleanId) {
     return {
       supported: false,
       supportsOff: false,
       source: "none",
       levels: [],
       wireFormat: "none",
-      hint: "当前模型不支持调节推理程度",
+      hint: "当前模型暂不支持调节思考深度",
     };
   }
 
-  const upstreamSupported = meta?.supportsReasoning;
+  const effectiveMeta =
+    meta ??
+    getModelUpstreamMetadata(
+      protocol === "server" ? SERVER_CATALOG_META_PROVIDER_ID : undefined,
+      cleanId,
+    );
+
+  const upstreamSupported = effectiveMeta?.supportsReasoning;
   if (upstreamSupported === false) {
     return {
       supported: false,
@@ -131,13 +153,21 @@ export function resolveModelReasoningSupport(
       source: "upstream",
       levels: [],
       wireFormat: "none",
-      hint: "上游标注此模型不支持推理调节",
+      hint: "当前模型暂不支持调节思考深度",
     };
   }
 
   const baseOpenAIReasoning = isOpenAIReasoningId(cleanId);
-  const hasUpstreamEfforts = Boolean(meta?.reasoningEfforts?.length);
-  const upstreamAllowsOff = Boolean(meta?.reasoningEfforts?.includes("off"));
+  const hasUpstreamEfforts = Boolean(effectiveMeta?.reasoningEfforts?.length);
+  const explicitSupportsOff = effectiveMeta?.supportsOff;
+  const upstreamAllowsOff =
+    explicitSupportsOff !== undefined
+      ? explicitSupportsOff
+      : Boolean(effectiveMeta?.reasoningEfforts?.includes("off"));
+  const registrySyncedHint =
+    effectiveMeta?.capabilitySource === "models.dev" || effectiveMeta?.capabilitySource === "openrouter"
+      ? "已自动同步该模型支持的思考档位"
+      : undefined;
   const mkSupported = (
     supportsOff: boolean,
     levels: ThinkingLevel[],
@@ -152,10 +182,10 @@ export function resolveModelReasoningSupport(
     levels,
     wireFormat,
     ...(offWireFormat ? { offWireFormat } : {}),
-    hint: upstreamSupported === true ? upstreamHint : idHint,
+    hint: upstreamSupported === true ? (registrySyncedHint ?? upstreamHint) : idHint,
   });
 
-  if (protocol === "anthropic") {
+  if (protocol === "anthropic" || (protocol === "server" && /claude-/i.test(cleanId))) {
     if (!(upstreamSupported === true || KNOWN_REASONING_ANTHROPIC_RE.test(cleanId))) {
       return {
         supported: false,
@@ -163,25 +193,26 @@ export function resolveModelReasoningSupport(
         source: "none",
         levels: [],
         wireFormat: "none",
-        hint: "当前 Anthropic 模型未启用思考档调节",
+        hint: "当前模型暂不支持调节思考深度",
       };
     }
-    const supportsOff = !ALWAYS_ON_REASONING_RE.test(cleanId);
+    const supportsOff =
+      explicitSupportsOff !== undefined ? explicitSupportsOff : !ALWAYS_ON_REASONING_RE.test(cleanId);
     const levels = buildOrderedLevels(
-      hasUpstreamEfforts ? meta!.reasoningEfforts! : ["low", "medium", "high", "max"],
+      hasUpstreamEfforts ? effectiveMeta!.reasoningEfforts! : ["low", "medium", "high", "max"],
       supportsOff,
     );
     return mkSupported(
       supportsOff,
       levels,
-      "anthropic-thinking",
-      supportsOff ? "anthropic-disabled" : undefined,
+      protocol === "server" ? "openai-compatible-effort" : "anthropic-thinking",
+      supportsOff ? (protocol === "server" ? "reasoning-effort-none" : "anthropic-disabled") : undefined,
       "已自动识别思考深度调节能力",
-      "已自动识别思考模型（支持思考深度调节）",
+      "已自动识别思考模型，支持调节思考深度",
     );
   }
 
-  if (protocol === "gemini") {
+  if (protocol === "gemini" || (protocol === "server" && /gemini-/i.test(cleanId))) {
     if (!(upstreamSupported === true || KNOWN_REASONING_GEMINI_RE.test(cleanId))) {
       return {
         supported: false,
@@ -189,28 +220,34 @@ export function resolveModelReasoningSupport(
         source: "none",
         levels: [],
         wireFormat: "none",
-        hint: "当前 Gemini 模型不支持思考预算调节",
+        hint: "当前模型暂不支持调节思考深度",
       };
     }
-    const supportsOff = upstreamAllowsOff || !/gemini-2\.5-pro/i.test(cleanId);
+    const supportsOff =
+      explicitSupportsOff !== undefined
+        ? explicitSupportsOff
+        : upstreamAllowsOff || !/gemini-2\.5-pro/i.test(cleanId);
     const levels = buildOrderedLevels(
-      hasUpstreamEfforts ? meta!.reasoningEfforts! : ["low", "medium", "high", "max"],
+      hasUpstreamEfforts ? effectiveMeta!.reasoningEfforts! : ["low", "medium", "high", "max"],
       supportsOff,
     );
     return mkSupported(
       supportsOff,
       levels,
-      "gemini-thinking",
-      supportsOff ? "gemini-zero" : undefined,
+      protocol === "server" ? "openai-compatible-effort" : "gemini-thinking",
+      supportsOff ? (protocol === "server" ? "reasoning-effort-none" : "gemini-zero") : undefined,
       "已自动识别思考深度调节能力",
-      "已自动识别思考模型（支持思考深度调节）",
+      "已自动识别思考模型，支持调节思考深度",
     );
   }
 
   if (baseOpenAIReasoning) {
     const detected = detectOpenAIOfficialLevels(cleanId);
-    const supportsOff = upstreamAllowsOff || detected.supportsOff;
-    const levels = hasUpstreamEfforts ? buildOrderedLevels(meta!.reasoningEfforts!, supportsOff) : detected.levels;
+    const supportsOff =
+      explicitSupportsOff !== undefined ? explicitSupportsOff : upstreamAllowsOff || detected.supportsOff;
+    const levels = hasUpstreamEfforts
+      ? buildOrderedLevels(effectiveMeta!.reasoningEfforts!, supportsOff)
+      : detected.levels;
     return mkSupported(
       supportsOff,
       levels,
@@ -223,9 +260,12 @@ export function resolveModelReasoningSupport(
 
   if (upstreamSupported === true || KNOWN_REASONING_GENERIC_RE.test(cleanId)) {
     const alwaysOn = ALWAYS_ON_REASONING_RE.test(cleanId);
-    const supportsOff = upstreamAllowsOff || (!alwaysOn && HYBRID_TOGGLE_REASONING_RE.test(cleanId));
+    const supportsOff =
+      explicitSupportsOff !== undefined
+        ? explicitSupportsOff
+        : upstreamAllowsOff || (!alwaysOn && HYBRID_TOGGLE_REASONING_RE.test(cleanId));
     const levels = buildOrderedLevels(
-      hasUpstreamEfforts ? meta!.reasoningEfforts! : ["low", "medium", "high"],
+      hasUpstreamEfforts ? effectiveMeta!.reasoningEfforts! : ["low", "medium", "high"],
       supportsOff,
     );
     const offWireFormat = supportsOff ? inferCompatOffWireFormat(protocol, endpoint) : undefined;

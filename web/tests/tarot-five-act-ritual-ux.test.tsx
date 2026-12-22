@@ -91,7 +91,10 @@ describe("塔罗五幕沉浸仪式、桌布氛围、波浪揭牌与今日一牌�
     expect(bridge.invoke).not.toHaveBeenCalled();
     expect(ritual.textContent).not.toContain("真随机熵");
 
-    // Independent altar cloth switcher + sound mute toggle work & persist
+    // Independent altar cloth switcher + sound mute toggle inside ambience popover work & persist
+    const ambienceBtn = within(ritual).getByRole("button", { name: "桌布与音效氛围设置" });
+    fireEvent.click(ambienceBtn);
+    expect(ambienceBtn).toHaveAttribute("aria-expanded", "true");
     fireEvent.click(within(ritual).getByRole("radio", { name: /温润檀麻/ }));
     expect(ritual).toHaveAttribute("data-altar-cloth", "linen");
     fireEvent.click(within(ritual).getByRole("button", { name: "关闭塔罗仪式音效" }));
@@ -99,6 +102,8 @@ describe("塔罗五幕沉浸仪式、桌布氛围、波浪揭牌与今日一牌�
       soundEnabled: false,
       altarCloth: "linen",
     });
+    fireEvent.click(ambienceBtn);
+    expect(ambienceBtn).toHaveAttribute("aria-expanded", "false");
 
     // Act 1 -> Act 2: Intent & Interactive Shuffle stacking
     fireEvent.change(within(ritual).getByLabelText("仪式占问主题"), {

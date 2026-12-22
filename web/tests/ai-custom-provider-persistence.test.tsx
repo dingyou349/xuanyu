@@ -11,9 +11,11 @@ import {
   stripEndpointActionSuffix,
 } from '../../shared/ai/provider-setup';
 import {
+  countStoredCustomProviderSecrets,
   exportCustomProvidersBackup,
   mergeImportedCustomProviders,
   parseCustomProvidersBackup,
+  stripCustomProviderSecrets,
 } from '../src/ai/customProviderPersistence';
 import {
   CUSTOM_PROFILES_STORAGE_KEY,
@@ -604,5 +606,67 @@ describe('自定义大模型多协议接入与持久化备份', () => {
     expect(sanitizedBackup).not.toContain('sk-local-only-secret');
     expect(sanitizedBackup).not.toContain('sk-ant-local-only');
     expect(fetchSpy).not.toHaveBeenCalled();
+  });
+
+  it('支持带空格的模型 ID 备份导入，并可一键清空本机全部个人密钥且保留供应商与模型列表', async () => {
+    const read = loadCustomApiProfiles();
+    saveCustomApiProfiles(
+      {
+        version: 2,
+        selection: { providerId: 'p-space', modelId: 'Apex Atlas' },
+        profiles: [
+          {
+            id: 'p-space',
+            name: 'Nun 中转站',
+            models: ['Apex Atlas', 'Prime Sirius'],
+            config: {
+              ...getDefaultCustomConfig(),
+              providerPreset: 'custom',
+              endpoint: 'https://api.nun.loc.cc/v1',
+              apiKey: 'sk-personal-local-secret-9999',
+              extraHeadersJson: '{"CF-AIG-Authorization":"Bearer cf-local-secret"}',
+              model: 'Apex Atlas',
+            },
+          },
+        ],
+      },
+      read.snapshot,
+    );
+
+    const before = loadCustomApiProfiles();
+    expect(countStoredCustomProviderSecrets(before.state.profiles)).toBe(1);
+
+    // 备份导入保留含内部空格的模型 ID
+    const exported = exportCustomProvidersBackup(before.state, { includeSecrets: false });
+    const reparsed = parseCustomProvidersBackup(exported);
+    expect(reparsed.profiles[0]?.models).toEqual(['Apex Atlas', 'Prime Sirius']);
+
+    // 纯函数剥离密钥与自定义头
+    const stripped = stripCustomProviderSecrets(before.state.profiles);
+    expect(stripped.clearedCount).toBe(1);
+    expect(stripped.profiles[0]?.config.apiKey).toBe('');
+    expect(stripped.profiles[0]?.config.extraHeadersJson).toBeUndefined();
+
+    // 在管理供应商弹窗中通过「清空本机密钥」立即清除本地保存的密钥并保留配置骨架
+    render(<AIPanel currentChart={null} />);
+    const settings = await openAiSettingsTab('模型与接口');
+    fireEvent.click(within(settings).getByRole('button', { name: '配置模型' }));
+    const dialog = within(await screen.findByRole('dialog', { name: '管理供应商' }));
+
+    fireEvent.click(dialog.getByRole('button', { name: '备份/导入' }));
+    fireEvent.click(dialog.getByRole('button', { name: '清空本机密钥（1）' }));
+    const confirmBtn = await screen.findByRole('button', { name: '确认清空密钥' });
+    fireEvent.click(confirmBtn);
+
+    await waitFor(() => expect(screen.queryByRole('dialog', { name: '管理供应商' })).toBeNull());
+    const after = loadCustomApiProfiles();
+    expect(after.valid).toBe(true);
+    expect(after.state.profiles).toHaveLength(1);
+    expect(after.state.profiles[0]?.name).toBe('Nun 中转站');
+    expect(after.state.profiles[0]?.models).toEqual(['Apex Atlas', 'Prime Sirius']);
+    expect(after.state.profiles[0]?.config.apiKey).toBe('');
+    expect(after.state.profiles[0]?.config.extraHeadersJson).toBeUndefined();
+    expect(localStorage.getItem(CUSTOM_PROFILES_STORAGE_KEY)).not.toContain('sk-personal-local-secret-9999');
+    expect(localStorage.getItem(CUSTOM_PROFILES_STORAGE_KEY)).not.toContain('cf-local-secret');
   });
 });

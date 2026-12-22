@@ -1,5 +1,6 @@
 import React from "react";
 import { BookOpen, Copy, Pencil, Sparkles, Trash2, X } from "lucide-react";
+import { IosSwipeActionRow } from "../components/motion/IosSwipeActionRow";
 import { Badge } from "../components/ui/badge";
 import { Button } from "../components/ui/button";
 import { Input } from "../components/ui/input";
@@ -62,7 +63,19 @@ export function DianJiNotebookNoteCard({
   const quoteText = n.anchor?.exact || "";
 
   return (
-    <article className="xy-dianji-note-card">
+    <IosSwipeActionRow
+      disabled={isEditing}
+      actions={[
+        {
+          id: "delete",
+          label: "删除",
+          icon: <Trash2 className="size-3.5" aria-hidden="true" />,
+          tone: "danger",
+          onAction: () => onDeleteNote(n.id),
+        },
+      ]}
+    >
+      <article className="xy-dianji-note-card">
       <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
         <div className="flex flex-wrap items-center gap-2">
           <button
@@ -208,7 +221,8 @@ export function DianJiNotebookNoteCard({
           )}
         </>
       )}
-    </article>
+      </article>
+    </IosSwipeActionRow>
   );
 }
 
@@ -230,7 +244,18 @@ export function DianJiNotebookMarkCard({
   onRemoveMark: (mark: DianjiMarkEntry) => void;
 }) {
   return (
-    <article className="xy-dianji-note-card">
+    <IosSwipeActionRow
+      actions={[
+        {
+          id: "remove",
+          label: "移出",
+          icon: <Trash2 className="size-3.5" aria-hidden="true" />,
+          tone: "danger",
+          onAction: () => onRemoveMark(m),
+        },
+      ]}
+    >
+      <article className="xy-dianji-note-card">
       <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
         <div className="flex flex-wrap items-center gap-2">
           <button
@@ -290,6 +315,7 @@ export function DianJiNotebookMarkCard({
         </div>
       </div>
       <blockquote className="xy-dianji-quote-box m-0 xuanyu-script-keep">{displayText(m.text)}</blockquote>
-    </article>
+      </article>
+    </IosSwipeActionRow>
   );
 }

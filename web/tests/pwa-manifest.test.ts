@@ -25,13 +25,13 @@ describe("PWA manifest & touch icon completeness", () => {
     };
 
     expect(manifest.id).toBeTruthy();
-    expect(manifest.background_color).toBe("#0B0A09");
-    expect(manifest.theme_color).toBe("#0B0A09");
+    expect(manifest.background_color).toBe("#FAF8F3");
+    expect(manifest.theme_color).toBe("#FAF8F3");
     expect(manifest.launch_handler).toBeTruthy();
     expect(Array.isArray(manifest.shortcuts)).toBe(true);
     const shortcutUrls = (manifest.shortcuts ?? []).map((s) => s.url);
     expect(shortcutUrls).toEqual(
-      expect.arrayContaining(["/#ai", "/#chart/input", "/#lidian"]),
+      expect.arrayContaining(["/home", "/chart/input", "/lidian"]),
     );
 
     const maskable = (manifest.icons ?? []).find(

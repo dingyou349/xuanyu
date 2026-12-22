@@ -535,7 +535,7 @@ describe("archive files", () => {
 
   beforeEach(() => {
     requests = [];
-    window.history.replaceState(null, "", "/#archive");
+    window.history.replaceState(null, "", "/archive");
   });
 
   it("exports ordered bounded byte chunks preserving Unicode and waits for native close", async () => {
@@ -695,7 +695,7 @@ describe("archive files", () => {
     native(({ type }) => type === "getPlatform" ? capabilities : type === "archiveImportStart" ? new Promise((resolve) => { release = resolve; }) : {});
     const pending = readArchiveFile();
     await vi.waitFor(() => expect(release).toBeTypeOf("function"));
-    window.history.pushState(null, "", "/#other");
+    window.history.pushState(null, "", "/other");
     release({ handle: "picked" });
     await expect(pending).rejects.toThrow(/取消|页面/);
     expect(requests.some((r) => r.type === "archiveRead")).toBe(false);

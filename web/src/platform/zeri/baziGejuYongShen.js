@@ -45,12 +45,22 @@ const gejuKind = (geju)=>(geju && geju.lujie ? '比' : (geju && geju.tenGod));
 // 正格定格（§9.2.1 优先级）：月令是日主禄位 → 建禄格;是阳干刃位 → 阳刃格;否则本气透干→本气十神；
 // 本气不透而中/余气透→透出者；皆不透→本气（暗）。本气为比劫而月令既非禄也非刃时(阴干逢劫财之月 / 四库月):
 // 阴干之月称月劫,取用同建禄;四库杂气按透干取格,不透取库中首个非比劫之气(暗藏)。
-function computeGeju(four){
+export const LU_REN_GE_OPTIONS = ['luren', 'benqi'];
+export function resolveLuRenGe(v){ return v === 'benqi' ? 'benqi' : 'luren'; }
+
+function computeGeju(four, opts){
 	const monthCang = (four.month && four.month.stemInBranch) || [];
 	if(!monthCang.length){ return null; }
 	const benqi = monthCang[0];
 	const dayGan = four.day && four.day.stem ? four.day.stem.cell : '';
 	const monZhi = four.month && four.month.branch ? four.month.branch.cell : '';
+
+	if(resolveLuRenGe(opts && opts.luRenGe) === 'benqi'){
+		const benqiRel = benqi && benqi.relative ? benqi.relative : '';
+		if(benqiRel === '比'){ return { name: '建禄格', tenGod: '比', gan: benqi.cell, via: '月令本气比肩' }; }
+		if(benqiRel === '劫'){ return { name: '阳刃格', tenGod: '劫', gan: benqi.cell, via: '月令本气劫财' }; }
+		return computeGejuByTou(four, monthCang, benqi);
+	}
 
 	if(dayGan && monZhi && LU_ZHI[dayGan] === monZhi){ return { name: '建禄格', tenGod: '比', gan: dayGan, via: '月令禄位' }; }
 	// 刃即劫财之干(甲刃乙、丙戊刃丁己之己 …:日干的下一干),不取月支本气(戊日午月本气丁是印)
@@ -72,7 +82,11 @@ function computeGeju(four){
 		}
 	}
 
-	// 否则按透干优先：本气透→本气；本气不透而中/余气透→透出者；皆不透→本气（暗藏）
+	return computeGejuByTou(four, monthCang, benqi);
+}
+
+function computeGejuByTou(four, monthCang, benqi){
+	const touStems = stemCellsExceptDay(four);
 	const benqiTou = benqi && touStems.indexOf(benqi.cell) >= 0;
 	let source = benqi;
 	let via = benqiTou ? '本气透干' : '本气暗藏';
@@ -381,9 +395,9 @@ function computeChengBai(four, geju, gejuYong){
 		note: '按透干十神/月令刑冲机械判定，会合牵制之细致变化请人工复核。' };
 }
 
-export function computeGejuYongShen(four, wuxingStat){
+export function computeGejuYongShen(four, wuxingStat, opts){
 	if(!four){ return null; }
-	const geju = computeGeju(four);
+	const geju = computeGeju(four, opts);
 	const fuyi = computeFuyiYongShen(four, wuxingStat);
 	const tiaohou = computeTiaoHou(four);
 	const bingyao = computeBingYao(four, wuxingStat);

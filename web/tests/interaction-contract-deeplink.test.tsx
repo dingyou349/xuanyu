@@ -4,7 +4,7 @@ import App from "../src/App";
 import { TECHNIQUE_MENU } from "../src/design/techniqueMenu";
 import type { ResultPanelProps } from "../src/ResultPanel";
 import { CalendarAlmanacBoard } from "../src/renderers/calendar/CalendarAlmanacBoard";
-import { readRoute, routeHash } from "../src/routes/appRoute";
+import { readRouteFromWindow, routeToRouterPath } from "../src/routes/appRoute";
 import { saveWorkbenchView } from "../src/routes/workbenchSession";
 
 // 黄历的选择器由结果页负责，其余面板保留轻量占位。
@@ -43,7 +43,7 @@ function stubServer() {
 
 function mountAt(hash: string) {
   stubServer();
-  window.location.hash = hash;
+  window.history.replaceState(null, "", hash.startsWith("/") ? hash : `/${hash.replace(/^#/, "")}`);
   return render(<App />);
 }
 
@@ -102,7 +102,7 @@ describe("交互契约 · 子页签深链矩阵", () => {
         // 页签条档数 = 该菜单全部子页签。
         expect(bar!.querySelectorAll('[role="tab"]').length).toBe(menu.subtabs?.length);
 
-        const route = readRoute();
+        const route = readRouteFromWindow();
         expect(route.page).toBe("chart");
         expect(route.menu).toBe(menu.id);
         expect(route.subtab).toBe(tab.id);
@@ -131,13 +131,13 @@ describe("交互契约 · 子页签深链矩阵", () => {
       },
     });
     const route = { page: "chart", step: "result", menu: "calendar", subtab, viewId } as const;
-    const hash = routeHash(route);
+    const hash = routeToRouterPath(route);
     history.replaceState({ xuanyu: route }, "", hash);
     mountAt(hash);
     expect(await screen.findByRole("tab", { name: label, selected: true })).toBeVisible();
     expect(strip()).toHaveAttribute("data-workbench-rail", "top");
     expect(within(strip()!).getAllByRole("tab")).toHaveLength(4);
-    expect(readRoute().subtab).toBe(subtab);
+    expect(readRouteFromWindow().subtab).toBe(subtab);
   });
 
   it("黄历切换同步地址及顶栏，保留已选日期和同一盘面来源", async () => {
@@ -148,11 +148,11 @@ describe("交互契约 · 子页签深链矩阵", () => {
         params: { date: "2026-10-17", time: "12:00:00", zone: "+08:00", latitude: 30, longitude: 120, gender: "female" }, result: {} },
     });
     const route = { page: "chart", step: "result", menu: "calendar", subtab: "nongli", viewId } as const;
-    history.replaceState({ xuanyu: route }, "", routeHash(route));
-    mountAt(routeHash(route));
+    history.replaceState({ xuanyu: route }, "", routeToRouterPath(route));
+    mountAt(routeToRouterPath(route));
     fireEvent.click(await screen.findByRole("gridcell", { name: "2026-10-19" }));
     fireEvent.click(within(strip()!).getByRole("tab", { name: "通书择日" }));
-    expect(readRoute().subtab).toBe("tongshu");
+    expect(readRouteFromWindow().subtab).toBe("tongshu");
     expect(history.state.xuanyu.viewId).toBe(viewId);
     expect(screen.getByRole("heading", { name: "通书择日", level: 1 })).toBeVisible();
     expect(screen.getByRole("combobox", { name: "黄历日" })).toHaveAttribute("data-value", "19");
@@ -168,30 +168,30 @@ describe("交互契约 · 子页签深链矩阵", () => {
         params: { date: "2026-10-17", time: "12:00:00", zone: "+08:00", latitude: 30, longitude: 120, gender: "female" }, result: {} },
     });
     const route = { page: "chart", step: "result", menu: "shusuan", subtab: "nanji", viewId } as const;
-    history.replaceState({ xuanyu: route }, "", routeHash(route));
-    mountAt(routeHash(route));
+    history.replaceState({ xuanyu: route }, "", routeToRouterPath(route));
+    mountAt(routeToRouterPath(route));
     fireEvent.click(await screen.findByRole("button", { name: "切换北极盘" }));
     expect(await screen.findByRole("heading", { name: "北极神数", level: 1 })).toBeVisible();
     expect(screen.getByTestId("result-panel-stub")).toHaveAttribute("data-kind", "beiji");
-    expect(readRoute().subtab).toBe("beiji");
+    expect(readRouteFromWindow().subtab).toBe("beiji");
   });
 
   it("非法 subtab 回落到该菜单首档，不抛错也不白屏", () => {
-    mountAt("#chart/result/auxchart/not-a-tab");
+    mountAt("/chart/result/auxchart/not-a-tab");
     expect(strip()).toBeTruthy();
     expect(selectedTabCount()).toBe(1);
     expect(selectedTabText()).toBe(TECHNIQUE_MENU.find((item) => item.id === "auxchart")!.subtabs![0].label);
     expect(mainText().length).toBeGreaterThan(60);
     // 非法档不写进路由状态（地址栏保留用户原值，App 只做视图层回落）。
-    expect(readRoute().menu).toBe("auxchart");
+    expect(readRouteFromWindow().menu).toBe("auxchart");
   });
 
   it("非法菜单不白屏：地址归一化为 #chart/result，回落输入表单", () => {
-    mountAt("#chart/result/nosuchmenu");
+    mountAt("/chart/result/nosuchmenu");
     expect(strip()).toBeNull();
     expect(mainText().length).toBeGreaterThan(60);
-    expect(readRoute().menu).toBeUndefined();
-    expect(window.location.hash).toBe("#chart/result");
+    expect(readRouteFromWindow().menu).toBeUndefined();
+    expect(window.location.pathname).toBe("/chart/result");
   });
 
   it("深链优先于 sessionStorage 记忆；无 subtab 时记忆才生效", () => {
@@ -200,25 +200,25 @@ describe("交互契约 · 子页签深链矩阵", () => {
     sessionStorage.setItem("xuanyu.subtab.auxchart", remembered.id);
 
     // 深链带 subtab：用深链，忽略记忆。
-    mountAt("#chart/result/auxchart/harmonic");
+    mountAt("/chart/result/auxchart/harmonic");
     expect(selectedTabText()).toBe(auxchart.subtabs!.find((tab) => tab.id === "harmonic")!.label);
     cleanup();
 
     // 深链不带 subtab：回到记忆中的子页签。
-    mountAt("#chart/result/auxchart");
+    mountAt("/chart/result/auxchart");
     expect(selectedTabText()).toBe(remembered.label);
     cleanup();
 
     // 记忆值非法时回落首档。
     sessionStorage.setItem("xuanyu.subtab.auxchart", "gone-tab");
-    mountAt("#chart/result/auxchart");
+    mountAt("/chart/result/auxchart");
     expect(selectedTabText()).toBe(auxchart.subtabs![0].label);
   });
 
   it("深链可往返：读出的路由重新序列化后地址稳定", () => {
-    mountAt("#chart/result/cnyibu/jinkou");
-    expect(readRoute().subtab).toBe("jinkou");
-    expect(routeHash(readRoute())).toBe("#chart/result/cnyibu/jinkou");
-    expect(window.location.hash).toBe("#chart/result/cnyibu/jinkou");
+    mountAt("/chart/result/cnyibu/jinkou");
+    expect(readRouteFromWindow().subtab).toBe("jinkou");
+    expect(routeToRouterPath(readRouteFromWindow())).toBe("/chart/result/cnyibu/jinkou");
+    expect(window.location.pathname).toBe("/chart/result/cnyibu/jinkou");
   });
 });

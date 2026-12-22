@@ -15,10 +15,15 @@ export interface HistoricalAsset extends BrowserAsset {
   files: { name: string; offset: number; size: number }[];
 }
 
+export interface DataPackAsset extends HistoricalAsset {
+  id: string;
+}
+
 export interface BrowserCalculationAssets {
   wasm: BrowserAsset & { deltas?: BrowserAssetDelta[] };
   ephemeris: (BrowserAsset & { name: string })[];
   extendedEphemeris?: { bundles: HistoricalAsset[]; legacy?: HistoricalAsset };
+  dataPacks?: DataPackAsset[];
   engineVersion?: string;
   catalogVersion?: string;
   sourceUrl?: string;

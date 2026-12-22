@@ -218,8 +218,12 @@ fn db() -> &'static Db {
 
 impl Db {
     fn load() -> Db {
-        let verses_raw: Value =
-            serde_json::from_str(include_str!("../data/verses.json")).expect("verses.json");
+        let verses_raw: Value = serde_json::from_str(xuanyu_ephe::pack_str!(
+            "shusuan",
+            "verses.json",
+            "../data/verses.json"
+        ))
+        .expect("verses.json");
         let mut verses = Map::new();
         let mut cat_index: HashMap<String, Vec<String>> = HashMap::new();
         if let Some(obj) = verses_raw.as_object() {
@@ -237,8 +241,12 @@ impl Db {
             }
         }
 
-        let tiaowen_raw: Value = serde_json::from_str(include_str!("../data/tiaowen_full_12000.json"))
-            .expect("tiaowen_full_12000.json");
+        let tiaowen_raw: Value = serde_json::from_str(xuanyu_ephe::pack_str!(
+            "shusuan",
+            "tiaowen_full_12000.json",
+            "../data/tiaowen_full_12000.json"
+        ))
+        .expect("tiaowen_full_12000.json");
         let mut tiaowen: HashMap<i64, Value> = HashMap::new();
         if let Some(obj) = tiaowen_raw.as_object() {
             for (number, entry) in obj {

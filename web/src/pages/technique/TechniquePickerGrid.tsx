@@ -4,6 +4,7 @@ import {
   TechniqueGalleryCard,
   TechniqueQuickStrip,
   TechniqueSubgroupSheet,
+  iconToneForMenu,
   type QuickTechniqueItem,
   type SubgroupSheetItem,
   type TechniqueSearchHit,
@@ -21,6 +22,7 @@ import {
 } from "../../design/techniqueMenu";
 import { WANXIANG_SCENE_FILTERS } from "./wanxiangPlainGuide";
 import type { useTechniqueBackSwipe } from "./useTechniqueBackSwipe";
+import { prefetchTechniqueWorkspace } from "../../routes/routePrefetch";
 
 type BackSwipeHandlers = ReturnType<typeof useTechniqueBackSwipe>["handlers"];
 
@@ -117,7 +119,6 @@ export function TechniquePickerGrid({
   backButton,
   backSwipe,
   onSwitchQuickSection,
-  onToggleScene,
   onClearFilters,
   onSelectTarget,
   onExpandDetail,
@@ -168,6 +169,11 @@ export function TechniquePickerGrid({
                   const snippet = tab?.plainGuide ?? menuPlainSummary(menu);
                   const isCurrentHit =
                     menu.id === currentMenu?.id && (tab ? tab.id === currentSubtabId : !currentSubtabId);
+                  const warmHit = () => {
+                    const targetKind = tab?.kind ?? menu.kind;
+                    const targetVariant = tab?.variant ?? (targetKind === "zeri" ? tab?.id : undefined);
+                    prefetchTechniqueWorkspace(targetKind, targetVariant, menu.id);
+                  };
                   return (
                     <button
                       key={`${menu.id}/${tab?.id ?? ""}/${view ?? ""}`}
@@ -175,9 +181,16 @@ export function TechniquePickerGrid({
                       type="button"
                       aria-current={isCurrentHit ? "page" : undefined}
                       className="xy-picker-result xy-technique-card"
+                      onPointerEnter={warmHit}
+                      onFocus={warmHit}
+                      onTouchStart={warmHit}
                       onClick={() => onSelectTarget(menu, tab, view)}
                     >
-                      <span className={cn("xy-ts-icon-badge is-compact xy-technique-card-icon", isCurrentHit && "is-active")} aria-hidden="true">
+                      <span
+                        className={cn("xy-ts-icon-badge is-compact xy-technique-card-icon", isCurrentHit && "is-active")}
+                        data-icon-tone={iconToneForMenu(menu)}
+                        aria-hidden="true"
+                      >
                         <Icon name={menu.icon} size={16} />
                       </span>
                       <span className="min-w-0 flex-1">
@@ -220,9 +233,6 @@ export function TechniquePickerGrid({
                 currentSubtabId={currentSubtabId}
                 onSwitchQuickSection={onSwitchQuickSection}
                 onSelectQuick={(menu, tab) => onSelectTarget(menu, tab)}
-                scenes={WANXIANG_SCENE_FILTERS}
-                activeSceneId={activeSceneId}
-                onToggleScene={onToggleScene}
               />
             ) : null}
 
@@ -293,7 +303,7 @@ export function TechniquePickerGrid({
             onKeyDown={onDetailKeys}
           >
             <div className="xy-picker-drawer-head">
-              <span className="xy-ts-icon-badge is-active" aria-hidden="true">
+              <span className="xy-ts-icon-badge is-active" data-icon-tone={iconToneForMenu(detail)} aria-hidden="true">
                 <Icon name={detail.icon} size={17} />
               </span>
               <div className="min-w-0 flex-1">

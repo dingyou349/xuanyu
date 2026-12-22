@@ -701,7 +701,7 @@ impl<'a> Yoga<'a> {
                 let (base, name, zh) = if hs.iter().any(|h| DUSTHANA.contains(h)) {
                     (42, "Dainya Parivartana Yoga", "困宫交换瑜伽")
                 } else if hs.contains(&3) {
-                    (50, "Kahala Parivartana Yoga", "努力交换瑜伽")
+                    (50, "Khala Parivartana Yoga", "努力交换瑜伽")
                 } else {
                     (62, "Maha Parivartana Yoga", "大交换瑜伽")
                 };

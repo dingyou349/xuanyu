@@ -1,151 +1,54 @@
+import { useSyncExternalStore } from "react";
+import { apiV2Anonymous } from "../../api";
+import { hostedCloudAiEnabled, isOssEdition } from "../../cloudCapabilities";
 import { estimateModelContextWindow } from "../aiHistoryWindow";
-import type { CustomApiConfig, ThinkingLevel } from "../../aiModelService";
+import type { ThinkingLevel } from "../../aiModelService";
 import {
-  asRecord,
   MODEL_THINKING_STORAGE_KEY,
+  PUBLIC_REGISTRY_META_PROVIDER_ID,
   readJsonRecord,
+  SERVER_CATALOG_META_PROVIDER_ID,
   UPSTREAM_META_CHANGED_EVENT,
   UPSTREAM_META_STORAGE_KEY,
   type ProviderModelMetaCache,
   type UpstreamModelMetadata,
 } from "./types";
+import { extractUpstreamModelMetadata, parseReasoningEfforts, positiveInt } from "./upstreamModelParser";
 
-const VALID_EFFORTS = new Set<ThinkingLevel>(["off", "low", "medium", "high", "xhigh", "max"]);
+export { extractUpstreamModelMetadata, parseReasoningEfforts };
+
 const VALID_THINKING_LEVELS = new Set<ThinkingLevel>(["off", "default", "low", "medium", "high", "xhigh", "max"]);
 
-function positiveInt(value: unknown, max = 20_000_000): number | undefined {
-  const num = typeof value === "string" ? Number(value) : typeof value === "number" ? value : NaN;
-  if (!Number.isFinite(num) || num <= 0 || num > max) return undefined;
-  return Math.round(num);
-}
+let metaStoreVersion = 0;
 
-function parseReasoningEfforts(raw: unknown): ThinkingLevel[] | undefined {
-  if (!Array.isArray(raw)) return undefined;
-  const levels: ThinkingLevel[] = [];
-  for (const item of raw) {
-    if (typeof item !== "string") continue;
-    const rawLower = item.trim().toLowerCase();
-    const normalized = (rawLower === "none" || rawLower === "disabled" ? "off" : rawLower) as ThinkingLevel;
-    if (VALID_EFFORTS.has(normalized) && !levels.includes(normalized)) {
-      levels.push(normalized);
-    }
+function bumpMetaVersion(): void {
+  metaStoreVersion += 1;
+  if (typeof window !== "undefined") {
+    window.dispatchEvent(new Event(UPSTREAM_META_CHANGED_EVENT));
   }
-  return levels.length ? levels : undefined;
 }
 
-/**
- * Extract structured model metadata (context window, max output, reasoning & vision/tool capabilities)
- * from heterogeneous upstream `/models` responses (OpenAI, OpenRouter, Gemini, Anthropic, OpenCode,
- * CommandCode, Kilo, ZenMux, vLLM, Ollama).
- */
-export function extractUpstreamModelMetadata(
-  item: unknown,
-  protocol: CustomApiConfig["providerPreset"],
-): UpstreamModelMetadata | null {
-  const obj = asRecord(item);
-  if (!obj) return null;
-  const rawId = protocol === "gemini" ? obj.name : obj.id;
-  if (typeof rawId !== "string") return null;
-  let id = rawId.trim();
-  if (protocol === "gemini") id = id.replace(/^models\//, "");
-  if (!id || id.length > 200) return null;
-
-  const topProvider = asRecord(obj.top_provider);
-  const limit = asRecord(obj.limit);
-  const capabilities = asRecord(obj.capabilities);
-  const architecture = asRecord(obj.architecture);
-  const pricing = asRecord(obj.pricing);
-
-  const contextLength =
-    positiveInt(obj.context_length) ??
-    positiveInt(obj.context_window) ??
-    positiveInt(obj.max_context_length) ??
-    positiveInt(obj.max_model_len) ??
-    positiveInt(obj.inputTokenLimit) ??
-    positiveInt(obj.input_token_limit) ??
-    positiveInt(obj.max_input_tokens) ??
-    positiveInt(topProvider?.context_length) ??
-    positiveInt(limit?.context);
-
-  const maxOutputTokens =
-    positiveInt(obj.max_output_tokens) ??
-    positiveInt(obj.max_completion_tokens) ??
-    positiveInt(obj.outputTokenLimit) ??
-    positiveInt(obj.output_token_limit) ??
-    positiveInt(obj.max_tokens) ??
-    positiveInt(topProvider?.max_completion_tokens) ??
-    positiveInt(limit?.output);
-
-  const supportedParams: string[] = Array.isArray(obj.supported_parameters)
-    ? obj.supported_parameters
-        .filter((v: unknown): v is string => typeof v === "string")
-        .map((v: string) => v.toLowerCase())
-    : [];
-
-  const reasoningEfforts =
-    parseReasoningEfforts(obj.supported_reasoning_efforts) ??
-    parseReasoningEfforts(obj.reasoning_efforts) ??
-    parseReasoningEfforts(capabilities?.reasoning_efforts);
-
-  const supportsReasoning =
-    capabilities?.reasoning === true ||
-    capabilities?.thinking === true ||
-    obj.reasoning === true ||
-    obj.thinking === true ||
-    Boolean(reasoningEfforts?.length) ||
-    supportedParams.some((p) => p === "reasoning" || p === "include_reasoning" || p === "reasoning_effort")
-      ? true
-      : capabilities?.reasoning === false || obj.reasoning === false
-        ? false
-        : undefined;
-
-  const inputModalities: unknown[] = Array.isArray(architecture?.input_modalities)
-    ? architecture.input_modalities
-    : Array.isArray(obj.input_modalities)
-      ? obj.input_modalities
-      : [];
-  const supportsVision =
-    capabilities?.vision === true ||
-    inputModalities.some((m) => typeof m === "string" && m.toLowerCase() === "image")
-      ? true
-      : undefined;
-
-  const supportsTools =
-    capabilities?.tools === true ||
-    supportedParams.includes("tools") ||
-    supportedParams.includes("tool_choice")
-      ? true
-      : undefined;
-
-  const isFree =
-    /(?:[:/-]free)$/i.test(id) ||
-    (pricing !== null && String(pricing.prompt) === "0" && String(pricing.completion) === "0")
-      ? true
-      : undefined;
-
-  const supportedEndpoints = Array.isArray(obj.supported_endpoints)
-    ? obj.supported_endpoints.filter((v: unknown): v is string => typeof v === "string")
-    : undefined;
-
-  const displayName =
-    typeof obj.display_name === "string" && obj.display_name.trim()
-      ? obj.display_name.trim()
-      : typeof obj.name === "string" && obj.name.trim() && obj.name.trim() !== id && protocol !== "gemini"
-        ? obj.name.trim()
-        : undefined;
-
-  return {
-    id,
-    ...(displayName ? { name: displayName } : {}),
-    ...(contextLength ? { contextLength } : {}),
-    ...(maxOutputTokens ? { maxOutputTokens } : {}),
-    ...(supportsReasoning !== undefined ? { supportsReasoning } : {}),
-    ...(reasoningEfforts ? { reasoningEfforts } : {}),
-    ...(supportsVision ? { supportsVision } : {}),
-    ...(supportsTools ? { supportsTools } : {}),
-    ...(isFree ? { isFree } : {}),
-    ...(supportedEndpoints?.length ? { supportedEndpoints } : {}),
+function subscribeMetaVersion(onStoreChange: () => void): () => void {
+  if (typeof window === "undefined") return () => {};
+  const handler = () => {
+    metaStoreVersion += 1;
+    onStoreChange();
   };
+  window.addEventListener(UPSTREAM_META_CHANGED_EVENT, handler);
+  window.addEventListener("storage", handler);
+  return () => {
+    window.removeEventListener(UPSTREAM_META_CHANGED_EVENT, handler);
+    window.removeEventListener("storage", handler);
+  };
+}
+
+/** Reactive hook so reasoning selectors re-render immediately when server/public capability sync finishes. */
+export function useUpstreamModelMetaVersion(): number {
+  return useSyncExternalStore(
+    subscribeMetaVersion,
+    () => metaStoreVersion,
+    () => 0,
+  );
 }
 
 export function loadUpstreamModelMetaMap(): Record<string, ProviderModelMetaCache> {
@@ -165,11 +68,40 @@ export function saveProviderUpstreamModelMeta(
       if (!entry.id) continue;
       record[entry.id] = entry;
     }
+    const prevModels = current[providerId]?.models;
+    if (prevModels && JSON.stringify(prevModels) === JSON.stringify(record)) {
+      return;
+    }
     current[providerId] = { fetchedAt, models: record };
     localStorage.setItem(UPSTREAM_META_STORAGE_KEY, JSON.stringify(current));
-    window.dispatchEvent(new Event(UPSTREAM_META_CHANGED_EVENT));
+    bumpMetaVersion();
   } catch {
     // Ignore storage quota errors — metadata cache is purely best-effort.
+  }
+}
+
+export function mergePublicRegistryModelMeta(
+  entries: readonly UpstreamModelMetadata[],
+  fetchedAt = Date.now(),
+): void {
+  if (!entries.length) return;
+  try {
+    const current = loadUpstreamModelMetaMap();
+    const existing = current[PUBLIC_REGISTRY_META_PROVIDER_ID]?.models ?? {};
+    const merged: Record<string, UpstreamModelMetadata> = { ...existing };
+    for (const entry of entries) {
+      if (!entry.id) continue;
+      merged[entry.id] = entry;
+    }
+    const trimmed = Object.entries(merged).slice(-600);
+    current[PUBLIC_REGISTRY_META_PROVIDER_ID] = {
+      fetchedAt,
+      models: Object.fromEntries(trimmed),
+    };
+    localStorage.setItem(UPSTREAM_META_STORAGE_KEY, JSON.stringify(current));
+    bumpMetaVersion();
+  } catch {
+    // Ignore storage quota errors.
   }
 }
 
@@ -200,12 +132,144 @@ export function lookupUpstreamModelMetadata(
   return slugMatch;
 }
 
+function mergeFallbackMeta(
+  primary: UpstreamModelMetadata | undefined,
+  fallback: UpstreamModelMetadata | undefined,
+): UpstreamModelMetadata | undefined {
+  if (!primary) return fallback;
+  if (!fallback) return primary;
+  return {
+    ...fallback,
+    ...primary,
+    supportsReasoning: primary.supportsReasoning ?? fallback.supportsReasoning,
+    supportsOff: primary.supportsOff ?? fallback.supportsOff,
+    reasoningEfforts: primary.reasoningEfforts?.length ? primary.reasoningEfforts : fallback.reasoningEfforts,
+    contextLength: primary.contextLength ?? fallback.contextLength,
+    maxOutputTokens: primary.maxOutputTokens ?? fallback.maxOutputTokens,
+    capabilitySource: primary.reasoningEfforts?.length
+      ? (primary.capabilitySource ?? "upstream")
+      : (fallback.capabilitySource ?? primary.capabilitySource),
+  };
+}
+
 export function getModelUpstreamMetadata(
   providerId: string | undefined,
   modelId: string,
 ): UpstreamModelMetadata | undefined {
-  if (!providerId || !modelId.trim()) return undefined;
-  return lookupUpstreamModelMetadata(getProviderUpstreamModelMeta(providerId), modelId);
+  if (!modelId.trim()) return undefined;
+  const map = loadUpstreamModelMetaMap();
+  const primary = providerId ? lookupUpstreamModelMetadata(map[providerId], modelId) : undefined;
+  if (primary?.reasoningEfforts?.length && primary.supportsReasoning !== undefined) {
+    return primary;
+  }
+  const pub = lookupUpstreamModelMetadata(map[PUBLIC_REGISTRY_META_PROVIDER_ID], modelId);
+  const srv =
+    providerId !== SERVER_CATALOG_META_PROVIDER_ID
+      ? lookupUpstreamModelMetadata(map[SERVER_CATALOG_META_PROVIDER_ID], modelId)
+      : undefined;
+  return mergeFallbackMeta(primary, mergeFallbackMeta(pub, srv));
+}
+
+interface ServerCapabilityPayload {
+  items?: Record<
+    string,
+    {
+      supported?: boolean;
+      supportsOff?: boolean;
+      efforts?: string[];
+      contextLength?: number;
+      maxOutputTokens?: number;
+      source?: string;
+    }
+  >;
+}
+
+const inflightCapLookups = new Set<string>();
+const attemptedCapLookups = new Set<string>();
+
+export function isLocalOrPrivateEndpoint(endpoint?: string): boolean {
+  const raw = (endpoint || "").trim();
+  if (!raw) return false;
+  try {
+    const parsed = new URL(raw);
+    const host = parsed.hostname.toLowerCase();
+    if (
+      host === "localhost" ||
+      host === "127.0.0.1" ||
+      host === "::1" ||
+      host === "[::1]" ||
+      host.endsWith(".local") ||
+      host.endsWith(".localhost") ||
+      host.startsWith("10.") ||
+      host.startsWith("192.168.") ||
+      host.startsWith("169.254.") ||
+      /^172\.(1[6-9]|2\d|3[0-1])\./.test(host)
+    ) {
+      return true;
+    }
+    return false;
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * Best-effort enrichment for custom/BYOK models whose upstream `/v1/models` omitted
+ * reasoning effort levels, backed by the server's synced `models.dev` + OpenRouter catalog.
+ */
+export async function enrichModelsFromServerCapabilities(
+  models: readonly (string | UpstreamModelMetadata)[],
+  options?: { endpoint?: string; allowInTest?: boolean },
+): Promise<void> {
+  if (typeof window === "undefined") return;
+  if (isOssEdition() || !hostedCloudAiEnabled()) return;
+  if (isLocalOrPrivateEndpoint(options?.endpoint)) return;
+  try {
+    if (!options?.allowInTest && (import.meta as { env?: { MODE?: string } }).env?.MODE === "test") return;
+  } catch {
+    // ignore
+  }
+  const missingIds: string[] = [];
+  const seen = new Set<string>();
+  for (const item of models) {
+    const id = typeof item === "string" ? item.trim() : item.id.trim();
+    if (!id || seen.has(id) || inflightCapLookups.has(id) || attemptedCapLookups.has(id)) continue;
+    if (typeof item !== "string" && item.reasoningEfforts?.length) continue;
+    seen.add(id);
+    missingIds.push(id);
+    if (missingIds.length >= 50) break;
+  }
+  if (!missingIds.length) return;
+  for (const id of missingIds) {
+    inflightCapLookups.add(id);
+    attemptedCapLookups.add(id);
+  }
+  try {
+    const query = encodeURIComponent(missingIds.join(","));
+    const res = await apiV2Anonymous<ServerCapabilityPayload>(`/ai/model-capabilities?models=${query}`, "GET");
+    if (!res?.items || typeof res.items !== "object") return;
+    const entries: UpstreamModelMetadata[] = [];
+    for (const [id, cap] of Object.entries(res.items)) {
+      if (!cap || typeof cap !== "object") continue;
+      const efforts = parseReasoningEfforts(cap.efforts);
+      entries.push({
+        id,
+        ...(typeof cap.supported === "boolean" ? { supportsReasoning: cap.supported } : {}),
+        ...(typeof cap.supportsOff === "boolean" ? { supportsOff: cap.supportsOff } : {}),
+        ...(efforts ? { reasoningEfforts: efforts } : {}),
+        ...(positiveInt(cap.contextLength) ? { contextLength: positiveInt(cap.contextLength) } : {}),
+        ...(positiveInt(cap.maxOutputTokens) ? { maxOutputTokens: positiveInt(cap.maxOutputTokens) } : {}),
+        ...(typeof cap.source === "string" && cap.source ? { capabilitySource: cap.source } : {}),
+      });
+    }
+    if (entries.length) {
+      mergePublicRegistryModelMeta(entries);
+    }
+  } catch {
+    // Purely best-effort — silently preserve local fallback rules if server is offline.
+  } finally {
+    for (const id of missingIds) inflightCapLookups.delete(id);
+  }
 }
 
 function modelThinkingPreferenceKey(providerId: string | undefined, modelId: string): string | null {
@@ -262,8 +326,9 @@ export function resolveModelContextWindow(
   modelId: string,
   meta?: UpstreamModelMetadata,
 ): { tokens: number; source: "upstream" | "estimated" } {
-  if (meta?.contextLength && meta.contextLength > 0) {
-    return { tokens: meta.contextLength, source: "upstream" };
+  const resolved = meta ?? getModelUpstreamMetadata(undefined, modelId);
+  if (resolved?.contextLength && resolved.contextLength > 0) {
+    return { tokens: resolved.contextLength, source: "upstream" };
   }
   return { tokens: estimateModelContextWindow(modelId), source: "estimated" };
 }

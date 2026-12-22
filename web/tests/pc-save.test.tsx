@@ -160,7 +160,7 @@ it("current normalized AI selector excludes tagged PC summaries", async () => {
   });
   vi.stubGlobal("fetch", fetchSources);
   render(<AIPanel session={account("A")} />);
-  const sheet = await openAiTechniqueDetails(false);
+  const sheet = await openAiTechniqueDetails(false, "source");
   await waitFor(() => expect(fetchSources.mock.calls.some(([url]) => String(url).endsWith("/charts/summaries"))).toBe(true));
   const selfSelect = within(sheet).getByLabelText("本人命盘");
   expect(await within(selfSelect).findByRole("option", { name: /可解读命盘/ })).toBeInTheDocument();

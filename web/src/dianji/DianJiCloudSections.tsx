@@ -1,9 +1,11 @@
 import React, { type RefObject } from "react";
 import {
   BookOpen,
+  CheckCircle2,
   CloudUpload,
   Download,
   FileText,
+  HardDrive,
   Pencil,
   Trash2,
   X,
@@ -14,6 +16,7 @@ import { Button } from "../components/ui/button";
 import { Dialog, DialogContent, DialogTitle } from "../components/ui/dialog";
 import { Input } from "../components/ui/input";
 import type { CloudDianjiFile } from "./cloudDianjiClient";
+import type { CloudBookOfflineState } from "./cloudDianjiOfflineStore";
 import { charCountText } from "./dianjiText";
 
 const FORMAT_ACCEPT = ".txt,.md,.pdf,.epub";
@@ -151,11 +154,16 @@ export function DianJiCloudUploadBox({
 export function DianJiCloudFileList({
   loading,
   files,
+  offlineBooksById = {},
+  activeSyncFileId = null,
+  cachingBookId = null,
   confirmDeleteId,
   deletingId,
   downloadingId,
   pdfBusyId,
   onOpenFile,
+  onCacheOffline,
+  onRemoveOffline,
   onBeginEdit,
   onDownload,
   onRequestDelete,
@@ -164,11 +172,16 @@ export function DianJiCloudFileList({
 }: {
   loading: boolean;
   files: CloudDianjiFile[];
+  offlineBooksById?: Record<string, CloudBookOfflineState>;
+  activeSyncFileId?: string | null;
+  cachingBookId?: string | null;
   confirmDeleteId: string | null;
   deletingId: string | null;
   downloadingId: string | null;
   pdfBusyId: string | null;
   onOpenFile: (file: CloudDianjiFile) => void;
+  onCacheOffline?: (file: CloudDianjiFile) => void;
+  onRemoveOffline?: (file: CloudDianjiFile) => void;
   onBeginEdit: (file: CloudDianjiFile) => void;
   onDownload: (file: CloudDianjiFile) => void;
   onRequestDelete: (id: string) => void;
@@ -191,6 +204,9 @@ export function DianJiCloudFileList({
       {files.map((file) => {
         const isPdf = file.format === "pdf";
         const confirmingDelete = confirmDeleteId === file.id;
+        const offlineState = offlineBooksById[file.id];
+        const isOfflineReady = Boolean(offlineState?.complete && (!offlineState.updatedAt || offlineState.updatedAt === file.updatedAt));
+        const isSyncingThis = activeSyncFileId === file.id || cachingBookId === file.id;
         return (
           <article key={file.id} className="xy-dianji-cloud-item">
             <div className="xy-dianji-cloud-item-main">
@@ -198,6 +214,17 @@ export function DianJiCloudFileList({
                 <h3 className="xy-dianji-cloud-item-title">{file.title}</h3>
                 <Badge variant="outline">{file.format.toUpperCase()}</Badge>
                 <Badge variant="secondary">{file.category || "自藏典籍"}</Badge>
+                {isSyncingThis ? (
+                  <Badge variant="outline" className="text-[10px]">离线缓存中…</Badge>
+                ) : isOfflineReady ? (
+                  <Badge variant="success" className="inline-flex items-center gap-1 text-[10px]">
+                    <CheckCircle2 className="size-3" aria-hidden="true" /> 已离线
+                  </Badge>
+                ) : offlineState && offlineState.cachedChapters > 0 ? (
+                  <Badge variant="outline" className="text-[10px] tabular-nums">
+                    已缓存 {offlineState.cachedChapters}/{offlineState.totalChapters} 卷
+                  </Badge>
+                ) : null}
               </div>
               <p className="xy-dianji-cloud-item-meta">
                 {file.author ? `${file.author} · ` : ""}
@@ -216,8 +243,30 @@ export function DianJiCloudFileList({
                 onClick={() => onOpenFile(file)}
               >
                 <BookOpen className="size-3.5" />
-                {pdfBusyId === file.id ? "加载中…" : isPdf ? "在线预览 PDF" : "打开阅读"}
+                {pdfBusyId === file.id ? "加载中…" : isPdf ? (isOfflineReady ? "打开 PDF" : "在线预览 PDF") : "打开阅读"}
               </Button>
+              {onCacheOffline && !isOfflineReady && (
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="outline"
+                  disabled={isSyncingThis}
+                  onClick={() => onCacheOffline(file)}
+                >
+                  <HardDrive className="size-3.5" />
+                  {isSyncingThis ? "缓存中…" : "缓存离线"}
+                </Button>
+              )}
+              {onRemoveOffline && isOfflineReady && isPdf && (
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="ghost"
+                  onClick={() => onRemoveOffline(file)}
+                >
+                  移除离线
+                </Button>
+              )}
               <Button type="button" size="sm" variant="outline" onClick={() => onBeginEdit(file)}>
                 <Pencil className="size-3.5" />
                 编辑信息

@@ -82,7 +82,7 @@
 .primary-sky-controls input[type="range"] { width: min(130px, 30vw); min-width: 60px; }
 .primary-sky-stage {
   width: 100%;
-  height: clamp(390px, calc(100vh - 300px), 700px);
+  height: clamp(390px, calc(100dvh - 300px), 700px);
   margin-top: 10px;
   overflow: hidden;
   border: 1px solid var(--xy-hairline);

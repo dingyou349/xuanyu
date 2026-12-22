@@ -22,6 +22,7 @@ import {FieldSelect, ZodiacIcon} from '../components/shared';
 import {ResponsiveWorkbench} from '../components/workbench/ResponsiveWorkbench';
 import {useCompactViewport} from '../hooks/useCompactViewport';
 import {PredictiveAspectTable} from './PredictiveAspectTable';
+import {DirectionMobileQuickTimeBar} from './DirectionMobileQuickTimeBar';
 import {invokeAstroPredictiveNative} from './astroPredictiveNativeRpc';
 import {loadDirectionCalculation} from './directionCalculationCache';
 import {transitOrbDefault,useTransitOrb} from './transitOrbFollow';
@@ -142,6 +143,7 @@ export function AstroProfectionOriginalPanel({chart,chartParams,savedSession,onS
  </>;
  const stage=<div className="profection-wheel xy-chart-side-stage">{wheel&&<>
    <AstroReturnComparisonWheel natal={(displayed?.natalChart||chart) as ReturnComparisonChart} frameChart={chart as ReturnComparisonChart} returned={wheel as ReturnComparisonChart} returnInside={false} insideLabel="小限" outsideLabel="本命" title="小限双盘" fillDesktopCanvas chartInfo={{params:radix.params,date:displayed?.date||''}} {...buildComparisonWheelSettings(display)}/>
+   {phone&&<DirectionMobileQuickTimeBar label="小限" valueText={applied.date} step={step} busy={updating} onMove={move} onNow={now} onStepChange={setStep} badge={summary?<span><strong>{grainLabels[grain]}小限 · 第 {summary.house} 宫</strong> · 主星 {CLASSICAL_CN[summary.rulerId]||summary.rulerId}</span>:undefined}/>}
    <ReturnMobilePositions view="doublechart" natal={displayed?.natalChart||chart} returned={wheel} second={null} returnInside={false} returnLabelOverride="小限盘" {...mobileDisplayProps(display)}/>
   </>}{feedback}</div>;
  const controls=<section data-workbench-settings="" className="profection-side timed-predictive-side timed-workbench-settings xy-chart-side-settings" aria-label="小限设置" aria-busy={updating}>

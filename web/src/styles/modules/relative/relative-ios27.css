@@ -1,0 +1,196 @@
+/* ==========================================================================
+   iOS 27 · Relative Synastry Studio Refinement (relative-ios27.css)
+   - A × B 命主胶囊升级为全圆同心分段壳 + 轻弹互换微动效；
+   - 清除解读引文、相位条与月宿卡左侧 2–3px 硬竖条，改为同心圆角卡与淡色洗染；
+   - 保留双人 A / B 语义色（主青 / 朱砂金）与三态明暗高对比，严格遵守降动效协议。
+   ========================================================================== */
+@layer components {
+  /* 1. 全圆同心 A × B 命主胶囊与交互互换按钮 */
+  .relative-pair-capsule {
+    padding: 3px;
+    border-radius: var(--xy-radius-full, 999px);
+    border: 1px solid var(--xy-hairline);
+    background: var(--xy-control-track, var(--xy-surface-sunken));
+    gap: 3px;
+  }
+
+  .relative-pair-chip {
+    border-radius: var(--xy-radius-full, 999px);
+    background: var(--xy-surface-raised, var(--xy-surface));
+    box-shadow: var(--xy-shadow-instrument);
+    transition:
+      background-color 160ms ease,
+      border-color 160ms ease,
+      transform 140ms var(--xy-ios-ease-snappy);
+  }
+
+  .relative-pair-badge {
+    border-radius: var(--xy-radius-full, 999px);
+  }
+
+  .relative-pair-swap-btn {
+    border-radius: var(--xy-radius-full, 999px);
+    transition:
+      background-color 160ms ease,
+      color 160ms ease,
+      transform 220ms var(--xy-ios-ease-snappy);
+  }
+
+  /* 2. 核心交叉相位胶囊条与合盘对比卡 */
+  .relative-core-aspects-strip {
+    padding: 6px 10px;
+    border-radius: var(--xy-radius-lg, 16px);
+    border: 1px solid var(--xy-hairline);
+    background: var(--xy-surface-raised, var(--xy-surface));
+  }
+
+  .relative-compare-row-card,
+  .relative-studio-empty-stage,
+  .relative-studio-empty-deck {
+    border-radius: 16px;
+    border-color: var(--xy-hairline);
+    background: var(--xy-surface-raised, var(--xy-surface));
+  }
+
+  :root[data-theme="paper"] .relative-compare-row-card,
+  :root[data-theme="paper"] .relative-core-aspects-strip {
+    box-shadow: 0 1px 2px color-mix(in srgb, var(--xy-text) 4%, transparent);
+  }
+
+  :root[data-theme="ink"] .relative-compare-row-card,
+  :root[data-theme="ink"] .relative-core-aspects-strip {
+    box-shadow: inset 0 0.5px 0 color-mix(in srgb, var(--xy-text) 10%, transparent);
+  }
+
+  /* 3. 清除简明解读引文、相位条与月宿配对卡的硬左竖条 */
+  .relative-plain-callout {
+    border-left: 0;
+    border: 1px solid var(--xy-hairline);
+    border-radius: 14px;
+    padding: 10px 12px;
+    background: color-mix(in srgb, var(--xy-accent) 5%, var(--xy-surface-sunken));
+  }
+
+  .relative-plain-aspect-item {
+    border: 1px solid transparent;
+    border-bottom: 1px solid var(--xy-hairline);
+    border-radius: 14px;
+    padding: 10px 12px;
+    transition:
+      background-color 160ms ease,
+      border-color 160ms ease,
+      transform 140ms var(--xy-ios-ease-snappy);
+  }
+
+  .relative-plain-aspect-item.is-selected {
+    border-left: 1px solid color-mix(in srgb, var(--xy-accent) 42%, var(--xy-hairline));
+    border-color: color-mix(in srgb, var(--xy-accent) 42%, var(--xy-hairline));
+    padding-left: 12px;
+    background: color-mix(in srgb, var(--xy-accent) 8%, var(--xy-surface-raised));
+  }
+
+  .relative-plain-aspect-item.is-tension.is-selected {
+    border-left: 1px solid color-mix(in srgb, var(--xy-seal) 44%, var(--xy-hairline));
+    border-color: color-mix(in srgb, var(--xy-seal) 44%, var(--xy-hairline));
+    padding-left: 12px;
+    background: color-mix(in srgb, var(--xy-seal) 8%, var(--xy-surface-raised));
+  }
+
+  .relative-nakshatra-box {
+    border: 1px solid var(--xy-hairline);
+    border-radius: 16px;
+    background: var(--xy-surface-raised, var(--xy-surface));
+  }
+
+  .relative-nakshatra-box.is-a {
+    border-left: 1px solid color-mix(in srgb, var(--xy-accent) 38%, var(--xy-hairline));
+    border-color: color-mix(in srgb, var(--xy-accent) 38%, var(--xy-hairline));
+    background: color-mix(in srgb, var(--xy-accent) 6%, var(--xy-surface-raised));
+  }
+
+  .relative-nakshatra-box.is-b {
+    border-left: 1px solid color-mix(in srgb, var(--xy-seal) 38%, var(--xy-hairline));
+    border-color: color-mix(in srgb, var(--xy-seal) 38%, var(--xy-hairline));
+    background: color-mix(in srgb, var(--xy-seal) 6%, var(--xy-surface-raised));
+  }
+
+  .relative-partner-tag {
+    border-radius: var(--xy-radius-full, 999px);
+    padding: 2px 8px;
+  }
+
+  .relative-ashtakoota-progress progress {
+    height: 7px;
+    border-radius: var(--xy-radius-full, 999px);
+  }
+
+  /* 4. 移动端 A × B 同心圆角保持紧凑不溢出 */
+  @media (max-width: 767px) {
+    .relative-mobile-pair-slot .relative-pair-capsule {
+      border-radius: var(--xy-radius-full, 999px);
+      padding: 3px;
+    }
+
+    .relative-mobile-pair-slot .relative-pair-chip {
+      border-radius: var(--xy-radius-full, 999px);
+    }
+  }
+
+  /* 5. 弹簧按压与交错浮现微物理（仅桌面细指针悬停与非降动效生效） */
+  @media (hover: hover) and (pointer: fine) {
+    .relative-plain-aspect-item:hover:not(.is-selected) {
+      border-color: var(--xy-hairline);
+      background: color-mix(in srgb, var(--xy-accent) 5%, var(--xy-surface-sunken));
+    }
+
+    .relative-pair-swap-btn:hover:not(:disabled) {
+      transform: rotate(180deg);
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    @keyframes xy-rel-card-in {
+      from {
+        opacity: 0;
+        translate: 0 7px;
+        scale: 0.985;
+      }
+
+      to {
+        opacity: 1;
+        translate: 0 0;
+        scale: 1;
+      }
+    }
+
+    .relative-compare-row-card,
+    .relative-nakshatra-box {
+      animation: xy-rel-card-in 320ms var(--xy-ios-ease-smooth) backwards;
+    }
+
+    .relative-compare-row-card:nth-child(2) { animation-delay: 28ms; }
+    .relative-compare-row-card:nth-child(3) { animation-delay: 56ms; }
+    .relative-compare-row-card:nth-child(4) { animation-delay: 84ms; }
+    .relative-compare-row-card:nth-child(n + 5) { animation-delay: 112ms; }
+
+    .relative-pair-chip:active,
+    .relative-plain-aspect-item:active {
+      transform: scale(0.98);
+    }
+
+    .relative-pair-swap-btn:active:not(:disabled) {
+      transform: scale(0.92) rotate(180deg);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .relative-pair-chip,
+    .relative-pair-swap-btn,
+    .relative-plain-aspect-item,
+    .relative-compare-row-card,
+    .relative-nakshatra-box {
+      animation: none;
+      transition: background-color 140ms ease, border-color 140ms ease, opacity 140ms ease;
+    }
+  }
+}

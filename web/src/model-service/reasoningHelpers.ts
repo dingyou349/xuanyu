@@ -83,7 +83,7 @@ export function describeReasoningEffort(
     medium: "中",
     high: "高",
     xhigh: "极高",
-    max: "最大",
+    max: "最高",
   };
   const effective = effectiveReasoningEffort(model, requested, support);
   if (effective === "default") return `${labels[requested]}（按默认发送）`;

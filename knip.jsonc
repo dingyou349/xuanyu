@@ -30,6 +30,9 @@
   "workspaces": {
     ".": {
       // Cross-workspace shared modules imported by web/, site/, and scripts/
+      "ignoreDependencies": [
+        "oxfmt"
+      ],
       "entry": [
         "shared/api/*.{mjs,d.mts}!",
         "shared/ai/*.ts!",
@@ -45,6 +48,7 @@
       },
       "entry": [
         // Production runtime & build entrypoints (marked with ! for --production)
+        "src/app-routes/**/*.tsx!",
         "src/database/AstrodataControls.tsx!",
         "src/platform/browserCalculation.worker.ts!",
         "src/offline.ts!",
@@ -92,7 +96,7 @@
     },
     "site": {
       "entry": [
-        "src/entry-server.tsx!",
+        "src/site-routes/**/*.tsx!",
         "scripts/*.mjs"
       ],
       "project": [

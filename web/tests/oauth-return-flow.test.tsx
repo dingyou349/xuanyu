@@ -84,7 +84,7 @@ describe("OAuthReturnGate", () => {
       attemptId: ATTEMPT_ID,
       verifier: VERIFIER,
       deadline: Date.now() + 60_000,
-      returnHash: "#profile",
+      returnPath: "/profile",
     });
 
     vi.stubGlobal("fetch", async (url: string, init: RequestInit) => {
@@ -107,7 +107,7 @@ describe("OAuthReturnGate", () => {
 
     await waitFor(() => expect(onDone).toHaveBeenCalledOnce());
     expect(getSession()).toEqual(sampleSession);
-    expect(window.location.hash).toBe("#profile");
+    expect(window.location.pathname).toBe("/profile");
   });
 
   it("finishes same-tab account link seamlessly and saves flash notice", async () => {
@@ -119,7 +119,7 @@ describe("OAuthReturnGate", () => {
       attemptId: ATTEMPT_ID,
       verifier: VERIFIER,
       deadline: Date.now() + 60_000,
-      returnHash: "#profile",
+      returnPath: "/profile",
     });
 
     vi.stubGlobal("fetch", async (url: string, init: RequestInit) => {
@@ -144,7 +144,7 @@ describe("OAuthReturnGate", () => {
 
     await waitFor(() => expect(onDone).toHaveBeenCalledOnce());
     expect(consumeOAuthFlashNotice()).toBe("已绑定 Google 登录。");
-    expect(window.location.hash).toBe("#profile");
+    expect(window.location.pathname).toBe("/profile");
   });
 
   it("renders inline email verification on same-tab LINUX DO registration without confirmation code", async () => {
@@ -155,7 +155,7 @@ describe("OAuthReturnGate", () => {
       attemptId: ATTEMPT_ID,
       verifier: VERIFIER,
       deadline: Date.now() + 60_000,
-      returnHash: "#home",
+      returnPath: "/home",
     });
 
     vi.stubGlobal("fetch", async (url: string, init: RequestInit) => {
@@ -179,6 +179,7 @@ describe("OAuthReturnGate", () => {
     expect(await screen.findByRole("heading", { name: "验证常用邮箱" })).toBeVisible();
     expect(screen.queryByLabelText(/确认码/)).toBeNull();
     fireEvent.change(screen.getByRole("textbox", { name: "邮箱" }), { target: { value: "new@example.test" } });
+    fireEvent.click(screen.getByRole("button", { name: "已有验证码？" }));
     fireEvent.change(screen.getByRole("textbox", { name: "邮箱验证码" }), { target: { value: "654321" } });
     await act(async () => {
       fireEvent.click(screen.getByRole("button", { name: "验证邮箱并登录" }));

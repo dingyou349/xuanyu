@@ -1,0 +1,440 @@
+/* ==========================================================================
+   iOS 27 · Workbench, /techniques & /chart/direction Unified Foundation
+   --------------------------------------------------------------------------
+   - 液态玻璃严格限定于悬浮导航与瞬态控件层，全部联动 --xy-glass-frost 雾度；
+   - 桌面端以 20–24px 同心圆角独立分栏替代 1px 硬竖线割裂，保留专业信息密度；
+   - 参数区采用 InsetGrouped 内缩圆角分组卡片，支持渐进增强平滑折叠；
+   - 仪式感入场动效统一包裹于 prefers-reduced-motion: no-preference，
+     使用 backwards 填充避免动画结束后残留合成层堆叠上下文。
+   ========================================================================== */
+@layer components {
+  /* ── 1. 统一液态玻璃雾度桥接（悬浮底岛 / 画布角标 / 子技法切换胶囊） ── */
+  :root {
+    --xy-tab-rounded-track-radius: 12px;
+    --xy-tab-rounded-thumb-radius: 9px;
+    --xy-tab-sub-track-radius: 10px;
+    --xy-tab-sub-thumb-radius: 7px;
+  }
+
+  @supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
+    :is(
+      [data-liquid-glass="pill"],
+      [data-canvas-glass],
+      .xy-mobile-workbench-dock,
+      .xy-canvas-float-controls,
+      .pd-mobile-floating-dock
+    ) {
+      background-color: rgb(var(--xy-glass-bg-rgb) / calc(var(--xy-glass-fill-a) + 0.08));
+      border-color: var(--xy-glass-rim-mid);
+      -webkit-backdrop-filter: blur(var(--xy-glass-blur)) saturate(1.9) brightness(var(--xy-glass-bright));
+      backdrop-filter: blur(var(--xy-glass-blur)) saturate(1.9) brightness(var(--xy-glass-bright));
+      box-shadow:
+        var(--xy-glass-shadow),
+        inset 0 1px 0.5px var(--xy-glass-inset-top),
+        inset 0 -0.5px 1px var(--xy-glass-inset-bot);
+    }
+
+    :root[data-ios-svg-lens="true"] :is(
+      [data-liquid-glass="pill"],
+      .xy-mobile-workbench-dock,
+      .xy-canvas-float-controls,
+      .pd-mobile-floating-dock
+    ) {
+      backdrop-filter: url("#xy-ios-glass-pill") blur(var(--xy-glass-blur)) saturate(1.95) brightness(var(--xy-glass-bright));
+    }
+  }
+
+  .xy-canvas-float-controls {
+    border-radius: var(--xy-radius-full, 999px);
+  }
+
+  /* ── 2. 移动端排盘二级顶栏悬浮液态玻璃（替代实底硬分隔条） ── */
+  @media (max-width: 1023px) {
+    .xy-mobile-topbar {
+      gap: 8px;
+      padding-block: calc(6px + var(--xy-safe-top, 0px)) 6px;
+      padding-inline: max(12px, env(safe-area-inset-left, 0px)) max(12px, env(safe-area-inset-right, 0px));
+      border-bottom: 0;
+      background: transparent;
+      pointer-events: none;
+    }
+
+    .xy-mobile-topbar > * {
+      pointer-events: auto;
+    }
+
+    .xy-mobile-topbar :is(.xy-mobile-topbar-back, .xy-mobile-topbar-more) {
+      width: 44px;
+      height: 44px;
+      border: 0;
+      color: var(--xy-text);
+    }
+
+    .xy-mobile-topbar .xy-mobile-topbar-title {
+      height: 44px;
+      min-height: 44px;
+      border: 0;
+      padding-inline: 14px;
+      font-size: 14.5px;
+      font-weight: 600;
+      letter-spacing: -0.015em;
+      color: var(--xy-text);
+    }
+
+    .xy-mobile-topbar .xy-mobile-topbar-profile {
+      height: 44px;
+      min-height: 44px;
+      border: 0;
+      padding-inline: 12px;
+      color: var(--xy-accent);
+    }
+
+    .xy-rail-swipe-pill {
+      border: 0;
+      border-radius: var(--xy-radius-full, 999px);
+      padding: 6px 12px 6px 16px;
+    }
+
+    .xy-rail-swipe-trail {
+      border-color: color-mix(in srgb, var(--xy-text) 10%, transparent);
+      background: color-mix(in srgb, var(--xy-text) 7%, transparent);
+    }
+
+    .xy-workbench-map-sheet {
+      border-radius: 30px 30px 0 0;
+      border-bottom: 0;
+    }
+  }
+
+  /* ── 3. 桌面端 20–24px 同心圆角分栏 + 清爽实底工作台 ── */
+  .xy-studio-shell .xy-studio-bar {
+    min-height: 46px;
+    padding: 6px 12px;
+    border: 1px solid var(--xy-hairline);
+    border-radius: 16px;
+    background: var(--xy-surface-raised);
+    box-shadow: 0 1px 2px rgb(0 0 0 / 0.025);
+  }
+
+  :root[data-theme="ink"] .xy-studio-shell .xy-studio-bar {
+    background: var(--xy-surface);
+    box-shadow: inset 0 0.5px 0 rgb(255 255 255 / 0.08);
+  }
+
+  .xy-studio-bar .xy-studio-toggle-chip {
+    height: 30px;
+    min-height: 30px;
+    padding: 0 11px;
+    border-radius: var(--xy-radius-full, 999px);
+    background: var(--xy-surface-sunken);
+    border-color: transparent;
+    transition:
+      background-color 180ms ease,
+      color 180ms ease,
+      border-color 180ms ease;
+  }
+
+  .xy-studio-bar .xy-studio-toggle-chip:is(.is-on, [aria-pressed="true"]) {
+    border-color: color-mix(in srgb, var(--xy-accent) 34%, transparent);
+    background: var(--xy-accent-soft);
+    color: var(--xy-accent);
+  }
+
+  .xy-studio-bar .xy-studio-action-btn {
+    border-radius: var(--xy-radius-full, 999px);
+    height: 30px;
+    min-height: 30px;
+    padding-inline: 11px;
+  }
+
+  .xy-observatory-chart-preview .xy-studio-shell .xy-studio-bar {
+    border-radius: 12px;
+    padding: 4px 8px;
+    min-height: 40px;
+  }
+
+  @media (min-width: 1024px) {
+    .xy-technique-body > .xy-studio-shell,
+    .xy-main:not([data-shell-page="home"]) .xy-studio-shell {
+      gap: 10px;
+      padding: 6px 10px calc(var(--xy-safe-bottom, 0px) + 12px);
+    }
+
+    .xy-main:not([data-shell-page="home"]) .xy-studio-body {
+      gap: 10px;
+    }
+
+    .xy-main:not([data-shell-page="home"]) .xy-studio-pinned-col {
+      border: 1px solid var(--xy-hairline);
+      border-radius: var(--xy-radius-card, 20px);
+      background: var(--xy-surface);
+      padding: 10px;
+      box-shadow: 0 1px 2px rgb(0 0 0 / 0.028), 0 4px 12px rgb(0 0 0 / 0.02);
+    }
+
+    .xy-main:not([data-shell-page="home"]) .xy-studio-stage-col {
+      border: 1px solid var(--xy-hairline);
+      border-radius: var(--xy-radius-panel, 24px);
+      background: var(--xy-surface-raised);
+      padding: 12px;
+      box-shadow: 0 1px 3px rgb(0 0 0 / 0.03), 0 6px 18px rgb(0 0 0 / 0.024);
+    }
+
+    .xy-main:not([data-shell-page="home"]) .xy-studio-deck-col {
+      border: 1px solid var(--xy-hairline);
+      border-radius: var(--xy-radius-card, 20px);
+      background: var(--xy-surface);
+      padding: 10px;
+      box-shadow: 0 1px 2px rgb(0 0 0 / 0.028), 0 4px 12px rgb(0 0 0 / 0.02);
+    }
+
+    :root[data-theme="ink"] .xy-main:not([data-shell-page="home"]) :is(
+      .xy-studio-pinned-col,
+      .xy-studio-stage-col,
+      .xy-studio-deck-col
+    ) {
+      background: var(--xy-surface);
+      box-shadow: inset 0 0.5px 0 rgb(255 255 255 / 0.08);
+    }
+
+    .xy-workbench :is(
+      .xy-workbench-side,
+      .pc-astro-settings-sidebar,
+      .shusuan-options-shell,
+      .fengshui-canvas-settings
+    ):not(.is-drawer-mode, .is-drawer-panel) {
+      border-radius: var(--xy-radius-card, 20px);
+    }
+  }
+
+  /* ── 4. 参数区 InsetGrouped 内缩圆角分组卡片 + 渐进折叠 ── */
+  [data-workbench-settings] {
+    interpolate-size: allow-keywords;
+  }
+
+  [data-workbench-settings] :is(.xy-side-section, .xuanyu-side-section) {
+    border: 1px solid var(--xy-hairline);
+    border-radius: var(--xy-radius-row, 14px);
+    background: var(--xy-surface-raised);
+    overflow: hidden;
+  }
+
+  [data-workbench-settings] :is(.xy-side-section, .xuanyu-side-section) + :is(.xy-side-section, .xuanyu-side-section) {
+    margin-top: 8px;
+  }
+
+  :root[data-theme="ink"] [data-workbench-settings] :is(.xy-side-section, .xuanyu-side-section) {
+    background: var(--xy-surface-sunken);
+    box-shadow: inset 0 0.5px 0 rgb(255 255 255 / 0.06);
+  }
+
+  [data-workbench-settings] .xuanyu-section-header-btn {
+    padding: 8px 12px;
+    font-family: var(--xy-font-ui);
+    letter-spacing: -0.01em;
+  }
+
+  [data-workbench-settings] .xuanyu-section-body {
+    padding: 4px 12px 12px;
+  }
+
+  [data-workbench-settings] .xy-side-section-header {
+    padding: 9px 12px;
+  }
+
+  [data-workbench-settings] .xy-side-section-body {
+    padding: 2px 12px 12px;
+  }
+
+  /* ── 5. 共享 Tab / 导轨 / 表格 ── */
+  .xy-technique-rail:not(.is-mobile-swipe) {
+    border-radius: 16px;
+    padding: 4px 6px;
+    background: var(--xy-surface-raised);
+  }
+
+  :root[data-theme="ink"] .xy-technique-rail:not(.is-mobile-swipe) {
+    background: var(--xy-surface);
+  }
+
+  .xy-shared-tab-list[data-orientation="horizontal"] > .xy-shared-tab {
+    scroll-snap-align: start;
+  }
+
+  :is(.xy-pro-table, .xy-studio-shell table, .xuanyu-direction-super-board table) {
+    font-variant-numeric: tabular-nums lining-nums;
+  }
+
+  /* ── 6. 增强仪式感动效与滑动扫选微物理（严格尊重系统减弱动态效果） ── */
+  @media (prefers-reduced-motion: no-preference) {
+    @keyframes xy-ios-panel-in-fwd {
+      from { opacity: 0; translate: 14px 0; }
+      to { opacity: 1; translate: 0 0; }
+    }
+
+    @keyframes xy-ios-panel-in-bwd {
+      from { opacity: 0; translate: -14px 0; }
+      to { opacity: 1; translate: 0 0; }
+    }
+
+    @keyframes xy-ios-panel-fade {
+      from { opacity: 0; translate: 0 6px; }
+      to { opacity: 1; translate: 0 0; }
+    }
+
+    @keyframes xy-ios-stage-bloom {
+      from { opacity: 0; scale: 0.985; translate: 0 8px; }
+      to { opacity: 1; scale: 1; translate: 0 0; }
+    }
+
+    @keyframes xy-ios-tile-rise {
+      from { opacity: 0; scale: 0.975; translate: 0 12px; }
+      to { opacity: 1; scale: 1; translate: 0 0; }
+    }
+
+    /* 共享 Tab 与分段滑标阻尼曲线 + 扫选胀大 */
+    :is(.xy-shared-tab-list, .xy-has-tab-indicator) > .xy-tab-indicator {
+      transition-duration: var(--xy-ios-pop-dur, 320ms);
+      transition-timing-function: var(--xy-ios-ease-liquid);
+    }
+
+    :is([data-slot="tabs-list"], [data-slot="radio-group"])[data-scrubbing="true"] > .xy-tab-indicator {
+      scale: 1.04 1.08;
+      transition: scale 160ms var(--xy-ios-ease-liquid);
+    }
+
+    /* 参数折叠组平滑弹簧展开/收起 */
+    [data-workbench-settings] .xy-side-section > [data-slot="collapsible-content"] {
+      transition:
+        grid-template-rows var(--xy-ios-smooth-dur, 400ms) var(--xy-ios-ease-smooth),
+        opacity 240ms var(--xy-ios-ease-smooth);
+    }
+
+    [data-workbench-settings] .xuanyu-section-header-btn .collapse-arrow {
+      transition: transform var(--xy-ios-smooth-dur, 400ms) var(--xy-ios-ease-smooth);
+    }
+
+    /* 子技法与星运面板切换方向性轻推淡入（backwards 避免残留合成层） */
+    [data-slot="tabs-content"][data-tab-dir="forward"]:not([hidden]) {
+      animation: xy-ios-panel-in-fwd 260ms var(--xy-ios-ease-snappy) backwards;
+    }
+
+    [data-slot="tabs-content"][data-tab-dir="backward"]:not([hidden]) {
+      animation: xy-ios-panel-in-bwd 260ms var(--xy-ios-ease-snappy) backwards;
+    }
+
+    [data-slot="tabs-content"]:not([hidden], [data-tab-dir], .direction-stage-main) {
+      animation: xy-ios-panel-fade 220ms var(--xy-ios-ease-snappy) backwards;
+    }
+
+    .direction-stage-main[data-tab-dir="forward"]:not([hidden]) > * {
+      animation: xy-ios-panel-in-fwd 280ms var(--xy-ios-ease-snappy) backwards;
+    }
+
+    .direction-stage-main[data-tab-dir="backward"]:not([hidden]) > * {
+      animation: xy-ios-panel-in-bwd 280ms var(--xy-ios-ease-snappy) backwards;
+    }
+
+    /* 盘面舞台初绘克制浮现 */
+    :is(.xy-studio-stage-col, .pc-astro-wheel-container, .xy-workbench-canvas) {
+      animation: xy-ios-stage-bloom 420ms var(--xy-ios-ease-smooth) backwards;
+    }
+
+    /* 星运桌面侧栏平滑收放 */
+    .xuanyu-direction-super-board .desktop-direction-tabs-sidebar {
+      transition:
+        flex-basis var(--xy-ios-smooth-dur, 400ms) var(--xy-ios-ease-smooth),
+        width var(--xy-ios-smooth-dur, 400ms) var(--xy-ios-ease-smooth),
+        padding var(--xy-ios-smooth-dur, 400ms) var(--xy-ios-ease-smooth),
+        opacity 220ms var(--xy-ios-ease-smooth),
+        transform var(--xy-ios-smooth-dur, 400ms) var(--xy-ios-ease-smooth);
+    }
+
+    /* 移动端 map-sheet 与画布自适应缩放跟随 iOS 27 曲线 */
+    .xy-adaptive-stage-viewport {
+      transition: height var(--xy-ios-sheet-dur, 440ms) var(--xy-ios-ease-sheet);
+    }
+
+    .xy-adaptive-stage-inner {
+      transition: transform var(--xy-ios-sheet-dur, 440ms) var(--xy-ios-ease-sheet);
+    }
+
+    .xy-rail-swipe-pill {
+      transition:
+        transform var(--xy-ios-snappy-dur, 300ms) var(--xy-ios-ease-snappy),
+        scale 160ms var(--xy-ios-ease-snappy),
+        background-color 180ms ease;
+    }
+
+    /* /techniques 排盘卡片交错入场（前 12 张，步进 24ms） */
+    .xy-wx-page .catalog-tile-slot {
+      animation: xy-ios-tile-rise 380ms var(--xy-ios-ease-smooth) backwards;
+    }
+
+    .xy-wx-page .catalog-tile-slot:nth-child(2) { animation-delay: 24ms; }
+    .xy-wx-page .catalog-tile-slot:nth-child(3) { animation-delay: 48ms; }
+    .xy-wx-page .catalog-tile-slot:nth-child(4) { animation-delay: 72ms; }
+    .xy-wx-page .catalog-tile-slot:nth-child(5) { animation-delay: 96ms; }
+    .xy-wx-page .catalog-tile-slot:nth-child(6) { animation-delay: 120ms; }
+    .xy-wx-page .catalog-tile-slot:nth-child(7) { animation-delay: 144ms; }
+    .xy-wx-page .catalog-tile-slot:nth-child(8) { animation-delay: 168ms; }
+    .xy-wx-page .catalog-tile-slot:nth-child(9) { animation-delay: 192ms; }
+    .xy-wx-page .catalog-tile-slot:nth-child(10) { animation-delay: 216ms; }
+    .xy-wx-page .catalog-tile-slot:nth-child(11) { animation-delay: 240ms; }
+    .xy-wx-page .catalog-tile-slot:nth-child(n + 12) { animation-delay: 264ms; }
+
+    /* 全工作台轻沉触感按压反馈 */
+    :is(
+      .xy-studio-toggle-chip,
+      .xy-studio-action-btn,
+      .xy-rail-swipe-pill,
+      .direction-mobile-quick-pill,
+      .all-techniques-btn,
+      .action-pill-btn,
+      .xy-mobile-topbar-title,
+      .xy-mobile-topbar-profile
+    ):active:not(:disabled) {
+      scale: 0.968;
+    }
+
+    :is(.xy-mobile-topbar-back, .xy-mobile-topbar-more, .direction-mobile-icon-btn):active:not(:disabled) {
+      scale: 0.92;
+    }
+
+    .xy-wx-page .xy-ts-card.xy-technique-card:active {
+      scale: 0.98;
+    }
+
+    :is(.xy-pro-table, .xuanyu-direction-super-board) tbody tr {
+      transition: background-color 200ms var(--xy-ios-ease-snappy);
+    }
+
+    :is(.xy-pro-table, .xuanyu-direction-super-board) tbody tr:active {
+      background-color: color-mix(in srgb, var(--xy-text) 6%, transparent);
+      transition-duration: 60ms;
+    }
+  }
+
+  /* ── 9. 无障碍降级（减弱透明度 / 高对比 / 强制颜色） ── */
+  @media (prefers-reduced-transparency: reduce), (prefers-contrast: more), (forced-colors: active) {
+    :is(
+      [data-liquid-glass="pill"],
+      [data-canvas-glass],
+      .xy-mobile-workbench-dock,
+      .xy-canvas-float-controls,
+      .pd-mobile-floating-dock
+    ) {
+      background-color: var(--xy-surface-raised);
+      -webkit-backdrop-filter: none;
+      backdrop-filter: none;
+      box-shadow: 0 0 0 1px var(--xy-border-strong);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    [data-workbench-settings] .xy-side-section > [data-slot="collapsible-content"],
+    .xuanyu-direction-super-board .desktop-direction-tabs-sidebar {
+      transition: none;
+    }
+  }
+}

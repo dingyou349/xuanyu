@@ -16,7 +16,7 @@
     width: 100%;
     min-width: 0;
     overflow: hidden;
-    border-radius: var(--xy-radius-lg);
+    border-radius: 20px;
     background: transparent;
   }
 
@@ -26,7 +26,7 @@
     width: 100%;
     min-height: 240px;
     opacity: 0;
-    animation: xy-skel-appear 180ms var(--xy-ease-snap, ease-out) 120ms forwards;
+    animation: xy-skel-appear 200ms var(--xy-ios-ease-snappy, ease-out) var(--xy-skel-delay, 260ms) forwards;
   }
 
   .xy-auto-skeleton[data-skeleton-preview="true"] .xy-auto-skeleton__canvas {
@@ -43,11 +43,11 @@
   }
 
   .xy-auto-skeleton__node--r-md {
-    border-radius: var(--xy-radius-md);
+    border-radius: 14px;
   }
 
   .xy-auto-skeleton__node--r-lg {
-    border-radius: var(--xy-radius-lg);
+    border-radius: 18px;
   }
 
   .xy-auto-skeleton__node--r-full {
@@ -272,7 +272,7 @@
      ======================================================================== */
   [data-xy-skeleton-reveal="true"] {
     opacity: 1;
-    transition: opacity 180ms ease-out;
+    transition: opacity 200ms var(--xy-ios-ease-snappy, ease-out);
   }
 
   @starting-style {

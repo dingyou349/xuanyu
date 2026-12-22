@@ -5,6 +5,8 @@ export interface ApiV2StreamOptions {
   method?: string;
   trial?: { device: string; token?: string };
   headers?: Record<string, string>;
+  /** Override test-mode bypass for transient 502/503/504 pre-stream retry (used in unit tests). */
+  retryTransient?: boolean;
 }
 
 export interface ApiV2StreamDeps {
@@ -81,6 +83,43 @@ export async function executeApiV2Stream(
     response = await runAttempt(session);
     deps.requireCurrent(generation);
     if (signal?.aborted) throw new DOMException("请求已取消", "AbortError");
+  }
+
+  // Delayed-200 SSE guarantees HTTP 502/503/504 before stream commit delivered zero output and
+  // released any reserved lease; retry once after a short backoff unless explicitly paused.
+  const allowTransientRetry =
+    options.retryTransient ??
+    (typeof import.meta === "undefined" ||
+      (import.meta as { env?: { MODE?: string } }).env?.MODE !== "test");
+  if (allowTransientRetry && (response.status === 502 || response.status === 503 || response.status === 504)) {
+    let peekMsg = "";
+    try {
+      const cloned = response.clone();
+      const body = (await cloned.json()) as { message?: string; error?: { message?: string } };
+      peekMsg = body?.message || body?.error?.message || "";
+    } catch {
+      peekMsg = "";
+    }
+    if (!/暂停|维护/.test(peekMsg)) {
+      await new Promise<void>((resolve, reject) => {
+        if (signal?.aborted) {
+          reject(new DOMException("请求已取消", "AbortError"));
+          return;
+        }
+        const onAbort = () => {
+          clearTimeout(timer);
+          reject(new DOMException("请求已取消", "AbortError"));
+        };
+        const timer = setTimeout(() => {
+          signal?.removeEventListener("abort", onAbort);
+          resolve();
+        }, options.retryTransient ? 10 : 350);
+        signal?.addEventListener("abort", onAbort, { once: true });
+      });
+      response = await runAttempt(session);
+      deps.requireCurrent(generation);
+      if (signal?.aborted) throw new DOMException("请求已取消", "AbortError");
+    }
   }
 
   if (!response.ok) {

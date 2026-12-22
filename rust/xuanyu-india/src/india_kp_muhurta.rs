@@ -494,7 +494,7 @@ impl BirthTime {
         Ok(out[0])
     }
     fn window(&self, session: &EphemerisSession, birth: f64) -> Result<(f64, f64, f64), String> {
-        let sr = self.transit(session, birth - 1.0, true)?;
+        let sr = crate::india_kernel::last_sun_event_with_session(session, birth, self.lat, self.lon, true)?;
         let ss = self.transit(session, sr, false)?;
         let ns = self.transit(session, ss, true)?;
         if !(ss > sr && ns > ss) {
@@ -586,20 +586,36 @@ pub fn kp_placidus_cusps(display: &Value, params: &Value) -> Option<Vec<f64>> {
         .ok()
         .map(|h| h.cusps.iter().map(|v| primitive::norm(*v)).collect())
 }
-fn compute_kp(display: &Value, params: &Value) -> Result<Value, String> {
+fn kp_display_cusps(display: &Value) -> Option<Vec<f64>> {
+    let houses = chart(display)["houses"].as_array()?;
+    let mut out = Vec::with_capacity(12);
+    for i in 1..=12 {
+        let id = format!("House{i}");
+        let house = houses.iter().find(|h| h["id"].as_str() == Some(id.as_str()))?;
+        out.push(primitive::norm(number(&house["lon"]).ok()?));
+    }
+    (out.len() == 12).then_some(out)
+}
+fn compute_kp(display: &Value, params: &Value, d1: &Value, is_varga_view: bool) -> Result<Value, String> {
+    let pa_basis = if primitive::panel_basis(params) == "d1" {
+        "d1"
+    } else {
+        "display"
+    };
+    let pa_chart = if pa_basis == "d1" { d1 } else { display };
     let mut sublords = Map::new();
     for id in primitive::JYOTISH_PLANETS.into_iter().chain(["Asc"]) {
-        if let Some(obj) = object(display, id) {
+        if let Some(obj) = object(pa_chart, id) {
             sublords.insert(id.into(), kp_sublord(number(&obj["lon"])?)?);
         }
     }
-    let mut result = json!({"ayanamsa":display["params"].get("ayanamsaLabel").cloned().unwrap_or(json!("Lahiri / Horosa sidereal context")),
-        "ayanamsaKey":display["params"].get("ayanamsa").cloned().unwrap_or(json!("lahiri")),"basis":"d1","sublords":sublords});
+    let mut result = json!({"ayanamsa":d1["params"].get("ayanamsaLabel").cloned().unwrap_or(json!("Lahiri / Horosa sidereal context")),
+        "ayanamsaKey":d1["params"].get("ayanamsa").cloned().unwrap_or(json!("lahiri")),"basis":pa_basis,"sublords":sublords});
     // Original wraps the entire deep enhancement in one try/except, keeping
     // earlier keys if a later dependency (e.g. missing Moon) fails.
     let mut levels = Map::new();
     for id in primitive::JYOTISH_PLANETS.into_iter().chain(["Asc"]) {
-        if let Some(obj) = object(display, id) {
+        if let Some(obj) = object(pa_chart, id) {
             let Ok(lon) = number(&obj["lon"]) else {
                 return Ok(result);
             };
@@ -610,11 +626,26 @@ fn compute_kp(display: &Value, params: &Value) -> Result<Value, String> {
         }
     }
     result["kpLevels"] = Value::Object(levels);
-    let Some(asc) = object(display, "Asc") else {
+    let Some(asc) = object(pa_chart, "Asc") else {
         return Ok(result);
     };
-    let cusps = kp_placidus_cusps(display, params);
-    let (cusps, mode) = if let Some(c) = cusps {
+    let (cusps, mode) = if pa_basis == "display" && is_varga_view {
+        if let Some(c) = kp_display_cusps(display) {
+            (c, "display_chart")
+        } else if let Some(c) = kp_placidus_cusps(d1, params) {
+            (c, "placidus_sidereal")
+        } else {
+            let Ok(lon) = number(&asc["lon"]) else {
+                return Ok(result);
+            };
+            (
+                (0..12)
+                    .map(|i| primitive::norm(lon + i as f64 * 30.0))
+                    .collect(),
+                "equal_from_asc",
+            )
+        }
+    } else if let Some(c) = kp_placidus_cusps(d1, params) {
         (c, "placidus_sidereal")
     } else {
         let Ok(lon) = number(&asc["lon"]) else {
@@ -632,7 +663,7 @@ fn compute_kp(display: &Value, params: &Value) -> Result<Value, String> {
     };
     result["cuspalSubLords"] = csl;
     result["cuspMode"] = json!(mode);
-    let Some(moon) = object(display, "Moon") else {
+    let Some(moon) = object(pa_chart, "Moon") else {
         result["partialErrors"] = json!(["kpDeep"]);
         return Ok(result);
     };
@@ -642,7 +673,7 @@ fn compute_kp(display: &Value, params: &Value) -> Result<Value, String> {
     let Ok(moon_sign) = sign_index(moon) else {
         return Ok(result);
     };
-    let weekday = BirthTime::from(display).map(|birth| {
+    let weekday = BirthTime::from(d1).map(|birth| {
         primitive::vedic_weekday(birth.jd, birth.lat, birth.lon, birth.offset).0
     }).unwrap_or(1);
     let asc_nak = &result["sublords"]["Asc"]["nakshatra"]["lord"];
@@ -654,7 +685,7 @@ fn compute_kp(display: &Value, params: &Value) -> Result<Value, String> {
         moon_nak,
         (weekday - 1).rem_euclid(7),
     );
-    if let Ok((sig, proxy, _)) = crate::india_prashna_rules::question_time_significators(&cusps, chart(display)) {
+    if let Ok((sig, proxy, _)) = crate::india_prashna_rules::question_time_significators(&cusps, chart(pa_chart)) {
         let remapped = sig.as_object().unwrap().iter().map(|(key,value)| {
             let id = match key.as_str() { "Rahu" => "North Node", "Ketu" => "South Node", id => id };
             (id.to_string(), value.clone())
@@ -733,7 +764,7 @@ fn choghadia_with_session(birth: &BirthTime, session: &EphemerisSession) -> Resu
     Ok(json!({"weekday":weekday,"vedicDate":birth.civil_date(sr),"rows":rows}))
 }
 fn compute_muhurta(display: &Value, params: &Value, d1: &Value) -> Result<Value, String> {
-    let birth = BirthTime::from(display)?;
+    let birth = BirthTime::from(d1)?;
     let session = EphemerisSession::new(None)?;
     let (sr, ss, ns) = match birth.window(&session, birth.jd) {
         Ok(bounds) => bounds,
@@ -755,6 +786,11 @@ fn compute_muhurta(display: &Value, params: &Value, d1: &Value) -> Result<Value,
     // Release the session before invoking a dependency that may later acquire
     // its own Swiss context. This also makes the integration deadlock-proof.
     drop(session);
+    let ta_chart = if primitive::panel_basis(params) == "display" {
+        display
+    } else {
+        d1
+    };
     if let Ok(pan) =
         crate::india_basics::compute_india_basic_method("panchanga", display, params, Some(d1))
     {
@@ -762,7 +798,7 @@ fn compute_muhurta(display: &Value, params: &Value, d1: &Value) -> Result<Value,
             pan["tithi"]["index"].as_i64(),
             pan["vara"]["index"].as_i64(),
             pan["nakshatra"]["index"].as_i64(),
-            object(d1, "Asc"),
+            object(ta_chart, "Asc"),
         ) {
             if let Ok(lagna) = sign_index(asc) {
                 if tithi != 0 && nak != 0 {
@@ -792,9 +828,10 @@ pub fn compute_india_kp_muhurta(
     chart(display)["objects"]
         .as_array()
         .ok_or("India chart objects must be an array")?;
+    let is_varga_view = display["params"]["chartnum"].as_i64().unwrap_or(1) != 1 && d1.is_some();
     let natal = d1.unwrap_or(display);
-    let kp = compute_kp(natal, params)?;
-    let muhurta = compute_muhurta(natal, params, natal)
+    let kp = compute_kp(display, params, natal, is_varga_view)?;
+    let muhurta = compute_muhurta(display, params, natal)
         .unwrap_or_else(|error| json!({"available":false,"reason":error}));
     Ok(json!({"kp":kp,"muhurta":muhurta}))
 }
@@ -804,9 +841,11 @@ pub fn compute_india_kp_muhurta_method(
     params: &Value,
     d1: Option<&Value>,
 ) -> Result<Value, String> {
+    let is_varga_view = display["params"]["chartnum"].as_i64().unwrap_or(1) != 1 && d1.is_some();
+    let natal = d1.unwrap_or(display);
     match method {
-        "kp" => compute_kp(d1.unwrap_or(display), params),
-        "muhurta" => Ok(compute_muhurta(d1.unwrap_or(display), params, d1.unwrap_or(display))
+        "kp" => compute_kp(display, params, natal, is_varga_view),
+        "muhurta" => Ok(compute_muhurta(display, params, natal)
             .unwrap_or_else(|error| json!({"available":false,"reason":error}))),
         "horaTable" | "choghadia" => {
             let result = BirthTime::from(d1.unwrap_or(display)).and_then(|birth| {

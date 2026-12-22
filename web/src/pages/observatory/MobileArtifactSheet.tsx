@@ -1,12 +1,21 @@
 import { useEffect, useRef, useState, type ReactNode, type TouchEvent as ReactTouchEvent } from "react";
-import { ArrowUpRight, Maximize2, Minimize2, X } from "lucide-react";
+import { ArrowUpRight, Loader2, Maximize2, Minimize2, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { useAgentObservatoryCoordinatorContext } from "../../ai/hub/coordinatorContext";
 import { Icon } from "../../design/icons";
 import { haptic } from "../../mobile/mobileHaptics";
 import type { MobileArtifactSnap } from "../../mobile/mobileHomeBridge";
 import type { ObservatoryStageMode } from "./DualCoreObservatory";
 import "./mobile-artifact-sheet.css";
+
+const CORE_TECHNIQUE_SWITCHER: readonly { key: string; kind: string; label: string }[] = [
+  { key: "natal", kind: "astrology", label: "西洋占星" },
+  { key: "bazi", kind: "bazi", label: "四柱八字" },
+  { key: "ziwei", kind: "ziwei", label: "紫微斗数" },
+  { key: "qizheng", kind: "qizhengkin", label: "七政四余" },
+  { key: "vedic", kind: "india", label: "印度占星" },
+];
 
 export interface MobileArtifactSheetProps {
   open: boolean;
@@ -52,14 +61,29 @@ export function MobileArtifactSheet({
   const dragRef = useRef<{ startY: number; lastY: number; active: boolean } | null>(null);
   const [dragDeltaY, setDragDeltaY] = useState(0);
   const [isDragging, setIsDragging] = useState(false);
+  const coordinator = useAgentObservatoryCoordinatorContext();
+
+  const handleQuickSwitchTechnique = (techKey: string, kind: string) => {
+    if (!coordinator) return;
+    haptic("selection");
+    const orch = coordinator.snapshot.orchestration;
+    const hasCached = Boolean(
+      orch?.projection.secondaryCharts[kind] || orch?.projection.primaryChart?.kind === kind,
+    );
+    if (hasCached) {
+      coordinator.focusStageTarget({ kind, switchToChart: true });
+      return;
+    }
+    void coordinator.hydrateOverviewTechnique(techKey).then(() => {
+      coordinator.focusStageTarget({ kind, switchToChart: true });
+    });
+  };
 
   useEffect(() => {
     if (!open) return;
     const onRouteChange = () => onClose();
-    window.addEventListener("hashchange", onRouteChange);
     window.addEventListener("popstate", onRouteChange);
     return () => {
-      window.removeEventListener("hashchange", onRouteChange);
       window.removeEventListener("popstate", onRouteChange);
     };
   }, [onClose, open]);
@@ -253,9 +277,6 @@ export function MobileArtifactSheet({
             onValueChange={(next) => {
               const mode = next as ObservatoryStageMode;
               onSelectStageMode(mode);
-              if (mode !== "plain" && snap === "half") {
-                onSnapChange("full");
-              }
             }}
             className="w-full"
           >
@@ -271,6 +292,44 @@ export function MobileArtifactSheet({
               ))}
             </TabsList>
           </Tabs>
+
+          {stageMode === "chart" && coordinator ? (
+            <div className="xy-artifact-tech-strip" data-prevent-edge-drawer="true">
+              <Tabs
+                value={coordinator.activeStageKind}
+                onValueChange={(nextKind) => {
+                  const found = CORE_TECHNIQUE_SWITCHER.find((item) => item.kind === nextKind);
+                  if (found) handleQuickSwitchTechnique(found.key, found.kind);
+                }}
+                className="w-full"
+              >
+                <TabsList
+                  variant="sub-segmented"
+                  shape="pill"
+                  className="xy-artifact-tech-list"
+                  aria-label="五大核心技法快速切换"
+                >
+                  {CORE_TECHNIQUE_SWITCHER.map((item) => {
+                    const isHydrating =
+                      coordinator.hydratingKeys.includes(item.key) ||
+                      coordinator.hydratingKeys.includes(item.kind);
+                    return (
+                      <TabsTrigger
+                        key={item.key}
+                        value={item.kind}
+                        className="xy-artifact-tech-pill"
+                      >
+                        {isHydrating ? (
+                          <Loader2 className="size-3 animate-spin" aria-hidden="true" />
+                        ) : null}
+                        <span>{item.label}</span>
+                      </TabsTrigger>
+                    );
+                  })}
+                </TabsList>
+              </Tabs>
+            </div>
+          ) : null}
         </div>
 
         <div className="xy-artifact-sheet-body">{children}</div>

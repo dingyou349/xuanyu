@@ -20,13 +20,13 @@ describe("共享控件的无障碍与表单行为", () => {
       expect(panel).toHaveAttribute("role", "tabpanel");
       expect(panel).toHaveAttribute("aria-labelledby", tab.id);
     }
-    const first = screen.getByRole("tab", { name: "用户档案" });
+    const first = screen.getByRole("tab", { name: "我的关系册" });
     first.focus();
     fireEvent.keyDown(first, { key: "End" });
-    const selected = screen.getByRole("tab", { name: "设置" });
+    const selected = screen.getByRole("tab", { name: "先贤案例" });
     expect(selected).toHaveFocus();
     expect(selected).toHaveAttribute("aria-selected", "true");
-    expect(screen.getByRole("tabpanel", { name: "设置" })).toHaveAttribute("id", selected.getAttribute("aria-controls"));
+    expect(screen.getByRole("tabpanel", { name: "先贤案例" })).toHaveAttribute("id", selected.getAttribute("aria-controls"));
   });
 
   it.each([false, true])("选择器关联错误和外部说明（searchable=%s）", (searchable) => {

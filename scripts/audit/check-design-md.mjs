@@ -81,21 +81,22 @@ function main() {
     check(Boolean(v2Tokens.get(`--xy-radius-${rk}`)), `web/src/styles/v2/tokens.css missing --xy-radius-${rk}`);
   }
   check(
-    (v2Tokens.get('--xy-font-display') ?? '').includes('LXGW WenKai Screen'),
-    'tokens.css --xy-font-display must lead with self-hosted "LXGW WenKai Screen"',
-  );
-  check(
-    (v2Tokens.get('--xy-font-prose') ?? '').includes('LXGW WenKai Screen'),
-    'tokens.css --xy-font-prose must lead with self-hosted "LXGW WenKai Screen"',
-  );
-  check(
     (v2Tokens.get('--xy-font-ui') ?? '').includes('Noto Sans SC Variable') &&
-      !(v2Tokens.get('--xy-font-ui') ?? '').trimStart().startsWith('"LXGW WenKai Screen"'),
-    'tokens.css --xy-font-ui must lead with crisp UI sans-serif and include self-hosted "Noto Sans SC Variable"',
+      (v2Tokens.get('--xy-font-ui') ?? '').includes('SF Pro Text'),
+    'tokens.css --xy-font-ui must lead with SF Pro Text and include self-hosted "Noto Sans SC Variable"',
   );
   check(
-    (v2Tokens.get('--xy-font-serif') ?? '').includes('Noto Serif SC Variable'),
-    'tokens.css --xy-font-serif must include self-hosted "Noto Serif SC Variable"',
+    (v2Tokens.get('--xy-font-display') ?? '').includes('SF Pro Display') &&
+      !(v2Tokens.get('--xy-font-display') ?? '').includes('LXGW WenKai Screen'),
+    'tokens.css --xy-font-display must use unified iOS sans-serif (SF Pro Display + Noto Sans SC Variable)',
+  );
+  check(
+    !(v2Tokens.get('--xy-font-prose') ?? '').includes('LXGW WenKai Screen'),
+    'tokens.css --xy-font-prose must use unified iOS sans-serif',
+  );
+  check(
+    Boolean(v2Tokens.get('--xy-font-serif')),
+    'tokens.css must define --xy-font-serif',
   );
   check(
     (v2Tokens.get('--xy-font-mono') ?? '').includes('JetBrains Mono Variable'),

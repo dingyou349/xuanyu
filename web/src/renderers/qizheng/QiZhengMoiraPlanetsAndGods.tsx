@@ -176,8 +176,8 @@ export const QiZhengMoiraPlanetsAndGods: React.FC<QiZhengMoiraPlanetsAndGodsProp
                   });
                 }}
               />
-              {radialLine(edgeTheta, rs('stellarNames', 0) + 1, rs('stellarNames', 1) - 1, { color: RED, width: 1 })}
-              {verticalText(cur.name || cur.label, p.x, p.y, { size: 23, maxPerCol: 1, color: BLACK, weight: 600 })}
+              {radialLine(edgeTheta, rs('stellarNames', 0) + 1, rs('stellarNames', 1) - 1, { color: RED, width: 1.2 })}
+              {verticalText(cur.name || cur.label, p.x, p.y, { size: 28, maxPerCol: 1, color: BLACK, weight: 700 })}
             </g>
           );
         })}
@@ -210,8 +210,8 @@ export const QiZhengMoiraPlanetsAndGods: React.FC<QiZhengMoiraPlanetsAndGodsProp
                   });
                 }}
               />
-              {connectorLine(markTheta, labelTheta, rs('nowPlanets', 0), rs('nowPlanets', 1), 1, { color: NOW_MARK, width: 1.05 })}
-              {verticalText(item.label, p.x, p.y, { size: 26, maxPerCol: 1, color: planetDisplayColor(item), weight: 600 })}
+              {connectorLine(markTheta, labelTheta, rs('nowPlanets', 0), rs('nowPlanets', 1), 1, { color: NOW_MARK, width: 1.25 })}
+              {verticalText(item.label, p.x, p.y, { size: 32, maxPerCol: 1, color: planetDisplayColor(item), weight: 700 })}
             </g>
           );
         })}
@@ -256,10 +256,10 @@ export const QiZhengMoiraPlanetsAndGods: React.FC<QiZhengMoiraPlanetsAndGodsProp
                   });
                 }}
               />
-              {connectorLine(markTheta, labelTheta, rs('birthPlanets', 0), r(8), -1, { color: BLACK, width: 1.05 })}
-              {verticalText(item.label, p.x, p.y, { size: 27, maxPerCol: 1, color, weight: 600 })}
+              {connectorLine(markTheta, labelTheta, rs('birthPlanets', 0), r(8), -1, { color: BLACK, width: 1.25 })}
+              {verticalText(item.label, p.x, p.y, { size: 34, maxPerCol: 1, color, weight: 700 })}
               {badge && (
-                <text x={p.x + 16} y={p.y - 14} fill={DIGNITY_GOLD} fontSize={12} fontWeight="700"
+                <text x={p.x + 19} y={p.y - 16} fill={DIGNITY_GOLD} fontSize={14.5} fontWeight="800"
                   textAnchor="middle" dominantBaseline="central" pointerEvents="none">
                   {badge}
                 </text>
@@ -351,11 +351,11 @@ export const QiZhengMoiraPlanetsAndGods: React.FC<QiZhengMoiraPlanetsAndGodsProp
               Object.keys(birthBranchGods).length ? '' : '本命神煞：暂无数据',
               showTransitGods && !Object.keys(transitBranchGods).length ? '流年神煞：暂无数据' : '',
             ],
-            size: 17, gap: 22, color: BLACK,
+            size: 19, gap: 24, color: BLACK,
           })}
           {cornerTextBlock({
             x: MOIRA_WHEEL_VIEW / 2 - 20,
-            y: MOIRA_WHEEL_VIEW / 2 - 130,
+            y: MOIRA_WHEEL_VIEW / 2 - 138,
             anchor: 'end',
             lines: [
               Array.isArray(rawChart.fixedStarSu28) && rawChart.fixedStarSu28.length === 28
@@ -370,7 +370,7 @@ export const QiZhengMoiraPlanetsAndGods: React.FC<QiZhengMoiraPlanetsAndGodsProp
               ...riseSetLines(root),
               '七政四余 · Moira 风',
             ],
-            size: 17, gap: 22, color: BLACK,
+            size: 19, gap: 24, color: BLACK,
           })}
         </g>
       )}

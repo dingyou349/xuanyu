@@ -28,6 +28,7 @@ import { useCompactViewport } from "../../hooks/useCompactViewport";
 import { useStudioPreferences } from "../../hooks/useStudioPreferences";
 import { TechniqueVisibility } from "../../pages/technique/TechniqueVisibility";
 import { asRecord } from "../astro/astroTypes";
+import { ACG_OPEN_RELOCATION_EVENT, consumePendingRelocationPlace, type AcgRelocationHandoff } from "../acg/acgRelocationBridge";
 import {
   analyzeRelocationData,
   buildDraconicPlainModel,
@@ -70,7 +71,25 @@ export function AuxiliaryDerivedLabs({
   const radix = useMemo(() => buildVerifiedAstroRadix(chart, chartParams), [chart, chartParams]);
   const [harmonic, setHarmonic] = useState("9");
   const [houseMode, setHouseMode] = useState<DraconicHouseMode>(readDraconicHouseMode);
-  const [place, setPlace] = useState<{ lat: number; lon: number; name: string } | null>(null);
+  const [place, setPlace] = useState<{ lat: number; lon: number; name: string } | null>(() =>
+    method === "relocation" ? consumePendingRelocationPlace() : null,
+  );
+  useEffect(() => {
+    if (method !== "relocation") return undefined;
+    if (active) {
+      const pending = consumePendingRelocationPlace();
+      if (pending) setPlace(pending);
+    }
+    const onHandoff = (ev: Event) => {
+      const detail = (ev as CustomEvent<AcgRelocationHandoff>).detail;
+      if (detail && Number.isFinite(detail.lat) && Number.isFinite(detail.lon)) {
+        consumePendingRelocationPlace();
+        setPlace(detail);
+      }
+    };
+    window.addEventListener(ACG_OPEN_RELOCATION_EVENT, onHandoff);
+    return () => window.removeEventListener(ACG_OPEN_RELOCATION_EVENT, onHandoff);
+  }, [method, active]);
   const [pickerOpen, setPickerOpen] = useState(false);
   const [reload, setReload] = useState(0);
   const [extrasReload, setExtrasReload] = useState(0);

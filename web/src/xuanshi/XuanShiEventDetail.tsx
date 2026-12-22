@@ -1,10 +1,17 @@
+import { navigateAppPath } from "../routes/router";
+import { MotionContentSwap } from "@/components/motion/MotionPrimitives";
 import { Button as ShadcnButton } from "@/components/ui/button";
 import { SafeHtml } from "@/components/shared/SafeHtml";
+import { BookOpen, Sparkles } from "lucide-react";
 import React from "react";
+import { findCanonsForTechniqueText } from "../dianshi/data/dianshiBridge";
+import { requestOpenDianjiAt } from "../verify/verifyNav";
 import type { UserProfile } from "../profile/profileManager";
 import { convertEventToProfile, type XuanxueEventItem, type XuanxueEventRef } from "./dataService";
 import { renderMarkdown } from "./xuanshiMarkdown";
 import { chartDateExactLabel, collapseSoftBreaks, resolveChartDate } from "./xuanshiDate";
+import { useXuanShiMobile, XuanShiMobileActionDock, XuanShiMobileBackBar } from "./XuanShiMobileShell";
+import { XuanShiDetailSkeleton } from "./XuanShiSkeleton";
 import XuanShiStar from "./XuanShiStar";
 
 export type EventDetailRecord = Partial<XuanxueEventItem> & {
@@ -18,18 +25,13 @@ export function nearSameEventText(a?: string | null, b?: string | null): boolean
   const sa = new Set(a);
   const sb = new Set(b);
   let inter = 0;
-  sa.forEach((c) => {
-    if (sb.has(c)) inter++;
-  });
+  sa.forEach((c) => { if (sb.has(c)) inter++; });
   return inter / Math.max(sa.size, sb.size, 1) > 0.85;
 }
 
 export function splitEventList(s?: string | null): string[] {
   if (!s) return [];
-  return `${s}`
-    .split(/[;,、，]\s*/)
-    .map((x) => x.trim())
-    .filter(Boolean);
+  return `${s}`.split(/[;,、，]\s*/).map((x) => x.trim()).filter(Boolean);
 }
 
 export interface XuanShiEventDetailProps {
@@ -40,6 +42,8 @@ export interface XuanShiEventDetailProps {
   onOpenDetail: (id: string) => void;
   onImportProfile?: (profile: UserProfile, title?: string) => void;
   onChartLink?: (event: XuanxueEventItem, target: "astrochart" | "guolao" | "planetarium") => void;
+  onOpenBook?: (bookId: string) => void;
+  onAskAi?: (label: string, prompt: string) => void;
 }
 
 export function XuanShiEventDetail({
@@ -50,15 +54,12 @@ export function XuanShiEventDetail({
   onOpenDetail,
   onImportProfile,
   onChartLink,
+  onOpenBook,
+  onAskAi,
 }: XuanShiEventDetailProps) {
+  const { phone } = useXuanShiMobile();
   if (loading || !d.title) {
-    if (!d._err) {
-      return (
-        <div className="xuanshi-center" style={{ padding: "48px 0" }}>
-          <span style={{ color: "var(--ink-muted)", fontSize: 14 }}>载入事件…</span>
-        </div>
-      );
-    }
+    if (!d._err) return <XuanShiDetailSkeleton label="载入事件…" />;
   }
   if (d._err) {
     return (
@@ -135,37 +136,58 @@ export function XuanShiEventDetail({
     }
   };
 
+  const starNode = (
+    <XuanShiStar
+      item={{
+        kind: "event",
+        ref: d.event_id,
+        title: d.title || d.event_id,
+        subtitle: d.dynasty || "",
+      }}
+    />
+  );
+
   return (
-    <div>
-      <div className="xuanshi-crumbs">
-        <ShadcnButton variant="ghost" size="compact" type="button" className="xuanshi-crumb h-auto p-0" onClick={() => onBackToList()}>
-          玄学万象
-        </ShadcnButton>
-        <span className="xuanshi-crumb-sep">/</span>
-        <ShadcnButton variant="ghost" size="compact" type="button" className="xuanshi-crumb h-auto p-0" onClick={() => onBackToList({ tradition: d.tradition || "" })}>
-          {d.tradition || "正史"}
-        </ShadcnButton>
-        {d.dynasty ? (
-          <>
-            <span className="xuanshi-crumb-sep">/</span>
-            <ShadcnButton
-              variant="ghost"
-              size="compact"
-              type="button"
-              className="xuanshi-crumb h-auto p-0"
-              onClick={() => onBackToList({ tradition: d.tradition || "", dynasty: d.dynasty })}
-            >
-              {d.dynasty}
+    <MotionContentSwap contentKey={d.event_id} offsetY={5} className="xuanshi-event-detail-root">
+      {phone ? (
+        <XuanShiMobileBackBar backLabel="返回" title={d.title || "事件详情"} onBack={onClose} action={starNode} />
+      ) : (
+        <div className="xuanshi-ev-detail-topbar">
+          <div className="xuanshi-crumbs mb-0">
+            <ShadcnButton variant="ghost" size="compact" motionPreset="press" type="button" className="xuanshi-crumb h-auto p-0" onClick={() => onBackToList()}>
+              玄学万象
             </ShadcnButton>
-          </>
-        ) : null}
-        {d.history ? (
-          <>
             <span className="xuanshi-crumb-sep">/</span>
-            <span style={{ color: "var(--ink-soft)" }}>《{d.history}》</span>
-          </>
-        ) : null}
-      </div>
+            <ShadcnButton variant="ghost" size="compact" motionPreset="press" type="button" className="xuanshi-crumb h-auto p-0" onClick={() => onBackToList({ tradition: d.tradition || "" })}>
+              {d.tradition || "正史"}
+            </ShadcnButton>
+            {d.dynasty ? (
+              <>
+                <span className="xuanshi-crumb-sep">/</span>
+                <ShadcnButton
+                  variant="ghost"
+                  size="compact"
+                  motionPreset="press"
+                  type="button"
+                  className="xuanshi-crumb h-auto p-0"
+                  onClick={() => onBackToList({ tradition: d.tradition || "", dynasty: d.dynasty })}
+                >
+                  {d.dynasty}
+                </ShadcnButton>
+              </>
+            ) : null}
+            {d.history ? (
+              <>
+                <span className="xuanshi-crumb-sep">/</span>
+                <span style={{ color: "var(--ink-soft)" }}>《{d.history}》</span>
+              </>
+            ) : null}
+          </div>
+          <ShadcnButton variant="ghost" size="xs" motionPreset="press" type="button" className="xuanshi-link h-auto rounded-full px-2 py-1" onClick={onClose}>
+            ← 返回列表
+          </ShadcnButton>
+        </div>
+      )}
 
       <div style={{ display: "flex", flexWrap: "wrap", gap: 6, marginBottom: 10 }}>
         <span className={`xuanshi-chip ${isYezai ? "is-vermilion" : "is-gold"}`}>{d.tradition || "正史"}</span>
@@ -188,14 +210,7 @@ export function XuanShiEventDetail({
 
       <div style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", gap: 12 }}>
         <h2 className="xuanshi-display is-h2" style={{ marginTop: 2 }}>{d.title}</h2>
-        <XuanShiStar
-          item={{
-            kind: "event",
-            ref: d.event_id,
-            title: d.title || d.event_id,
-            subtitle: d.dynasty || "",
-          }}
-        />
+        {!phone && starNode}
       </div>
 
       {d.citation ? (
@@ -273,27 +288,77 @@ export function XuanShiEventDetail({
           ) : null}
 
           {rd ? (
-            <div style={{ marginTop: 6, marginBottom: 16 }}>
-              <div className="xuanshi-hint" style={{ marginTop: 0, marginBottom: 8 }}>
+            <div className="xuanshi-detail-quiet-tray">
+              <div className="xuanshi-detail-quiet-note">
                 {rd.exact
                   ? chartDateExactLabel(rd)
                   : `此事${d.period ? `「${d.period}」` : ""}——按 ${rd.disp} 起盘 · 地点按朝代都城近似`}
               </div>
-              <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
-                <ShadcnButton variant="default" size="sm" type="button" className="xuanshi-btn is-primary" onClick={() => openChartTarget("astrochart", "事件")}>
+              <div className="xuanshi-detail-quiet-actions">
+                <ShadcnButton variant="outline" size="xs" type="button" className="xuanshi-btn" onClick={() => openChartTarget("astrochart", "事件")}>
                   排此时 · 占星盘
                 </ShadcnButton>
-                <ShadcnButton variant="outline" size="sm" type="button" className="xuanshi-btn" onClick={() => openChartTarget("guolao", "七政")}>
+                <ShadcnButton variant="outline" size="xs" type="button" className="xuanshi-btn" onClick={() => openChartTarget("guolao", "七政")}>
                   排此时 · 七政四余
                 </ShadcnButton>
-                <ShadcnButton variant="outline" size="sm" type="button" className="xuanshi-btn" onClick={() => openChartTarget("planetarium", "天文馆")}>
+                <ShadcnButton variant="outline" size="xs" type="button" className="xuanshi-btn" onClick={() => openChartTarget("planetarium", "天文馆")}>
                   此时此地 · 天文馆
                 </ShadcnButton>
+                {onAskAi && (
+                  <ShadcnButton
+                    variant="ghost"
+                    size="xs"
+                    type="button"
+                    className="xuanshi-btn"
+                    onClick={() =>
+                      onAskAi(
+                        `史事考据 · ${d.title}`,
+                        `请用白话为我解读以下历史术数事件背后的推演逻辑、时代背景与对应典籍脉络：\n\n【标题】${d.title}（${d.dynasty || ""} · ${d.history || ""}）\n【内容】${d.modern_text || d.original_text || ""}`,
+                      )
+                    }
+                  >
+                    <Sparkles className="size-3.5" aria-hidden="true" />
+                    <span>问灵枢考据</span>
+                  </ShadcnButton>
+                )}
               </div>
             </div>
           ) : onChartLink || onImportProfile ? (
             <div className="xuanshi-hint">这条事件缺少可用于排盘的日期。</div>
           ) : null}
+
+          {(() => {
+            const relatedCanons = findCanonsForTechniqueText(
+              [d.techniques, d.title, d.modern_text].filter(Boolean).join(" "),
+              3,
+            ).filter((c) => Boolean(c.dianjiBookId));
+            if (relatedCanons.length === 0) return null;
+            return (
+              <div className="xy-dianshi-linked-strip">
+                <div className="text-xs font-semibold text-xy-accent">关联传世原典 · 对照研读</div>
+                <div className="flex flex-wrap gap-2">
+                  {relatedCanons.map((c) => (
+                    <ShadcnButton
+                      key={c.id}
+                      type="button"
+                      size="xs"
+                      variant="outline"
+                      onClick={() => {
+                        if (onOpenBook && c.dianjiBookId) onOpenBook(c.dianjiBookId);
+                        else if (c.dianjiBookId) {
+                          requestOpenDianjiAt({ bookId: c.dianjiBookId, chapter: 0 });
+                          navigateAppPath("/dianji");
+                        }
+                      }}
+                    >
+                      <BookOpen className="size-3" aria-hidden="true" />
+                      <span>翻开《{c.title}》</span>
+                    </ShadcnButton>
+                  ))}
+                </div>
+              </div>
+            );
+          })()}
 
           {sameDyn.length > 0 || sameHist.length > 0 ? (
             <div style={{ marginTop: 18, paddingTop: 16, borderTop: "1px solid var(--line)", display: "flex", flexWrap: "wrap", gap: 24 }}>
@@ -304,9 +369,6 @@ export function XuanShiEventDetail({
         </div>
 
         <aside style={{ minWidth: 0 }}>
-          <ShadcnButton unstyled type="button" className="xuanshi-link" onClick={onClose}>
-            ← 返回列表
-          </ShadcnButton>
           {d.operators || d.targets ? (
             <div className="xuanshi-meta-card" style={{ marginTop: 12 }}>
               {d.operators ? (
@@ -349,6 +411,18 @@ export function XuanShiEventDetail({
           </div>
         </aside>
       </div>
-    </div>
+      {phone && (rd || onAskAi) && (
+        <XuanShiMobileActionDock ariaLabel="事件排盘与考据操作">
+          {rd && <ShadcnButton variant="default" size="sm" type="button" onClick={() => openChartTarget("astrochart", "事件")}>占星排盘</ShadcnButton>}
+          {rd && <ShadcnButton variant="outline" size="sm" type="button" onClick={() => openChartTarget("guolao", "七政")}>七政四余</ShadcnButton>}
+          {onAskAi && (
+            <ShadcnButton variant={rd ? "outline" : "default"} size="sm" type="button"
+              onClick={() => onAskAi(`史事考据 · ${d.title}`, `请用白话为我解读以下历史术数事件背后的推演逻辑、时代背景与对应典籍脉络：\n\n【标题】${d.title}（${d.dynasty || ""} · ${d.history || ""}）\n【内容】${d.modern_text || d.original_text || ""}`)}>
+              <Sparkles className="size-3.5" aria-hidden="true" /><span>问灵枢考据</span>
+            </ShadcnButton>
+          )}
+        </XuanShiMobileActionDock>
+      )}
+    </MotionContentSwap>
   );
 }

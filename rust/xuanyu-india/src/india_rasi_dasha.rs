@@ -1408,20 +1408,6 @@ pub fn build_rasi_dashas_with_strength_proxy<'a>(
     Ok(out)
 }
 
-extern "C" {
-    fn swe_rise_trans(
-        jd: f64,
-        body: i32,
-        star: *mut std::os::raw::c_char,
-        flags: i32,
-        rsmi: i32,
-        geo: *mut f64,
-        pressure: f64,
-        temperature: f64,
-        result: *mut f64,
-        error: *mut std::os::raw::c_char,
-    ) -> i32;
-}
 fn chart(v: &Value) -> &Value {
     v.get("chart").unwrap_or(v)
 }
@@ -1453,30 +1439,9 @@ fn wrapper_varnada(
         t0: 0.0,
         ayan_t0: 0.0,
     }))?;
-    let mut geo = [lon, lat, 0.0];
-    let mut result = [0.0; 10];
-    let mut error = [0 as std::os::raw::c_char; 256];
-    // SAFETY: session owns Swiss state; buffers satisfy Swiss API sizes. Source
-    // lastSunrise is nextSunrise(jd - 1), and polar status -2 yields accepted JD0.
-    let status = unsafe {
-        swe_rise_trans(
-            jd - 1.0,
-            0,
-            std::ptr::null_mut(),
-            xuanyu_ephe::SWIEPH,
-            1,
-            geo.as_mut_ptr(),
-            0.0,
-            0.0,
-            result.as_mut_ptr(),
-            error.as_mut_ptr(),
-        )
-    };
+    let sunrise = crate::india_kernel::last_sun_event_with_session(&session, jd, lat, lon, true)?;
     drop(session);
-    if status == -1 || status < -2 {
-        return Err("Swiss sunrise failed".into());
-    }
-    let elapsed = (jd - result[0]) * 1440.0;
+    let elapsed = (jd - sunrise) * 1440.0;
     let sun_lon = number(&sun["lon"])?;
     let sun_rise = (sun_lon - 0.98565 * (elapsed / 1440.0)).rem_euclid(360.0);
     let hl = (sun_rise + (elapsed / 60.0) * 30.0).rem_euclid(360.0);

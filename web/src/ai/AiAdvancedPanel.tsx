@@ -108,7 +108,7 @@ export function AiAdvancedPanel({ settings, onChangeSettings, personalStyle }: A
 
       <SharedCard as="div" size="sm" className={`${INFO_CARD} ai-workspace-card`}>
         <SharedSectionHeader title={<>思考深度与回答风格</>} titleAs="h3" titleClassName="ai-workspace-folder-heading" />
-        <FieldRow wrapControl density="compact" className="ai-workspace-field ai-workspace-field-stars" label={<>思考档</>} hint={<> 控制支持深度思考的自定义模型思考的深入程度；若所选模型不支持高档位会自动下调，发送前可在预览中查看实际档位。其他模型与云端默认模式不发送此设置。 </>}><AiReasoningStarSlider className="ai-workspace-starslider" ariaLabel="思考档"
+        <FieldRow wrapControl density="compact" className="ai-workspace-field ai-workspace-field-stars" label={<>思考深度</>} hint={<> 控制当前所选模型（云端与自定义推理模型）的思考深入程度；若所选模型不支持高档位会自动适配，也可在问策输入框随时切换。 </>}><AiReasoningStarSlider className="ai-workspace-starslider" ariaLabel="思考深度"
             showHeader={false} thinkingLevel={settings.thinkingLevel} reasoningAvailable disabled={false}
             onChange={level => update({ thinkingLevel: level })} /></FieldRow>
         <details className="ai-provider-advanced">

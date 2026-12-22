@@ -41,7 +41,8 @@ const MODEL_WINDOWS: ReadonlyArray<[string, number]> = [
 ];
 
 export function mountBudgetForModel(model?: string): number {
-  const name = (model || '').trim().toLowerCase();
+  const raw = (model || '').trim().toLowerCase();
+  const name = raw.includes('claude') ? raw.replace(/(\d+)\.(\d+)/g, '$1-$2') : raw;
   const windowSize = MODEL_WINDOWS.find(([match]) => name.includes(match))?.[1];
   if (!windowSize) return 24_000;
   const output = Math.max(1024, Math.min(16_384, Math.floor(windowSize / 4)));

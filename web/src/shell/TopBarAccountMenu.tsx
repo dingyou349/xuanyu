@@ -8,6 +8,7 @@ import { AccountAvatar } from "../auth/AccountAvatar";
 import { DeviceSessionsDialog } from "../auth/DeviceSessionsDialog";
 import { useEmailAuthStatus } from "../auth/useEmailAuth";
 import { Icon } from "../design/icons";
+import { openUnifiedSettings } from "../settings/settingsEvents";
 import type { Session } from "../types";
 import "../auth/auth-surface.css";
 
@@ -138,8 +139,7 @@ export function TopBarAccountMenu({
               className="xy-account-popover-item"
               onClick={() => {
                 setMenuOpen(false);
-                requestProfileTab("settings");
-                onNavigateProfile();
+                openUnifiedSettings({ tab: "account" });
               }}
             >
               <span className="xy-account-popover-item-left">
@@ -164,7 +164,7 @@ export function TopBarAccountMenu({
               >
                 <span className="xy-account-popover-item-left">
                   <Wallet className="size-4 opacity-80" aria-hidden="true" />
-                  <span>会员与美学工坊</span>
+                  <span>会员与积分</span>
                 </span>
               </Button>
             )}

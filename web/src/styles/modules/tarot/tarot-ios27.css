@@ -1,0 +1,247 @@
+/* ==========================================================================
+   iOS 27 · Tarot Studio Refinement & Spatial Choreography (tarot-ios27.css)
+   - 24px concentric altar curvature, museum-grade hairline cards & Pro sidebar groups;
+   - Directional ritual step glide, ritual-to-reading ascent, card spotlight,
+     detail drawer card-step motion, and right-pane tab continuity;
+   - Full prefers-reduced-motion & prefers-reduced-transparency compliance.
+   ========================================================================== */
+@layer components {
+  /* 1. 占卜台、精装卡牌与专业侧栏同心圆角精修 */
+  .tarot-altar-surface {
+    border-radius: 24px;
+    border: 1px solid var(--xy-hairline);
+  }
+
+  .tarot-altar-surface::before {
+    border-radius: 17px;
+  }
+
+  .tarot-altar-surface .tarot-card-body,
+  .tarot-altar-surface .tarot-card-face-surface {
+    border-radius: 12px;
+  }
+
+  .tarot-altar-surface .tarot-card-body {
+    transition: transform 240ms var(--xy-ios-ease-snappy), opacity 220ms var(--xy-ease);
+  }
+
+  .tarot-phase-stage {
+    display: flex;
+    flex-direction: column;
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+
+  @media (min-width: 1024px) {
+    @container xy-studio (min-width: 920px) {
+      .tarot-phase-stage {
+        flex: 1 1 0;
+        min-height: 0;
+        height: 100%;
+      }
+    }
+  }
+
+  .tarot-picker-trigger {
+    border-radius: var(--xy-radius-full, 999px);
+    border-color: var(--xy-hairline);
+    padding: 0 12px;
+  }
+
+  .tarot-verdict-hero {
+    border-radius: 18px;
+    border-color: var(--xy-hairline);
+    padding: 14px 16px;
+  }
+
+  :root[data-theme="paper"] .tarot-verdict-hero {
+    box-shadow: 0 1px 3px color-mix(in srgb, var(--xy-text) 4%, transparent);
+  }
+
+  :root[data-theme="ink"] .tarot-verdict-hero {
+    box-shadow: inset 0 0.5px 0 color-mix(in srgb, var(--xy-text) 10%, transparent);
+  }
+
+  .tarot-inspector-thumb {
+    border-radius: 10px;
+    border-color: var(--xy-hairline);
+  }
+
+  .tarot-card-detail-drawer,
+  .tarot-picker-dialog {
+    border-radius: 24px;
+    border-color: var(--xy-hairline-strong, var(--xy-border-strong));
+  }
+
+  /* 2. 专业参数栏分组卡与原生折叠披露行 */
+  .tarot-sidebar-settings > .tarot-setting-group {
+    border-radius: 16px;
+    border: 1px solid var(--xy-hairline);
+    background: var(--xy-surface-raised);
+    padding: 11px 12px;
+  }
+
+  .tarot-spread-disclosure {
+    margin-top: 4px;
+    border-radius: 11px;
+    border: 1px solid var(--xy-hairline);
+    background: var(--xy-surface-sunken);
+    padding: 2px 10px;
+  }
+
+  .tarot-spread-disclosure-summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    list-style: none;
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--xy-text-secondary);
+  }
+
+  .tarot-spread-disclosure-summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .tarot-spread-disclosure-chevron {
+    flex: 0 0 auto;
+    color: var(--xy-text-muted);
+    transition: transform 200ms var(--xy-ios-ease-snappy);
+  }
+
+  .tarot-spread-disclosure[open] .tarot-spread-disclosure-chevron {
+    transform: rotate(90deg);
+  }
+
+  .tarot-spread-disclosure ol {
+    padding-bottom: 8px;
+    font-size: 12px;
+    color: var(--xy-text-secondary);
+  }
+
+  /* 3. 卡面快捷详情按钮液态玻璃增强 */
+  @supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
+    .tarot-card-quick-detail-btn {
+      -webkit-backdrop-filter: blur(14px) saturate(1.7);
+      backdrop-filter: blur(14px) saturate(1.7);
+      box-shadow:
+        var(--tarot-card-shadow),
+        inset 0 1px 0 var(--xy-glass-inset-top);
+    }
+  }
+
+  /* 4. 选牌微抬聚光灯与悬停微物理 */
+  @media (hover: hover) and (pointer: fine) {
+    .tarot-altar-surface .tarot-card-slot:hover .tarot-card-body {
+      transform: translateY(-4px) scale(1.018);
+      opacity: 1;
+    }
+
+    .tarot-altar-surface:has(.tarot-card-slot.is-selected) .tarot-card-slot:not(.is-selected) .tarot-card-body:not(.is-face-down) {
+      opacity: 0.9;
+    }
+  }
+
+  .tarot-altar-surface .tarot-card-slot.is-selected .tarot-card-body {
+    transform: translateY(-5px) scale(1.02);
+    opacity: 1;
+  }
+
+  /* 5. 仪式四步、阶段升华、切牌滑移与页签联动动效 */
+  @media (prefers-reduced-motion: no-preference) {
+    @keyframes xy-tarot-deal-in {
+      from { opacity: 0; scale: 0.94; translate: 0 10px; }
+      to { opacity: 1; scale: 1; translate: 0 0; }
+    }
+
+    @keyframes xy-tarot-phase-in {
+      from { opacity: 0; translate: 0 12px; scale: 0.988; }
+      to { opacity: 1; translate: 0 0; scale: 1; }
+    }
+
+    @keyframes xy-tarot-step-forward {
+      from { opacity: 0; translate: 22px 0; scale: 0.988; }
+      to { opacity: 1; translate: 0 0; scale: 1; }
+    }
+
+    @keyframes xy-tarot-step-backward {
+      from { opacity: 0; translate: -22px 0; scale: 0.988; }
+      to { opacity: 1; translate: 0 0; scale: 1; }
+    }
+
+    @keyframes xy-tarot-pane-swap {
+      from { opacity: 0; translate: 0 7px; }
+      to { opacity: 1; translate: 0 0; }
+    }
+
+    .tarot-phase-stage {
+      animation: xy-tarot-phase-in 320ms var(--xy-ios-ease-smooth) both;
+    }
+
+    .tarot-ritual-step-stage[data-step-dir="forward"],
+    .tarot-detail-art-frame[data-step-dir="next"],
+    .tarot-detail-body-flow[data-step-dir="next"] {
+      animation: xy-tarot-step-forward 280ms var(--xy-ios-ease-smooth) both;
+    }
+
+    .tarot-ritual-step-stage[data-step-dir="backward"],
+    .tarot-detail-art-frame[data-step-dir="prev"],
+    .tarot-detail-body-flow[data-step-dir="prev"] {
+      animation: xy-tarot-step-backward 280ms var(--xy-ios-ease-smooth) both;
+    }
+
+    .tarot-pane-swap,
+    .tarot-inspector-motion-card {
+      animation: xy-tarot-pane-swap 210ms var(--xy-ios-ease-smooth) both;
+    }
+
+    .tarot-altar-surface .tarot-card-slot {
+      animation: xy-tarot-deal-in 360ms var(--xy-ios-ease-smooth) backwards;
+    }
+
+    .tarot-altar-surface .tarot-card-slot:nth-child(2) { animation-delay: 36ms; }
+    .tarot-altar-surface .tarot-card-slot:nth-child(3) { animation-delay: 72ms; }
+    .tarot-altar-surface .tarot-card-slot:nth-child(4) { animation-delay: 108ms; }
+    .tarot-altar-surface .tarot-card-slot:nth-child(5) { animation-delay: 144ms; }
+    .tarot-altar-surface .tarot-card-slot:nth-child(n + 6) { animation-delay: 180ms; }
+
+    .tarot-altar-surface .tarot-card-slot:active .tarot-card-body {
+      transform: scale(0.97);
+    }
+
+    .tarot-inspector-thumb-btn:active,
+    .tarot-picker-trigger:active,
+    .tarot-altar-ghost-btn:active:not(:disabled) {
+      transform: scale(0.975);
+    }
+  }
+
+  @media (prefers-reduced-transparency: reduce), (prefers-contrast: more), (forced-colors: active) {
+    .tarot-card-quick-detail-btn {
+      -webkit-backdrop-filter: none;
+      backdrop-filter: none;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .tarot-phase-stage,
+    .tarot-ritual-step-stage,
+    .tarot-detail-art-frame,
+    .tarot-detail-body-flow,
+    .tarot-pane-swap,
+    .tarot-inspector-motion-card,
+    .tarot-altar-surface .tarot-card-slot,
+    .tarot-altar-surface .tarot-card-body,
+    .tarot-inspector-thumb-btn,
+    .tarot-picker-trigger,
+    .tarot-spread-disclosure-chevron {
+      animation: none;
+      transition: background-color 140ms ease, border-color 140ms ease, opacity 140ms ease;
+    }
+
+    .tarot-altar-surface .tarot-card-slot.is-selected .tarot-card-body {
+      transform: none;
+    }
+  }
+}

@@ -198,7 +198,10 @@ impl Solar {
         Self::new(y, m, d, self.hour, self.minute, self.second)
     }
     pub fn shift_minutes(self, minutes: i32) -> Result<Self, String> {
-        let seconds = self.hour * 3600.0 + self.minute * 60.0 + self.second + minutes as f64 * 60.0;
+        self.shift_seconds(i64::from(minutes) * 60)
+    }
+    pub fn shift_seconds(self, delta_seconds: i64) -> Result<Self, String> {
+        let seconds = self.hour * 3600.0 + self.minute * 60.0 + self.second + delta_seconds as f64;
         let day_shift = (seconds / 86400.0).floor() as i32;
         let secs = seconds - day_shift as f64 * 86400.0;
         let date = if day_shift == 0 {
@@ -472,9 +475,12 @@ impl Term {
         json!({"name":self.name(),"jd":self.solar.jd(),"time":self.solar.text(),"jie":self.jie(),"qi":!self.jie()})
     }
     pub fn shifted(&self, minutes: i32) -> Result<Self, String> {
+        self.shifted_seconds(i64::from(minutes) * 60)
+    }
+    pub fn shifted_seconds(&self, seconds: i64) -> Result<Self, String> {
         Ok(Self {
             index: self.index,
-            solar: self.solar.shift_minutes(minutes)?,
+            solar: self.solar.shift_seconds(seconds)?,
         })
     }
 }

@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { Chart } from "../../types";
-import { computeTaiyiPan, type TaiyiComputeParams } from "../../platform/taiyi/compute";
+import { computeTaiyiPan, resolveTaiyiDayConst, resolveTaiyiYearBound, type TaiyiComputeParams } from "../../platform/taiyi/compute";
 import { resolveTaiyiDisplayPan } from "../../platform/taiyi/displayPan";
 import { taiyiSchoolBasis } from "../../platform/taiyi/displaySnapshot";
 import { buildTaiyiBackendRequest } from "../../platform/taiyi/backendRequest";
@@ -61,9 +61,13 @@ export function useTaiyiWorkspace({ chart, zeriMode, phone, onWorkspaceChange }:
   );
   const incomingStyle = zeriMode ? 3 : Number(paramOf("style") ?? savedSettings.style);
   const incomingTn = Number(paramOf("tn") ?? savedSettings.tn);
+  const incomingYearBound = resolveTaiyiYearBound(paramOf("yearBound") ?? savedSettings.yearBound);
+  const incomingDayConst = resolveTaiyiDayConst(paramOf("dayConst") ?? savedSettings.dayConst);
   const incomingSex = taiyiSex(paramOf("sex") ?? paramOf("gender"));
   const [style, setStyle] = useParamState<number>(incomingStyle, sourceKey);
   const [tn, setTn] = useParamState<number>(incomingTn, sourceKey);
+  const [yearBound, setYearBound] = useParamState<"pillar" | "lunar">(incomingYearBound, sourceKey);
+  const [dayConst, setDayConst] = useParamState<"sync" | "literal">(incomingDayConst, sourceKey);
   const [sexChoice, setSex] = useParamState<number>(incomingSex, sourceKey);
   const isLifeStyle = style === 5;
   const sex = isLifeStyle && sexChoice === -1 ? 1 : sexChoice;
@@ -147,46 +151,24 @@ export function useTaiyiWorkspace({ chart, zeriMode, phone, onWorkspaceChange }:
 
   const computed = useMemo(() => {
     const savedOptions = isRecord(effectiveParams.options) ? effectiveParams.options : {};
-    const computeInput = {
-      ...effectiveParams,
-      options: { ...savedOptions, style, tn, sex, school: null },
-    } as TaiyiComputeParams & { options: Record<string, unknown> };
+    const computeInput = { ...effectiveParams, options: { ...savedOptions, style, tn, yearBound, dayConst, sex, school: null } } as TaiyiComputeParams & { options: Record<string, unknown> };
     return computeTaiyiPan(computeInput);
-  }, [effectiveParams, style, tn, sex]);
+  }, [effectiveParams, style, tn, yearBound, dayConst, sex]);
   const localPan = computed.pan;
 
   const paramsName = typeof params.name === "string" ? params.name : undefined;
-  const backendRequest = useMemo(
-    () =>
-      buildTaiyiBackendRequest({
-        params: effectiveParams,
-        style,
-        tn,
-        sex,
-        timeBasis,
-        after23NewDay: after23 === 1,
-        lateZiHourUseNextDay: lateZi === 1,
-        gameTheory: style !== 5 && gameTheory === 1,
-        includeDisplayMetadata: true,
-        name: paramsName,
-      }),
-    [effectiveParams, style, tn, sex, timeBasis, after23, lateZi, gameTheory, paramsName],
-  );
+  const backendRequest = useMemo(() => buildTaiyiBackendRequest({
+    params: effectiveParams, style, tn, yearBound, dayConst, sex, timeBasis,
+    after23NewDay: after23 === 1, lateZiHourUseNextDay: lateZi === 1, gameTheory: style !== 5 && gameTheory === 1,
+    includeDisplayMetadata: true, name: paramsName,
+  }), [effectiveParams, style, tn, yearBound, dayConst, sex, timeBasis, after23, lateZi, gameTheory, paramsName]);
   const backendKey = JSON.stringify(backendRequest);
-  const originalBackendKey = JSON.stringify(
-    buildTaiyiBackendRequest({
-      params,
-      style: incomingStyle,
-      tn: incomingTn,
-      sex: incomingSex,
-      timeBasis: incomingBasis,
-      after23NewDay: incomingAfter23 === 1,
-      lateZiHourUseNextDay: incomingLateZi === 1,
-      gameTheory: incomingStyle !== 5 && incomingGame === 1,
-      includeDisplayMetadata: true,
-      name: paramsName,
-    }),
-  );
+  const originalBackendKey = JSON.stringify(buildTaiyiBackendRequest({
+    params, style: incomingStyle, tn: incomingTn, yearBound: incomingYearBound, dayConst: incomingDayConst,
+    sex: incomingSex, timeBasis: incomingBasis, after23NewDay: incomingAfter23 === 1,
+    lateZiHourUseNextDay: incomingLateZi === 1, gameTheory: incomingStyle !== 5 && incomingGame === 1,
+    includeDisplayMetadata: true, name: paramsName,
+  }));
 
   const corruptCase =
     !zeriMode &&
@@ -267,19 +249,11 @@ export function useTaiyiWorkspace({ chart, zeriMode, phone, onWorkspaceChange }:
 
   const latitude = parseCoordinateDegrees(timePlace.latitude, "latitude");
   const longitude = parseCoordinateDegrees(timePlace.longitude, "longitude");
-  const caseParams = useMemo(
-    () => ({
-      date: timePlace.date,
-      time: timePlace.time,
-      zone: timePlace.zone,
-      latitude,
-      longitude,
-      gender: sex === 0 ? "female" : "male",
-      ...(timePlace.cityName ? { cityName: timePlace.cityName } : {}),
-      options: { style, tn, sex, timeBasis, after23NewDay: after23, lateZiHourUseNextDay: lateZi, gameTheory, showBoardMark },
-    }),
-    [timePlace.date, timePlace.time, timePlace.zone, latitude, longitude, timePlace.cityName, sex, style, tn, timeBasis, after23, lateZi, gameTheory, showBoardMark],
-  );
+  const caseParams = useMemo(() => ({
+    date: timePlace.date, time: timePlace.time, zone: timePlace.zone, latitude, longitude,
+    gender: sex === 0 ? "female" : "male", ...(timePlace.cityName ? { cityName: timePlace.cityName } : {}),
+    options: { style, tn, yearBound, dayConst, sex, timeBasis, after23NewDay: after23, lateZiHourUseNextDay: lateZi, gameTheory, showBoardMark },
+  }), [timePlace.date, timePlace.time, timePlace.zone, latitude, longitude, timePlace.cityName, sex, style, tn, yearBound, dayConst, timeBasis, after23, lateZi, gameTheory, showBoardMark]);
   const currentCase = useMemo(
     () => (!zeriMode && (restoredCase || !backendPending) ? freezeTaiyiCase(chart, caseParams, pan, display.source, school) : null),
     [zeriMode, restoredCase, backendPending, chart, caseParams, pan, display.source, school],
@@ -305,36 +279,11 @@ export function useTaiyiWorkspace({ chart, zeriMode, phone, onWorkspaceChange }:
   const schoolBasis = taiyiSchoolBasis(pan);
 
   const persistence = useTaiyiPersistence({
-    chart,
-    sourceKey,
-    zeriMode,
-    pan,
-    computedNongli: computed.nongli,
-    derivedSuccess,
-    schoolBasis,
-    displaySource: display.source,
-    effectiveParams,
-    timePlace,
-    latitude,
-    longitude,
-    style,
-    tn,
-    sex,
-    timeBasis,
-    after23,
-    lateZi,
-    gameTheory,
-    showBoardMark,
-    school,
-    gameLabel,
-    juText,
-    restoredCase,
-    backendPending,
-    currentCase,
-    currentDraft,
-    onWorkspaceChange,
-    onSetCastPlace: (value) => setCastPlace({ source: sourceKey, value }),
-    onRecalculate: recalculate,
+    chart, sourceKey, zeriMode, pan, computedNongli: computed.nongli, derivedSuccess, schoolBasis,
+    displaySource: display.source, effectiveParams, timePlace, latitude, longitude,
+    style, tn, yearBound, dayConst, sex, timeBasis, after23, lateZi, gameTheory, showBoardMark, school,
+    gameLabel, juText, restoredCase, backendPending, currentCase, currentDraft, onWorkspaceChange,
+    onSetCastPlace: (value) => setCastPlace({ source: sourceKey, value }), onRecalculate: recalculate,
   });
 
   const shuli = isRecord(derivedSuccess?.shuli) ? derivedSuccess.shuli : null;
@@ -381,13 +330,7 @@ export function useTaiyiWorkspace({ chart, zeriMode, phone, onWorkspaceChange }:
 
   return {
     sourceKey,
-    style,
-    setStyle,
-    tn,
-    setTn,
-    sex,
-    setSex,
-    isLifeStyle,
+    style, setStyle, tn, setTn, yearBound, setYearBound, dayConst, setDayConst, sex, setSex, isLifeStyle,
     timeBasis,
     setTimeBasis,
     gameTheory,

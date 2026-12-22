@@ -1,6 +1,48 @@
 import { useEffect, useState } from "react";
 
 const OBSERVATORY_FOCUS_EVENT = "xuanyu:observatory-focus";
+const CHART_REVERSE_HIGHLIGHT_EVENT = "xuanyu:chart-reverse-highlight";
+
+export interface ChartReverseHighlight {
+  source: "chart" | "overview" | "plain" | "armillary";
+  label: string;
+  kind: string;
+  terms: string[];
+  promptHint: string;
+  updatedAt: number;
+}
+
+let currentReverseHighlight: ChartReverseHighlight | null = null;
+
+export function getChartReverseHighlight(): ChartReverseHighlight | null {
+  return currentReverseHighlight;
+}
+
+export function publishChartReverseHighlight(next: ChartReverseHighlight | null): void {
+  currentReverseHighlight = next;
+  if (typeof window === "undefined") return;
+  window.dispatchEvent(
+    new CustomEvent<ChartReverseHighlight | null>(CHART_REVERSE_HIGHLIGHT_EVENT, { detail: next }),
+  );
+}
+
+export function clearChartReverseHighlight(): void {
+  publishChartReverseHighlight(null);
+}
+
+export function useChartReverseHighlight(): ChartReverseHighlight | null {
+  const [highlight, setHighlight] = useState<ChartReverseHighlight | null>(() => currentReverseHighlight);
+  useEffect(() => {
+    setHighlight(currentReverseHighlight);
+    if (typeof window === "undefined") return undefined;
+    const onEvent = (event: Event) => {
+      setHighlight((event as CustomEvent<ChartReverseHighlight | null>).detail ?? null);
+    };
+    window.addEventListener(CHART_REVERSE_HIGHLIGHT_EVENT, onEvent);
+    return () => window.removeEventListener(CHART_REVERSE_HIGHLIGHT_EVENT, onEvent);
+  }, []);
+  return highlight;
+}
 
 export interface ObservatoryFocusState {
   source: "armillary" | "chart" | "profile";

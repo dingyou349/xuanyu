@@ -47,6 +47,8 @@ export interface UseQizhengStudioChartDataInput {
   result?: unknown;
   zeriMode: boolean;
   isVisible: boolean;
+  /** True when the Moira wheel is in clean/plain density where western house cusps are hidden. */
+  skipWesternHouseGrid?: boolean;
   onRecalculate?: (patch: Record<string, unknown>) => void;
   onRecalculateCancel?: () => void;
   onChartReady?: (result: unknown) => void;
@@ -59,6 +61,7 @@ export function useQizhengStudioChartData({
   result,
   zeriMode,
   isVisible,
+  skipWesternHouseGrid = false,
   onRecalculate,
   onRecalculateCancel,
   onChartReady,
@@ -241,10 +244,14 @@ export function useQizhengStudioChartData({
   }, [rootValue, qzChart, displayFields, transit.transitParams, transit.displayTransit, display, usingFull]);
 
   const localTransitChart = asRecord(transit.localTransit?.chart);
+  // Moira wheel only consumes western house cusps (independent of transit extraBodies) and hides
+  // them in clean ring density; restricting transitObjects to pick mode avoids a duplicate RPC
+  // once localTransit arrives.
   const electionPan = useQizhengElectionPan({
     enabled:
       !fullWaiting &&
-      ((style === 'pick' && transit.transitActive) || (style === 'moira' && display.westernHouseGrid !== false)),
+      ((style === 'pick' && transit.transitActive) ||
+        (style === 'moira' && !skipWesternHouseGrid && display.westernHouseGrid !== false)),
     date: transit.transitParams.date,
     time: transit.transitParams.time,
     zone: transit.transitParams.zone,
@@ -256,7 +263,7 @@ export function useQizhengStudioChartData({
     eleLifeCustomTime: typeof fields.eleLifeCustomTime === 'string' ? fields.eleLifeCustomTime : undefined,
     nodeType: typeof fields.guolaoNodeType === 'string' ? fields.guolaoNodeType : undefined,
     lilithType: typeof fields.guolaoLilithType === 'string' ? fields.guolaoLilithType : undefined,
-    transitObjects: Array.isArray(localTransitChart?.objects) ? localTransitChart.objects : undefined,
+    transitObjects: style === 'pick' && Array.isArray(localTransitChart?.objects) ? localTransitChart.objects : undefined,
   });
 
   const studyRequest = useMemo(() => {

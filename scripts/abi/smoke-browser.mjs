@@ -6,6 +6,7 @@ import { parseArgs } from "node:util";
 import { webTechniqueEndpoints } from "./web-technique-endpoints.mjs";
 import { browserCalculationBuild, readPackagedCalculation } from "../../web/scripts/browser-calculation.mjs";
 import { loadWasmCore } from "../../web/src/platform/wasmCore.ts";
+import { loadDataPackBundles } from "./data-packs.mjs";
 import { EPHEMERIS_DIR_ENV, loadEphemerisFiles, loadExtendedEphemeris } from "./ephemeris-files.mjs";
 import { loadElectionReferenceCases } from "./election-reference-cases.mjs";
 import { replayFormulaWasm } from "./replay-formula-wasm.mjs";
@@ -26,6 +27,8 @@ const wasmPath = resolve(process.env.CARGO_TARGET_DIR || "target", "wasm32-unkno
 const wasm = calculation?.wasm ?? await readFile(wasmPath);
 let historical;
 const historicalFiles = new Set();
+let localDataPacks;
+const loadedDataPacks = new Set();
 const core = await loadWasmCore({
   wasmUrl: "https://test.invalid/engine.wasm",
   fetchImpl: async () => new Response(wasm),
@@ -40,6 +43,25 @@ const core = await loadWasmCore({
     if (!file) return undefined;
     historicalFiles.add(name);
     return historical.bytes.subarray(file.offset, file.offset + file.size);
+  },
+  loadDataPack(packId) {
+    if (calculation?.dataPacks) {
+      const entries = calculation.dataPacks.get(packId);
+      if (entries) loadedDataPacks.add(packId);
+      return entries;
+    }
+    if (!localDataPacks) {
+      localDataPacks = new Map(loadDataPackBundles({ repoRoot: repo }).map(pack => [
+        pack.id,
+        pack.files.map(({ name, offset, size }) => ({
+          name,
+          bytes: pack.bytes.subarray(offset, offset + size),
+        })),
+      ]));
+    }
+    const entries = localDataPacks.get(packId);
+    if (entries) loadedDataPacks.add(packId);
+    return entries;
   },
 });
 for (const file of calculation?.ephemeris ?? loadEphemerisFiles().files) core.addEphemeris(file.name, file.bytes);
@@ -115,7 +137,7 @@ const referenceBirth = { date: "1990-01-01", time: "12:00:00", zone: "+08:00",
 const sourceNatal = predict("reference/java/chart", { ...referenceBirth, gender: true });
 assert.equal(sourceNatal.chart.objects.find(({ id }) => id === "Sun").sign, "Capricorn");
 assert.ok(sourceNatal.chart.nongli);
-assert.equal(sourceNatal.params.pdSyncRev, "pd_method_sync_v29");
+assert.equal(sourceNatal.params.pdSyncRev, "pd_method_sync_v30");
 const divisionBirth = { ...referenceBirth, date: "1987/03/15", hsys: 3 };
 const chart13 = predict("reference/java/chart13", divisionBirth).chart;
 const chart12 = predict("reference/python/chart12", divisionBirth).chart;
@@ -160,7 +182,7 @@ const rhumbSun = predict("reference/python/location/acg", {
 assert.deepEqual(rhumbSun[58], { lat: -11.788168775777566, lon: -160.6550688822594 });
 assert.deepEqual(rhumbSun[65], { lat: -23.45969075740476, lon: -142.29930111564352 });
 const termYear = predict("jieqi/python/year", { year: "2024", zone: "+08:00", lat: "39n54", lon: "116e28", jieqis: ["立春"] });
-assert.equal(termYear.charts["立春"].params.pdSyncRev, "pd_method_sync_v29");
+assert.equal(termYear.charts["立春"].params.pdSyncRev, "pd_method_sync_v30");
 
 const corpus = await loadElectionReferenceCases();
 const smokeCases = corpus.filter(({ id }) => [

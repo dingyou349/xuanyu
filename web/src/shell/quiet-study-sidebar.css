@@ -1,68 +1,52 @@
 @layer components {
   .xy-study-rail-slot {
     position: relative;
-    flex: 0 0 236px;
+    flex: 0 0 264px;
     min-width: 0;
     height: 100dvh;
-    overflow: hidden;
-    border-right: 1px solid var(--xy-hairline);
-    background: var(--xy-surface-sunken);
-    transition:
-      flex-basis 220ms var(--xy-ease),
-      border-color 180ms var(--xy-ease);
+    padding: 10px 4px 10px 10px;
+    overflow: visible;
+    border-right: 0;
+    background: transparent;
+    transition: flex-basis 240ms var(--xy-ease), padding 240ms var(--xy-ease);
   }
-
   .xy-study-rail-slot.is-collapsed {
     flex-basis: 0px;
-    border-right-color: transparent;
+    padding: 0;
+    overflow: hidden;
   }
-
   .xy-study-rail {
     display: flex;
     flex-direction: column;
-    gap: 16px;
-    width: 236px;
+    gap: 8px;
+    width: 248px;
     height: 100%;
-    padding: 16px 14px 14px;
+    padding: 12px 10px;
+    border-radius: 26px;
     color: var(--xy-text);
-    overflow-y: auto;
-    scrollbar-width: thin;
-    transition:
-      transform 220ms var(--xy-ease),
-      opacity 160ms var(--xy-ease);
+    overflow: hidden;
+    transition: transform 240ms var(--xy-ease), opacity 180ms var(--xy-ease);
   }
-
+  @supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
+    .xy-study-rail.xy-ios-glass-panel {
+      background-color: var(--xy-glass-sheet-bg);
+      -webkit-backdrop-filter: blur(var(--xy-glass-sheet-blur)) saturate(1.85);
+      backdrop-filter: blur(var(--xy-glass-sheet-blur)) saturate(1.85);
+    }
+  }
   .xy-study-rail-slot.is-collapsed .xy-study-rail {
     opacity: 0;
-    transform: translateX(-16px);
+    transform: translateX(-18px) scale(0.98);
     pointer-events: none;
   }
-
-  .xy-study-rail-reopen {
-    position: fixed;
-    top: 10px;
-    left: 12px;
-    z-index: var(--xy-z-navigation, 30);
-    width: 34px;
-    height: 34px;
-    border-radius: var(--xy-radius-md);
-    border: 1px solid var(--xy-hairline-strong);
-    background: var(--xy-surface-raised);
-    color: var(--xy-text);
-    box-shadow: var(--xy-shadow-instrument);
-  }
-
-  .xy-study-rail-top {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding: 0 4px;
-  }
+  .xy-study-rail-reopen-slot { position: fixed; top: 12px; left: 12px; z-index: var(--xy-z-navigation, 30); }
+  .xy-study-rail-reopen { width: 40px; height: 40px; border-radius: var(--xy-radius-full, 999px); border: 0; color: var(--xy-text); }
+  .xy-study-rail-top { display: flex; flex: none; align-items: center; justify-content: space-between; height: 36px; padding: 0 4px 0 6px; }
 
   .xy-study-brand {
     display: inline-flex;
     align-items: center;
-    gap: 9px;
+    gap: 8px;
     padding: 4px 2px;
     border: 0;
     border-radius: var(--xy-radius-sm);
@@ -74,6 +58,7 @@
 
   .xy-study-brand:focus-visible,
   .xy-study-nav-item:focus-visible,
+  .xy-study-chat-row:focus-visible,
   .xy-study-util-btn:focus-visible,
   .xy-study-profile-card:focus-visible,
   .xy-study-theme-btn:focus-visible {
@@ -83,9 +68,9 @@
 
   .xy-study-brand-name {
     font-family: var(--xy-font-display);
-    font-size: 18px;
-    font-weight: 600;
-    letter-spacing: 0.1em;
+    font-size: 16.5px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
     line-height: 1.2;
   }
 
@@ -93,38 +78,32 @@
     color: var(--xy-text-secondary);
   }
 
-  [data-slot="button"].xy-study-new-chat {
-    width: 100%;
-    height: 38px;
-    justify-content: space-between;
-    padding: 0 13px;
-    border-radius: var(--xy-radius-md);
-    border-color: var(--xy-hairline-strong);
-    background: var(--xy-surface-raised);
-    color: var(--xy-text);
-    font-size: 13.5px;
-    font-weight: 500;
-    box-shadow: none;
+  .xy-study-primary-actions,
+  .xy-study-nav {
+    display: flex;
+    flex: none;
+    flex-direction: column;
+    gap: 1px;
   }
 
   .xy-study-nav {
-    display: flex;
-    flex-direction: column;
-    gap: 2px;
+    padding-bottom: 6px;
+    border-bottom: 1px solid var(--xy-hairline);
   }
 
   .xy-study-nav-item {
+    position: relative;
     display: flex;
     align-items: center;
     gap: 10px;
     width: 100%;
     height: 36px;
-    padding: 0 10px;
+    padding: 0 11px;
     border: 0;
-    border-radius: var(--xy-radius-md);
+    border-radius: 12px;
     background: transparent;
     color: var(--xy-text-secondary);
-    font-size: 14px;
+    font-size: 13.5px;
     cursor: pointer;
     text-align: left;
     outline: none;
@@ -133,61 +112,239 @@
       color 140ms var(--xy-ease);
   }
 
-  .xy-study-nav-icon {
-    width: 16px;
-    height: 16px;
-    flex: none;
-    opacity: 0.78;
+  .xy-study-new-chat {
+    color: var(--xy-text);
+    font-weight: 500;
   }
 
-  .xy-study-nav-item.is-active {
-    background: var(--xy-accent-soft);
-    color: var(--xy-accent);
-    font-weight: 600;
+  .xy-study-nav-icon { width: 15px; height: 15px; flex: none; opacity: 0.82; }
+  .xy-study-nav-label { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .xy-study-kbd { flex: none; font-family: var(--xy-font-ui); font-size: 11px; color: var(--xy-text-muted); letter-spacing: 0.02em; }
+  .xy-study-nav-item.is-active { background: var(--xy-accent-soft); color: var(--xy-accent); font-weight: 600; }
+  .xy-study-nav-item.is-active.has-motion-pill { background: transparent; }
+
+  .xy-study-nav-pill-bg {
+    background: color-mix(in srgb, var(--xy-accent) 16%, rgb(255 255 255 / 0.05));
+    border: 0;
+    border-radius: 12px;
+    box-shadow: inset 0 0.5px 0 rgb(255 255 255 / 0.14);
+  }
+  :root[data-theme="paper"] .xy-study-nav-pill-bg {
+    background: color-mix(in srgb, var(--xy-accent) 10%, rgb(255 255 255 / 0.9));
+    box-shadow: 0 2px 8px rgb(15 18 24 / 0.06), inset 0 1px 0 rgb(255 255 255 / 1);
   }
 
   .xy-study-nav-item.is-active .xy-study-nav-icon {
     opacity: 1;
+    color: var(--xy-accent);
   }
 
-  .xy-study-utils {
+  /* ── ChatGPT Time-Grouped Recent Conversations ── */
+  .xy-study-scroll-body {
+    flex: 1 1 0%;
+    min-height: 0;
+    overflow-y: auto;
+    overflow-x: hidden;
+    padding: 4px 0 8px;
+    scrollbar-width: thin;
+  }
+
+  .xy-study-chats {
     display: flex;
     flex-direction: column;
+    gap: 10px;
+  }
+
+  .xy-study-chats-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 4px 0 10px;
+  }
+
+  .xy-study-chats-bar-label {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    color: var(--xy-text-muted);
+  }
+
+  .xy-study-chats-filter-btn {
+    color: var(--xy-text-muted);
+  }
+
+  .xy-study-chats-search {
+    padding: 0 6px;
+  }
+
+  .xy-study-chats-search-input {
+    width: 100%;
+    height: 30px;
+    padding: 0 10px;
+    border: 1px solid var(--xy-hairline);
+    border-radius: 8px;
+    background: var(--xy-surface-raised);
+    color: var(--xy-text);
+    font-size: 12.5px;
+    outline: none;
+  }
+
+  .xy-study-chats-search-input:focus-visible {
+    border-color: var(--xy-accent);
+  }
+
+  .xy-study-chats-group {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+  }
+
+  .xy-study-chats-heading {
+    padding: 2px 10px 4px;
+    font-size: 11.5px;
+    font-weight: 500;
+    color: var(--xy-text-muted);
+    letter-spacing: 0.02em;
+  }
+
+  .xy-study-chats-list {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+  }
+
+  .xy-study-chat-item {
+    position: relative;
+    display: flex;
+    align-items: center;
+    border-radius: 9px;
+    transition: background-color 130ms var(--xy-ease);
+  }
+
+  .xy-study-chat-item.is-active {
+    background: color-mix(in oklab, var(--xy-text) 8%, transparent);
+  }
+
+  .xy-study-chat-row {
+    display: flex;
+    flex: 1 1 0%;
+    min-width: 0;
+    align-items: center;
+    height: 34px;
+    padding: 0 6px 0 10px;
+    border: 0;
+    border-radius: 9px;
+    background: transparent;
+    color: var(--xy-text-secondary);
+    font-size: 13.5px;
+    text-align: left;
+    cursor: pointer;
+    outline: none;
+    transition:
+      background-color 130ms var(--xy-ease),
+      color 130ms var(--xy-ease);
+  }
+
+  .xy-study-chat-row.is-active {
+    background: transparent;
+    color: var(--xy-text);
+    font-weight: 500;
+  }
+
+  .xy-study-chat-more {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: 26px;
+    height: 26px;
+    margin-right: 4px;
+    border: 0;
+    border-radius: 6px;
+    background: transparent;
+    color: var(--xy-text-muted);
+    cursor: pointer;
+    opacity: 0;
+    transition: opacity 120ms var(--xy-ease), background-color 120ms var(--xy-ease), color 120ms var(--xy-ease);
+  }
+
+  .xy-study-chat-item:focus-within .xy-study-chat-more,
+  .xy-study-chat-more.is-visible,
+  .xy-study-chat-more[aria-expanded="true"] {
+    opacity: 1;
+  }
+
+  .xy-study-chat-rename {
+    display: flex;
+    flex: 1 1 0%;
+    align-items: center;
     gap: 2px;
-    padding-top: 10px;
+    height: 34px;
+    padding: 0 4px 0 6px;
+  }
+
+  .xy-study-chat-rename-input {
+    min-width: 0;
+    flex: 1 1 0%;
+    height: 26px;
+    padding: 0 6px;
+    border: 1px solid var(--xy-accent);
+    border-radius: 6px;
+    background: var(--xy-surface-raised);
+    color: var(--xy-text);
+    font-size: 13px;
+    outline: none;
+  }
+
+  .xy-study-chat-title {
+    min-width: 0;
+    flex: 1 1 auto;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .xy-study-chats-empty {
+    padding: 12px 10px;
+    font-size: 12px;
+    line-height: 1.5;
+    color: var(--xy-text-muted);
+  }
+
+  /* ── Compact Flat Footer ── */
+  .xy-study-foot {
+    display: flex;
+    flex: none;
+    flex-direction: column;
+    gap: 6px;
+    padding-top: 8px;
     border-top: 1px solid var(--xy-hairline);
   }
 
-  .xy-study-util-btn {
+  .xy-study-utils-inline {
     display: flex;
     align-items: center;
-    gap: 8px;
-    width: 100%;
-    height: 32px;
-    padding: 0 10px;
+    gap: 2px;
+  }
+
+  .xy-study-util-btn {
+    display: inline-flex;
+    flex: 1 1 0%;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    height: 30px;
+    padding: 0 8px;
     border: 0;
-    border-radius: var(--xy-radius-sm);
+    border-radius: 8px;
     background: transparent;
-    color: var(--xy-text-secondary);
-    font-size: 13px;
+    color: var(--xy-text-muted);
+    font-size: 12.5px;
     cursor: pointer;
-    text-align: left;
     outline: none;
     transition:
       background-color 140ms var(--xy-ease),
       color 140ms var(--xy-ease);
-  }
-
-  .xy-study-spacer {
-    flex: 1 1 auto;
-  }
-
-  .xy-study-foot {
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-    padding-top: 12px;
-    border-top: 1px solid var(--xy-hairline);
   }
 
   .xy-study-profile-card {
@@ -196,17 +353,15 @@
     justify-content: space-between;
     gap: 8px;
     width: 100%;
-    padding: 8px 10px;
-    border: 1px solid var(--xy-hairline);
-    border-radius: var(--xy-radius-md);
-    background: var(--xy-surface);
+    padding: 8px 11px;
+    border: 0;
+    border-radius: 14px;
+    background: var(--xy-glass-inset-group);
     color: var(--xy-text);
     text-align: left;
     cursor: pointer;
     outline: none;
-    transition:
-      border-color 140ms var(--xy-ease),
-      background-color 140ms var(--xy-ease);
+    transition: background-color 140ms var(--xy-ease);
   }
 
   .xy-study-profile-main {
@@ -218,7 +373,7 @@
 
   .xy-study-profile-name {
     font-size: 13px;
-    font-weight: 600;
+    font-weight: 500;
     color: var(--xy-text);
     white-space: nowrap;
     overflow: hidden;
@@ -226,7 +381,7 @@
   }
 
   .xy-study-profile-meta {
-    font-size: 12px;
+    font-size: 11.5px;
     color: var(--xy-text-muted);
     font-variant-numeric: tabular-nums;
     white-space: nowrap;
@@ -236,7 +391,7 @@
 
   .xy-study-profile-cta {
     flex: none;
-    font-size: 12px;
+    font-size: 11.5px;
     font-weight: 500;
     color: var(--xy-accent);
   }
@@ -245,28 +400,35 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding: 0 6px;
-    font-size: 12.5px;
+    gap: 6px;
+    padding: 2px 6px;
+    font-size: 12px;
     color: var(--xy-text-secondary);
   }
 
   .xy-study-theme-title {
     color: var(--xy-text-muted);
+    white-space: nowrap;
   }
 
   .xy-study-theme-pills {
     display: inline-flex;
     align-items: center;
-    gap: 4px;
+    gap: 1px;
+    padding: 2.5px;
+    border-radius: var(--xy-radius-full, 999px);
+    background: var(--xy-glass-seg-track);
   }
 
   .xy-study-theme-btn {
-    padding: 3px 7px;
+    position: relative;
+    padding: 3px 6.5px;
     border: 0;
-    border-radius: var(--xy-radius-sm);
+    border-radius: var(--xy-radius-full, 999px);
     background: transparent;
     color: var(--xy-text-secondary);
-    font-size: 12.5px;
+    font-size: 11px;
+    white-space: nowrap;
     cursor: pointer;
     outline: none;
     transition:
@@ -275,9 +437,19 @@
   }
 
   .xy-study-theme-btn.is-active {
-    background: var(--xy-accent-soft);
-    color: var(--xy-accent);
+    background: var(--xy-surface-raised);
+    color: var(--xy-text);
     font-weight: 600;
+  }
+
+  .xy-study-theme-btn.is-active.has-motion-pill {
+    background: transparent;
+  }
+
+  .xy-study-theme-pill-bg {
+    background: var(--xy-glass-seg-thumb);
+    border: 0;
+    box-shadow: var(--xy-glass-seg-shadow);
   }
 
   .xy-study-account {
@@ -298,10 +470,10 @@
     justify-content: flex-start;
     gap: 8px;
     width: 100%;
-    height: 34px;
-    padding: 0 10px;
+    height: 36px;
+    padding: 0 11px;
     border: 0;
-    border-radius: var(--xy-radius-md);
+    border-radius: 12px;
     background: transparent;
     color: var(--xy-text-secondary);
     font-size: 13px;
@@ -320,16 +492,23 @@
   }
 
   @media (hover: hover) and (pointer: fine) {
+    .xy-study-rail-reopen:hover,
     .xy-study-nav-item:hover:not(.is-active),
+    .xy-study-chat-item:hover:not(.is-active),
     .xy-study-util-btn:hover,
+    .xy-study-profile-card:hover,
     .xy-study-theme-btn:hover:not(.is-active) {
-      background: color-mix(in oklab, var(--xy-text) 5%, transparent);
+      background: color-mix(in oklab, var(--xy-text) 6%, transparent);
       color: var(--xy-text);
     }
 
-    .xy-study-profile-card:hover {
-      border-color: var(--xy-border-strong);
-      background: var(--xy-surface-raised);
+    .xy-study-chat-item:hover .xy-study-chat-more {
+      opacity: 1;
+    }
+
+    .xy-study-chat-more:hover {
+      background: color-mix(in oklab, var(--xy-text) 9%, transparent);
+      color: var(--xy-text);
     }
   }
 
@@ -337,6 +516,9 @@
     .xy-study-rail-slot,
     .xy-study-rail,
     .xy-study-nav-item,
+    .xy-study-chat-item,
+    .xy-study-chat-row,
+    .xy-study-chat-more,
     .xy-study-util-btn,
     .xy-study-profile-card,
     .xy-study-theme-btn {

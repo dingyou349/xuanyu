@@ -52,6 +52,10 @@ export interface AstroWheelToolbarProps {
   };
   zoomControl?: ReactNode;
   extraActions?: ReactNode;
+  matrixToggle?: {
+    active: boolean;
+    onToggle: () => void;
+  };
   mobileDensity?: {
     value: MobileWheelDensity;
     onChange: (next: MobileWheelDensity) => void;
@@ -71,6 +75,7 @@ export function AstroWheelToolbar({
   wheelArt,
   zoomControl,
   extraActions,
+  matrixToggle,
   mobileDensity,
   ariaLabel = "星盘视图控制",
   className = "",
@@ -80,7 +85,7 @@ export function AstroWheelToolbar({
 
   return (
     <div
-      className={`astro-natal-wheel-tools astro-wheel-unified-tools${className ? ` ${className}` : ""}`}
+      className={`astro-natal-wheel-tools astro-wheel-unified-tools${compact ? " is-compact-pill-dock" : ""}${className ? ` ${className}` : ""}`}
       role="group"
       aria-label={ariaLabel}
     >
@@ -95,7 +100,7 @@ export function AstroWheelToolbar({
           ) : (
             <Compass size={14} aria-hidden="true" />
           )}
-          {!compact && <span>{currentStyleLabel}</span>}
+          <span>{compact ? "样式" : currentStyleLabel}</span>
         </DropdownMenuTrigger>
         <DropdownMenuContent aria-label="选择星盘样式">
           {ASTRO_WHEEL_VISUAL_PRESETS.map((preset) => (
@@ -197,6 +202,24 @@ export function AstroWheelToolbar({
           }}
         >
           <span>{WHEEL_ART_SHORT_LABELS[wheelArt.value] ?? "圆盘"}</span>
+        </ShadcnButton>
+      )}
+
+      {matrixToggle && (
+        <ShadcnButton
+          size="xs"
+          variant="outline"
+          type="button"
+          className={`rounded-full${matrixToggle.active ? " is-toolbar-active" : ""}`}
+          aria-label="主要相位矩阵"
+          aria-pressed={matrixToggle.active}
+          title="切换至下三角主要相位矩阵"
+          onClick={matrixToggle.onToggle}
+        >
+          <svg viewBox="0 0 24 24" width={14} height={14} fill="none" stroke="currentColor" strokeWidth="1.75" aria-hidden="true">
+            <path d="M4 5h5v5H4zM4 10h5v5H4zM9 10h5v5H9zM4 15h5v5H4zM9 15h5v5H9zM14 15h5v5h-5z" />
+          </svg>
+          <span>矩阵</span>
         </ShadcnButton>
       )}
 

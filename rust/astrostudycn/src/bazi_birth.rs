@@ -117,6 +117,26 @@ pub(crate) fn normalized(params: &Value) -> Result<Value, String> {
             }
         ),
     );
+    args.insert(
+        "guaScheme".into(),
+        json!(
+            if input.get("guaScheme").and_then(Value::as_str) == Some("fangwei") {
+                "fangwei"
+            } else {
+                "najia"
+            }
+        ),
+    );
+    args.insert(
+        "jieqiFrame".into(),
+        json!(
+            if input.get("jieqiFrame").and_then(Value::as_str) == Some("absolute") {
+                "absolute"
+            } else {
+                "apparent"
+            }
+        ),
+    );
     Ok(Value::Object(args))
 }
 
@@ -130,10 +150,16 @@ pub(crate) fn validate_jieqi_window(calendar: &Value) -> Result<(), String> {
         return Ok(());
     }
     let zone = calendar["zoneHours"].as_f64().ok_or("Missing birth zone")?;
-    let clock_jd = calendar["jd"].as_f64().ok_or("Missing birth Julian date")?;
+    let jieqi_by_clock = calendar.get("jieqiFrame").and_then(Value::as_str) == Some("absolute");
+    let ref_jd = if jieqi_by_clock {
+        calendar["jd"].as_f64()
+    } else {
+        calendar["basisJd"].as_f64().or_else(|| calendar["jd"].as_f64())
+    }
+    .ok_or("Missing birth Julian date")?;
     let clock = calendar["clockTime"].as_str().ok_or("Missing clock time")?;
 
-    let window_jd = clock_jd - adjustment;
+    let window_jd = ref_jd - adjustment;
     let shifted = xuanyu_bazi::calendar_engine::compute_jdn_date_bff(
         &json!({"jdn": window_jd, "zone": zone}),
     )?;
@@ -170,7 +196,7 @@ pub(crate) fn validate_jieqi_window(calendar: &Value) -> Result<(), String> {
     let mut index = 0;
     let mut birth_month = &window[2];
     for (i, term) in window.iter().enumerate() {
-        if term.jd <= clock_jd {
+        if term.jd <= ref_jd {
             birth_month = term;
             index = i;
         } else {
@@ -185,7 +211,7 @@ pub(crate) fn validate_jieqi_window(calendar: &Value) -> Result<(), String> {
     }
     if index < 2 || index + 2 >= window.len() {
         return Err(format!(
-            "jieqi window too narrow around birth: {clock} (idx={index}, window={}, birthJdn={clock_jd:.5}, j0={:.5}, j1={:.5}, j2={:.5})",
+            "jieqi window too narrow around birth: {clock} (idx={index}, window={}, birthJdn={ref_jd:.5}, j0={:.5}, j1={:.5}, j2={:.5})",
             window.len(), window[0].jd, window[1].jd, window[2].jd,
         ));
     }
@@ -197,13 +223,16 @@ pub fn legacy(params: &Value) -> Result<Value, String> {
     let mut args = normalized(params)?;
     let calendar = xuanyu_bazi::bazi_calendar::compute_calendar(&args)?;
     validate_jieqi_window(&calendar)?;
-    let clock_jd = calendar["jd"]
-        .as_f64()
-        .ok_or("Missing Bazi clock Julian date")?;
+    let ref_jd = if args.get("jieqiFrame").and_then(Value::as_str) == Some("absolute") {
+        calendar["jd"].as_f64()
+    } else {
+        calendar["basisJd"].as_f64().or_else(|| calendar["jd"].as_f64())
+    }
+    .ok_or("Missing Bazi reference Julian date")?;
     let previous = calendar["prevJie"]["jd"]
         .as_f64()
         .ok_or("Missing previous Jie Julian date")?;
-    args["daysAfterJie"] = json!(clock_jd - previous);
+    args["daysAfterJie"] = json!(ref_jd - previous);
 
     let columns = xuanyu_bazi::bazi_columns::compute_four_columns(&calendar, &args)?;
     let enriched = xuanyu_bazi::bazi_analysis::enrich_four_columns(&columns, &args)?;
@@ -278,7 +307,98 @@ pub(crate) fn aligned_nongli(args: &Value, calendar: &Value) -> Result<Value, St
     let mut nongli = java_nongli(&nongli_args, &json!({"calendar": nongli_calendar}))?;
     nongli["birth"] = display_solar.clone();
     nongli["solarTime"] = display_solar;
+    let shift = calendar["adjustJieqiDays"].as_f64().unwrap_or(0.0);
+    if shift != 0.0 {
+        align_nongli_jieqi_with_shift(&mut nongli, args, calendar, shift)?;
+    }
     Ok(nongli)
+}
+
+/// v3.17.0 `BaZi.alignNongliJieqiWithShift`: 节气按纬度调整时，同步按平移后的节气重取农历节气字段
+/// （yearJieqi / monthGanZi / jieqiYearNaying* / chef / jiedelta / jieord / 当日交气 / 当日 0 点当令）。
+fn align_nongli_jieqi_with_shift(
+    nongli: &mut Value,
+    args: &Value,
+    calendar: &Value,
+    shift: f64,
+) -> Result<(), String> {
+    let zone = args["zone"].as_str().ok_or("Invalid birth zone")?;
+    let jieqi_by_clock = args.get("jieqiFrame").and_then(Value::as_str) == Some("absolute");
+    let ref_jdn = if jieqi_by_clock {
+        calendar["jd"].as_f64()
+    } else {
+        calendar["basisJd"].as_f64().or_else(|| calendar["jd"].as_f64())
+    }
+    .ok_or("Missing Bazi reference Julian date")?;
+    let format_jdn = |jdn: f64| -> Result<String, String> {
+        let converted = xuanyu_bazi::calendar_engine::compute_jdn_date_bff(
+            &json!({"jdn": jdn, "zone": zone}),
+        )?;
+        converted["date"]
+            .as_str()
+            .map(str::to_owned)
+            .ok_or_else(|| "Missing shifted date".into())
+    };
+    let nongli_at = |jdn: f64| -> Result<Value, String> {
+        let stamp = format_jdn(jdn)?;
+        let (d, t) = stamp.split_once(' ').ok_or("Invalid shifted timestamp")?;
+        let mut probe = args.clone();
+        probe["date"] = json!(d);
+        probe["time"] = json!(t);
+        probe["ad"] = json!(if d.starts_with('-') { -1 } else { 1 });
+        probe["timeAlg"] = json!(1);
+        probe["adjustJieqi"] = json!(false);
+        probe["southMonth"] = json!("none");
+        probe["jieqiFrame"] = json!("apparent");
+        let probe_cal = xuanyu_bazi::bazi_calendar::compute_calendar(&probe)?;
+        java_nongli(&probe, &json!({"calendar": probe_cal}))
+    };
+    let m = nongli_at(ref_jdn - shift)?;
+    for k in [
+        "yearJieqi",
+        "monthGanZi",
+        "jieqiYearNaying",
+        "jieqiYearNayingElement",
+        "chef",
+        "jiedelta",
+        "jieord",
+    ] {
+        nongli[k] = m[k].clone();
+    }
+    let ref_stamp = format_jdn(ref_jdn)?;
+    let ref_date = ref_stamp.split(' ').next().unwrap_or_default();
+    let day_start = crate::shared_bazi::date_num(&format!("{ref_date} 00:00:00"), zone);
+    let win_start = day_start - shift;
+    let win_end = win_start + 1.0;
+    let first = nongli_at(win_start)?;
+    let second = nongli_at(win_start + 1.0)?;
+    nongli["jieqi"] = Value::Null;
+    nongli["jieqiTime"] = Value::Null;
+    nongli["jieqiJdn"] = Value::Null;
+    for day in [&first, &second] {
+        let jdn = day["jieqiJdn"].as_f64().unwrap_or(0.0);
+        if !day["jieqi"].is_null() && jdn != 0.0 && jdn >= win_start && jdn < win_end {
+            nongli["jieqi"] = day["jieqi"].clone();
+            nongli["jieqiJdn"] = json!(jdn + shift);
+            nongli["jieqiTime"] = json!(format_jdn(jdn + shift)?);
+            break;
+        }
+    }
+    let first_jdn = first["jieqiJdn"].as_f64().unwrap_or(0.0);
+    if !first["jieqi"].is_null() && first_jdn != 0.0 && first_jdn <= win_start {
+        nongli["jieqiAtDayStart"] = first["jieqi"].clone();
+        nongli["jieqiAtDayStartTime"] = json!(format_jdn(first_jdn + shift)?);
+    } else {
+        nongli["jieqiAtDayStart"] = first["jieqiAtDayStart"].clone();
+        nongli["jieqiAtDayStartTime"] = match first["jieqiAtDayStartTime"].as_str() {
+            Some(t) if !t.is_empty() => {
+                let t_jdn = crate::shared_bazi::date_num(t, zone);
+                json!(format_jdn(t_jdn + shift)?)
+            }
+            _ => Value::Null,
+        };
+    }
+    Ok(())
 }
 
 #[cfg(test)]

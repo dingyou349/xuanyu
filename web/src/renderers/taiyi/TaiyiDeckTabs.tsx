@@ -7,6 +7,7 @@ import { InspectorSection } from "../../components/workbench/InspectorSection";
 import { StudioProTable } from "../../components/workbench/StudioProTable";
 import type { TimePlaceValue } from "../../components/time/TimePlaceControls";
 import { LAYER3_BRANCH_GUA, taiyiPalaceDetails } from "./TaiyiBoardSvg";
+import { resolveTaiyiDayConstLabel, resolveTaiyiYearBoundLabel } from "./taiyiDerived";
 import { CalcRow, Kv, PalaceOccupants, SectionCard } from "./taiyiDeckPrimitives";
 import { TaiyiDeckSecondaryTabs } from "./TaiyiDeckSecondaryTabs";
 import {
@@ -36,6 +37,8 @@ export interface TaiyiDeckTabsProps {
   phone: boolean;
   pan: TaiyiPanData;
   style: number;
+  yearBound: "pillar" | "lunar";
+  dayConst: "sync" | "literal";
   isLifeStyle: boolean;
   timeBasis: "direct" | "trueSolar";
   after23: number;
@@ -70,6 +73,8 @@ export function TaiyiDeckTabs({
   phone,
   pan,
   style,
+  yearBound,
+  dayConst,
   isLifeStyle,
   timeBasis,
   after23,
@@ -203,6 +208,8 @@ export function TaiyiDeckTabs({
                 <Kv label="阴阳遁" value={dun ? `${dun}遁` : null} />
                 <Kv label="古法公式" value={pan.options?.methodLabel || pan.options?.accumLabel} />
                 <Kv label="古法出处" value={pan.options?.methodSource} />
+                <Kv label="年月计交界" value={pan.options?.yearBoundLabel || resolveTaiyiYearBoundLabel(yearBound)} />
+                {style === 2 && <Kv label="日计积日" value={pan.options?.dayConstLabel || resolveTaiyiDayConstLabel(dayConst)} />}
                 <Kv label="博弈" value={gameLabel} />
                 <Kv label="流派" value={pan._schoolNote || "沿用底盘"} />
                 {schoolBasis && (

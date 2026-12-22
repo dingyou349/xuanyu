@@ -39,6 +39,8 @@ fn make_ctx(
         jieqi: jieqi.into(),
         jq_distance: 0,
         today: (2026, 1, 1),
+        year_bound: "pillar".into(),
+        day_const: "sync".into(),
     }
 }
 

@@ -349,6 +349,7 @@ pub struct Eff {
     pub partile_def: Option<String>,
     pub terms_variant: Option<Value>,
     pub triplicity: Option<Value>,
+    pub almuten_trip_mode: String,
     pub sect_buffer: String,
     pub house_advance: f64,
 }
@@ -1130,6 +1131,7 @@ pub fn new_context(data: &Value) -> EResult<Rc<ElectionContext>> {
         partile_def: data.get("partileDef").and_then(Value::as_str).map(str::to_string),
         terms_variant: data.get("termsVariant").cloned(),
         triplicity: data.get("triplicity").cloned(),
+        almuten_trip_mode: data.get("almutenTripMode").and_then(Value::as_str).unwrap_or("all").to_string(),
         sect_buffer: data.get("sectBuffer").and_then(Value::as_str).unwrap_or("geo").to_string(),
         house_advance: parse_house_advance(data.get("houseCuspAdvance")),
     };

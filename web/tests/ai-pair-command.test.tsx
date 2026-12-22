@@ -30,7 +30,7 @@ beforeEach(() => {
 describe('/合盘 命令', () => {
   it('读取对方完整存档，等待两盘计算后自动发送正确归属的上下文', async () => {
     render(<AIPanel session={null} currentChart={self as any} />);
-    const d1 = await openAiTechniqueDetails(false);
+    const d1 = await openAiTechniqueDetails(false, "source");
     await within(within(d1).getByLabelText('合盘对方')).findByRole('option', { name: /李四/ });
     await closeAiTechniqueDetails();
     send('/合盘 李四');
@@ -40,7 +40,7 @@ describe('/合盘 命令', () => {
     expect(payload).toContain('本人「张三」与对方「李四」');
     expect(payload).toContain('1992-03-07 08:30:00');
     expect(payload).toContain('相处模式');
-    const d2 = await openAiTechniqueDetails(false);
+    const d2 = await openAiTechniqueDetails(false, "source");
     expect(within(d2).getByLabelText('合盘对方')).toHaveValue('local:other-1234');
   });
 
@@ -48,7 +48,7 @@ describe('/合盘 命令', () => {
     listLocal.mockResolvedValue([summary('other-1234'), summary('other-5678')]);
     getLocal.mockImplementation(async id => record(id));
     render(<AIPanel session={null} currentChart={self as any} />);
-    const d1 = await openAiTechniqueDetails(false);
+    const d1 = await openAiTechniqueDetails(false, "source");
     await within(within(d1).getByLabelText('合盘对方')).findAllByRole('option', { name: /李四/ });
     await closeAiTechniqueDetails();
     send('/合盘 李四');
@@ -68,7 +68,7 @@ describe('/合盘 命令', () => {
     let resolve!: (value: ReturnType<typeof record>) => void;
     getLocal.mockReturnValue(new Promise(r => { resolve = r; }));
     render(<AIPanel session={null} currentChart={self as any} />);
-    const d1 = await openAiTechniqueDetails(false);
+    const d1 = await openAiTechniqueDetails(false, "source");
     await within(within(d1).getByLabelText('合盘对方')).findByRole('option', { name: /李四/ });
     await closeAiTechniqueDetails();
     send('/合盘 李四');
@@ -77,7 +77,7 @@ describe('/合盘 命令', () => {
     await act(async () => { resolve(record()); });
     expect(input()).toHaveValue('改问其他问题');
     expect(streamChatCompletion).not.toHaveBeenCalled();
-    const d2 = await openAiTechniqueDetails(false);
+    const d2 = await openAiTechniqueDetails(false, "source");
     expect(within(d2).getByLabelText('合盘对方')).toHaveValue('');
   });
 
@@ -85,7 +85,7 @@ describe('/合盘 命令', () => {
     let resolve!: (value: any) => void;
     prepare.mockImplementation((a, b, keys) => new Promise(r => { resolve = () => r({ signature: pairComputationSignature(a, b, keys), self: {}, partner: {}, relationships: [] }); }));
     render(<AIPanel session={null} currentChart={self as any} />);
-    const d1 = await openAiTechniqueDetails(false);
+    const d1 = await openAiTechniqueDetails(false, "source");
     await within(within(d1).getByLabelText('合盘对方')).findByRole('option', { name: /李四/ });
     await closeAiTechniqueDetails();
     send('/合盘 李四');
@@ -98,7 +98,7 @@ describe('/合盘 命令', () => {
 
   it('不写名字时使用已经挂载的对方，无需再次读取存档', async () => {
     render(<AIPanel session={null} currentChart={self as any} />);
-    const d1 = await openAiTechniqueDetails(false);
+    const d1 = await openAiTechniqueDetails(false, "source");
     await within(within(d1).getByLabelText('合盘对方')).findByRole('option', { name: /李四/ });
     fireEvent.change(within(d1).getByLabelText('合盘对方'), { target: { value: 'local:other-1234' } });
     await waitFor(() => expect(within(d1).getByLabelText('合盘对方')).toHaveValue('local:other-1234'));
@@ -113,7 +113,7 @@ describe('/合盘 命令', () => {
   it('双盘计算失败时不发送，显示可重试入口并保留问题', async () => {
     prepare.mockRejectedValueOnce(new Error('计算暂不可用'));
     render(<AIPanel session={null} currentChart={self as any} />);
-    const d1 = await openAiTechniqueDetails(false);
+    const d1 = await openAiTechniqueDetails(false, "source");
     await within(within(d1).getByLabelText('合盘对方')).findByRole('option', { name: /李四/ });
     await closeAiTechniqueDetails();
     send('/合盘 李四');

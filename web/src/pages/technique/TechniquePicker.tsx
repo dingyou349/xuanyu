@@ -35,6 +35,7 @@ import {
 import { useTechniquePickerMotion } from "./useTechniquePickerMotion";
 import "./technique-picker.css";
 import "./technique-picker-results.css";
+import "./technique-picker-ios27.css";
 
 export interface TechniquePickerProps {
   open: boolean;

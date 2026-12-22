@@ -1,9 +1,15 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { getSessionGeneration, isSessionCurrent, logout } from "../api";
 import { resolveThemeId } from "../design/theme";
-import { runViewTransition } from "../design/viewTransition";
 import type { ProfileEditorEntry } from "../profile/ProfileModal";
-import { savePaperTone, type PaperTone } from "../shell/appearance";
+import { APPEARANCE_CHANGED_EVENT, OPEN_ABOUT_MODAL_EVENT } from "../settings/settingsEvents";
+import {
+  normalizeAppearanceMode,
+  resolveThemeForAppearance,
+  saveAppearanceMode,
+  savePaperTone,
+  type PaperTone,
+} from "../shell/appearance";
 import type { AppearanceMode } from "../shell/PrecisionTopRail";
 import { getThemeTokens, type ThemeId } from "../theme";
 
@@ -74,20 +80,36 @@ export function useAppModalState({
     setPaperTone(nextTone);
     savePaperTone(nextTone);
   };
-  const selectAppearance = (appearanceMode: AppearanceMode) =>
-    runViewTransition(
-      () => {
-        if (appearanceMode === "ink") {
-          setTheme("ink");
-          return;
-        }
-        setTheme("paper");
-        changePaperTone(appearanceMode);
-      },
-      { type: "theme" },
-    );
-  const toggleAppearance = () =>
-    runViewTransition(() => setTheme(isDarkAppearance ? "paper" : "ink"), { type: "theme" });
+  const selectAppearance = (appearanceMode: AppearanceMode) => {
+    const normalized = normalizeAppearanceMode(appearanceMode);
+    saveAppearanceMode(normalized);
+    setTheme(resolveThemeForAppearance(normalized));
+  };
+
+  const selectAppearanceRef = useRef(selectAppearance);
+  selectAppearanceRef.current = selectAppearance;
+  useEffect(() => {
+    const onAppearance = (event: Event) => {
+      const mode = (event as CustomEvent<string>).detail;
+      if (mode) {
+        event.preventDefault();
+        selectAppearanceRef.current(normalizeAppearanceMode(mode));
+      }
+    };
+    const onOpenAbout = (event: Event) => {
+      const detail = (event as CustomEvent<"about" | "legal" | undefined>).detail;
+      event.preventDefault();
+      setAboutModalTab(detail === "legal" ? "legal" : "about");
+      setShowAboutModal(true);
+    };
+    window.addEventListener(APPEARANCE_CHANGED_EVENT, onAppearance);
+    window.addEventListener(OPEN_ABOUT_MODAL_EVENT, onOpenAbout);
+    return () => {
+      window.removeEventListener(APPEARANCE_CHANGED_EVENT, onAppearance);
+      window.removeEventListener(OPEN_ABOUT_MODAL_EVENT, onOpenAbout);
+    };
+  }, []);
+  const toggleAppearance = () => selectAppearance(isDarkAppearance ? "light" : "dark");
 
   async function signOutFromTopBar() {
     const pending = logout();

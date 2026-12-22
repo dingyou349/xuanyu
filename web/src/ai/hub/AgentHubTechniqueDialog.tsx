@@ -1,23 +1,27 @@
 import { useEffect, useMemo, useState, type ReactNode } from "react";
-import { FieldRow } from "@/components/shared/FieldLayout";
-import { AppModal } from "@/components/ui/adaptive-dialog";
+import { ChevronRight, RotateCcw, SlidersHorizontal, Sparkles, User } from "lucide-react";
+import { MotionSharedPill } from "@/components/motion/MotionPrimitives";
+import { AdaptiveDialog } from "@/components/ui/adaptive-dialog";
 import { Button } from "@/components/ui/button";
-import { NativeSelect as ShadcnNativeSelect } from "@/components/ui/native-select";
+import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { DEFAULT_TECHNIQUE_KEYS, SUPPORTED_TECHNIQUES, extractChartTechniqueContext } from "../../aiTechniqueContext";
+import { haptic } from "../../mobile/mobileHaptics";
 import type { Chart } from "../../types";
+import type { AgentTechniquePolicy } from "../agent/types";
 import type { AiLocalMaterial, AiWorkspaceBundle } from "../aiWorkspaceStore";
-import { AiQuickMountForm } from "../AiQuickMountForm";
-import { AiTechniqueMountSettingsDrawer, type AiTechniqueMountSettingsTarget } from "../AiTechniqueMountSettingsDrawer";
-import { AiTechniqueSelector } from "../AiTechniqueSelector";
-import { TIMEPOINT_BATCH_TECHNIQUES } from "../caseTechniqueComputation";
-import { originalTechniqueLabel } from "../originalTechniqueRegistry";
-import { pairOptionIsSelf, pairSourceKey } from "../pairSources";
-import type { QuickMountMode } from "../quickMount";
-import { RelocationTargetInputs } from "../RelocationTargetInput";
+import {
+  AiTechniqueMountSettingsDrawer,
+  type AiTechniqueMountSettingsTarget,
+} from "../AiTechniqueMountSettingsDrawer";
 import { sourceSignature } from "../sourceIdentity";
-import { listTechniqueSnapshots, TECHNIQUE_SNAPSHOT_EVENT } from "../techniqueSnapshots";
-import { AgentHubMountRefsSection } from "./AgentHubMountRefsSection";
+import { listTechniqueSnapshots, resolveTechniqueSnapshotForChart, TECHNIQUE_SNAPSHOT_EVENT } from "../techniqueSnapshots";
+import { AgentHubTechniquePreviewTab } from "./AgentHubTechniquePreviewTab";
+import { AgentHubTechniqueSelectTab } from "./AgentHubTechniqueSelectTab";
+import { AgentHubTechniqueSourceTab } from "./AgentHubTechniqueSourceTab";
 import type { useHubTechniqueComputation } from "./useHubTechniqueComputation";
+import "./agent-technique-dialog.css";
+
+export type TechniqueDialogTab = "select" | "source" | "preview";
 
 export interface AgentHubTechniqueDialogProps {
   open: boolean;
@@ -25,6 +29,8 @@ export interface AgentHubTechniqueDialogProps {
   requiredSourceSignature?: string;
   selectedTechniques: string[];
   onApplyTechniques: (keys: string[]) => void;
+  techniquePolicy?: AgentTechniquePolicy;
+  onChangeTechniquePolicy?: (policy: AgentTechniquePolicy) => void;
   techCompute?: ReturnType<typeof useHubTechniqueComputation>;
   materials?: AiLocalMaterial[];
   bundles?: AiWorkspaceBundle[];
@@ -39,12 +45,20 @@ export interface AgentHubTechniqueDialogProps {
   onClose: () => void;
 }
 
+function isDefaultSelection(keys: readonly string[]): boolean {
+  if (keys.length !== DEFAULT_TECHNIQUE_KEYS.length) return false;
+  const set = new Set(keys);
+  return DEFAULT_TECHNIQUE_KEYS.every((k) => set.has(k));
+}
+
 export function AgentHubTechniqueDialog({
   open,
   currentChart,
   requiredSourceSignature,
   selectedTechniques,
   onApplyTechniques,
+  techniquePolicy,
+  onChangeTechniquePolicy,
   techCompute,
   materials = [],
   bundles = [],
@@ -58,11 +72,10 @@ export function AgentHubTechniqueDialog({
   sendPreviewNode,
   onClose,
 }: AgentHubTechniqueDialogProps) {
-  const [category, setCategory] = useState<"all" | "western" | "eastern" | "vedic" | "divination">("all");
+  const [activeTab, setActiveTab] = useState<TechniqueDialogTab>("select");
   const [settingsTarget, setSettingsTarget] = useState<AiTechniqueMountSettingsTarget | null>(null);
   const [snapshotTick, setSnapshotTick] = useState(0);
-  const [quickMode, setQuickMode] = useState<QuickMountMode | null>(null);
-  const [quickDirty, setQuickDirty] = useState(false);
+  const [clearedDraft, setClearedDraft] = useState(false);
 
   useEffect(() => {
     const bump = () => setSnapshotTick((n) => n + 1);
@@ -74,13 +87,12 @@ export function AgentHubTechniqueDialog({
     };
   }, []);
 
-  const displayedTechniques = useMemo(() => {
-    if (category === "all") return SUPPORTED_TECHNIQUES;
-    return SUPPORTED_TECHNIQUES.filter((item) => item.category === category);
-  }, [category]);
-
   const effectiveSelf = techCompute?.effectiveSelfChart ?? currentChart ?? null;
   const effectivePartner = techCompute?.effectivePartnerChart ?? null;
+  useEffect(() => {
+    setClearedDraft(false);
+  }, [effectiveSelf?.id, effectiveSelf?.recordType]);
+  const displayTechniques = clearedDraft ? [] : selectedTechniques;
   const fallbackReqSig = requiredSourceSignature ?? (effectiveSelf ? sourceSignature(effectiveSelf) : undefined);
   const snapshots = snapshotTick >= 0 ? listTechniqueSnapshots() : undefined;
   const fallbackContext = useMemo(
@@ -95,348 +107,248 @@ export function AgentHubTechniqueDialog({
   const techniqueContext = techCompute?.techniqueContext ?? fallbackContext;
   const previewLayers = techCompute?.previewLayers ?? [];
 
+  const policyMode: "auto" | "custom" = techniquePolicy?.mode ?? "custom";
+  const quickSelf =
+    (effectiveSelf as { aiSource?: { namespace?: string } } | null)?.aiSource?.namespace === "quick"
+      ? effectiveSelf
+      : null;
+
+  const readySelectedCount = useMemo(() => {
+    if (!effectiveSelf) return 0;
+    const statusMap = new Map(previewLayers.map((l) => [l.key, l.status]));
+    const selectedSet = new Set(displayTechniques);
+    let count = 0;
+    for (const t of SUPPORTED_TECHNIQUES) {
+      if (!selectedSet.has(t.key)) continue;
+      const st = statusMap.get(t.key) ?? statusMap.get(`technique:${t.key}`) ?? (t.originalKey ? techCompute?.directedStatusMap?.[t.originalKey] : undefined);
+      if (st === "ready" || !t.originalKey || resolveTechniqueSnapshotForChart(t.originalKey, effectiveSelf)) {
+        count += 1;
+      }
+    }
+    return count;
+  }, [displayTechniques, effectiveSelf, previewLayers, techCompute?.directedStatusMap]);
+
+  const handleApply = (keys: string[]) => {
+    setClearedDraft(keys.length === 0);
+    onApplyTechniques(keys);
+  };
+
   const toggleTechnique = (key: string) => {
-    const exists = selectedTechniques.includes(key);
-    onApplyTechniques(
-      exists ? selectedTechniques.filter((item) => item !== key) : [...selectedTechniques, key],
+    const exists = displayTechniques.includes(key);
+    handleApply(
+      exists ? displayTechniques.filter((item) => item !== key) : [...displayTechniques, key],
     );
   };
 
-  const applyPreset = (preset: "default" | "western" | "eastern" | "vedic" | "divination") => {
-    if (preset === "default") {
+  const handleSetAuto = () => {
+    haptic("selection");
+    setClearedDraft(false);
+    if (onChangeTechniquePolicy) {
+      onChangeTechniquePolicy({ mode: "auto", customKeys: [] });
+    } else {
       onApplyTechniques([...DEFAULT_TECHNIQUE_KEYS]);
-      return;
     }
-    onApplyTechniques(SUPPORTED_TECHNIQUES.filter((t) => t.category === preset).map((t) => t.key));
   };
 
-  const choices = techCompute?.choices ?? [];
-  const selfKey = techCompute?.selfKey ?? "";
-  const partnerKey = techCompute?.partnerKey ?? "";
-  const pendingLocalOption =
-    Boolean(effectiveSelf && selfKey.startsWith("local:") && !choices.some((item) => item.key === selfKey));
-  const quickSelf = (effectiveSelf as { aiSource?: { namespace?: string } } | null)?.aiSource?.namespace === "quick"
-    ? effectiveSelf
-    : null;
-  const sourceLocked = Boolean(requiredSourceSignature);
-  const showRelocation = selectedTechniques.includes("relocation") && Boolean(effectiveSelf && techCompute);
+  const handleSetCustom = () => {
+    haptic("selection");
+    setClearedDraft(false);
+    const nextKeys = displayTechniques.length ? [...displayTechniques] : [...DEFAULT_TECHNIQUE_KEYS];
+    if (onChangeTechniquePolicy) {
+      onChangeTechniquePolicy({ mode: "custom", customKeys: nextKeys });
+    } else {
+      onApplyTechniques(nextKeys);
+    }
+  };
 
-  return (
-    <AppModal open={open} title="技法与排盘设置" width={820} onClose={onClose}>
-      <div className="flex flex-col gap-3">
-        {techCompute && (
-          <div className="flex flex-col gap-2 rounded-lg border border-xy-hairline bg-xy-surface-sunken/40 p-2.5">
-            <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-              <FieldRow wrapControl density="compact" className="ai-workspace-field" label={<>本人命盘</>}>
-                <ShadcnNativeSelect
-                  className="ai-workspace-input"
-                  aria-label="本人命盘"
-                  value={selfKey}
-                  disabled={techCompute.sourcePending || sourceLocked}
-                  onChange={(event) => void techCompute.selectSource("self", event.target.value)}
-                >
-                  <option value="">不关联主体（通用问答）</option>
-                  {choices.map((item) => (
-                    <option key={item.key} value={item.key}>
-                      {item.label} · {item.recordType === "case" ? "事盘" : "命盘"} · {item.name}
-                      {item.birth ? ` · ${item.birth}` : ""}
-                    </option>
-                  ))}
-                  {quickSelf && effectiveSelf && (
-                    <option value={quickSelf.recordType === "case" ? "quick:event" : "quick:natal"}>
-                      临时 · {quickSelf.recordType === "case" ? "起课时间" : "命盘时间"} · {quickSelf.name}
-                    </option>
-                  )}
-                  {pendingLocalOption && effectiveSelf && (
-                    <option value={selfKey}>
-                      本机 · {effectiveSelf.recordType === "case" ? "事盘" : "命盘"} · {effectiveSelf.name}
-                    </option>
-                  )}
-                </ShadcnNativeSelect>
-              </FieldRow>
+  const handleResetDefault = () => {
+    haptic("light");
+    handleSetAuto();
+  };
 
-              <FieldRow wrapControl density="compact" className="ai-workspace-field" label={<>合盘对方</>}>
-                <ShadcnNativeSelect
-                  className="ai-workspace-input"
-                  aria-label="合盘对方"
-                  value={partnerKey}
-                  disabled={
-                    techCompute.sourcePending ||
-                    sourceLocked ||
-                    !effectiveSelf ||
-                    effectiveSelf.recordType === "case"
-                  }
-                  onChange={(event) => void techCompute.selectSource("partner", event.target.value)}
-                >
-                  <option value="">不关联对方（单盘）</option>
-                  {choices
-                    .filter(
-                      (item) =>
-                        item.recordType !== "case" && !pairOptionIsSelf(item, effectiveSelf, currentChart),
-                    )
-                    .map((item) => (
-                      <option key={item.key} value={item.key}>
-                        {item.label} · {item.name}
-                        {item.birth ? ` · ${item.birth}` : ""}
-                      </option>
-                    ))}
-                </ShadcnNativeSelect>
-              </FieldRow>
-            </div>
+  const canResetDefault = clearedDraft || policyMode === "custom" || !isDefaultSelection(displayTechniques);
+  const refsCount = (selectedRefs?.size ?? 0) + (sessionSystemPrompt.trim() ? 1 : 0);
+  const previewBadge = refsCount > 0 ? `${refsCount}` : previewLayers.length > 0 ? `${previewLayers.length}` : "";
+  const sourceBadge = effectivePartner ? "合盘" : quickSelf ? "临时" : "";
 
-            <div className="flex flex-wrap items-center gap-2">
-              <Button
-                type="button"
-                variant="outline"
-                size="xs"
-                disabled={techCompute.sourcePending}
-                onClick={() => void techCompute.refreshSources()}
-              >
-                刷新档案
-              </Button>
-              <Button
-                type="button"
-                variant="outline"
-                size="xs"
-                disabled={techCompute.sourcePending || sourceLocked}
-                onClick={() => {
-                  setQuickDirty(false);
-                  setQuickMode((prev) => (prev === "natal" ? null : "natal"));
-                }}
-              >
-                命盘时间
-              </Button>
-              <Button
-                type="button"
-                variant="outline"
-                size="xs"
-                disabled={techCompute.sourcePending || sourceLocked}
-                onClick={() => {
-                  setQuickDirty(false);
-                  setQuickMode((prev) => (prev === "event" ? null : "event"));
-                }}
-              >
-                起课时间
-              </Button>
-              {quickSelf && (
-                <>
-                  <Button
-                    type="button"
-                    variant="outline"
-                    size="xs"
-                    disabled={techCompute.sourcePending}
-                    onClick={() => {
-                      setQuickDirty(false);
-                      setQuickMode(quickSelf.recordType === "case" ? "event" : "natal");
-                    }}
-                  >
-                    编辑时间
-                  </Button>
-                  <Button
-                    type="button"
-                    variant="outline"
-                    size="xs"
-                    disabled={techCompute.sourcePending || Boolean(techCompute.savingStage) || quickDirty}
-                    onClick={() => void techCompute.saveQuickSource()}
-                  >
-                    {quickSelf.recordType === "case" ? "保存为事盘" : "保存为命盘"}
-                  </Button>
-                  {techCompute.savingStage === "calculating" && (
-                    <Button
-                      type="button"
-                      variant="ghost"
-                      size="xs"
-                      onClick={() => techCompute.cancelSaveQuick()}
-                    >
-                      取消保存
-                    </Button>
-                  )}
-                  {quickSelf.recordType === "case" && (
-                    <Button
-                      type="button"
-                      variant="outline"
-                      size="xs"
-                      disabled={techCompute.sourcePending || quickDirty}
-                      title={`选用${TIMEPOINT_BATCH_TECHNIQUES.map(originalTechniqueLabel).join("、")}；奇门需手动选择，其他式法的即时计算尚未接通。`}
-                      onClick={() => {
-                        onApplyTechniques([...new Set([...selectedTechniques, ...TIMEPOINT_BATCH_TECHNIQUES])]);
-                      }}
-                    >
-                      一键选用可计算式法
-                    </Button>
-                  )}
-                </>
-              )}
-            </div>
-            {sourceLocked && (
-              <p className="text-xs text-xy-text-secondary" role="status">
-                使用当前星运盘（{effectiveSelf?.name || "当前排盘"}），暂不切换主体或合盘对象。
-              </p>
-            )}
-            {quickMode && (
-              <AiQuickMountForm
-                key={quickMode}
-                mode={quickMode}
-                source={
-                  effectiveSelf ??
-                  ({
-                    params: {
-                      zone: "+08:00",
-                      latitude: 26.076417371316914,
-                      longitude: 119.31516153077507,
-                      cityName: "默认地点（福州）",
-                    },
-                  } as Chart)
-                }
-                preserveSourceTime={Boolean(quickSelf)}
-                disabled={techCompute.sourcePending}
-                onApply={(chart) => {
-                  techCompute.applyQuickChart(chart);
-                  setQuickDirty(false);
-                  setQuickMode(null);
-                }}
-                onCancel={() => {
-                  setQuickDirty(false);
-                  setQuickMode(null);
-                }}
-                onDirtyChange={setQuickDirty}
-              />
-            )}
-            {techCompute.savingStage && (
-              <p className="text-xs text-xy-text-secondary" role="status">
-                {techCompute.savingStage === "calculating"
-                  ? "正在计算盘面，完成后保存到本机…"
-                  : "正在保存到本机档案…"}
-              </p>
-            )}
-            {techCompute.saveNotice && (
-              <p className="text-xs text-xy-text-secondary" role="status">
-                {techCompute.saveNotice}
-              </p>
-            )}
-            {effectiveSelf && (
-              <p className="text-xs text-xy-text-secondary">
-                已选主体：
-                <strong className="font-medium text-xy-text">
-                  {effectiveSelf.recordType === "case" ? "事盘" : "命盘"} · {effectiveSelf.name || "未命名"}
-                </strong>
-                {effectivePartner ? (
-                  <>
-                    {" "}
-                    / 对方：
-                    <strong className="font-medium text-xy-text">
-                      {effectivePartner.name || "未命名"}
-                    </strong>
-                  </>
-                ) : null}
-              </p>
-            )}
-            {techCompute.sourceError && (
-              <p className="text-xs text-xy-danger" role="alert">
-                {techCompute.sourceError}
-              </p>
-            )}
-            {techCompute.selfDstNotice && (
-              <p className="text-xs text-xy-warning" role="status">
-                {techCompute.selfDstNotice}
-              </p>
-            )}
-            {techCompute.partnerDstNotice && (
-              <p className="text-xs text-xy-warning" role="status">
-                {techCompute.partnerDstNotice}
-              </p>
-            )}
-          </div>
-        )}
+  const subjectSummaryText = effectiveSelf
+    ? `${effectiveSelf.recordType === "case" ? "事盘" : "命盘"} · ${effectiveSelf.name || "未命名"}${effectivePartner ? ` / ${effectivePartner.name || "对方"}` : ""}`
+    : "通用问答（未选盘面）";
 
-        {showRelocation && techCompute && (
-          <div className="flex flex-col gap-2">
-            <RelocationTargetInputs
-              selfValue={techCompute.relocSelf}
-              partnerValue={techCompute.relocPartner}
-              selfOwner={techCompute.selfKey || sourceSignature(effectiveSelf!)}
-              partnerOwner={techCompute.partnerKey || ""}
-              hasPartner={Boolean(effectivePartner)}
-              disabled={techCompute.sourcePending}
-              onChangeSelf={techCompute.setRelocSelf}
-              onChangePartner={techCompute.setRelocPartner}
-              onDirtySelf={techCompute.setRelocSelfDirty}
-              onDirtyPartner={techCompute.setRelocPartnerDirty}
-            />
-            {techCompute.relocDirty && (
-              <p className="text-xs text-xy-warning" role="status">
-                重置地点修改尚未应用，请点击「应用地点」或「取消修改」。
-              </p>
-            )}
-          </div>
-        )}
+  const tabs: readonly { key: TechniqueDialogTab; label: string; badge?: string }[] = [
+    { key: "select", label: "选技法", badge: String(displayTechniques.length) },
+    { key: "source", label: "盘面与合盘", badge: sourceBadge || undefined },
+    { key: "preview", label: "资料与预览", badge: previewBadge || undefined },
+  ];
 
-        <AiTechniqueSelector
-          techniqueContext={techniqueContext}
-          currentChart={effectiveSelf}
-          selectedTechniques={selectedTechniques}
-          techniqueCategory={category}
-          setTechniqueCategory={setCategory}
-          displayedTechniques={displayedTechniques}
-          onToggleTechnique={toggleTechnique}
-          onSelectAll={() => onApplyTechniques(SUPPORTED_TECHNIQUES.map((t) => t.key))}
-          onSelectRecommended={() => onApplyTechniques([...DEFAULT_TECHNIQUE_KEYS])}
-          onClearAll={() => onApplyTechniques([])}
-          onLoadCurrentChart={() => {
-            setSnapshotTick((n) => n + 1);
-            techCompute?.retrySingle();
+  const subHeader = (
+    <div className="xy-tech-dlg-subheader">
+      <div className="xy-tech-dlg-top-row">
+        <button
+          type="button"
+          className="xy-tech-dlg-subject-chip"
+          onClick={() => {
+            haptic("selection");
+            setActiveTab("source");
           }}
-          onApplyPreset={applyPreset}
-          directedStatus={techCompute?.directedStatusMap}
-          previewLayers={previewLayers}
-          previewSourceText={
-            "sourceText" in techniqueContext && typeof techniqueContext.sourceText === "string"
-              ? techniqueContext.sourceText
-              : techniqueContext.fullText
-          }
-          previewEnabled
-          previewLoading={techCompute?.computing}
-          sourceLoading={techCompute?.sourcePending}
-          onRetryPreview={() => {
-            if (effectivePartner) techCompute?.retryPair();
-            else techCompute?.retrySingle();
-          }}
-          onOpenTechniqueSettings={setSettingsTarget}
-        />
+          title="点击切换本人命盘、合盘对象或起课时间"
+        >
+          <User className="size-3.5 shrink-0 text-xy-text-muted" aria-hidden="true" />
+          <span className="xy-tech-dlg-subject-name truncate">{subjectSummaryText}</span>
+          <ChevronRight className="size-3 shrink-0 text-xy-text-muted" aria-hidden="true" />
+        </button>
 
-        {onChangeRefs && onChangeSessionPrompt && onBlurSessionPrompt && onOpenLibrary && (
-          <AgentHubMountRefsSection
-            effectiveSelf={effectiveSelf}
-            effectivePartner={effectivePartner}
-            materials={materials}
-            bundles={bundles}
-            selectedRefs={selectedRefs ?? new Set<string>()}
-            missingRefs={missingRefs}
-            sessionSystemPrompt={sessionSystemPrompt}
-            disabled={Boolean(techCompute?.sourcePending)}
-            onChangeRefs={onChangeRefs}
-            onChangePrompt={onChangeSessionPrompt}
-            onBlurPrompt={onBlurSessionPrompt}
-            onOpenLibrary={onOpenLibrary}
-          />
-        )}
-
-        {sendPreviewNode}
-
-        <div className="flex justify-end border-t border-xy-hairline pt-2">
-          <Button type="button" variant="default" size="sm" onClick={onClose}>
-            完成
-          </Button>
+        <div className="xy-tech-dlg-policy-seg" role="group" aria-label="合参策略模式">
+          <button
+            type="button"
+            className={`xy-tech-dlg-policy-btn${policyMode === "auto" ? " is-active" : ""}`}
+            aria-pressed={policyMode === "auto"}
+            onClick={handleSetAuto}
+          >
+            {policyMode === "auto" && <MotionSharedPill layoutId="xy-tech-dlg-policy-pill" />}
+            <Sparkles className="relative z-[1] size-3" aria-hidden="true" />
+            <span className="relative z-[1]">智能自动</span>
+          </button>
+          <button
+            type="button"
+            className={`xy-tech-dlg-policy-btn${policyMode === "custom" ? " is-active" : ""}`}
+            aria-pressed={policyMode === "custom"}
+            onClick={handleSetCustom}
+          >
+            {policyMode === "custom" && <MotionSharedPill layoutId="xy-tech-dlg-policy-pill" />}
+            <SlidersHorizontal className="relative z-[1] size-3" aria-hidden="true" />
+            <span className="relative z-[1]">手动固定</span>
+          </button>
         </div>
       </div>
 
-      <AiTechniqueMountSettingsDrawer
-        target={settingsTarget}
-        activeChart={effectiveSelf}
-        partnerChart={effectivePartner}
-        disabled={false}
-        onClose={() => setSettingsTarget(null)}
-      />
-    </AppModal>
+      <Tabs
+        value={activeTab}
+        onValueChange={(next) => {
+          haptic("selection");
+          setActiveTab(next as TechniqueDialogTab);
+        }}
+        className="gap-0"
+      >
+        <TabsList variant="line" fill aria-label="合参设置分区" className="xy-tech-dlg-tabs">
+          {tabs.map((tab) => (
+            <TabsTrigger key={tab.key} value={tab.key} className="xy-tech-dlg-tab">
+              <span>{tab.label}</span>
+              {tab.badge && <span className="xy-tech-dlg-tab-count">{tab.badge}</span>}
+            </TabsTrigger>
+          ))}
+        </TabsList>
+      </Tabs>
+    </div>
+  );
+
+  const footer = (
+    <div className="xy-tech-dlg-footer">
+      <div className="xy-tech-dlg-footer-meta">
+        <span>
+          {clearedDraft ? "已清空" : policyMode === "auto" ? "自动" : "手动"} · <strong>{displayTechniques.length} 门</strong>
+        </span>
+        {effectiveSelf && displayTechniques.length > 0 && (
+          <span className="text-xy-text-muted">
+            {techCompute?.computing ? "计算中…" : `已就绪 ${readySelectedCount}/${displayTechniques.length}`}
+          </span>
+        )}
+      </div>
+      <div className="xy-tech-dlg-footer-actions">
+        {canResetDefault && (
+          <Button type="button" variant="ghost" size="sm" onClick={handleResetDefault}>
+            <RotateCcw className="size-3.5" aria-hidden="true" />
+            <span>恢复默认</span>
+          </Button>
+        )}
+        <Button type="button" variant="default" size="sm" onClick={onClose}>
+          完成
+        </Button>
+      </div>
+    </div>
+  );
+
+  return (
+    <>
+      <AdaptiveDialog
+        presentation="auto"
+        open={open}
+        title="技法与排盘设置"
+        width={780}
+        popupClassName="xy-tech-dlg-popup"
+        subHeader={subHeader}
+        footer={footer}
+        guardUnsaved={Boolean(settingsTarget)}
+        onGuardedDismiss={() => setSettingsTarget(null)}
+        onClose={onClose}
+      >
+        <div role="tabpanel" aria-label="选技法" hidden={activeTab !== "select"}>
+          <AgentHubTechniqueSelectTab
+            currentChart={effectiveSelf}
+            selectedTechniques={displayTechniques}
+            policyMode={policyMode}
+            previewLayers={previewLayers}
+            directedStatus={techCompute?.directedStatusMap}
+            onToggleTechnique={toggleTechnique}
+            onApplyTechniques={handleApply}
+            onClearAll={() => handleApply([])}
+            onOpenTechniqueSettings={setSettingsTarget}
+          />
+        </div>
+
+        <div role="tabpanel" aria-label="盘面与合盘" hidden={activeTab !== "source"}>
+          <AgentHubTechniqueSourceTab
+            currentChart={currentChart}
+            effectiveSelf={effectiveSelf}
+            effectivePartner={effectivePartner}
+            requiredSourceSignature={requiredSourceSignature}
+            selectedTechniques={displayTechniques}
+            techCompute={techCompute}
+            onToggleTechnique={toggleTechnique}
+            onApplyTechniques={handleApply}
+            onClearAll={() => handleApply([])}
+            onReloadChart={() => {
+              setSnapshotTick((n) => n + 1);
+              techCompute?.retrySingle();
+            }}
+          />
+        </div>
+
+        <div role="tabpanel" aria-label="资料与预览" hidden={activeTab !== "preview"}>
+          <AgentHubTechniquePreviewTab
+            effectiveSelf={effectiveSelf}
+            effectivePartner={effectivePartner}
+            selectedTechniques={displayTechniques}
+            techniqueContext={techniqueContext}
+            previewLayers={previewLayers}
+            previewLoading={techCompute?.computing}
+            sourceLoading={techCompute?.sourcePending}
+            materials={materials}
+            bundles={bundles}
+            selectedRefs={selectedRefs}
+            missingRefs={missingRefs}
+            sessionSystemPrompt={sessionSystemPrompt}
+            onChangeRefs={onChangeRefs}
+            onChangeSessionPrompt={onChangeSessionPrompt}
+            onBlurSessionPrompt={onBlurSessionPrompt}
+            onOpenLibrary={onOpenLibrary}
+            onRetryPreview={() => {
+              if (effectivePartner) techCompute?.retryPair();
+              else techCompute?.retrySingle();
+            }}
+            onOpenTechniqueSettings={setSettingsTarget}
+            sendPreviewNode={sendPreviewNode}
+          />
+        </div>
+
+        <AiTechniqueMountSettingsDrawer
+          target={settingsTarget}
+          activeChart={effectiveSelf}
+          partnerChart={effectivePartner}
+          disabled={false}
+          onClose={() => setSettingsTarget(null)}
+        />
+      </AdaptiveDialog>
+    </>
   );
 }

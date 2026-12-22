@@ -44,15 +44,15 @@ export interface AstrolabeCardinalAxis {
 
 export const R_BEZEL_OUT = 394;
 export const R_ZODIAC_OUT = 383;
-export const R_ZODIAC_MID = 359;
-export const R_ZODIAC_IN = 335;
-export const R_CUSP_LABEL = 323;
-export const R_PLANET_RING = 286;
-export const R_PLANET_DEG = 252;
-export const R_HOUSE_OUT = 224;
-export const R_HOUSE_NUM = 211;
-export const R_ASPECT = 198;
-export const R_CENTER_RING = 44;
+export const R_ZODIAC_MID = 357;
+export const R_ZODIAC_IN = 331;
+export const R_CUSP_LABEL = 319;
+export const R_PLANET_RING = 282;
+export const R_PLANET_DEG = 244;
+export const R_HOUSE_OUT = 216;
+export const R_HOUSE_NUM = 202;
+export const R_ASPECT = 188;
+export const R_CENTER_RING = 38;
 
 const normLon = (lon: number) => ((lon % 360) + 360) % 360;
 

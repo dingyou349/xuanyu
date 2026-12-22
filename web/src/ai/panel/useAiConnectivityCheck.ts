@@ -7,7 +7,7 @@ import {
   type AiMode,
   type CustomApiConfig,
 } from "../../aiModelService";
-import { saveProviderUpstreamModelMeta } from "../providerTelemetry";
+import { enrichModelsFromServerCapabilities, saveProviderUpstreamModelMeta } from "../providerTelemetry";
 import type { Session } from "../../types";
 import type { AiAdmissionMode } from "../admissionMode";
 import type { AiActiveQuotaSummary } from "./useAiServerCatalog";
@@ -146,6 +146,7 @@ export function useAiConnectivityCheck(args: UseAiConnectivityCheckArgs): AiConn
         if (!active || controller.signal.aborted) return;
         if (customProviderId && entries.length > 0 && isCurrentCustomProviderConnection(customProviderId, customConfig)) {
           saveProviderUpstreamModelMeta(customProviderId, entries);
+          void enrichModelsFromServerCapabilities(entries, { endpoint: customConfig.endpoint });
         }
         const latencyMs = Math.max(1, Date.now() - startedAt);
         const detail = customModel
@@ -369,9 +370,11 @@ export function useAiConnectivityCheck(args: UseAiConnectivityCheckArgs): AiConn
       : quotaSummary
         ? `${formatMultiplier(quotaSummary.modelUnitsRequired)} 积分/次`
         : "";
-  const quotaDetail = quotaSummary
-    ? `当前 ${activeServerModel}（${costLabel}）· 本月免费剩余 ${formatCredits(quotaSummary.freeRemaining)}/${formatCredits(quotaSummary.freeDailyLimit)} 积分${quotaSummary.benefitRemaining > 0 ? ` + 套餐剩余 ${formatCredits(quotaSummary.benefitRemaining)} 积分` : ""}`
-    : `玄语云端模型 ${activeServerModel} 已连通`;
+  const quotaDetail = quotaSummary?.unlimited
+    ? `当前 ${activeServerModel} · 不限次数，已全面开放`
+    : quotaSummary
+      ? `当前 ${activeServerModel}（${costLabel}）· 本月免费剩余 ${formatCredits(quotaSummary.freeRemaining)}/${formatCredits(quotaSummary.freeDailyLimit)} 积分${quotaSummary.benefitRemaining > 0 ? ` + 套餐剩余 ${formatCredits(quotaSummary.benefitRemaining)} 积分` : ""}`
+      : `玄语云端模型 ${activeServerModel} 已连通`;
   return {
     status: "connected",
     headline: "玄语云端模型已连通",

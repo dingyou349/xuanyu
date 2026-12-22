@@ -10,8 +10,8 @@ import {
 } from "../shared/civilTime";
 import { asArray, asRecord } from "./astroTypes";
 
-export type MobileAstroView = "wheel_deck" | "data_focus" | "pc_classic" | "more";
-export type MobileProTab = "data_focus" | "pc_classic" | "more";
+export type MobileProTab = "planets" | "aspects" | "houses" | "elements" | "classical" | "pc_classic" | "more";
+export type MobileAstroView = "wheel_deck" | "data_focus" | MobileProTab;
 export type NatalRequestParams = Omit<Chart["params"], "options"> & { options?: Record<string, unknown> };
 
 export interface AstroShownPoint {
@@ -30,9 +30,13 @@ export const MOBILE_UNIT_OPTIONS: ReadonlyArray<{ value: ScrubberUnit; label: st
   { value: "year", label: "年" },
 ];
 export const MOBILE_PRO_TABS: readonly StudioReadingTabItem<MobileProTab>[] = [
-  { value: "data_focus", label: "星曜与相位" },
+  { value: "planets", label: "星曜" },
+  { value: "aspects", label: "相位" },
+  { value: "houses", label: "宫位" },
+  { value: "elements", label: "元素" },
+  { value: "classical", label: "古典" },
   { value: "pc_classic", label: "古典原典" },
-  { value: "more", label: "关系与笔记" },
+  { value: "more", label: "关联笔记" },
 ];
 export const UNIT_TO_CIVIL_STEP: Record<ScrubberUnit, AstroCivilStep> = {
   minute: "1m",

@@ -174,7 +174,7 @@ describe("Standalone Client Modules Integration (Tarot, FengShui, GuaZhan, FenZh
       return Response.json({ coreConfigured: true });
     });
 
-    window.location.hash = "#chart/input";
+    window.history.replaceState(null, "", "/chart/input");
     render(<App />);
 
     fireEvent.click(screen.getByRole("button", { name: "导航：切换技法与页面" }));
@@ -201,7 +201,7 @@ describe("Standalone Client Modules Integration (Tarot, FengShui, GuaZhan, FenZh
       return Response.json({ coreConfigured: true });
     });
 
-    window.location.hash = "#chart/input";
+    window.history.replaceState(null, "", "/chart/input");
     render(<App />);
 
     fireEvent.click(screen.getByRole("button", { name: "导航：切换技法与页面" }));

@@ -1,0 +1,131 @@
+/* ==========================================================================
+   iOS 27 Secondary Scroll-Container Edge Effect (全端二级容器边缘羽化)
+   --------------------------------------------------------------------------
+   - 覆盖侧栏会话列表、移动端导航抽屉、全屏详情滚区、玄学史平行视界与典籍目录；
+   - 支持 CSS Scroll-Driven Animations 的浏览器按实时滚距显现顶/底柔化，
+     未滚离顶部时绝不淡化首行文字；不支持的浏览器优雅降级为轻柔底部渐隐。
+   ========================================================================== */
+@layer components {
+  :is(
+    .xy-scroll-edge-y,
+    .xy-study-scroll-body,
+    .xy-mobile-drawer-scroll,
+    .xy-mobile-stack-scroll,
+    .xy-dianji-toc-list,
+    .xy-xs-split-layout:is(.is-side-by-side, .is-tabletop) .xy-xs-split-master
+  ) {
+    -webkit-mask-image: linear-gradient(
+      to bottom,
+      rgb(0 0 0 / 1) 0,
+      rgb(0 0 0 / 1) calc(100% - 18px),
+      transparent 100%
+    );
+    mask-image: linear-gradient(
+      to bottom,
+      rgb(0 0 0 / 1) 0,
+      rgb(0 0 0 / 1) calc(100% - 18px),
+      transparent 100%
+    );
+    scroll-padding-block: 14px 20px;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: scroll()) {
+      @keyframes xy-scroll-edge-reveal {
+        0% {
+          -webkit-mask-image: linear-gradient(
+            to bottom,
+            rgb(0 0 0 / 1) 0,
+            rgb(0 0 0 / 1) calc(100% - 18px),
+            transparent 100%
+          );
+          mask-image: linear-gradient(
+            to bottom,
+            rgb(0 0 0 / 1) 0,
+            rgb(0 0 0 / 1) calc(100% - 18px),
+            transparent 100%
+          );
+        }
+
+        6%,
+        94% {
+          -webkit-mask-image: linear-gradient(
+            to bottom,
+            transparent 0,
+            rgb(0 0 0 / 1) 14px,
+            rgb(0 0 0 / 1) calc(100% - 18px),
+            transparent 100%
+          );
+          mask-image: linear-gradient(
+            to bottom,
+            transparent 0,
+            rgb(0 0 0 / 1) 14px,
+            rgb(0 0 0 / 1) calc(100% - 18px),
+            transparent 100%
+          );
+        }
+
+        100% {
+          -webkit-mask-image: linear-gradient(
+            to bottom,
+            transparent 0,
+            rgb(0 0 0 / 1) 14px,
+            rgb(0 0 0 / 1) 100%
+          );
+          mask-image: linear-gradient(
+            to bottom,
+            transparent 0,
+            rgb(0 0 0 / 1) 14px,
+            rgb(0 0 0 / 1) 100%
+          );
+        }
+      }
+
+      :is(
+        .xy-scroll-edge-y,
+        .xy-study-scroll-body,
+        .xy-mobile-drawer-scroll,
+        .xy-mobile-stack-scroll,
+        .xy-dianji-toc-list,
+        .xy-xs-split-layout:is(.is-side-by-side, .is-tabletop) .xy-xs-split-master
+      ) {
+        animation: xy-scroll-edge-reveal linear both;
+        animation-timeline: scroll(self y);
+      }
+    }
+  }
+
+  .xy-xs-split-layout:is(.is-side-by-side, .is-tabletop) .xy-xs-split-detail {
+    -webkit-mask-image: linear-gradient(to bottom, rgb(0 0 0 / 1) 0, rgb(0 0 0 / 1) calc(100% - 16px), transparent 100%);
+    mask-image: linear-gradient(to bottom, rgb(0 0 0 / 1) 0, rgb(0 0 0 / 1) calc(100% - 16px), transparent 100%);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    :is(
+      .xy-scroll-edge-y,
+      .xy-study-scroll-body,
+      .xy-mobile-drawer-scroll,
+      .xy-mobile-stack-scroll,
+      .xy-dianji-toc-list,
+      .xy-xs-split-layout:is(.is-side-by-side, .is-tabletop) .xy-xs-split-master
+    ) {
+      animation: none;
+    }
+  }
+
+  @media (prefers-reduced-transparency: reduce), (prefers-contrast: more), (forced-colors: active) {
+    :is(
+      .xy-scroll-edge-y,
+      .xy-study-scroll-body,
+      .xy-mobile-drawer-scroll,
+      .xy-mobile-stack-scroll,
+      .xy-dianji-toc-list,
+      .xy-xs-split-layout:is(.is-side-by-side, .is-tabletop) .xy-xs-split-master,
+      .xy-xs-split-layout:is(.is-side-by-side, .is-tabletop) .xy-xs-split-detail
+    ) {
+      -webkit-mask-image: none;
+      mask-image: none;
+      animation: none;
+    }
+  }
+}

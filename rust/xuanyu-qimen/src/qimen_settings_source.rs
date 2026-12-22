@@ -56,9 +56,22 @@ fn an_gan(mode:&str,ctx:&Value)->Result<Value,String> {
   return Ok(Value::Object(out))
  }
  let yang=ctx["yy"]=="阳";let step:i64=if yang{1}else{-1};let gan=gan();let luo=luoshu();
- if mode=="manpan_fei"{
-   let mut start="坎".to_string();
-   if let Some(map)=ctx["dipanGua"].as_object(){for (k,v) in map{if v=="戊"{start=k.clone()}}}
+ if mode=="manpan_fei" || mode=="manpan_fei_wu"{
+   // v3.17.0: manpan_fei = 时柱旬首遁仪（值符）在地盘落宫起甲；manpan_fei_wu = 一律地盘戊宫起甲
+   let dun = if mode == "manpan_fei_wu" {
+     "戊".to_string()
+   } else {
+     let d = ch(&ctx["shiDun"], 0);
+     if d.is_empty() { "戊".to_string() } else { d }
+   };
+   let mut start: Option<String> = None;
+   if let Some(map)=ctx["dipanGua"].as_object(){
+     for (k,v) in map{if ch(v, 0) == dun{start = Some(k.clone())}}
+     if start.is_none() {
+       for (k,v) in map{if ch(v, 0) == "戊"{start = Some(k.clone())}}
+     }
+   }
+   let start = start.unwrap_or_else(|| "坎".to_string());
    let si=luo.iter().position(|g|g==&start).map(|x|x as i64).unwrap_or(-1);
    for i in 0..9{let k=(si+step*i).rem_euclid(9) as usize;out.insert(luo[k].clone(),json!(gan[i as usize].clone()));}
    return Ok(Value::Object(out))

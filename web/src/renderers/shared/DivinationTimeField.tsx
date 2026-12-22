@@ -244,20 +244,20 @@ export function DivinationTimeField({ label, triggerLabel, displayText, value, o
   const editorLabel = `${label}时间编辑器`;
   const fields = parts && <>
     <div className="divination-time-grid">
-      <FieldSelect selectClassName="divination-time-select" ariaLabel="纪元" portalContainer={portalContainer} value={parts.year < 0 ? -1 : 1} onChange={era => commitParts({ year: Math.abs(parts.year) * era })} options={[{ value: 1, label: "AD" }, { value: -1, label: "BC" }]} />
-      {scrubCell("year",<Input aria-label="年份" type="number" min="1" max={maxYear} value={yearDraft} onFocus={() => { yearEditing.current = true; }} onChange={e => { yearEditing.current = true; setYearDraft(e.target.value); }}
+      <FieldSelect selectClassName="divination-time-select px-2 gap-1" ariaLabel="纪元" portalContainer={portalContainer} value={parts.year < 0 ? -1 : 1} onChange={era => commitParts({ year: Math.abs(parts.year) * era })} options={[{ value: 1, label: "AD" }, { value: -1, label: "BC" }]} />
+      {scrubCell("year",<Input className="divination-time-year px-2" aria-label="年份" type="number" min="1" max={maxYear} value={yearDraft} onFocus={() => { yearEditing.current = true; }} onChange={e => { yearEditing.current = true; setYearDraft(e.target.value); }}
         onBlur={event => {
           const target = event.relatedTarget;
           const confirmingHere = target instanceof Element && target.matches(".civil-time-apply") && editor.current?.contains(target);
           flushYear(!confirmingHere);
         }}
         onKeyDown={e => { if (e.nativeEvent.isComposing || e.keyCode === 229) return; if (e.key === "Enter") { e.preventDefault(); flushYear(); } }} />)}
-      {precision !== "year" && scrubCell("month",<FieldSelect selectClassName="divination-time-select" ariaLabel="月份" portalContainer={portalContainer} value={parts.month} onChange={month => commitParts({ month })} options={nums(12).map(i => ({ value: i + 1, label: `${i + 1}月` }))} />)}
-      {hasDay && scrubCell("day",<FieldSelect key={`${parts.year}-${parts.month}`} selectClassName="divination-time-select" ariaLabel="日期" portalContainer={portalContainer} value={parts.day} onChange={day => commitParts({ day })} options={days.map(day => ({ value: day, label: String(day) }))} />)}
-      {showZone && <FieldSelect selectClassName="divination-time-select" ariaLabel="时区" portalContainer={portalContainer} value={parts.zone} onChange={zone => commitParts({ zone })} options={zoneOptions.map(zone => ({ value: zone, label: zone }))} />}
-      {hasTime && scrubCell("hour",<FieldSelect selectClassName="divination-time-select" ariaLabel="小时" portalContainer={portalContainer} value={parts.hour} onChange={hour => commitParts({ hour })} options={nums(24).map(hour => ({ value: hour, label: `${hour}点` }))} />)}
-      {hasTime && scrubCell("minute",<FieldSelect selectClassName="divination-time-select" ariaLabel="分钟" portalContainer={portalContainer} value={parts.minute} onChange={minute => commitParts({ minute })} options={nums(60).map(minute => ({ value: minute, label: `${minute}分` }))} />)}
-      {precision === "second" && showSeconds && scrubCell("second",<FieldSelect selectClassName="divination-time-select" ariaLabel="秒" portalContainer={portalContainer} value={parts.second} onChange={second => commitParts({ second })} options={nums(60).map(second => ({ value: second, label: `${second}秒` }))} />)}
+      {precision !== "year" && scrubCell("month",<FieldSelect selectClassName="divination-time-select px-2 gap-1" ariaLabel="月份" portalContainer={portalContainer} value={parts.month} onChange={month => commitParts({ month })} options={nums(12).map(i => ({ value: i + 1, label: `${i + 1}月` }))} />)}
+      {hasDay && scrubCell("day",<FieldSelect key={`${parts.year}-${parts.month}`} selectClassName="divination-time-select px-2 gap-1" ariaLabel="日期" portalContainer={portalContainer} value={parts.day} onChange={day => commitParts({ day })} options={days.map(day => ({ value: day, label: String(day) }))} />)}
+      {showZone && <FieldSelect selectClassName="divination-time-select px-2 gap-1" ariaLabel="时区" portalContainer={portalContainer} value={parts.zone} onChange={zone => commitParts({ zone })} options={zoneOptions.map(zone => ({ value: zone, label: zone }))} />}
+      {hasTime && scrubCell("hour",<FieldSelect selectClassName="divination-time-select px-2 gap-1" ariaLabel="小时" portalContainer={portalContainer} value={parts.hour} onChange={hour => commitParts({ hour })} options={nums(24).map(hour => ({ value: hour, label: `${hour}点` }))} />)}
+      {hasTime && scrubCell("minute",<FieldSelect selectClassName="divination-time-select px-2 gap-1" ariaLabel="分钟" portalContainer={portalContainer} value={parts.minute} onChange={minute => commitParts({ minute })} options={nums(60).map(minute => ({ value: minute, label: `${minute}分` }))} />)}
+      {precision === "second" && showSeconds && scrubCell("second",<FieldSelect selectClassName="divination-time-select px-2 gap-1" ariaLabel="秒" portalContainer={portalContainer} value={parts.second} onChange={second => commitParts({ second })} options={nums(60).map(second => ({ value: second, label: `${second}秒` }))} />)}
     </div>
     {step && onStepChange && onShift && <CivilTimeStepper label={presentation === "inline" ? label : "弹层"} step={step} onStepChange={onStepChange}
       stepOptions={stepOptions} onShift={onShift} onNow={onNow} portalContainer={portalContainer}
@@ -282,6 +282,6 @@ export function DivinationTimeField({ label, triggerLabel, displayText, value, o
       onDoubleClick={startQuick} />}><Clock aria-hidden="true" size={14} /><span>{displayText ?? `${value.date} ${value.time}`}</span></PopoverTrigger>}
     {error && <span role="alert" className="divination-time-error">{error}</span>}
     {fields && <PopoverContent ref={editor} side="right" align="start" sideOffset={8} collisionPadding={8}
-      aria-label={editorLabel} className="divination-time-popover">{fields}</PopoverContent>}
+      aria-label={editorLabel} className="divination-time-popover w-[min(26rem,calc(100dvw-16px))] gap-2 p-2.5">{fields}</PopoverContent>}
   </div></Popover>;
 }

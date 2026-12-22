@@ -5,7 +5,7 @@ import App from "../src/App";
 describe("新设计系统外壳", () => {
   beforeEach(() => {
     localStorage.clear();
-    window.location.hash = "#home";
+    window.history.replaceState(null, "", "/home");
     document.documentElement.removeAttribute("data-theme");
     document.body.removeAttribute("data-theme");
   });

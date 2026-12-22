@@ -8,6 +8,10 @@
 import {
 	TAIYI_STYLE_OPTIONS,
 	TAIYI_ACCUM_OPTIONS,
+	TAIYI_YEAR_BOUND_OPTIONS,
+	TAIYI_DAY_CONST_OPTIONS,
+	resolveTaiyiYearBound,
+	resolveTaiyiDayConst,
 	calcTaiyiPanFromKintaiyi,
 	buildTaiyiSnapshotLines,
 	getTaiyiStyleLabel,
@@ -34,6 +38,10 @@ export const METHOD_SOURCE_OPTIONS = [
 	{ value: 2, source: '《太乙淘金歌》' },
 	{ value: 3, source: '《太乙局》' },
 ];
+
+export const YEAR_BOUND_OPTIONS = TAIYI_YEAR_BOUND_OPTIONS.slice();
+export const DAY_CONST_OPTIONS = TAIYI_DAY_CONST_OPTIONS.slice();
+const optionLabel = (list, v)=>{ const hit = list.find((o)=>o.value === v); return hit ? hit.label : ''; };
 
 export const TENCHING_OPTIONS = [
 	{ value: 0, label: '無' },
@@ -107,6 +115,11 @@ function buildOptions(opt, pan, nongli){
 			? (nongli && nongli.birth ? '真太阳时' : '真太阳时（历法服务未回，本次按直接时间立局）')
 			: '直接时间',
 		daySwitchLabel: options.after23NewDay === 1 ? '23点算第二天' : '24点算第二天',
+		jiStyle: style,
+		yearBound: resolveTaiyiYearBound(options.yearBound),
+		dayConst: resolveTaiyiDayConst(options.dayConst),
+		yearBoundLabel: optionLabel(YEAR_BOUND_OPTIONS, resolveTaiyiYearBound(options.yearBound)),
+		dayConstLabel: optionLabel(DAY_CONST_OPTIONS, resolveTaiyiDayConst(options.dayConst)),
 		// [挂载自检 F-57] 后端因随包运行时缺 scipy 未算博弈时回传 gameTheoryUnavailable → 如实标注「本次未算」(不撒谎);
 		// 依赖齐全或关闭时逐字不变。
 		gameTheoryLabel: options.gameTheory === 1
@@ -363,6 +376,8 @@ export async function fetchTaiyiPan(fields, nongli, options){
 		// v2.2.1: 之前漏传 lateZi 给后端 → 太乙 23 点切晚子时·时柱起干不变。后端 webtaiyisrv.py 已支持。
 		lateZiHourUseNextDay: opt.lateZiHourUseNextDay !== undefined ? opt.lateZiHourUseNextDay : defaultLateZiHourUseNextDay(),
 		enableGameTheory: opt.gameTheory === 1,
+		...(resolveTaiyiYearBound(opt.yearBound) === 'lunar' && Number(opt.style !== undefined ? opt.style : 3) !== 5 ? { yearBound: 'lunar' } : {}),
+		...(resolveTaiyiDayConst(opt.dayConst) === 'literal' && Number(opt.style) === 2 ? { dayConst: 'literal' } : {}),
 		realSunTime: nongli ? (nongli.birth || '') : '',
 		jiedelta: nongli ? (nongli.jiedelta || '') : '',
 		pillars: displayPillars(nongli, baziLocal, null, opt),
@@ -378,6 +393,18 @@ export async function fetchTaiyiPan(fields, nongli, options){
 		normalized.clockTime = `${fields.date.value.format('YYYY-MM-DD')} ${fields.time.value.format('HH:mm:ss')}`;
 	}
 	return normalized;
+}
+
+export function taiyiCalibreLines(pan){
+	const o = (pan && pan.options) || {};
+	const out = [];
+	if(o.yearBound === 'lunar' && o.jiStyle !== 5){
+		out.push(`年月计交界：${o.yearBoundLabel}（年计积年、月计积月与五福、游神、阳九、百六、太岁禽星同用农历年）`);
+	}
+	if(o.dayConst === 'literal' && o.jiStyle === 2){
+		out.push(`日计积日：${o.dayConstLabel}（统宗、金镜、淘金歌照原常数推，不对日辰；太乙局仍以书中实例为锚）`);
+	}
+	return out;
 }
 
 export function buildTaiyiSnapshotText(pan){
@@ -405,6 +432,7 @@ export function buildTaiyiSnapshotText(pan){
 	}
 	lines.push(`时间基准：${pan.options ? pan.options.timeBasisLabel : ''}`);
 	lines.push(`换日：${pan.options ? pan.options.daySwitchLabel : ''}`);
+	lines.push(...taiyiCalibreLines(pan));
 	if(pan.reignYear){
 		lines.push(`历史年号：${pan.reignYear}`);
 	}

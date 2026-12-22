@@ -4,7 +4,7 @@ import {
   DEFAULT_ASTRO_SETTINGS,
   getInitialVisibleStars,
   type AstroSettings,
-} from "../renderers/astro/AstroSettingsSidebar";
+} from "../renderers/astroSettings/astroSettingsConstants";
 import type { AstroShownPoint } from "../renderers/astro/astroStudioHelpers";
 import {
   DISPLAY_ANGLE_LINES,

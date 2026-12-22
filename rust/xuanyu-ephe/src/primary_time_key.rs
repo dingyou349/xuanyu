@@ -74,8 +74,11 @@ impl<'a> PrimaryTimeKey<'a> {
                         let longitude = key == "birthdaysunlon";
                         (sun(ep, j0 + 1.0, longitude, false)? - sun(ep, j0, longitude, false)?).rem_euclid(360.0)
                     },
-                    "kepler" | "brahe" | "keplerclassic" | "braheclassic" => {
-                        midnight_motion(ep, jd, lon, key.ends_with("classic"))?
+                    "kepler" | "brahe" => {
+                        midnight_motion(ep, jd, lon, false)?
+                    },
+                    "keplerclassic" | "braheclassic" => {
+                        (sun(ep, jd + 1.0, true, false)? - sun(ep, jd, true, false)?).rem_euclid(360.0)
                     },
                     _ => 1.0,
                 };

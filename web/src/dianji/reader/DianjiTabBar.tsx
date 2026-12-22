@@ -1,4 +1,5 @@
 import React, { useRef } from "react";
+import { MotionSharedPill } from "../../components/motion/MotionPrimitives";
 
 export interface DianjiTabItem<K extends string = string> {
   key: K;
@@ -68,13 +69,14 @@ export function DianjiTabBar<K extends string = string>({
             aria-controls={selected ? `${idBase}-page-${tab.key}` : undefined}
             tabIndex={selected ? 0 : -1}
             title={tab.title || undefined}
-            className={`xy-dj-tabbar-btn${selected ? " is-on" : ""}`}
+            className={`xy-dj-tabbar-btn relative${selected ? " is-on" : ""}`}
             onClick={() => onChange(tab.key)}
           >
-            <span>{tab.label}</span>
+            {selected && <MotionSharedPill layoutId={`${idBase}-pill`} variant="tab" />}
+            <span className="relative z-[1]">{tab.label}</span>
             {count > 0 && (
               <>
-                <span className="xy-dj-tabbar-count xy-telemetry-num" aria-hidden="true">
+                <span className="xy-dj-tabbar-count xy-telemetry-num relative z-[1]" aria-hidden="true">
                   {count > 99 ? "99+" : count}
                 </span>
                 <span className="sr-only">，{count} 条</span>

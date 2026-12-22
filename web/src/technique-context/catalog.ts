@@ -15,8 +15,8 @@ export interface TechniqueDefinition {
   originalKey?: string;
 }
 
-/** 默认挂载之四大核心学术技法：占星、八字、紫微斗数、印度占星 */
-export const DEFAULT_TECHNIQUE_KEYS = ["natal", "bazi", "ziwei", "vedic"];
+/** 默认挂载之五大核心学术技法：占星、八字、紫微斗数、七政四余、印度占星 */
+export const DEFAULT_TECHNIQUE_KEYS = ["natal", "bazi", "ziwei", "qizheng", "vedic"];
 
 const CORE_TECHNIQUES: TechniqueDefinition[] = [
   // 西方占星技法系列
@@ -108,7 +108,7 @@ const CORE_TECHNIQUES: TechniqueDefinition[] = [
     name: "七政四余",
     category: "eastern",
     description: "日月五星、四余罗计孛气与命盘资料",
-    defaultChecked: false,
+    defaultChecked: true,
   },
 
   // 印度吠陀占星系列

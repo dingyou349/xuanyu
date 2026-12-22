@@ -20,7 +20,7 @@ const webSrc = path.resolve(import.meta.dirname, "../src");
 beforeEach(() => {
   localStorage.clear();
   streamMock.mockReset();
-  window.location.hash = "#home";
+  window.history.replaceState(null, "", "/home");
 });
 
 afterEach(() => {
@@ -71,7 +71,7 @@ describe("Step 3 QuickAskSheet & center-orb long-press", () => {
     expect(popup.style.backdropFilter).toBe("none");
 
     // 仍在根页，不覆盖 #home 路由
-    expect(window.location.hash).toBe("#home");
+    expect(window.location.pathname).toBe("/home");
     fireEvent.click(screen.getByRole("button", { name: "关闭灵枢问策" }));
     await waitFor(() => {
       expect(screen.queryByText("灵枢问策")).toBeNull();

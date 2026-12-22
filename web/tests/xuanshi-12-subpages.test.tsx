@@ -105,12 +105,12 @@ describe("中国玄学史 (XuanShi) 12 大子馆与全部功能对齐测试", ()
     })));
     try {
       const { container } = render(<XuanShiView theme="obsidian" />);
-      const chooser = screen.getByRole("combobox", { name: "玄学史分馆" });
-      expect(chooser).toHaveAttribute("data-value", "overview");
+      expect(screen.getByRole("tab", { name: "总览" })).toHaveAttribute("aria-selected", "true");
       const stage = container.querySelector<HTMLElement>(".xuanshi-stage")!;
       stage.scrollTop = 300;
-      chooseSelectValue("玄学史分馆", "map");
-      expect(chooser).toHaveAttribute("data-value", "map");
+      fireEvent.click(screen.getByTestId("xuanshi-mobile-all-subpages-btn"));
+      fireEvent.click(screen.getByRole("button", { name: "玄学地图" }));
+      expect(screen.getByRole("tab", { name: "玄学地图" })).toHaveAttribute("aria-selected", "true");
       expect(stage.scrollTop).toBe(0);
       await waitFor(() => expect(screen.getByText("按朝代查看史料地点 · 48 座城市")).toBeInTheDocument());
     } finally {

@@ -11,7 +11,7 @@ import {
   type TarotDraw,
   type TarotReadingRecord,
 } from "./tarotTypes";
-import { sourceCardArtUrl } from "./starqueCardArt";
+import { resolveTarotArtSrc, sourceCardArtUrl } from "./starqueCardArt";
 import { STARQUE_SPREADS, sourceDeck } from "./starqueNativeContract";
 import { computeTarotStageLayout, positionStyleOf } from "./tarotStageLayoutHelper";
 import { usePanZoomViewport } from "../../hooks/usePanZoomViewport";
@@ -198,7 +198,7 @@ export function TarotCardsStage({
     const label = (row?.cardId === entry.cardId && row?.nameCn) || nativeCardName(card);
     const position = entry.position?.label || `牌位 ${index + 1}`;
     const artKey = `${native.deckId}-${entry.cardId ?? card.id ?? index}`;
-    const rawArt = cardStyle === "real" ? sourceCardArtUrl(native.deckId, card) : null;
+    const rawArt = cardStyle === "real" ? resolveTarotArtSrc(sourceCardArtUrl(native.deckId, card)) : null;
     const art = rawArt && !brokenArtKeys[artKey] ? rawArt : null;
     const crossed = entry.crossed === true;
     const reversed = entry.isReversed === true;
@@ -275,12 +275,15 @@ export function TarotCardsStage({
       data-small={(draws.length > 1 && draws.length <= 3) || undefined}
     >
       <TarotStageHeader
+        compactHeading
         title={spreadDef?.label || native.spreadId}
         deckTitle={deck.title}
         detail={
           <>
-            <span>{draws.length || spreadDef?.count || 0} 张牌</span>
-            {unrevealedCount > 0 ? <span>已翻 {draws.length - unrevealedCount}/{draws.length} 张</span> : null}
+            <span className="tarot-stage-count-chip">{draws.length || spreadDef?.count || 0} 张牌</span>
+            {unrevealedCount > 0 ? (
+              <span className="tarot-stage-progress-chip">已翻 {draws.length - unrevealedCount}/{draws.length}</span>
+            ) : null}
             {significator && (
               <span role="region" aria-label="指示牌">
                 指示牌 <strong>{displayNameCn(significator, deck) || nativeCardName(significator)}</strong>

@@ -11,6 +11,7 @@ import * as liuyaoSchoolsModule from "../../platform/liuyao/liuyaoSchools.js";
 import { registerAiSnapshot } from "../../ai/snapshotRegistry";
 import { invalidateTechniqueSnapshot } from "../../ai/techniqueSnapshots";
 import { saveManticSnapshot } from "../../ai/original/mantic/index";
+import { scheduleDeferredSideEffect } from "../../platform/deferredIdleWork";
 import {
   describeGuazhanGtRead,
   describeGuazhanGtSave,
@@ -44,6 +45,7 @@ import { useLiuYaoAnchorFocus } from "./useLiuYaoAuxHooks";
 import { useLiuYaoWorkspace, type LiuYaoWorkspaceCallbackParams } from "./useLiuYaoWorkspace";
 import "./liuyao-workspace.css";
 import "@/styles/modules/liuyao/liuyao-studio.css";
+import "@/styles/modules/liuyao/liuyao-ios27.css";
 
 const DESKTOP_QUERY = RESPONSIVE_QUERIES.shellDesktop;
 
@@ -123,35 +125,52 @@ export function LiuYaoNativeBoard<P extends object = Params>({ chart, onWorkspac
       setGtStatusIfChanged({ tone: base.tone, text: `${reason}${base.text}` });
       return;
     }
-    const snapshotText = buildLiuYaoSnapshotText({
-      result: ws.result, cast: ws.computed.cast, nongli: ws.computed.nongli, context: ws.computed.context,
-      params: ws.effectiveParams, castMode: ws.castMode, settings: ws.settings, doctrine: ws.doctrine,
-    });
-    if (!snapshotText) {
-      invalidateCurrent();
-      setGtStatusIfChanged({ tone: "bad", text: "未写入：文本快照为空（引擎结果不完整）" });
-      return;
-    }
-    const gtSaved = saveGuazhanGtSnapshot({ analysis: ws.result, cast: ws.computed.cast, context: ws.computed.context, settings: ws.settings });
-    if (gtSaved.status !== "written") invalidateTechniqueSnapshot("guazhan-gt");
-    setGtStatusIfChanged(describeGuazhanGtSave(gtSaved));
     const activeSignature = ws.aiResultSignature;
+    const buildFinalSnapshot = () => {
+      const snapshotText = buildLiuYaoSnapshotText({
+        result: ws.result, cast: ws.computed.cast, nongli: ws.computed.nongli, context: ws.computed.context,
+        params: ws.effectiveParams, castMode: ws.castMode, settings: ws.settings, doctrine: ws.doctrine,
+      });
+      if (!snapshotText) return "";
+      return questionDraft.trim() ? `所问之事：${questionDraft.trim()}\n${snapshotText}` : snapshotText;
+    };
+    const cancelDeferred = scheduleDeferredSideEffect(() => {
+      const finalSnapshotText = buildFinalSnapshot();
+      if (!finalSnapshotText) {
+        invalidateCurrent();
+        setGtStatusIfChanged({ tone: "bad", text: "未写入：文本快照为空（引擎结果不完整）" });
+        return;
+      }
+      const gtSaved = saveGuazhanGtSnapshot({ analysis: ws.result, cast: ws.computed.cast, context: ws.computed.context, settings: ws.settings });
+      if (gtSaved.status !== "written") invalidateTechniqueSnapshot("guazhan-gt");
+      setGtStatusIfChanged(describeGuazhanGtSave(gtSaved));
+      if (!activeSignature) {
+        ws.mountedAiSignature.current = null;
+        ws.invalidateOwnAiSnapshot();
+        return;
+      }
+      saveManticSnapshot("sixyao", () => finalSnapshotText, "装卦", { sourceSignature: activeSignature });
+      ws.mountedAiSignature.current = activeSignature;
+      ws.lastPublishedAiSignature.current = activeSignature;
+    });
     if (!activeSignature) {
-      ws.mountedAiSignature.current = null;
-      ws.invalidateOwnAiSnapshot();
-      return;
+      return cancelDeferred;
     }
-    const finalSnapshotText = questionDraft.trim() ? `所问之事：${questionDraft.trim()}\n${snapshotText}` : snapshotText;
-    saveManticSnapshot("sixyao", () => finalSnapshotText, "装卦", { sourceSignature: activeSignature });
-    ws.mountedAiSignature.current = activeSignature;
-    ws.lastPublishedAiSignature.current = activeSignature;
-    return registerAiSnapshot("liuyao.hexagram", () => ws.mountedAiSignature.current === activeSignature &&
-      ws.renderAiGeneration === ws.aiEditGeneration.current ? ({
-      id: "liuyao.hexagram",
-      title: "六爻纳甲装卦（传统纳甲实算）",
-      text: finalSnapshotText,
-      sourceSignature: activeSignature,
-    }) : null);
+    const unregister = registerAiSnapshot("liuyao.hexagram", () => {
+      if (ws.renderAiGeneration !== ws.aiEditGeneration.current) return null;
+      const text = buildFinalSnapshot();
+      if (!text) return null;
+      return {
+        id: "liuyao.hexagram",
+        title: "六爻纳甲装卦（传统纳甲实算）",
+        text,
+        sourceSignature: activeSignature,
+      };
+    });
+    return () => {
+      cancelDeferred();
+      unregister();
+    };
   }, [ws.computed, ws.result, ws.effectiveParams, ws.castMode, ws.doctrine, ws.settings, ws.aiSourceSignature, ws.aiResultSignature, ws.renderAiGeneration, ws.randomRunning, questionDraft]);
 
   const canExport = Boolean(ws.computed.ok && ws.result && !ws.randomRunning);

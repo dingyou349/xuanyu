@@ -6,6 +6,7 @@ import { cn } from "@/design/cn"
 
 import { Button } from "@/components/ui/button"
 import { XIcon } from "lucide-react"
+import { useOverlayStackRef } from "./overlayStack"
 
 function Dialog({ ...props }: DialogPrimitive.Root.Props) {
   return <DialogPrimitive.Root data-slot="dialog" {...props} />
@@ -44,25 +45,29 @@ function DialogOverlay({
 }
 
 /** Low-level popup for legacy layouts that already provide their own positioning. */
-function DialogPopup(props: DialogPrimitive.Popup.Props) {
-  return <DialogPrimitive.Popup data-slot="dialog-popup" {...props} />
+function DialogPopup({ ref, ...props }: DialogPrimitive.Popup.Props) {
+  const mergedRef = useOverlayStackRef(ref as React.Ref<HTMLDivElement> | undefined)
+  return <DialogPrimitive.Popup ref={mergedRef} data-slot="dialog-popup" {...props} />
 }
 
 function DialogContent({
   className,
   children,
   showCloseButton = true,
+  ref,
   ...props
 }: DialogPrimitive.Popup.Props & {
   showCloseButton?: boolean
 }) {
+  const mergedRef = useOverlayStackRef(ref as React.Ref<HTMLDivElement> | undefined)
   return (
     <DialogPortal>
       <DialogOverlay />
       <DialogPrimitive.Popup
+        ref={mergedRef}
         data-slot="dialog-content"
         className={cn(
-          "fixed top-1/2 left-1/2 z-[var(--xy-z-modal)] grid w-full max-w-[calc(100%-2rem)] -translate-x-1/2 -translate-y-1/2 gap-4 rounded-(--xy-r-dialog,16px) border border-xy-border-strong bg-xy-surface-raised p-6 text-sm text-xy-text shadow-[inset_0_1px_0_var(--xy-specular-top,rgba(255,255,255,0.10)),var(--xy-shadow-floating,var(--xy-shadow-sheet))] overscroll-contain outline-none sm:max-w-sm",
+          "xy-ios27-dialog-surface fixed top-1/2 left-1/2 z-[var(--xy-z-modal)] grid w-full max-w-[calc(100%-2rem)] -translate-x-1/2 -translate-y-1/2 gap-4 rounded-[26px] p-6 text-sm text-xy-text overscroll-contain outline-none sm:max-w-sm",
           className
         )}
         {...props}
@@ -74,7 +79,7 @@ function DialogContent({
             render={
               <Button
                 variant="ghost"
-                className="absolute top-3 right-3 size-7 rounded-full"
+                className="xy-ios-close-orb absolute top-3.5 right-3.5 size-8 rounded-full border border-xy-border/65 bg-xy-text/[0.08] text-xy-text-secondary hover:bg-xy-text/[0.14] hover:text-xy-text"
                 size="icon-xs"
               />
             }

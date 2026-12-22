@@ -78,14 +78,14 @@ export function AstrolabePlanetsLayer({
         const elColor = colorWithSign ? signColorOf(p.sign) : palette.textPrimary;
         const trueOuterTickA = coord(p.lon, rZodiacIn);
         const trueOuterTickB = coord(p.lon, rZodiacIn - 7);
-        const pGlyph = coord(displayLon, mobileClean ? rPlanetRing : compact ? 284 : R_PLANET_RING);
-        const pDeg = coord(displayLon, compact ? 246 : R_PLANET_DEG);
+        const pGlyph = coord(displayLon, mobileClean ? rPlanetRing : compact ? 280 : R_PLANET_RING);
+        const pDeg = coord(displayLon, compact ? 240 : R_PLANET_DEG);
         const trueInnerDot = coord(p.lon, rAspect);
 
         const houseLabel = p.house == null ? "宫位未提供" : HOUSE_ZH_NAMES[p.house] || `第${p.house}宫`;
         const ariaDesc = `${p.zh}，${p.signZh || p.sign} ${p.deg}°${String(p.min).padStart(2, "0")}′，${houseLabel}${p.isRetrograde ? "，逆行" : ""}`;
         const useVector = hasPlanetVectorGlyph(p.id);
-        const glyphSize = mobileClean ? 29 : compact ? 30 : 25;
+        const glyphSize = mobileClean ? 33 : compact ? 35 : 34;
         const isMidpointGlyph = p.id === "MoonSun" || p.id === "SaturnMars" || p.id === "JupiterVenus";
 
         return (
@@ -98,7 +98,7 @@ export function AstrolabePlanetsLayer({
                   x2={trueOuterTickB.x}
                   y2={trueOuterTickB.y}
                   stroke={elColor}
-                  strokeWidth={isPrimaryFocus ? 2.2 : 1.5}
+                  strokeWidth={isPrimaryFocus ? 2.5 : 1.85}
                 />
               )}
               <line
@@ -107,9 +107,9 @@ export function AstrolabePlanetsLayer({
                 x2={mobileClean ? trueInnerDot.x : pGlyph.x}
                 y2={mobileClean ? trueInnerDot.y : pGlyph.y}
                 stroke={mobileClean ? palette.ringStroke : elColor}
-                strokeWidth={mobileClean ? "0.95" : "0.75"}
-                strokeDasharray={mobileClean ? undefined : "2 2.5"}
-                opacity={isPrimaryFocus ? 0.85 : mobileClean ? 0.62 : 0.36}
+                strokeWidth={mobileClean ? "1.1" : "1.0"}
+                strokeDasharray={mobileClean ? undefined : "2.5 2.5"}
+                opacity={isPrimaryFocus ? 0.92 : mobileClean ? 0.68 : 0.48}
               />
               {mobileClean && p.isRetrograde ? (
                 <circle
@@ -181,7 +181,7 @@ export function AstrolabePlanetsLayer({
                     y={pGlyph.y}
                     size={glyphSize}
                     color={elColor}
-                    strokeWidth={isPrimaryFocus ? 2.15 : 1.9}
+                    strokeWidth={isPrimaryFocus ? 2.5 : 2.25}
                   />
                 </g>
               ) : (
@@ -192,7 +192,10 @@ export function AstrolabePlanetsLayer({
                   textAnchor="middle"
                   dominantBaseline="central"
                   fill={elColor}
-                  fontSize={isMidpointGlyph ? (compact ? 21 : 18) : compact ? 17 : 14}
+                  stroke={palette.discCenter}
+                  strokeWidth="3.2"
+                  paintOrder="stroke"
+                  fontSize={isMidpointGlyph ? (compact ? 24 : 21) : compact ? 20 : 18}
                   fontWeight={isMidpointGlyph ? "400" : "700"}
                   fontFamily={isMidpointGlyph ? "ywastrochart" : ASTRO_WHEEL_TEXT_FONT}
                 >
@@ -205,24 +208,27 @@ export function AstrolabePlanetsLayer({
               {!mobileClean &&
                 (p.stationState === "S" ? (
                   <text
-                    x={pGlyph.x + (compact ? 15 : 13)}
-                    y={pGlyph.y - (compact ? 12 : 10)}
+                    x={pGlyph.x + (compact ? 17 : 16)}
+                    y={pGlyph.y - (compact ? 14 : 13)}
                     textAnchor="middle"
                     dominantBaseline="central"
                     fill={palette.retroColor}
-                    fontSize={compact ? 10 : 9.5}
-                    fontWeight="700"
+                    stroke={palette.discCenter}
+                    strokeWidth="2.8"
+                    paintOrder="stroke"
+                    fontSize={compact ? 11.5 : 11}
+                    fontWeight="800"
                     fontFamily={ASTRO_WHEEL_TEXT_FONT}
                   >
                     S
                   </text>
                 ) : p.isRetrograde ? (
                   <AstrolabeRetroGlyph
-                    x={pGlyph.x + (compact ? 15 : 13)}
-                    y={pGlyph.y - (compact ? 12 : 10)}
-                    size={compact ? 11.5 : 10.5}
+                    x={pGlyph.x + (compact ? 17 : 16)}
+                    y={pGlyph.y - (compact ? 14 : 13)}
+                    size={compact ? 13.5 : 13}
                     color={palette.retroColor}
-                    strokeWidth={2.2}
+                    strokeWidth={2.4}
                   />
                 ) : null)}
 
@@ -234,9 +240,12 @@ export function AstrolabePlanetsLayer({
                   y={pDeg.y}
                   textAnchor="middle"
                   dominantBaseline="central"
-                  fill={isPrimaryFocus ? palette.textPrimary : palette.textMuted}
-                  fontSize={compact ? 12 : 11.5}
-                  fontWeight={isPrimaryFocus ? 700 : 500}
+                  fill={palette.textPrimary}
+                  stroke={palette.discCenter}
+                  strokeWidth="3.6"
+                  paintOrder="stroke"
+                  fontSize={compact ? 14.5 : 14}
+                  fontWeight={isPrimaryFocus ? 700 : 600}
                   fontFamily={ASTRO_WHEEL_TEXT_FONT}
                 >
                   {compact ? `${p.deg}°` : `${p.deg}°${String(p.min).padStart(2, "0")}′`}

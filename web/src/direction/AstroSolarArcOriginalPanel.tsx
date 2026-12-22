@@ -17,6 +17,7 @@ import {FieldSelect} from '../components/shared';
 import {ResponsiveWorkbench} from '../components/workbench/ResponsiveWorkbench';
 import {useCompactViewport} from '../hooks/useCompactViewport';
 import {PredictiveAspectTable} from './PredictiveAspectTable';
+import {DirectionMobileQuickTimeBar} from './DirectionMobileQuickTimeBar';
 import {invokeAstroPredictiveNative} from './astroPredictiveNativeRpc';
 import {loadDirectionCalculation} from './directionCalculationCache';
 import {transitOrbDefault,useTransitOrb} from './transitOrbFollow';
@@ -117,6 +118,7 @@ export function AstroSolarArcOriginalPanel({chart,chartParams,savedSession,onSes
  </>;
  const stage=<div className="profection-wheel xy-chart-side-stage">{wheel&&<>
    <AstroReturnComparisonWheel natal={(displayed?.natalChart||chart) as ReturnComparisonChart} frameChart={chart as ReturnComparisonChart} returned={wheel as ReturnComparisonChart} returnInside={false} insideLabel="太阳弧" outsideLabel="本命" title="太阳弧双盘" fillDesktopCanvas chartInfo={{params:radix.params,date:displayed?.date||''}} {...buildComparisonWheelSettings(display)}/>
+   {phone&&<DirectionMobileQuickTimeBar label="太阳弧" valueText={applied.date} step={step} busy={updating} onMove={move} onNow={now} onStepChange={setStep}/>}
    <ReturnMobilePositions view="doublechart" natal={displayed?.natalChart||chart} returned={wheel} second={null} returnInside={false} returnLabelOverride="太阳弧盘" {...mobileDisplayProps(display)}/>
   </>}
    {feedback}

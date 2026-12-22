@@ -162,18 +162,29 @@ const ZODIAC_SIGNS = "白羊|金牛|双子|巨蟹|狮子|处女|天秤|天蝎|�
 const QIMEN_DOORS = "休门|生门|伤门|杜门|景门|死门|惊门|开门";
 const QIMEN_STARS = "天蓬|天任|天冲|天辅|天英|天芮|天柱|天心|天禽";
 const QIMEN_PALACES = "坎一宫|坤二宫|震三宫|巽四宫|中五宫|乾六宫|兑七宫|艮八宫|离九宫";
-const LIUYAO_YAO = "初九|初六|九二|六二|九三|六三|九四|六四|九五|六五|上九|上六|用九|用六";
+const QIMEN_STRUCTS = "值符|值使|三奇六仪|三奇|伏吟|反吟";
+const LIUYAO_YAO = "初九|初六|九二|六二|九三|六三|九四|六四|九五|六五|上九|上六|用九|用六|世爻|应爻|动爻|变爻";
+const LIUREN_TERMS = "四课三传|四课|三传|初传|中传|末传";
+const BAZI_STEM_ELEM = "(?:甲木|乙木|丙火|丁火|戊土|己土|庚金|辛金|壬水|癸水)(?:日主|日元)?";
+const BAZI_SHISHEN = "正官格|七杀格|偏官格|伤官格|食神格|正印格|偏印格|正财格|偏财格|正官|七杀|偏官|伤官|食神|正财|偏财|正印|偏印|比肩|劫财";
+const ZIWEI_STANDALONE_STARS = "紫微星|天机|武曲|天同|廉贞|天府|太阴|贪狼|巨门|天相|天梁|破军|文昌|文曲|禄存|擎羊|陀罗";
 
 const COMPOUND_PATTERNS: readonly string[] = [
   `(?:${ZIWEI_PALACES})[：:\\s]?(?:${ZIWEI_STARS})(?:${SIHUA_TAGS})?`,
   `(?:${ZIWEI_STARS})(?:${SIHUA_TAGS})`,
   `(?:年柱|月柱|日柱|时柱|大运|流年)[：:\\s]?[${STEMS}][${BRANCHES}]`,
+  BAZI_STEM_ELEM,
+  BAZI_SHISHEN,
   `(?:${ASTRO_BODIES})(?:${ASTRO_ASPECTS})(?:${ASTRO_TARGETS})`,
-  `(?:${ASTRO_BODIES})(?:落|在)?(?:(?:${ZODIAC_SIGNS})座|第?(?:1[0-2]|[1-9])宫)`,
+  `(?:${ASTRO_BODIES}|上升|天顶|中天)(?:落|在)?(?:(?:${ZODIAC_SIGNS})座?|第?(?:1[0-2]|[1-9])宫)`,
+  ZIWEI_STANDALONE_STARS,
+  SIHUA_TAGS,
   QIMEN_DOORS,
   QIMEN_STARS,
   QIMEN_PALACES,
+  QIMEN_STRUCTS,
   LIUYAO_YAO,
+  LIUREN_TERMS,
 ];
 
 const RULE_MAP = new Map<string, CitationRule>(CITATION_RULES.map((rule) => [rule.term, rule]));
@@ -240,31 +251,46 @@ export function resolveMatchedEntity(match: string): CitationRule | null {
     };
   }
 
-  const placementMatch = new RegExp(`^(${ASTRO_BODIES})(?:落|在)?(?:(${ZODIAC_SIGNS})座|第?(1[0-2]|[1-9])宫)$`).exec(match);
+  const placementMatch = new RegExp(`^(${ASTRO_BODIES}|上升|天顶|中天)(?:落|在)?(?:(${ZODIAC_SIGNS})座?|第?(1[0-2]|[1-9])宫)$`).exec(match);
   if (placementMatch) {
     const body = PLANET_KEY_MAP[placementMatch[1]!] || placementMatch[1]!;
     return {
       term: match,
       kind: "astrology",
       menu: "astrochart",
-      group: `planet-${body.toLowerCase()}`,
+      group: `planet-${body.toLowerCase()}-${placementMatch[2] || placementMatch[3] || "pos"}`,
       techniqueKey: "natal",
       entityType: "planet",
       entityKey: body,
     };
   }
 
+  if (new RegExp(`^${BAZI_STEM_ELEM}$`).test(match)) {
+    return { term: match, kind: "bazi", menu: "bazi", group: `bazi-stem:${match.slice(0, 2)}`, techniqueKey: "bazi", entityType: "daymaster", entityKey: match };
+  }
+  if (new RegExp(`^(?:${BAZI_SHISHEN})$`).test(match)) {
+    return { term: match, kind: "bazi", menu: "bazi", group: `bazi-shishen:${match}`, techniqueKey: "bazi", entityType: "shishen", entityKey: match };
+  }
+  if (new RegExp(`^(?:${ZIWEI_STANDALONE_STARS})$`).test(match)) {
+    return { term: match, kind: "ziwei", menu: "ziwei", group: `ziwei-star:${match}`, techniqueKey: "ziwei", entityType: "star", entityKey: match };
+  }
+  if (new RegExp(`^(?:${SIHUA_TAGS})$`).test(match)) {
+    return { term: match, kind: "ziwei", menu: "ziwei", group: `ziwei-sihua:${match}`, techniqueKey: "sihua", entityType: "sihua", entityKey: match };
+  }
   if (new RegExp(`^(?:${QIMEN_DOORS})$`).test(match)) {
     return { term: match, kind: "qimen", menu: "dunjia", group: `qimen-door:${match}`, techniqueKey: "qimen", entityType: "qimen-door", entityKey: match };
   }
   if (new RegExp(`^(?:${QIMEN_STARS})$`).test(match)) {
     return { term: match, kind: "qimen", menu: "dunjia", group: `qimen-star:${match}`, techniqueKey: "qimen", entityType: "qimen-star", entityKey: match };
   }
-  if (new RegExp(`^(?:${QIMEN_PALACES})$`).test(match)) {
-    return { term: match, kind: "qimen", menu: "dunjia", group: `qimen-palace:${match}`, techniqueKey: "qimen", entityType: "qimen-palace", entityKey: match };
+  if (new RegExp(`^(?:${QIMEN_PALACES}|${QIMEN_STRUCTS})$`).test(match)) {
+    return { term: match, kind: "qimen", menu: "dunjia", group: `qimen-struct:${match}`, techniqueKey: "qimen", entityType: "qimen-palace", entityKey: match };
   }
   if (new RegExp(`^(?:${LIUYAO_YAO})$`).test(match)) {
     return { term: match, kind: "guazhan", menu: "guazhan", group: `liuyao-yao:${match}`, techniqueKey: "liuyao", entityType: "yao", entityKey: match };
+  }
+  if (new RegExp(`^(?:${LIUREN_TERMS})$`).test(match)) {
+    return { term: match, kind: "liureng-gods", menu: "liureng", group: `liuren:${match}`, techniqueKey: "liureng", entityType: "liuren", entityKey: match };
   }
 
   return null;

@@ -67,6 +67,7 @@ export function buildServerModelItems(args: {
   serverCatalogState?: "signed-out" | "loading" | "ready" | "error";
   trialAvailable?: boolean;
   trialDailyLimit: number;
+  unlimited?: boolean;
 }): UnifiedModelItem[] {
   const {
     serverModels,
@@ -76,6 +77,7 @@ export function buildServerModelItems(args: {
     serverCatalogState,
     trialAvailable,
     trialDailyLimit,
+    unlimited = false,
   } = args;
 
   const items: UnifiedModelItem[] = [];
@@ -83,14 +85,18 @@ export function buildServerModelItems(args: {
     ? `自动跟随云端推荐（当前 ${serverDefaultModel}）`
     : serverCatalogState === "signed-out"
       ? trialAvailable
-        ? `免登录每日免费 ${trialDailyLimit} 次`
+        ? unlimited
+          ? "免登录不限次数直接使用"
+          : `免登录每日免费 ${trialDailyLimit} 次`
         : "登录后每日享免费额度"
       : "由云端统一调度";
   const defaultLabel = serverModels.length
     ? "跟随云端默认模型"
     : serverCatalogState === "signed-out"
       ? trialAvailable
-        ? "云端·免登录试用"
+        ? unlimited
+          ? "玄语云端模型"
+          : "云端·免登录试用"
         : "云端模型（需登录）"
       : "云端模型";
   const defaultCapId = serverDefaultModel || "";
@@ -115,8 +121,9 @@ export function buildServerModelItems(args: {
 
   for (const name of serverModels) {
     const weight = serverModelWeights?.[name];
-    const subtitle =
-      weight !== undefined
+    const subtitle = unlimited
+      ? `${serverProviderLabel ? `${serverProviderLabel} · ` : ""}不限次数`
+      : weight !== undefined
         ? `${serverProviderLabel ? `${serverProviderLabel} · ` : ""}${weight === 0 ? "限免 (0x)" : `${formatMultiplier(weight)} 积分/次`}`
         : serverProviderLabel || "云端托管模型";
     items.push({

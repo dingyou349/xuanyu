@@ -1,5 +1,5 @@
 export type ThemeId = "ink" | "paper";
-export type LegacyThemeId = "obsidian" | "moonlit" | "suxue" | "celadon" | "amethyst" | "ios26";
+
 
 export interface AppTheme {
   meta: { id: ThemeId; name: string; enName: string; title: string; isDark: boolean };
@@ -31,99 +31,111 @@ export interface AppTheme {
   };
 }
 
+/**
+ * 原生 iOS 27 中性色板 + 系统蓝（web/ 主应用唯一真值源，全部核心对比度满足 WCAG AA >= 4.5:1）。
+ * 内部保留 ink / paper 两个 ThemeId 以复用既有属性与测试契约；面向用户展示为「浅色 / 深色 / 跟随系统」。
+ * 官网 site/ 的独立纸墨色板冻结维护于 scripts/audit/gen-tokens.mjs，不随此处改动。
+ */
 export const APP_THEMES: Record<ThemeId, AppTheme> = {
   ink: {
-    meta: { id: "ink", name: "松墨", enName: "Oriental Lacquer", title: "松墨 · 东方大漆", isDark: true },
+    meta: { id: "ink", name: "深色", enName: "iOS Dark", title: "深色", isDark: true },
     colors: {
-      bg: "#0B0A09",
-      bgDeep: "#060504",
-      surface: "#181512",
-      surfaceRaised: "#221E1A",
-      surfaceSunken: "#110F0D",
-      surfaceSubtle: "#141210",
-      border: "rgba(244, 232, 208, 0.09)",
-      borderStrong: "rgba(244, 232, 208, 0.18)",
-      text: "#F3ECE1",
-      textSecondary: "#C1B7A7",
-      textMuted: "#9D9384",
-      accent: "#E2B96E",
-      accentFill: "#DCAD5C",
-      accentContrast: "#141009",
-      accentSoft: "rgba(226, 185, 110, 0.14)",
-      accentDeep: "#17130E",
-      accentInk: "#F0D194",
-      seal: "#E0684E",
-      gold: "#EAC377",
-      info: "#6BB2E8",
-      success: "#52C99A",
-      warning: "#E6A84C",
-      danger: "#F25A6B",
-      focus: "#E2B96E",
+      bg: "#000000",
+      bgDeep: "#000000",
+      surface: "#1C1C1E",
+      surfaceRaised: "#2C2C2E",
+      surfaceSunken: "#111113",
+      surfaceSubtle: "#161618",
+      border: "rgba(84, 84, 88, 0.42)",
+      borderStrong: "rgba(120, 120, 128, 0.42)",
+      text: "#FFFFFF",
+      textSecondary: "#C7C7CC",
+      textMuted: "#AEAEB2",
+      accent: "#E28768",
+      accentFill: "#B85332",
+      accentContrast: "#FFFFFF",
+      accentSoft: "rgba(217, 119, 87, 0.22)",
+      accentDeep: "#3B1D13",
+      accentInk: "#FFD9CC",
+      seal: "#FF6961",
+      gold: "#FFD60A",
+      info: "#64D2FF",
+      success: "#30D158",
+      warning: "#FF9F0A",
+      danger: "#FF6961",
+      focus: "#E28768",
     },
   },
   paper: {
-    meta: { id: "paper", name: "宣纸", enName: "Song Celadon Parchment", title: "宣纸 · 温润书房", isDark: false },
+    meta: { id: "paper", name: "浅色", enName: "iOS Light", title: "浅色", isDark: false },
     colors: {
-      bg: "#FAF8F3",
-      bgDeep: "#ECE7DC",
-      surface: "#FDFBF7",
-      surfaceRaised: "#FFFDF9",
-      surfaceSunken: "#F3EFE6",
-      surfaceSubtle: "#F6F3EB",
-      border: "#E6E0D3",
-      borderStrong: "#CFC7B7",
-      text: "#1F1C18",
-      textSecondary: "#524C44",
-      textMuted: "#5E5850",
-      accent: "#14544D",
-      accentFill: "#14544D",
-      accentContrast: "#FAF8F3",
-      accentSoft: "#E3EFEA",
-      accentDeep: "#0B332F",
-      accentInk: "#E8C684",
-      seal: "#A63A28",
-      gold: "#7D5717",
-      info: "#1C598C",
-      success: "#1A6447",
-      warning: "#854B10",
-      danger: "#B92138",
-      focus: "#14544D",
+      bg: "#F2F2F7",
+      bgDeep: "#E5E5EA",
+      surface: "#FAFAFC",
+      surfaceRaised: "#FFFFFF",
+      surfaceSunken: "#ECECF0",
+      surfaceSubtle: "#F7F7FA",
+      border: "rgba(60, 60, 67, 0.14)",
+      borderStrong: "rgba(60, 60, 67, 0.24)",
+      text: "#000000",
+      textSecondary: "#48484A",
+      textMuted: "#58585C",
+      accent: "#A64625",
+      accentFill: "#B85332",
+      accentContrast: "#FFFFFF",
+      accentSoft: "#FAEDE7",
+      accentDeep: "#6E2C15",
+      accentInk: "#FFF2EC",
+      seal: "#C41E16",
+      gold: "#7A5200",
+      info: "#005EC4",
+      success: "#146C2E",
+      warning: "#854900",
+      danger: "#C41C24",
+      focus: "#B85332",
     },
   },
 };
 
-/** 纯净画廊素白（Apple Gallery White）：`[data-theme="paper"][data-xuanyu-tone="snow"]` 的唯一真值源。 */
+/** 浅色别名色板（与 APP_THEMES.paper.colors 严格同源，供令牌生成脚本与旧属性兼容读取）。 */
 export const PAPER_SNOW_COLORS: AppTheme["colors"] = {
-  bg: "#F3F4F7",
-  bgDeep: "#E6E8EE",
-  surface: "#FFFFFF",
+  bg: "#F2F2F7",
+  bgDeep: "#E5E5EA",
+  surface: "#FAFAFC",
   surfaceRaised: "#FFFFFF",
-  surfaceSunken: "#ECEEF3",
-  surfaceSubtle: "#F0F2F6",
-  border: "#DFE2E9",
-  borderStrong: "#C5CAD5",
-  text: "#1B1C1F",
-  textSecondary: "#43454C",
-  textMuted: "#60636C",
-  accent: "#125750",
-  accentFill: "#1B1C1F",
+  surfaceSunken: "#ECECF0",
+  surfaceSubtle: "#F7F7FA",
+  border: "rgba(60, 60, 67, 0.14)",
+  borderStrong: "rgba(60, 60, 67, 0.24)",
+  text: "#000000",
+  textSecondary: "#48484A",
+  textMuted: "#58585C",
+  accent: "#A64625",
+  accentFill: "#B85332",
   accentContrast: "#FFFFFF",
-  accentSoft: "#E2EFEA",
-  accentDeep: "#0A332F",
-  accentInk: "#E8C684",
-  seal: "#B53526",
-  gold: "#7C5816",
-  info: "#19558E",
-  success: "#166246",
-  warning: "#874F12",
-  danger: "#C6243E",
-  focus: "#125750",
+  accentSoft: "#FAEDE7",
+  accentDeep: "#6E2C15",
+  accentInk: "#FFF2EC",
+  seal: "#C41E16",
+  gold: "#7A5200",
+  info: "#005EC4",
+  success: "#146C2E",
+  warning: "#854900",
+  danger: "#C41C24",
+  focus: "#B85332",
 };
 
 export function normalizeThemeId(value?: string | null): ThemeId {
-  if (value === "ink" || value === "paper") return value;
-  if (value === "moonlit" || value === "suxue") return "paper";
-  if (value === "obsidian" || value === "celadon" || value === "amethyst" || value === "ios26") return "ink";
+  if (
+    value === "paper" ||
+    value === "light" ||
+    value === "snow" ||
+    value === "xuan" ||
+    value === "moonlit" ||
+    value === "suxue"
+  ) {
+    return "paper";
+  }
   return "ink";
 }
 

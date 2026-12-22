@@ -276,6 +276,65 @@ fn shufa(year: &str, month: &str, time: &str) -> Result<(String, String), String
     };
     Ok((make(mg), make(sg)))
 }
+
+/// v3.17.0 身宫「星命式·逢酉安身」：与 `baziLunarLocal.computeShenFengYou` / Java `setupShengFengYou` 同式。
+fn fengyou_shen(month: &str, time: &str) -> Result<String, String> {
+    let month_gan = month.chars().next().map(|ch| ch.to_string()).unwrap_or_default();
+    let month_zhi = month.chars().nth(1).map(|ch| ch.to_string()).unwrap_or_default();
+    let time_zhi = time.chars().nth(1).map(|ch| ch.to_string()).unwrap_or_default();
+    let g = STEMS.iter().position(|v| *v == month_gan).ok_or("Invalid UI month stem")? as i32;
+    let mz = BRANCHES.iter().position(|v| *v == month_zhi).ok_or("Invalid UI month branch")? as i32;
+    let t = BRANCHES.iter().position(|v| *v == time_zhi).ok_or("Invalid UI time branch")? as i32;
+    let month_no = |zi: i32| ((zi - 2).rem_euclid(12)) + 1;
+    let m = month_no(mz);
+    let zi = ((m - 1) - (t - 9)).rem_euclid(12);
+    let gan = (g + month_no(zi) - m).rem_euclid(10);
+    Ok(format!("{}{}", STEMS[gan as usize], BRANCHES[zi as usize]))
+}
+
+fn fangwei_gan_gua_name(gan: &str, season_zhi: &str) -> &'static str {
+    let spring_summer = matches!(season_zhi, "寅" | "卯" | "辰" | "巳" | "午" | "未");
+    match gan {
+        "甲" | "乙" => "震",
+        "丙" | "丁" => "离",
+        "庚" | "辛" => "兑",
+        "壬" | "癸" => "坎",
+        "戊" => if spring_summer { "巽" } else { "乾" },
+        "己" => if spring_summer { "坤" } else { "艮" },
+        _ => "",
+    }
+}
+
+fn apply_fangwei_gua(four: &mut Value) {
+    let trigrams = &tables()["ui"]["TRIGRAMS"];
+    let mon_zhi = text(&four["month"]["branch"]["cell"]).to_owned();
+    for key in ["year", "month", "day", "time", "tai", "ming", "shen"] {
+        let stem_cell = text(&four[key]["stem"]["cell"]).to_owned();
+        let branch_cell = text(&four[key]["branch"]["cell"]).to_owned();
+        if stem_cell.is_empty() || branch_cell.is_empty() {
+            continue;
+        }
+        let season_zhi = if key == "tai" { branch_cell.as_str() } else { mon_zhi.as_str() };
+        let up_name = fangwei_gan_gua_name(&stem_cell, season_zhi);
+        if up_name.is_empty() || trigrams[up_name].is_null() {
+            continue;
+        }
+        let up = trigrams[up_name].clone();
+        let mut yao = array(&four[key]["branch"]["gua"]["yao"]).to_vec();
+        yao.extend_from_slice(array(&up["yao"]));
+        let gua64 = gua(&yao);
+        let hu_yao = [&yao[1..4], &yao[2..5]].concat();
+        let tong_yao: Vec<Value> = yao
+            .iter()
+            .map(|bit| json!(if super::integer(bit) != 0 { 0 } else { 1 }))
+            .collect();
+        four[key]["stem"]["gua"] = up.clone();
+        four[key]["gua64"] = gua64;
+        four[key]["huGua"] = gua(&hu_yao);
+        four[key]["tongGua"] = gua(&tong_yao);
+        four[key]["huGuaUp"] = up;
+    }
+}
 pub(super) fn four_columns(calendar: &Value, params: &Value) -> Result<Value, String> {
     let phase = params
         .get("phaseType")
@@ -306,17 +365,20 @@ pub(super) fn four_columns(calendar: &Value, params: &Value) -> Result<Value, St
             pillar(label, ganzi, &day_gan, key == "day", Some(phase)),
         );
     }
-    let (ming, shen) = if params["minggongMethod"] == "shufa" {
-        shufa(
+    let (ming, shen) = match params["minggongMethod"].as_str() {
+        Some("shufa") => shufa(
             text(&pillars["year"]),
             text(&pillars["month"]),
             text(&pillars["hour"]),
-        )?
-    } else {
-        (
+        )?,
+        Some("fengyou") => (
+            text(&calendar["eightChar"]["mingGong"]).into(),
+            fengyou_shen(text(&pillars["month"]), text(&pillars["hour"]))?,
+        ),
+        _ => (
             text(&calendar["eightChar"]["mingGong"]).into(),
             text(&calendar["eightChar"]["shenGong"]).into(),
-        )
+        ),
     };
     for (key, label, ganzi) in [
         ("tai", "胎", text(&calendar["eightChar"]["taiYuan"])),
@@ -335,6 +397,9 @@ pub(super) fn four_columns(calendar: &Value, params: &Value) -> Result<Value, St
         json!({"zhi":four["ming"]["branch"]["cell"]}),
     );
     let mut four = Value::Object(four);
+    if params["guaScheme"] == "fangwei" {
+        apply_fangwei_gua(&mut four);
+    }
     four["tianyiSchool"] = json!(if text(&params["tianyiSchool"]) == "ziping" { "ziping" } else { "xieji" });
     let gods = gods::four_pillar_gods(&four, text(&params["godKeyPos"]));
     for key in ["year", "month", "day", "time"] {

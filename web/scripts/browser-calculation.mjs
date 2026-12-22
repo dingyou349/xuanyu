@@ -2,6 +2,7 @@ import { createHash } from "node:crypto";
 import { existsSync, readFileSync, watch } from "node:fs";
 import { readFile } from "node:fs/promises";
 import path, { basename, dirname, join, resolve } from "node:path";
+import { loadDataPackBundles } from "../../scripts/abi/data-packs.mjs";
 import { loadEphemerisFiles, loadExtendedEphemerisBundles, resolveEphemerisDir } from "../../scripts/abi/ephemeris-files.mjs";
 import { buildWasmDeltasForReleaseSync } from "../../scripts/abi/wasm-delta.mjs";
 import { assertReleaseFile, isReleaseDescription, validateReleaseManifest, WEB_RELEASE_MANIFEST } from "./public-web-manifest.mjs";
@@ -74,6 +75,12 @@ function loadCalculationArtifacts(repoRoot, env, { keepBytesInMemory = true } = 
     files: historical.legacy.files,
   };
   const extendedEphemeris = { bundles, legacy };
+  const rawDataPacks = loadDataPackBundles({ repoRoot, optional: true });
+  const dataPacks = rawDataPacks.map(({ id, size, sha256: digest, files: packFiles }) => ({
+    id,
+    ...describeAsset(`datapack-${id}.bin`, size, digest),
+    files: packFiles,
+  }));
   const sourceUrl = env.XUANYU_BROWSER_SOURCE_URL || undefined;
   if (sourceUrl && !/^source\/xuanyu-[0-9a-f]{12,40}-source\.tar\.gz$/.test(sourceUrl)) {
     throw new Error("对应源码包地址必须是当前网页版下的发行文件");
@@ -84,12 +91,21 @@ function loadCalculationArtifacts(repoRoot, env, { keepBytesInMemory = true } = 
     if (!sourceUrl || !isReleaseDescription(sourceFile)) throw new Error("公网对应源码文件的摘要或长度无效");
   }
 
-  const assets = { wasm, ephemeris, extendedEphemeris, engineVersion, catalogVersion, sourceUrl };
+  const assets = {
+    wasm,
+    ephemeris,
+    extendedEphemeris,
+    ...(dataPacks.length > 0 ? { dataPacks } : {}),
+    engineVersion,
+    catalogVersion,
+    sourceUrl,
+  };
   const files = [
     wasm.url,
     ...builtDeltas.map(delta => delta.url),
     ...ephemeris.map(file => file.url),
     ...bundles.map(bundle => bundle.url),
+    ...dataPacks.map(pack => pack.url),
   ];
   const legacyFiles = [wasm.url, ...ephemeris.map(file => file.url), legacy.url];
 
@@ -99,6 +115,7 @@ function loadCalculationArtifacts(repoRoot, env, { keepBytesInMemory = true } = 
       ...builtDeltas.map(delta => ({ url: delta.url, bytes: delta.bytes })),
       ...ephemeris.map((file, index) => ({ url: file.url, bytes: baseFiles[index].bytes })),
       ...bundles.map((bundle, index) => ({ url: bundle.url, bytes: historical.bundles[index].bytes })),
+      ...dataPacks.map((pack, index) => ({ url: pack.url, bytes: rawDataPacks[index].bytes })),
     ];
     return { assets, sourceFile, files, legacyFiles, emitted };
   }
@@ -135,6 +152,15 @@ function loadCalculationArtifacts(repoRoot, env, { keepBytesInMemory = true } = 
       sha256: bundle.sha256,
       contentType: "application/octet-stream",
       read: () => Buffer.concat(partPaths.map(filePath => readFileSync(filePath))),
+    });
+  });
+  dataPacks.forEach((pack, index) => {
+    const sourcePaths = rawDataPacks[index].sources;
+    readers.set(pack.url, {
+      size: pack.size,
+      sha256: pack.sha256,
+      contentType: "application/octet-stream",
+      read: () => Buffer.concat(sourcePaths.map(filePath => readFileSync(filePath))),
     });
   });
   return { assets, sourceFile, files, legacyFiles, readers, watchTargets: { wasmPath: output, catalogPath } };
@@ -202,12 +228,14 @@ export async function readPackagedCalculation(releaseRoot, assets) {
   };
 
   const bundles = assets.extendedEphemeris?.bundles ?? [];
+  const dataPacksList = assets.dataPacks ?? [];
   const deltas = assets.wasm.deltas ?? [];
   const urls = new Set([
     assets.wasm.url,
     ...deltas.map(delta => delta.url),
     ...assets.ephemeris.map(file => file.url),
     ...bundles.map(file => file.url),
+    ...dataPacksList.map(pack => pack.url),
   ]);
   const unexpected = Object.keys(manifest.files).find(name => name.startsWith("engine/") && !urls.has(name));
   if (unexpected) throw new Error("Web 发布清单含有其他计算资源 " + unexpected);
@@ -222,8 +250,16 @@ export async function readPackagedCalculation(releaseRoot, assets) {
       historical.set(name, bytes.subarray(offset, offset + size));
     }
   }
+  const dataPacks = new Map();
+  for (const pack of dataPacksList) {
+    const bytes = await readAsset(pack);
+    dataPacks.set(pack.id, pack.files.map(({ name, offset, size }) => ({
+      name,
+      bytes: bytes.subarray(offset, offset + size),
+    })));
+  }
   return {
-    wasm, ephemeris, historical,
+    wasm, ephemeris, historical, dataPacks,
     evidence: { webRelease: manifest.version, wasmSha256: assets.wasm.sha256,
       ephemerisFiles: ephemeris.length + bundles.length, manifestSha256: sha256(manifestBytes) },
   };

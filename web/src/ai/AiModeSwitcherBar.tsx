@@ -10,6 +10,9 @@ export interface AiModeSwitcherBarProps {
   customConfig: CustomApiConfig;
   onOpenConfigModal: () => void;
   serverStatus?: { configured: boolean; model?: string } | null;
+  activeServerModel?: string;
+  unlimited?: boolean;
+  trialAvailable?: boolean;
   session?: Session | null;
   onOpenAuth?: () => void;
   onOpenSubscription?: () => void;
@@ -38,11 +41,15 @@ export const AiModeSwitcherBar: React.FC<AiModeSwitcherBarProps> = ({
   customConfig,
   onOpenConfigModal,
   serverStatus,
+  activeServerModel,
+  unlimited = false,
+  trialAvailable = false,
   session,
   onOpenAuth,
   onOpenSubscription,
 }) => {
   const effectiveMode: "server" | "custom" = aiMode === "custom" ? "custom" : "server";
+  const resolvedServerModel = activeServerModel || serverStatus?.model || "";
 
   return (
     <div
@@ -71,18 +78,22 @@ export const AiModeSwitcherBar: React.FC<AiModeSwitcherBarProps> = ({
             <ModeCapsule>
               {session
                 ? serverStatus?.configured
-                  ? `云端模型：${serverStatus.model || "已就绪"}`
+                  ? `云端模型：${resolvedServerModel || "已就绪"}${unlimited ? " · 不限次数" : ""}`
                   : serverStatus === null
                     ? "正在检查玄语云端模型…"
                     : "云端服务暂不可用 · 可切换自定义 API 或本地速览"
-                : "登录后可用 · 每日赠送免费云端额度"}
+                : trialAvailable
+                  ? unlimited
+                    ? "云端模型 · 免登录不限次数可用"
+                    : "免登录体验可用 · 登录后切换全部云端模型"
+                  : "登录后可用 · 每日赠送免费云端额度"}
             </ModeCapsule>
             {!session && onOpenAuth && (
               <ShadcnButton type="button" size="xs" variant="default" onClick={onOpenAuth}>
                 登录账号
               </ShadcnButton>
             )}
-            {session && onOpenSubscription && (
+            {session && onOpenSubscription && !unlimited && (
               <ShadcnButton type="button" size="xs" variant="outline" onClick={onOpenSubscription}>
                 订阅与额度
               </ShadcnButton>

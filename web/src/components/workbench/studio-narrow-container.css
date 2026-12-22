@@ -1,0 +1,259 @@
+@layer components {
+  /* ==========================================================================
+   * 窄工作区容器（< 920px）全技法单栏流式安全垫
+   * --------------------------------------------------------------------------
+   * 桌面窗口 >= 1024px 但工作区可用宽度被分屏、侧栏或钉选参数栏压至 < 920px 时，
+   * 统一取消各技法桌面双栏定高 / overflow 裁切 / container-type: size 坍缩，
+   * 保证盘面与下方解读舱自然纵排、零重叠、零压扁、滚轮顺畅。
+   * ========================================================================== */
+  @container xy-studio (max-width: 919px) {
+    /* 八字 */
+    .xy-studio-shell :is(
+      .bazi-main-stage,
+      .bazi-inspector-stage,
+      .bazi-inspector-stage-inner,
+      .bazi-simple-inspector,
+      .bazi-pro-tabbed-deck,
+      .bazi-pro-tabbed-deck > [role="tabpanel"],
+      .bazi-pro-deck-scroll
+    ) {
+      flex: 0 0 auto;
+      height: auto;
+      min-height: 0;
+      max-height: none;
+      overflow: visible;
+      border-left: 0;
+    }
+
+    .xy-studio-shell .bazi-studio-meta-strip {
+      max-width: 200px;
+    }
+
+    /* 占星 */
+    .astro-studio-shell :is(
+      .astro-wheel-stage,
+      .astro-wheel-stage-canvas,
+      .pc-astro-wheel-container,
+      .astro-info-stage,
+      .astro-simple-inspector,
+      .astro-simple-reading-deck,
+      .astro-simple-reading-deck > [role="tabpanel"],
+      .astro-simple-inspector-scroll
+    ) {
+      flex: 0 0 auto;
+      height: auto;
+      min-height: 0;
+      max-height: none;
+      overflow: visible;
+      border-left: 0;
+    }
+
+    .astro-studio-shell .pc-astro-wheel-container {
+      width: 100%;
+      padding: 6px 10px 8px;
+    }
+
+    .astro-studio-shell .pc-astro-wheel-container .wheel-svg-viewport,
+    .astro-studio-shell [data-natal-wheel] .wheel-svg-viewport {
+      container-type: inline-size;
+      width: min(100%, 540px);
+      max-width: 100%;
+      aspect-ratio: 1 / 1;
+      height: auto;
+      margin-inline: auto;
+    }
+
+    .astro-studio-shell .pc-astro-wheel-container .wheel-svg-viewport > :is(.astro-wheel-pan-zoom, .pc-astro-svg, .wheelart-viewport-wrapper) {
+      inline-size: 100%;
+      block-size: 100%;
+      aspect-ratio: 1 / 1;
+      margin-inline: auto;
+    }
+
+    /* 大六壬 */
+    .xy-studio-shell .liuren-stage-col {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      height: auto;
+      min-height: 0;
+      overflow: visible;
+    }
+
+    .xy-studio-shell .liuren-board-frame {
+      flex: 0 0 auto;
+      display: flex;
+      flex-direction: column;
+      width: 100%;
+      max-width: 680px;
+      margin-inline: auto;
+      height: auto;
+      min-height: 0;
+      max-height: none;
+      padding: 8px;
+      border-radius: 20px;
+    }
+
+    .xy-studio-shell .liuren-square-grid {
+      flex: 0 0 auto;
+      height: auto;
+      grid-template-rows: repeat(4, minmax(84px, auto));
+      gap: 6px;
+    }
+
+    .xy-studio-shell .liuren-circle-frame {
+      flex: 0 0 auto;
+      height: auto;
+      padding: 8px;
+    }
+
+    .xy-studio-shell .liuren-astrolabe-svg {
+      width: min(100%, 480px);
+      height: auto;
+      margin-inline: auto;
+    }
+
+    /* 六爻 */
+    .xy-studio-shell.liuyao-studio-root .xy-liuyao-stage,
+    .liuyao-studio-root .xy-studio-shell .xy-liuyao-stage {
+      container: liuyao-stage / inline-size;
+      flex: 0 0 auto;
+      height: auto;
+      max-height: none;
+      min-height: 0;
+      overflow: visible;
+      overscroll-behavior: auto;
+    }
+
+    .liuyao-studio-root .xy-studio-shell .xy-liuyao-stage > .xy-ly-board:not(.xy-ly-board--empty) {
+      flex: 0 0 auto;
+      height: auto;
+      min-height: 0;
+    }
+
+    .liuyao-studio-root .xy-studio-shell .xy-ly-hex-grid {
+      flex: 0 0 auto;
+      grid-template-rows: repeat(2, minmax(min-content, auto));
+      gap: 8px;
+    }
+
+    .liuyao-studio-root .xy-studio-shell .xy-ly-hex,
+    .liuyao-studio-root .xy-studio-shell .xy-ly-lines {
+      flex: 0 0 auto;
+      height: auto;
+    }
+
+    .liuyao-studio-root .xy-studio-shell .xy-ly-lines {
+      display: grid;
+      grid-template-rows: repeat(6, minmax(28px, auto));
+      gap: 3px;
+    }
+
+    /* 七政四余 */
+    .qizheng-workspace-shell :is(
+      .qizheng-board-stage,
+      .qizheng-board-frame,
+      .qizheng-reading-deck,
+      .qizheng-plain-deck,
+      .qizheng-pro-panel,
+      .qizheng-deck-tabs,
+      .qizheng-deck-body-stack,
+      .qizheng-deck-body-base,
+      .qizheng-deck-scroll,
+      .qizheng-pro-panel .qizheng-tab-content
+    ) {
+      flex: 0 0 auto;
+      height: auto;
+      min-height: 0;
+      max-height: none;
+      overflow: visible;
+    }
+
+    /* 印度占星 */
+    .vedic-workspace-shell .vedic-pc-workspace,
+    .vedic-workspace-shell .vedic-pc-workspace.has-pinned-left {
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+      overflow-y: auto;
+      overflow-x: hidden;
+      gap: 12px;
+    }
+
+    .vedic-workspace-shell :is(
+      .vedic-stage-region,
+      .vedic-column-center,
+      .vedic-column-right,
+      .vedic-deck-body-stack,
+      .vedic-deck-base-layer
+    ) {
+      flex: 0 0 auto;
+      height: auto;
+      min-height: 0;
+      max-height: none;
+      overflow: visible;
+    }
+
+    .vedic-workspace-shell :is(.vedic-chart-viewport, .vedic-chart-viewport[data-chart-view="single"], .vedic-chart-stage) {
+      container-type: inline-size;
+      flex: 0 0 auto;
+      height: auto;
+      min-height: 360px;
+      overflow: visible;
+    }
+
+    .vedic-workspace-shell .xuanyu-india-square-shell {
+      height: auto;
+      min-height: 360px;
+      overflow: visible;
+    }
+
+    .vedic-workspace-shell .xuanyu-india-square-board,
+    .vedic-workspace-shell .vedic-chart-viewport[data-chart-view="single"] .xuanyu-india-square-board {
+      width: min(calc(100% - 12px), 480px);
+      max-width: calc(100% - 12px);
+      max-height: none;
+      aspect-ratio: 1 / 1;
+      height: auto;
+      margin-inline: auto;
+    }
+
+    /* 分至 & 合盘 */
+    .fenzhi-studio-shell .fenzhi-wheel-card .wheel-svg-viewport {
+      container-type: inline-size;
+      width: min(100%, 520px);
+      aspect-ratio: 1 / 1;
+      height: auto;
+      margin-inline: auto;
+    }
+
+    .relative-studio-shell :is(
+      .relative-studio-stage-inner,
+      .relative-studio-wheel-section,
+      .relative-studio-wheel-frame,
+      .relative-studio-deck-col
+    ) {
+      flex: 0 0 auto;
+      height: auto;
+      min-height: 0;
+      max-height: none;
+      overflow: visible;
+    }
+
+    .relative-studio-shell .relative-studio-wheel-frame {
+      container-type: inline-size;
+    }
+
+    .relative-studio-shell .relative-studio-wheel-frame :is(.wheel-svg-viewport, .astro-wheel-zoom-stage) {
+      width: min(100%, 540px);
+      aspect-ratio: 1 / 1;
+      height: auto;
+      margin-inline: auto;
+    }
+
+    .relative-studio-shell .relative-pro-compare-deck .relative-compare-info {
+      border-left: 0;
+      padding-inline: 2px;
+    }
+  }
+}

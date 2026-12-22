@@ -77,6 +77,8 @@ export function computeQimenFull(params: ComputeQimenParams = {}, source?: Qimen
       year: ec.getYear(),
       yearGanZi: ec.getYear(),
       yearJieqi: ec.getYear(),
+      yearGZByLunar: lunar.getYearInGanZhi(),
+      ziweiYearGZByLunar: shiftedLunar.getYearInGanZhi(),
       month: `${lunar.getMonthInChinese()}月`,
       monthInt: lunar.getMonth(),
       monthNum: Math.abs(lunar.getMonth()),

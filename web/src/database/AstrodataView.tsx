@@ -99,7 +99,7 @@ export function AstrodataView({
   const targetOrigin =
     typeof window !== "undefined" && window.location.origin && window.location.origin !== "null"
       ? window.location.origin
-      : "*";
+      : "";
   const syncZoom=useCallback((force=false)=>{
     const zoom=readFrameHostZoom();
     if(!force&&zoomRef.current===zoom)return;
@@ -111,7 +111,9 @@ export function AstrodataView({
       counterRef.current=needsCounterZoom(frame,zoom);
       frame.style.zoom=counterRef.current?frameCounterZoom(zoom):"";
     }catch{counterRef.current=false}
-    frame.contentWindow?.postMessage({type:"astrodata:setZoom",zoom:counterRef.current?zoom:1},targetOrigin);
+    if(targetOrigin){
+      frame.contentWindow?.postMessage({type:"astrodata:setZoom",zoom:counterRef.current?zoom:1},targetOrigin);
+    }
   },[targetOrigin]);
   const onFrameLoad=useCallback(()=>{
     syncZoom(true);
@@ -126,7 +128,7 @@ export function AstrodataView({
   },[syncZoom]);
 
   const postTheme = useCallback(() => {
-    if (iframeRef.current && iframeRef.current.contentWindow) {
+    if (targetOrigin && iframeRef.current && iframeRef.current.contentWindow) {
       try {
         iframeRef.current.contentWindow.postMessage(
           {
@@ -145,9 +147,9 @@ export function AstrodataView({
   const handleMessage = useCallback(
     (e: MessageEvent) => {
       const data = e.data;
-      // Match the original Starque source-window guard; never accept forged
-      // profile import or external-link commands from unrelated frames.
-      if(!iframeRef.current?.contentWindow||e.source!==iframeRef.current.contentWindow)return;
+      // Enforce both exact source-window AND exact same-origin check (reject null/cross-origin frames).
+      if (!targetOrigin || e.origin !== targetOrigin) return;
+      if (!iframeRef.current?.contentWindow || e.source !== iframeRef.current.contentWindow) return;
       if (!data || !data.type) return;
 
       // 1. 导入名人命盘

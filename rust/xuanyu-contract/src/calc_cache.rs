@@ -152,8 +152,25 @@ pub(crate) fn get(key: &str) -> Option<CachedEntry> {
     global_cache().lock().ok()?.get(key)
 }
 
+fn estimate_json_bytes(value: &Value) -> usize {
+    match value {
+        Value::Null => 4,
+        Value::Bool(true) => 4,
+        Value::Bool(false) => 5,
+        Value::Number(n) => n.to_string().len(),
+        Value::String(s) => s.len() + 2,
+        Value::Array(arr) => 2 + arr.iter().map(|v| estimate_json_bytes(v) + 1).sum::<usize>(),
+        Value::Object(map) => {
+            2 + map
+                .iter()
+                .map(|(k, v)| k.len() + 4 + estimate_json_bytes(v))
+                .sum::<usize>()
+        }
+    }
+}
+
 pub(crate) fn insert(key: String, value: Value) -> usize {
-    let bytes = serde_json::to_vec(&value).map(|v| v.len()).unwrap_or(0);
+    let bytes = estimate_json_bytes(&value);
     if let Ok(mut guard) = global_cache().lock() {
         guard.insert(key, value, bytes);
     }

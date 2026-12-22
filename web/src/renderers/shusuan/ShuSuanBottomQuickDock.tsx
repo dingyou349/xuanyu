@@ -23,6 +23,7 @@ export function ShuSuanBottomQuickDock({
 
   return <TechniqueQuickFunctions
     kind={["shusuan", ...Object.keys(TECHNIQUE_CONFIG)]} label={cfg.techniqueLabel} ai={false}
+    className="shusuan-mobile-quick-bar"
     actions={[
       { label: "起盘", onClick: onExecute },
       ...tabs.map(tab => ({ label: tab.label, active: activeTab === tab.key, onClick: () => setActiveTab(tab.key) })),

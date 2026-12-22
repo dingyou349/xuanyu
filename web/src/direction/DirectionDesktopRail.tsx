@@ -63,10 +63,11 @@ export function DirectionDesktopRail({
 
   return (
     <aside
-      className="desktop-direction-tabs-sidebar"
+      className="desktop-direction-tabs-sidebar xy-ios-glass-panel"
       aria-label="星运技法导航"
       data-collapsed={collapsed ? "true" : undefined}
-      hidden={collapsed}
+      aria-hidden={collapsed || undefined}
+      inert={collapsed || undefined}
     >
       {toolsSlot}
       <div className="direction-rail-header">

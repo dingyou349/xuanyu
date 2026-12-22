@@ -103,9 +103,11 @@ export const DIVINATION_VARIANTS: Record<"qimen" | "liuyao" | "liureng", Omit<Ag
 };
 
 export const NATAL_COMPREHENSIVE_TECHNIQUES: RecommendedTechnique[] = [
+  { key: "natal", label: "西洋占星", reason: "对照本命太阳月亮上升与行星相位", priority: 1 },
   { key: "bazi", label: "四柱八字", reason: "定五行强弱、十神结构与格局气象", priority: 1 },
   { key: "ziwei", label: "紫微斗数", reason: "细看命身十二宫主星庙旺与四化", priority: 1 },
-  { key: "natal", label: "西洋占星", reason: "对照本命太阳月亮上升与行星相位", priority: 2 },
+  { key: "qizheng", label: "七政四余", reason: "参看命宫宿度、七政星曜与恩用仇难", priority: 2 },
+  { key: "vedic", label: "印度占星", reason: "结合恒星黄道、月亮星宿与达夏运限", priority: 2 },
   { key: "dayun", label: "大运流年", reason: "串联十年大运节奏与当前运限", priority: 3 },
 ];
 
@@ -151,7 +153,9 @@ export const RELATIONSHIP_MISSING_PARTNER_TECHNIQUES: RecommendedTechnique[] = [
 ];
 
 export const GENERAL_GUIDANCE_SELF_TECHNIQUES: RecommendedTechnique[] = [
+  { key: "natal", label: "西洋占星", reason: "对照本命太阳月亮上升与行星配置", priority: 1 },
   { key: "bazi", label: "四柱八字", reason: "快速建立格局与喜忌基准", priority: 1 },
   { key: "ziwei", label: "紫微斗数", reason: "对照十二宫星曜与近期运限", priority: 2 },
-  { key: "natal", label: "西洋占星", reason: "补充本命太阳月亮上升与行星配置", priority: 3 },
+  { key: "qizheng", label: "七政四余", reason: "补充古典星命宿度与恩用仇难视角", priority: 2 },
+  { key: "vedic", label: "印度占星", reason: "补充恒星上升、月亮星宿与大运参考", priority: 3 },
 ];

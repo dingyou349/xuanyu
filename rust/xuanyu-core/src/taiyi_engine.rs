@@ -241,8 +241,11 @@ fn divide_factor(num: i64, division: i64) -> i64 {
 }
 
 /// 积数对齐历上之柱（年 / 日计；月计直接由月柱推）的修正量，与后端 `_pillar_shift` 同口径。
-fn pillar_shift(style: i64, parts: &DateParts, nongli: &Value) -> i64 {
+fn pillar_shift(style: i64, parts: &DateParts, nongli: &Value, year_bound: &str) -> i64 {
     if style != 0 && style != 2 {
+        return 0;
+    }
+    if style == 0 && year_bound == "lunar" {
         return 0;
     }
     let gz = build_ganzhi(nongli);
@@ -264,13 +267,23 @@ fn pillar_shift(style: i64, parts: &DateParts, nongli: &Value) -> i64 {
     0
 }
 
-/// 年神虚星（五福 / 大游 / 小游）所用的「年」（随年柱立春换年，与后端 `_taiyi_year` 同口径）。
-fn taiyi_year_of(parts: &DateParts, nongli: &Value) -> i64 {
-    add_display_years(guess_lunar_year(parts, nongli), pillar_shift(0, parts, nongli))
+/// 年神虚星（五福 / 大游 / 小游）所用的「年」（缺省随年柱立春换年；year_bound="lunar" 时取农历年，与后端 `_taiyi_year` 同口径）。
+fn taiyi_year_of(parts: &DateParts, nongli: &Value, year_bound: &str) -> i64 {
+    add_display_years(
+        guess_lunar_year(parts, nongli),
+        pillar_shift(0, parts, nongli, year_bound),
+    )
 }
 
 /// 原版 `getAccNum`：五计（年/月/日/时/分）积数。
-fn get_acc_num(style: i64, tn: i64, parts: &DateParts, nongli: &Value) -> i64 {
+fn get_acc_num(
+    style: i64,
+    tn: i64,
+    parts: &DateParts,
+    nongli: &Value,
+    year_bound: &str,
+    day_const: &str,
+) -> i64 {
     let lunar_year = guess_lunar_year(parts, nongli);
     let month_int = nongli.get("monthInt").and_then(Value::as_i64).unwrap_or(0);
     let day_int = nongli.get("dayInt").and_then(Value::as_i64).unwrap_or(0);
@@ -291,23 +304,53 @@ fn get_acc_num(style: i64, tn: i64, parts: &DateParts, nongli: &Value) -> i64 {
         _ => 10_153_917,
     };
     match style {
-        0 => tnc + lunar_year + if lunar_year < 0 { 1 } else { 0 } + pillar_shift(0, parts, nongli),
+        0 => {
+            tnc + lunar_year
+                + if lunar_year < 0 { 1 } else { 0 }
+                + pillar_shift(0, parts, nongli, year_bound)
+        }
         1 => {
-            let accyear =
-                tnc + lunar_year + if lunar_year < 0 { 1 } else { 0 } + pillar_shift(0, parts, nongli);
-            let gz = build_ganzhi(nongli);
-            let m_ch = safe_second_char(&gz.1);
-            let m = DI_ZHI
-                .iter()
-                .position(|&z| z == m_ch)
-                .map(|mz| mod_js(mz as i64 - 2, 12) + 1)
-                .unwrap_or(lunar_month);
+            let accyear = tnc
+                + lunar_year
+                + if lunar_year < 0 { 1 } else { 0 }
+                + pillar_shift(0, parts, nongli, year_bound);
+            let m = if year_bound == "lunar" {
+                lunar_month
+            } else {
+                let gz = build_ganzhi(nongli);
+                let m_ch = safe_second_char(&gz.1);
+                DI_ZHI
+                    .iter()
+                    .position(|&z| z == m_ch)
+                    .map(|mz| mod_js(mz as i64 - 2, 12) + 1)
+                    .unwrap_or(lunar_month)
+            };
             (accyear - 1) * 12 + 2 + m
         }
         2 => {
             let diff = day_diff_utc(parts, 1900, 6, 19);
-            let config_num = if tn == 3 { 539_280 } else { 708_010_920 };
-            config_num + diff + pillar_shift(2, parts, nongli)
+            let literal = day_const == "literal";
+            let config_num = if literal {
+                match tn {
+                    0 => 708_011_105,
+                    1 => 708_010_920,
+                    2 => 697_857_188,
+                    3 => 539_280,
+                    _ => 708_011_105,
+                }
+            } else if tn == 3 {
+                539_280
+            } else {
+                708_010_920
+            };
+            let literal_free = literal && tn != 3;
+            config_num
+                + diff
+                + if literal_free {
+                    0
+                } else {
+                    pillar_shift(2, parts, nongli, year_bound)
+                }
         }
         3 => {
             let diff = day_diff_utc(parts, 1900, 12, 21);
@@ -891,10 +934,34 @@ pub fn calc_taiyi_pan(
     tn: i64,
     sex: &Value,
 ) -> Result<Value, String> {
+    calc_taiyi_pan_with_options(date, time, nongli, style, tn, sex, "pillar", "sync")
+}
+
+/// v3.17.0 支持 `year_bound`（`"pillar"` / `"lunar"`）与 `day_const`（`"sync"` / `"literal"`）的太乙排盘主函数。
+pub fn calc_taiyi_pan_with_options(
+    date: &str,
+    time: &str,
+    nongli: &Value,
+    style: i64,
+    tn: i64,
+    sex: &Value,
+    year_bound: &str,
+    day_const: &str,
+) -> Result<Value, String> {
     let parts = DateParts::parse(date, time)
         .ok_or_else(|| format!("太乙排盘需要合法日期/时间：{date} {time}"))?;
     let style_for_pan = if style == 5 { 3 } else { style };
     let tn_for_pan = if style == 5 { 0 } else { tn };
+    let eff_year_bound = if style != 5 && year_bound == "lunar" {
+        "lunar"
+    } else {
+        "pillar"
+    };
+    let eff_day_const = if day_const == "literal" {
+        "literal"
+    } else {
+        "sync"
+    };
     let sex_label = norm_option_sex(sex);
 
     let gz = build_ganzhi(nongli);
@@ -905,7 +972,14 @@ pub fn calc_taiyi_pan(
         &safe_first_char(&gz.2),
         &safe_second_char(&gz.3),
     );
-    let acc_num = get_acc_num(style_for_pan, tn_for_pan, &parts, nongli);
+    let acc_num = get_acc_num(
+        style_for_pan,
+        tn_for_pan,
+        &parts,
+        nongli,
+        eff_year_bound,
+        eff_day_const,
+    );
     let kook = get_kook(acc_num, yin_yang);
     let kook_num = kook["num"].as_i64().unwrap_or(0);
 
@@ -960,7 +1034,7 @@ pub fn calc_taiyi_pan(
     let zhifu = get_cycle_value(&ZHI_FU, kook_num);
     let flyfu = get_fly_fu(acc_num);
 
-    let taiyi_year = taiyi_year_of(&parts, nongli);
+    let taiyi_year = taiyi_year_of(&parts, nongli, eff_year_bound);
     let wufu_num = get_wufu(taiyi_year);
     let threewind_num = get_three_wind(acc_num);
     let fivewind_num = get_five_wind(acc_num);
@@ -992,7 +1066,10 @@ pub fn calc_taiyi_pan(
     let jiyuan_by_year = if style_for_pan == 0 {
         calc_jiyuan(0, acc_num)
     } else {
-        calc_jiyuan(0, get_acc_num(0, tn_for_pan, &parts, nongli))
+        calc_jiyuan(
+            0,
+            get_acc_num(0, tn_for_pan, &parts, nongli, eff_year_bound, eff_day_const),
+        )
     };
 
     let mut map = serde_json::Map::new();

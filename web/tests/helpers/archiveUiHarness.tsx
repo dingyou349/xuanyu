@@ -58,8 +58,7 @@ beforeEach(() => {
   vi.stubGlobal("indexedDB", new IDBFactory());
   uploads = [];
   setSession(null);
-  window.history.replaceState(null, "", "/");
-  window.location.hash = "#chart/input";
+  window.history.replaceState(null, "", "/chart/input");
 });
 afterEach(() => {
   vi.restoreAllMocks();

@@ -18,6 +18,9 @@ export function sameRoute(a: Route, b: Route): boolean {
     a.inputKind === b.inputKind &&
     a.viewId === b.viewId &&
     a.localId === b.localId &&
+    a.tab === b.tab &&
+    a.communityPostId === b.communityPostId &&
+    a.inviteCode === b.inviteCode &&
     a.modal === b.modal &&
     a.save === b.save
   );

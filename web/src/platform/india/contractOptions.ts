@@ -8,6 +8,7 @@ export const INDIA_CONTRACT_FIELDS: OptionField[] = [
   ["dashaYearLength", "年长", "number"], ["dashaVariants", "流派", "text"],
   ["vargaVariant", "分盘变体", "text"], ["vargaSet", "分盘组", "text"],
   ["karakaScheme", "指示星", "text"], ["yuddhaCriterion", "行星战争", "text"],
+  ["panelBasis", "右栏取盘", "text"],
   ["sthiraStart", "定座起点", "text"], ["transitDate", "过运日期", "date"],
   ["tripataki", "三旗图", "boolean"], ["returnYear", "回归年", "integer"],
   ["tajakaYear", "年度盘年份", "integer"], ["annualChartType", "年度盘类型", "text"],

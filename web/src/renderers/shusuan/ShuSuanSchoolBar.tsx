@@ -1,6 +1,7 @@
 import { FieldSelect } from "../../components/shared/FieldSelect";
+import { MotionCollapse } from "../../components/motion/MotionPrimitives";
 import { TechniqueTabList } from "../../components/workbench/TechniqueTabList";
-import { Button } from "../../components/ui/button";
+import { SegmentedControl } from "@/components/ui/segmented-control";
 import { SCHOOL_NAV, type ShuSuanSchool } from "./shusuanConstants";
 
 const ZHENGCHUAN_SUBSCHOOLS: ReadonlyArray<{
@@ -34,18 +35,25 @@ const schoolItems = SCHOOL_NAV.map(({ id, label }) => ({
   title: SCHOOL_HINTS[id] ?? label,
 }));
 
+const zhengchuanOptions = ZHENGCHUAN_SUBSCHOOLS.map((sub) => ({
+  value: sub.id,
+  label: sub.shortLabel,
+  title: sub.hint,
+}));
+
 export interface ShuSuanSchoolBarProps {
   activeSchool: ShuSuanSchool;
   onSelectSchool: (school: ShuSuanSchool) => void;
   zhengchuanSchool?: string;
   onSelectZhengchuanSchool?: (subschool: string) => void;
   compact: boolean;
-  /** Hide the 9-school bar when routed via top workbench subtabs (keeps at most 2 tab layers). */
+  /** Hide the 9-school bar when routed via top workbench subtabs or outer mobile switcher. */
   hideSchoolNav?: boolean;
 }
 
 /**
- * Compact top horizontal navigation bar for ShuSuan's 9 schools (+ inline 5-subschool bar for 正传).
+ * Low-profile Apple iOS 27 horizontal rail for ShuSuan's 9 schools
+ * plus a spring-expanding sliding SegmentedControl for 神数正传's 5 sub-schools.
  * Preserves semantic `navigation "数算技法导航"` and mobile `combobox "数算技法"` contracts.
  */
 export function ShuSuanSchoolBar({
@@ -87,34 +95,20 @@ export function ShuSuanSchoolBar({
         </nav>
       ) : null}
 
-      {showZhengchuanSubbar ? (
-        <div
-          className="shusuan-zhengchuan-subbar"
-          role="group"
-          aria-label="神数正传流派切换"
-        >
+      <MotionCollapse open={showZhengchuanSubbar} className="shusuan-zhengchuan-subbar-motion">
+        <div className="shusuan-zhengchuan-subbar">
           <span className="shusuan-zhengchuan-subbar-label">正传子派</span>
-          <div className="shusuan-zhengchuan-subbar-list">
-            {ZHENGCHUAN_SUBSCHOOLS.map((sub) => {
-              const active = zhengchuanSchool === sub.id;
-              return (
-                <Button
-                  key={sub.id}
-                  type="button"
-                  size="sm"
-                  variant={active ? "default" : "outline"}
-                  aria-pressed={active}
-                  title={sub.hint}
-                  className="shusuan-zhengchuan-subbtn"
-                  onClick={() => onSelectZhengchuanSchool?.(sub.id)}
-                >
-                  {sub.shortLabel}
-                </Button>
-              );
-            })}
-          </div>
+          <SegmentedControl
+            ariaLabel="神数正传流派切换"
+            size="sm"
+            value={zhengchuanSchool}
+            options={zhengchuanOptions}
+            onValueChange={(next) => onSelectZhengchuanSchool?.(next)}
+            className="shusuan-zhengchuan-segmented"
+            buttonClassName="shusuan-zhengchuan-subbtn"
+          />
         </div>
-      ) : null}
+      </MotionCollapse>
     </div>
   );
 }

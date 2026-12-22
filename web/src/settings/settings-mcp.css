@@ -1,0 +1,206 @@
+@layer components {
+  .xy-mcp-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    padding-top: 12px;
+  }
+
+  .xy-mcp-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .xy-mcp-banner {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 12px 14px;
+    border: 1px solid var(--xy-hairline-strong);
+    border-radius: 14px;
+    background: var(--xy-surface-sunken);
+  }
+
+  .xy-mcp-banner.is-warning {
+    border-color: color-mix(in oklab, var(--xy-warning) 42%, var(--xy-hairline));
+    background: color-mix(in oklab, var(--xy-warning) 9%, var(--xy-surface-sunken));
+  }
+
+  .xy-mcp-banner.is-danger {
+    border-color: color-mix(in oklab, var(--xy-danger) 42%, var(--xy-hairline));
+    background: color-mix(in oklab, var(--xy-danger) 8%, var(--xy-surface-sunken));
+  }
+
+  .xy-mcp-banner.is-success {
+    border-color: color-mix(in oklab, var(--xy-success) 42%, var(--xy-hairline));
+    background: color-mix(in oklab, var(--xy-success) 8%, var(--xy-surface-sunken));
+  }
+
+  .xy-mcp-client-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .xy-mcp-client-card {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 13px 14px;
+    border: 1px solid var(--xy-hairline);
+    border-radius: 14px;
+    background: var(--xy-surface);
+    transition:
+      border-color 150ms var(--xy-ease),
+      background-color 150ms var(--xy-ease);
+  }
+
+  @media (hover: hover) {
+    .xy-mcp-client-card:hover {
+      border-color: var(--xy-hairline-strong);
+    }
+  }
+
+  .xy-mcp-client-card.is-configured {
+    border-color: color-mix(in oklab, var(--xy-accent) 32%, var(--xy-hairline));
+  }
+
+  .xy-mcp-client-card.is-issue {
+    border-color: color-mix(in oklab, var(--xy-warning) 48%, var(--xy-hairline));
+  }
+
+  .xy-mcp-client-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .xy-mcp-client-title {
+    margin: 0;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--xy-text);
+    line-height: 1.35;
+  }
+
+  .xy-mcp-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 2px 8px;
+    border-radius: var(--xy-radius-full);
+    background: var(--xy-surface-sunken);
+    color: var(--xy-text-muted);
+    font-size: 11px;
+    font-weight: 500;
+    white-space: nowrap;
+  }
+
+  .xy-mcp-badge.is-ok {
+    background: color-mix(in oklab, var(--xy-success) 14%, transparent);
+    color: var(--xy-success);
+  }
+
+  .xy-mcp-badge.is-warn {
+    background: color-mix(in oklab, var(--xy-warning) 16%, transparent);
+    color: var(--xy-warning);
+  }
+
+  .xy-mcp-badge.is-danger {
+    background: color-mix(in oklab, var(--xy-danger) 14%, transparent);
+    color: var(--xy-danger);
+  }
+
+  .xy-mcp-badge.is-accent {
+    background: var(--xy-accent-soft);
+    color: var(--xy-accent);
+  }
+
+  .xy-mcp-meta-list {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    font-size: 12px;
+    line-height: 1.45;
+    color: var(--xy-text-secondary);
+  }
+
+  .xy-mcp-path {
+    font-family: var(--xy-font-mono);
+    font-size: 11px;
+    color: var(--xy-text-muted);
+    word-break: break-all;
+  }
+
+  .xy-mcp-client-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    padding-top: 6px;
+    border-top: 1px solid var(--xy-hairline);
+  }
+
+  .xy-mcp-diag-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .xy-mcp-diag-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    padding: 9px 11px;
+    border-radius: 10px;
+    background: var(--xy-surface);
+    border: 1px solid var(--xy-hairline);
+  }
+
+  .xy-mcp-code {
+    margin: 0;
+    padding: 11px 12px;
+    border-radius: 10px;
+    border: 1px solid var(--xy-hairline);
+    background: var(--xy-surface);
+    color: var(--xy-text);
+    font-family: var(--xy-font-mono);
+    font-size: 11.5px;
+    line-height: 1.55;
+    overflow-x: auto;
+    white-space: pre;
+  }
+
+  .xy-mcp-tool-list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px;
+    max-height: 220px;
+    overflow-y: auto;
+    scrollbar-width: thin;
+  }
+
+  .xy-mcp-tool-pill {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    padding: 6px 9px;
+    border-radius: 8px;
+    background: var(--xy-surface);
+    border: 1px solid var(--xy-hairline);
+    font-size: 11.5px;
+  }
+
+  @media (max-width: 767px) {
+    .xy-mcp-client-grid,
+    .xy-mcp-diag-grid,
+    .xy-mcp-tool-list {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+}

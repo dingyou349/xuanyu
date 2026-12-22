@@ -1,0 +1,276 @@
+/* ==========================================================================
+   技法挂载设置子抽屉（AiTechniqueSheetModal & AiTechniqueMountSettingsDrawer）
+   独立于父级 AdaptiveDialog（--xy-z-modal: 1000）渲染于 +30/+31 层，
+   移动端为底部抽屉，桌面端为右侧滑出抽屉，遵循 DESIGN.md 与 --xy-* 令牌。
+   ========================================================================== */
+@layer components {
+  .ai-mobile-sheet-backdrop-layer {
+    position: fixed;
+    inset: 0;
+    z-index: calc(var(--xy-z-modal, 1000) + 30);
+    background: rgb(0 0 0 / 0.5);
+    backdrop-filter: none;
+  }
+
+  .ai-mobile-sheet-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: calc(var(--xy-z-modal, 1000) + 31);
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    pointer-events: none;
+  }
+
+  .ai-mobile-sheet-card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    max-height: 86dvh;
+    overflow: hidden;
+    box-sizing: border-box;
+    pointer-events: auto;
+    border-top: 1px solid var(--xy-border-strong);
+    border-radius: var(--xy-r-sheet, 20px) var(--xy-r-sheet, 20px) 0 0;
+    background: var(--xy-surface-raised, var(--xy-surface));
+    color: var(--xy-text);
+    box-shadow: var(--xy-shadow-floating, var(--xy-shadow-sheet));
+    outline: none;
+  }
+
+  .ai-sheet-grabber-bar {
+    display: flex;
+    justify-content: center;
+    padding: 10px 0 4px;
+    flex-shrink: 0;
+  }
+
+  .ai-sheet-grabber-indicator {
+    width: 36px;
+    height: 4px;
+    border-radius: var(--xy-radius-full, 999px);
+    background: var(--xy-hairline-strong, var(--xy-border-strong));
+  }
+
+  .ai-sheet-header-strip {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 10px 14px 12px 18px;
+    border-bottom: 1px solid var(--xy-hairline);
+    flex-shrink: 0;
+  }
+
+  .ai-sheet-title {
+    margin: 0;
+    min-width: 0;
+    font-size: 16px;
+    font-weight: 600;
+    line-height: 1.35;
+    color: var(--xy-text);
+  }
+
+  .ai-sheet-done-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    padding: 0;
+    border: 0;
+    border-radius: var(--xy-radius-full, 999px);
+    background: transparent;
+    color: var(--xy-text-secondary);
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: background-color var(--xy-fast) var(--xy-ease), color var(--xy-fast) var(--xy-ease);
+  }
+
+  .ai-sheet-done-btn:focus-visible {
+    outline: 2px solid var(--xy-control-focus, var(--xy-focus));
+    outline-offset: 2px;
+  }
+
+  .ai-sheet-scroll-body {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: 16px 18px calc(22px + env(safe-area-inset-bottom, 0px));
+  }
+
+  .ai-tech-settings-drawer {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+  }
+
+  .ai-tech-settings-section {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid var(--xy-hairline);
+  }
+
+  .ai-tech-settings-section:last-child {
+    padding-bottom: 0;
+    border-bottom: 0;
+  }
+
+  .ai-tech-settings-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .ai-tech-settings-heading h4 {
+    margin: 0;
+    font-size: 13.5px;
+    font-weight: 600;
+    color: var(--xy-text);
+  }
+
+  .ai-tech-settings-count {
+    font-size: 12px;
+    color: var(--xy-text-muted);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .ai-tech-settings-tag.is-custom {
+    display: inline-flex;
+    align-items: center;
+    padding: 1px 7px;
+    border-radius: var(--xy-radius-full, 999px);
+    background: var(--xy-accent-soft);
+    color: var(--xy-accent);
+    font-size: 11px;
+    font-weight: 600;
+  }
+
+  .ai-tech-settings-readonly {
+    margin: 0;
+    padding: 10px 12px;
+    border: 1px solid var(--xy-hairline);
+    border-radius: var(--xy-radius-md, 10px);
+    background: var(--xy-surface-sunken);
+    font-size: 12.5px;
+    line-height: 1.6;
+    color: var(--xy-text-secondary);
+  }
+
+  .ai-tech-settings-options-box {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .ai-tech-settings-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .ai-tech-sections-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    gap: 8px;
+  }
+
+  .ai-tech-section-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 38px;
+    padding: 6px 10px;
+    border: 1px solid var(--xy-hairline);
+    border-radius: var(--xy-radius-sm, 8px);
+    background: var(--xy-surface);
+    font-size: 12.5px;
+    color: var(--xy-text);
+    cursor: pointer;
+    transition: background-color var(--xy-fast) var(--xy-ease), border-color var(--xy-fast) var(--xy-ease);
+  }
+
+  .ai-tech-section-item.is-checked {
+    background: var(--xy-accent-soft);
+    border-color: color-mix(in srgb, var(--xy-accent) 42%, transparent);
+  }
+
+  .ai-tech-section-label {
+    min-width: 0;
+    line-height: 1.35;
+  }
+
+  .ai-tech-settings-hint {
+    margin: 0;
+    font-size: 11.5px;
+    line-height: 1.5;
+    color: var(--xy-text-muted);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .ai-sheet-done-btn:hover {
+      background: color-mix(in srgb, var(--xy-text) 8%, transparent);
+      color: var(--xy-text);
+    }
+
+    .ai-tech-section-item:hover:not(.is-checked) {
+      border-color: color-mix(in srgb, var(--xy-accent) 36%, transparent);
+    }
+  }
+
+  @media (max-width: 639px) {
+    .ai-sheet-done-btn {
+      width: var(--xy-touch, 44px);
+      height: var(--xy-touch, 44px);
+    }
+
+    .ai-tech-section-item {
+      min-height: var(--xy-touch, 44px);
+    }
+
+    .ai-tech-sections-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  @media (min-width: 768px) {
+    .ai-mobile-sheet-backdrop {
+      align-items: stretch;
+      justify-content: flex-end;
+    }
+
+    .ai-mobile-sheet-backdrop .ai-mobile-sheet-card {
+      width: min(440px, 92vw);
+      height: 100dvh;
+      max-height: 100dvh;
+      border-top: 0;
+      border-left: 1px solid var(--xy-border-strong);
+      border-radius: 0;
+    }
+
+    .ai-sheet-grabber-bar {
+      display: none;
+    }
+
+    .ai-sheet-header-strip {
+      padding: 16px 16px 14px 20px;
+    }
+
+    .ai-sheet-scroll-body {
+      padding: 18px 20px 24px;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .ai-sheet-done-btn,
+    .ai-tech-section-item {
+      transition: none;
+    }
+  }
+}

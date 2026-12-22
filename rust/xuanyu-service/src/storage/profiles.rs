@@ -190,6 +190,8 @@ const LIST_PROFILES_SQL: &str = "SELECT id, name, gender, category, birth_date, 
                     city_name, is_dst, notes, pinned, last_used_at_ms, created_at_ms, updated_at_ms
              FROM profiles WHERE deleted_at IS NULL ORDER BY position, created_at_ms, id";
 
+pub const MAX_PROFILES: usize = 500;
+
 impl Storage {
     pub async fn list_profiles(&self) -> Result<Vec<Value>, StoreError> {
         let rows = sqlx::query(LIST_PROFILES_SQL).fetch_all(&self.pool).await?;
@@ -219,6 +221,11 @@ impl Storage {
             return Err(StoreError::Invalid(
                 "at least one profile must remain".into(),
             ));
+        }
+        if profiles.len() > MAX_PROFILES {
+            return Err(StoreError::Invalid(format!(
+                "生辰档案数量不能超过 {MAX_PROFILES} 条"
+            )));
         }
         let mut normalized_profiles = Vec::with_capacity(profiles.len());
         for profile in profiles {

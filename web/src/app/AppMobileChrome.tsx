@@ -8,7 +8,9 @@ import type { UserProfile } from "../profile/profileManager";
 import type { Route, RouteMode } from "../routes/appRoute";
 import {
   buildTechniqueTrailKey,
+  isLidianChildRoute,
   readCurrentOriginPage,
+  type PushStackFallbackPage,
   type RecentTechniqueEntry,
 } from "../routes/workbenchNavigationHistory";
 import type { QuantifiedView } from "../design/techniqueMenu";
@@ -119,6 +121,7 @@ export function AiReturnTraceBanner({
 
 export function AppMobileTopBar({
   page,
+  lidianSubtab,
   step,
   mode,
   kind,
@@ -173,6 +176,7 @@ export function AppMobileTopBar({
   onEditWorkbenchInput,
 }: {
   page: string;
+  lidianSubtab?: string;
   step: string;
   mode: RouteMode;
   kind: Kind;
@@ -200,7 +204,7 @@ export function AppMobileTopBar({
   resultActionsReady: boolean;
   shareUrl: string;
   session: Session | null;
-  onNavigatePushStackBack: (fallback: "lidian" | "techniques") => void;
+  onNavigatePushStackBack: (fallback: PushStackFallbackPage) => void;
   activeMenuId?: string;
   activeSubtabId?: string;
   activeView?: QuantifiedView;
@@ -226,8 +230,7 @@ export function AppMobileTopBar({
   onOpenQuickAsk: () => void;
   onEditWorkbenchInput: () => void;
 }) {
-  const isLidianChild =
-    page === "planetarium" || page === "xuanshi" || page === "astrodata" || page === "dianji" || page === "verify";
+  const isLidianChild = isLidianChildRoute({ page: page as Route["page"], subtab: lidianSubtab });
   const originPage = readCurrentOriginPage(
     page,
     typeof history !== "undefined" ? history.state : undefined,
@@ -256,7 +259,15 @@ export function AppMobileTopBar({
       kindLabel={topBarKindLabel}
       mobilePageLabel={mobilePageLabel}
       showMobileNewChart={false}
-      mobileBackLabel={isLidianChild ? "返回历典" : step === "result" && mode !== "direction" ? "返回" : "返回技法"}
+      mobileBackLabel={
+        isLidianChild
+          ? "返回历典"
+          : page === "member" || page === "payment-return"
+            ? "返回档案"
+            : step === "result" && mode !== "direction"
+              ? "返回"
+              : "返回技法"
+      }
       mobileOriginPage={originPage}
       mobileInSubstep={inChartSubstep}
       currentTechniqueKey={currentTechniqueKey}
@@ -265,9 +276,11 @@ export function AppMobileTopBar({
       onMobileBack={
         isLidianChild
           ? () => onNavigatePushStackBack("lidian")
-          : page === "chart"
-            ? () => onNavigatePushStackBack("techniques")
-            : undefined
+          : page === "member" || page === "payment-return"
+            ? () => onNavigatePushStackBack("profile")
+            : page === "chart"
+              ? () => onNavigatePushStackBack("techniques")
+              : undefined
       }
       onOpenPicker={onOpenPicker}
       isRootStack={!pushStack}
@@ -280,7 +293,7 @@ export function AppMobileTopBar({
       onNewChart={onNewChart}
       onRecalculate={onRecalculate}
       onSaveChart={onSave}
-      onOpenChartList={() => onNavigate("history")}
+      onOpenChartList={() => onNavigate("/profile?tab=charts")}
       onOpenHelp={onOpenHelp}
       onOpenTools={onOpenTools}
       onOpenSettings={() => onNavigate("profile")}

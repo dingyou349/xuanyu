@@ -1,6 +1,8 @@
 import "@/styles/modules/metaphysics/shusuan.css";
 import "@/styles/modules/metaphysics/shusuan-codex.css";
 import "@/styles/modules/metaphysics/shusuan-codex-views.css";
+import "@/styles/modules/metaphysics/shusuan-ios27.css";
+import "@/styles/modules/metaphysics/shusuan-editorial.css";
 import { Compass } from "lucide-react";
 import { useState } from "react";
 import { writeShuSuanPageSettings } from "./shusuanPageSettings";
@@ -18,7 +20,7 @@ import { ResultShell } from "../result-shell/ResultShell";
 import { ResponsiveWorkbench } from "../../components/workbench/ResponsiveWorkbench";
 import { DualPersonaStudioFrame } from "../../components/workbench/DualPersonaStudioFrame";
 import { StudioActionButton } from "../../components/workbench/StudioCommandBar";
-import { StudioPlainInsightDeck } from "../../components/workbench/StudioPlainInsightDeck";
+import { ShuSuanPlainDeck } from "./ShuSuanPlainDeck";
 import { ShuSuanBookmarksProvider } from "./shusuanBookmarks";
 import { ShuSuanStageControlsContext } from "./ShuSuanKeCalibrationBar";
 import { ShuSuanSchoolGuideModal } from "./ShuSuanSchoolGuideModal";
@@ -29,14 +31,16 @@ import { ShuSuanInspectorTarget } from "./ShuSuanInspector";
 import { isShuSuanGanzhi } from "./shusuanLocalCalendar";
 import { useShuSuanBoardState } from "./useShuSuanBoardState";
 import { ShuSuanStageRouter } from "./ShuSuanStageRouter";
+import { ShuSuanMotionStage } from "./ShuSuanMotionStage";
 
 export type { ShuSuanSchool, ShuSuanInfoTab, ShuSuanBoardProps };
 export { buildShuSuanSnapshotModels };
 
 export function ShuSuanBoard(props: ShuSuanBoardProps) {
-  const { chart, variant, hideSchoolBar = false, calculating = false } = props;
+  const { chart, variant, hideSchoolBar = false, hideMobileSchoolBar = false, calculating = false } = props;
   const phone = useCompactViewport("(max-width: 767px)");
   const routedSubtabs = Boolean(hideSchoolBar || variant);
+  const hideSchoolNav = routedSubtabs || (phone && hideMobileSchoolBar);
   const [quickDetailsOpen, setQuickDetailsOpen] = useState(false);
   const [guideOpen, setGuideOpen] = useState(false);
   const [inspectorTarget] = useState<HTMLElement | null>(() =>
@@ -45,7 +49,7 @@ export function ShuSuanBoard(props: ShuSuanBoardProps) {
 
   const state = useShuSuanBoardState(props);
   const {
-    params, sourceOptions, activeSchool, activeTab, setActiveTab,
+    params, sourceOptions, activeSchool, renderedSchool, isSwitchingSchool, transitionDir, activeTab, setActiveTab,
     dateStr, setDateStr, timeStr, setTimeStr, zone, gender, setGender,
     handleSelectSchool, beijiSettings, setBeijiSettings, nanjiSettings, setNanjiSettings, nanjiError,
     chunziSettings, setChunziSettings, chunziError, ke, setKe, useKey, setUseKey,
@@ -119,14 +123,14 @@ export function ShuSuanBoard(props: ShuSuanBoardProps) {
                 )
               }
               subHeader={
-                !routedSubtabs || activeSchool === "zhengchuan" ? (
+                !hideSchoolNav || activeSchool === "zhengchuan" ? (
                   <ShuSuanSchoolBar
                     activeSchool={activeSchool}
                     onSelectSchool={handleSelectSchool}
                     zhengchuanSchool={zhengchuanSchool}
                     onSelectZhengchuanSchool={handleSelectZhengchuanSchool}
                     compact={phone}
-                    hideSchoolNav={routedSubtabs}
+                    hideSchoolNav={hideSchoolNav}
                   />
                 ) : undefined
               }
@@ -143,10 +147,13 @@ export function ShuSuanBoard(props: ShuSuanBoardProps) {
               }
               aiPrompt={shusuanPlainModel.aiPrompts[0]?.prompt}
               plainDeck={({ setViewMode }) => (
-                <StudioPlainInsightDeck
+                <ShuSuanPlainDeck
+                  stageKey={`${renderedSchool}:${renderedSchool === "zhengchuan" ? zhengchuanSchool : ""}`}
+                  direction={transitionDir}
+                  isSwitching={isSwitchingSchool}
                   model={shusuanPlainModel}
+                  schoolLabel={TECHNIQUE_CONFIG[renderedSchool]?.techniqueLabel || "数算"}
                   onSwitchToPro={() => setViewMode("pro")}
-                  testId="shusuan-plain-deck"
                 />
               )}
             >
@@ -281,46 +288,55 @@ export function ShuSuanBoard(props: ShuSuanBoardProps) {
                         role={phone ? "region" : "tabpanel"}
                         aria-label={TECHNIQUE_CONFIG[activeSchool]?.techniqueLabel}
                       >
-                        <ShuSuanStageRouter
-                          chart={chart}
-                          params={params}
-                          sourceOptions={sourceOptions}
-                          activeSchool={activeSchool}
-                          activeTab={activeTab}
-                          setActiveTab={setActiveTab}
-                          viewMode={viewMode}
-                          dateStr={dateStr}
-                          timeStr={timeStr}
-                          zone={zone}
-                          gender={gender}
-                          sameResultBirth={sameResultBirth}
-                          localCalendar={localCalendar}
-                          nativeDisplayPillars={nativeDisplayPillars}
-                          nativeDisplayComplete={nativeDisplayComplete}
-                          nativeCanping={nativeCanping}
-                          verifiedSchool={verifiedSchool}
-                          heluoZiShu={heluoZiShu}
-                          heluoSettings={heluoSettings}
-                          setHeluoSettings={setHeluoSettings}
-                          onHeluoAdvancedChange={(next) => { setHeluoAdvanced(next); publishHeluoOptions(heluoZiShu, heluoSettings, next); }}
-                          zhengchuanSchool={zhengchuanSchool}
-                          zhengchuanAskGz={zhengchuanAskGz}
-                          zhengchuanFatherAge={zhengchuanFatherAge}
-                          zhengchuanMotherAge={zhengchuanMotherAge}
-                          zhengchuanYuan={zhengchuanYuan}
-                          liuqinHour={liuqinHour}
-                          liuqinEnv={liuqinEnv}
-                          dadingSettings={dadingSettings}
-                          xinyiSettings={xinyiSettings}
-                          tiebanPillars={tiebanPillars}
-                          tiebanPillarSourceLabel={tiebanPillarSourceLabel}
-                          tiebanFrameworkOptions={tiebanFrameworkOptions}
-                          tiebanTwinFen={tiebanTwinFen}
-                          tiebanGuofang={tiebanGuofang}
-                          tiebanKeSystem={tiebanKeSystem}
-                          tiebanFrameworkSnapshot={tiebanFrameworkSnapshot}
-                          onLiveSummary={reportLiveSummary}
-                        />
+                        <ShuSuanMotionStage
+                          stageKey={`${renderedSchool}:${renderedSchool === "zhengchuan" ? zhengchuanSchool : ""}`}
+                          direction={transitionDir}
+                          isSwitchingSchool={isSwitchingSchool}
+                          isRecalculating={Boolean(calculating || isSwitchingSchool)}
+                          switchingLabel={`正在切换至${TECHNIQUE_CONFIG[activeSchool]?.techniqueLabel || "数算"}`}
+                          showInspectorColumn={Boolean(!phone && viewMode === "pro" && hasInspector)}
+                        >
+                          <ShuSuanStageRouter
+                            chart={chart}
+                            params={params}
+                            sourceOptions={sourceOptions}
+                            activeSchool={renderedSchool}
+                            activeTab={activeTab}
+                            setActiveTab={setActiveTab}
+                            viewMode={viewMode}
+                            dateStr={dateStr}
+                            timeStr={timeStr}
+                            zone={zone}
+                            gender={gender}
+                            sameResultBirth={sameResultBirth}
+                            localCalendar={localCalendar}
+                            nativeDisplayPillars={nativeDisplayPillars}
+                            nativeDisplayComplete={nativeDisplayComplete}
+                            nativeCanping={nativeCanping}
+                            verifiedSchool={verifiedSchool}
+                            heluoZiShu={heluoZiShu}
+                            heluoSettings={heluoSettings}
+                            setHeluoSettings={setHeluoSettings}
+                            onHeluoAdvancedChange={(next) => { setHeluoAdvanced(next); publishHeluoOptions(heluoZiShu, heluoSettings, next); }}
+                            zhengchuanSchool={zhengchuanSchool}
+                            zhengchuanAskGz={zhengchuanAskGz}
+                            zhengchuanFatherAge={zhengchuanFatherAge}
+                            zhengchuanMotherAge={zhengchuanMotherAge}
+                            zhengchuanYuan={zhengchuanYuan}
+                            liuqinHour={liuqinHour}
+                            liuqinEnv={liuqinEnv}
+                            dadingSettings={dadingSettings}
+                            xinyiSettings={xinyiSettings}
+                            tiebanPillars={tiebanPillars}
+                            tiebanPillarSourceLabel={tiebanPillarSourceLabel}
+                            tiebanFrameworkOptions={tiebanFrameworkOptions}
+                            tiebanTwinFen={tiebanTwinFen}
+                            tiebanGuofang={tiebanGuofang}
+                            tiebanKeSystem={tiebanKeSystem}
+                            tiebanFrameworkSnapshot={tiebanFrameworkSnapshot}
+                            onLiveSummary={reportLiveSummary}
+                          />
+                        </ShuSuanMotionStage>
                       </TabsContent>
                     }
                     details={

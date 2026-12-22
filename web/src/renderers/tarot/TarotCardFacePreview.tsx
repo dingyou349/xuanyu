@@ -3,6 +3,7 @@ import { ScanIcon, XIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogClose, DialogOverlay, DialogPopup, DialogPortal, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { cn } from "@/design/cn";
+import { resolveTarotArtSrc } from "./starqueCardArt";
 import type { DrawOrientation } from "./tarotCardFields";
 import { useTarotPopupOrigin } from "./useTarotPopupOrigin";
 import { TarotVectorCardFace } from "./TarotVectorCardFace";
@@ -36,6 +37,7 @@ export function TarotCardFacePreview({
   const [imageFailed, setImageFailed] = useState(false);
   const trigger = useRef<HTMLButtonElement>(null);
   const popupRef = useTarotPopupOrigin(trigger);
+  const resolvedArtUrl = resolveTarotArtSrc(artUrl);
   const crossed = orientation === "横置";
   const reversed = orientation === "逆位";
 
@@ -69,7 +71,7 @@ export function TarotCardFacePreview({
             data-solid-glass="pane"
             data-glassy-float
             className={cn(
-              "tarot-face-preview-popup relative z-[var(--xy-z-modal)] grid h-full w-full grid-rows-[auto_minmax(0,1fr)] gap-2 rounded-xl border border-xy-border-strong bg-xy-surface-raised p-3 text-xy-text shadow-lg outline-none sm:p-4",
+              "tarot-face-preview-popup xy-ios27-dialog-surface relative z-[var(--xy-z-modal)] grid h-full w-full grid-rows-[auto_minmax(0,1fr)] gap-2 rounded-[26px] p-3.5 text-xy-text outline-none sm:p-5",
               crossed ? "max-h-[calc(min(100vw,48rem)*0.65+4.5rem)] max-w-3xl" : "max-h-[56rem] max-w-lg",
             )}
           >
@@ -90,15 +92,25 @@ export function TarotCardFacePreview({
                   </span>
                 )}
               </div>
-              <DialogClose render={<Button type="button" size="icon" variant="ghost" aria-label="关闭牌面预览" />}>
-                <XIcon aria-hidden="true" />
+              <DialogClose
+                render={
+                  <Button
+                    type="button"
+                    size="icon-xs"
+                    variant="ghost"
+                    className="xy-ios-close-orb size-8 rounded-full border border-xy-border/65 bg-xy-text/[0.08] text-xy-text-secondary hover:bg-xy-text/[0.14] hover:text-xy-text"
+                    aria-label="关闭牌面预览"
+                  />
+                }
+              >
+                <XIcon className="size-4" aria-hidden="true" />
               </DialogClose>
             </header>
             <div className="tarot-face-preview-stage grid min-h-0 min-w-0 grid-cols-[minmax(0,1fr)] grid-rows-[minmax(0,1fr)] place-items-center overflow-hidden rounded-lg [container-type:size]">
-              {artUrl && !imageFailed ? (
+              {resolvedArtUrl && !imageFailed ? (
                 <img
                   alt={name}
-                  src={artUrl}
+                  src={resolvedArtUrl}
                   decoding="async"
                   fetchPriority="high"
                   draggable={false}

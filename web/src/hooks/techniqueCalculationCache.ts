@@ -102,6 +102,7 @@ export function scheduleIdleWarm(
   identity: string,
   onRun: (signal: AbortSignal) => void,
   watchForm = false,
+  delayMs = 1200,
 ): (() => void) | undefined {
   if (!enabled) return;
   let timer: number | undefined;
@@ -123,7 +124,7 @@ export function scheduleIdleWarm(
       };
       if (window.requestIdleCallback) idle = window.requestIdleCallback(run, { timeout: 1500 });
       else run();
-    }, 1200);
+    }, delayMs);
   };
   const visibility = () => (document.visibilityState === "hidden" ? cancel() : schedule());
   const input = (event: Event) => {

@@ -6,9 +6,10 @@ import { buildSharedChartRestorePayload } from "../design/techniqueCapabilityPar
 import type { QuantifiedView, TechniqueMenuItem, TechniqueSubtab } from "../design/techniqueMenu";
 import { menuForKind } from "../design/workbench";
 import { useEdgeBackSwipe } from "../hooks/useEdgeBackSwipe";
+import type { PushStackFallbackPage } from "../routes/workbenchNavigationHistory";
 import type { useTechniqueCalculation } from "../hooks/useTechniqueCalculation";
 import type { UserProfile } from "../profile/profileManager";
-import { routeHash, type Route } from "../routes/appRoute";
+import { routeToRouterPath, type Route } from "../routes/appRoute";
 import type { WorkbenchSource } from "../routes/workbenchSession";
 import type { Chart, Kind, ResultProvenance, SavedCalculation } from "../types";
 import { useAppAiExport } from "./useAppAiExport";
@@ -16,6 +17,7 @@ import { useAppOracleBridge } from "./useAppOracleBridge";
 
 export function useAppShareAndBridge(deps: {
   page: string;
+  lidianSubtab?: string;
   step: string;
   kind: Kind;
   chart: Chart | null;
@@ -45,7 +47,7 @@ export function useAppShareAndBridge(deps: {
   setNotice: (msg: string) => void;
   push: (next: Route, retainedAiDirection?: boolean, replace?: boolean) => void;
   navigate: (next: string) => void;
-  navigatePushStackBack: (fallback: "lidian" | "techniques") => void;
+  navigatePushStackBack: (fallback: PushStackFallbackPage) => void;
   openResult: (
     value: SavedCalculation,
     source: ResultProvenance,
@@ -63,7 +65,7 @@ export function useAppShareAndBridge(deps: {
   triggerTechnique: ReturnType<typeof useTechniqueCalculation>["triggerTechnique"];
 }) {
   useEdgeBackSwipe(deps.astrodataEdgeRef, {
-    enabled: !deps.isDesktopLayout && deps.page === "astrodata",
+    enabled: !deps.isDesktopLayout && deps.page === "lidian" && deps.lidianSubtab === "astrodata",
     onBack: () => deps.navigatePushStackBack("lidian"),
     transformTargetRef: deps.astrodataHostRef,
   });
@@ -94,7 +96,7 @@ export function useAppShareAndBridge(deps: {
         kind: deps.kind,
         menu: deps.activeMenu?.id,
         subtab: deps.activeSubtab?.id,
-        fallbackHash: routeHash(deps.route.current),
+        fallbackHash: routeToRouterPath(deps.route.current),
       }),
     [deps.page, deps.directionContext, deps.directionCurrentChart, deps.chart, deps.kind, deps.activeMenu?.id, deps.activeSubtab?.id, deps.route],
   );

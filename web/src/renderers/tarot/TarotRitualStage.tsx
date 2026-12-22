@@ -1,4 +1,4 @@
-import React, { useMemo } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import { Compass, RotateCcw, Sparkles } from "lucide-react";
 import { RESPONSIVE_QUERIES } from "@/design/breakpoints";
 import { useMediaQuery } from "@/hooks/useMediaQuery";
@@ -112,6 +112,16 @@ export function TarotRitualStage({
   });
 
   const stepIndex = flow.ritualSteps.findIndex((s) => s.id === flow.step);
+  const prevStepIdxRef = useRef(stepIndex);
+  const [stepDir, setStepDir] = useState<"forward" | "backward" | "none">("none");
+  useEffect(() => {
+    if (stepIndex >= 0 && prevStepIdxRef.current >= 0 && stepIndex !== prevStepIdxRef.current) {
+      setStepDir(stepIndex > prevStepIdxRef.current ? "forward" : "backward");
+      prevStepIdxRef.current = stepIndex;
+    } else if (stepIndex >= 0 && prevStepIdxRef.current < 0) {
+      prevStepIdxRef.current = stepIndex;
+    }
+  }, [stepIndex]);
   const canChangeSetting = onChangeSetting ?? (() => {});
 
   return (
@@ -126,7 +136,7 @@ export function TarotRitualStage({
 
       <header className="tarot-ritual-topbar">
         <span className="tarot-ritual-eyebrow">
-          <Sparkles size={14} aria-hidden="true" />
+          <Sparkles size={13} aria-hidden="true" />
           <span>{profile.eyebrowLabel}</span>
         </span>
         <div className="tarot-altar-actions">
@@ -139,21 +149,24 @@ export function TarotRitualStage({
               compact={isPhoneViewport}
             />
           ) : null}
-          <button
-            type="button"
-            className="tarot-altar-ghost-btn"
-            onClick={() => onOpenPicker("spreads")}
-          >
-            <Compass size={14} aria-hidden="true" />
-            <span>更换牌阵 / 牌系</span>
-          </button>
+          {!isPhoneViewport ? (
+            <button
+              type="button"
+              className="tarot-altar-ghost-btn"
+              onClick={() => onOpenPicker("spreads")}
+            >
+              <Compass size={14} aria-hidden="true" />
+              <span>更换牌阵 / 牌系</span>
+            </button>
+          ) : null}
           <button
             type="button"
             className="tarot-altar-ghost-btn"
             disabled={busy || flow.settlingDeal}
+            aria-label="跳过仪式 · 直接发牌"
             onClick={() => onSkipToDirectDraw(questionDraft.trim())}
           >
-            跳过仪式 · 直接发牌
+            {isPhoneViewport ? "直接发牌" : "跳过仪式 · 直接发牌"}
           </button>
         </div>
       </header>
@@ -196,7 +209,11 @@ export function TarotRitualStage({
         </ol>
       ) : null}
 
-      <div className="tarot-ritual-center">
+      <div
+        key={flow.step}
+        className="tarot-ritual-center tarot-ritual-step-stage"
+        data-step-dir={stepDir}
+      >
         {flow.step === "intent" ? (
           <TarotRitualIntentStep
             deck={deck}
@@ -373,44 +390,46 @@ export function TarotRitualStage({
         ) : null}
       </div>
 
-      <footer className="tarot-ritual-footer">
-        <span className="tarot-altar-meta">
-          <span>
-            牌系：<strong>{deck.title}</strong>
+      {!(isPhoneViewport && flow.step === "intent") ? (
+        <footer className="tarot-ritual-footer">
+          <span className="tarot-altar-meta">
+            <span>
+              牌系：<strong>{deck.title}</strong>
+            </span>
+            <span>
+              牌阵：<strong>{spread?.label || spreadId}</strong>
+            </span>
           </span>
-          <span>
-            牌阵：<strong>{spread?.label || spreadId}</strong>
-          </span>
-        </span>
-        <div className="tarot-altar-actions">
-          {flow.step === "picking" && profile.dealArchetype === "fan" ? (
-            <>
-              <button
-                type="button"
-                className="tarot-altar-ghost-btn"
-                disabled={busy || flow.settlingDeal}
-                onClick={() => {
-                  flow.setPickedSlots([]);
-                  flow.setShuffleCount((c) => c + 1);
-                  flow.setStep("shuffling");
-                }}
-              >
-                <RotateCcw size={13} aria-hidden="true" />
-                <span>重新洗牌</span>
-              </button>
-              <button
-                type="button"
-                className="tarot-altar-ghost-btn is-primary"
-                disabled={busy || flow.settlingDeal}
-                onClick={flow.handleAutoFinishFanPicks}
-              >
-                <Sparkles size={13} aria-hidden="true" />
-                <span>{flow.pickedSlots.length > 0 ? "自动补齐并落阵" : "切牌一键发牌"}</span>
-              </button>
-            </>
-          ) : null}
-        </div>
-      </footer>
+          <div className="tarot-altar-actions">
+            {flow.step === "picking" && profile.dealArchetype === "fan" ? (
+              <>
+                <button
+                  type="button"
+                  className="tarot-altar-ghost-btn"
+                  disabled={busy || flow.settlingDeal}
+                  onClick={() => {
+                    flow.setPickedSlots([]);
+                    flow.setShuffleCount((c) => c + 1);
+                    flow.setStep("shuffling");
+                  }}
+                >
+                  <RotateCcw size={13} aria-hidden="true" />
+                  <span>重新洗牌</span>
+                </button>
+                <button
+                  type="button"
+                  className="tarot-altar-ghost-btn is-primary"
+                  disabled={busy || flow.settlingDeal}
+                  onClick={flow.handleAutoFinishFanPicks}
+                >
+                  <Sparkles size={13} aria-hidden="true" />
+                  <span>{flow.pickedSlots.length > 0 ? "自动补齐并落阵" : "切牌一键发牌"}</span>
+                </button>
+              </>
+            ) : null}
+          </div>
+        </footer>
+      ) : null}
     </section>
   );
 }

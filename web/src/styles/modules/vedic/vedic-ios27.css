@@ -1,0 +1,133 @@
+/* ==========================================================================
+   iOS 27 · Vedic Astrology Studio Refinement (vedic-ios27.css)
+   - 同心圆角卡片与去左竖条大运列表，移动端视图切换与底部停靠接入液态玻璃；
+   - 保留印占星盘盘面几何与分盘语义色；
+   - 严格遵守 prefers-reduced-motion 与 prefers-reduced-transparency。
+   ========================================================================== */
+@layer components {
+  .vedic-plain-card,
+  .vedic-horary-panel {
+    border-radius: 16px;
+    border-color: var(--xy-hairline);
+    transition:
+      background-color 180ms ease,
+      border-color 180ms ease,
+      box-shadow 180ms ease;
+  }
+
+  :root[data-theme="paper"] .vedic-plain-card {
+    box-shadow: 0 1px 2px rgb(0 0 0 / 0.03), 0 4px 12px rgb(0 0 0 / 0.02);
+  }
+
+  :root[data-theme="ink"] .vedic-plain-card {
+    box-shadow: inset 0 0.5px 0 rgb(255 255 255 / 0.08);
+  }
+
+  .vedic-mobile-planet-card {
+    border-radius: 16px;
+    border-color: var(--xy-hairline);
+    transition:
+      background-color 180ms ease,
+      border-color 180ms ease,
+      scale 160ms var(--xy-ios-ease-snappy);
+  }
+
+  .vedic-mobile-planet-card.is-selected {
+    border-color: color-mix(in srgb, var(--xy-accent) 52%, transparent);
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--xy-accent) 30%, transparent);
+  }
+
+  /* 当期大运项、星宿提示与主次大运胶囊：去除左 2–3px 硬竖条与不对称圆角 */
+  .vedic-nakshatra-callout {
+    border-radius: 14px;
+    border: 1px solid var(--xy-hairline);
+    padding: 10px 12px;
+  }
+
+  .vedic-dasha-lord-pill {
+    border-radius: 12px;
+    border: 1px solid color-mix(in srgb, var(--xy-accent) 28%, var(--xy-hairline));
+    padding: 10px 12px;
+    transition: background-color 180ms ease, border-color 180ms ease, scale 160ms var(--xy-ios-ease-snappy);
+  }
+
+  .vedic-dasha-lord-pill.is-antar {
+    border-color: var(--xy-hairline);
+  }
+
+  .vedic-plain-dasha-item {
+    border-radius: 12px;
+    border: 1px solid var(--xy-hairline);
+    transition: background-color 180ms ease, border-color 180ms ease;
+  }
+
+  .vedic-plain-dasha-item.is-current {
+    border-left-width: 1px;
+    border-color: color-mix(in srgb, var(--xy-accent) 48%, transparent);
+    background: color-mix(in srgb, var(--xy-accent-soft) 72%, var(--xy-surface-raised));
+  }
+
+  /* 移动端悬浮视图切换胶囊与底栏 */
+  .vedic-mobile-view-trigger {
+    border-radius: var(--xy-radius-full, 999px);
+    padding: 0 14px;
+    border-color: transparent;
+  }
+
+  .vedic-mobile-view-sheet {
+    border-radius: 20px;
+  }
+
+  @supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
+    .vedic-mobile-view-trigger,
+    .vedic-mobile-inspector-dock {
+      background-color: rgb(var(--xy-glass-bg-rgb) / calc(var(--xy-glass-fill-a) + 0.08));
+      -webkit-backdrop-filter: blur(var(--xy-glass-blur)) saturate(1.9) brightness(var(--xy-glass-bright));
+      backdrop-filter: blur(var(--xy-glass-blur)) saturate(1.9) brightness(var(--xy-glass-bright));
+      box-shadow:
+        var(--xy-glass-shadow),
+        inset 0 1px 0.5px var(--xy-glass-inset-top);
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    @keyframes xy-vedic-rise {
+      from { opacity: 0; scale: 0.98; translate: 0 10px; }
+      to { opacity: 1; scale: 1; translate: 0 0; }
+    }
+
+    :is(.vedic-plain-card, .vedic-mobile-planet-card) {
+      animation: xy-vedic-rise 360ms var(--xy-ios-ease-smooth) backwards;
+    }
+
+    :is(.vedic-plain-card, .vedic-mobile-planet-card):nth-child(2) { animation-delay: 26ms; }
+    :is(.vedic-plain-card, .vedic-mobile-planet-card):nth-child(3) { animation-delay: 52ms; }
+    :is(.vedic-plain-card, .vedic-mobile-planet-card):nth-child(4) { animation-delay: 78ms; }
+    :is(.vedic-plain-card, .vedic-mobile-planet-card):nth-child(5) { animation-delay: 104ms; }
+    :is(.vedic-plain-card, .vedic-mobile-planet-card):nth-child(6) { animation-delay: 130ms; }
+    :is(.vedic-plain-card, .vedic-mobile-planet-card):nth-child(n + 7) { animation-delay: 156ms; }
+
+    :is(.vedic-mobile-planet-card, .vedic-mobile-view-trigger):active:not(:disabled) {
+      scale: 0.975;
+    }
+  }
+
+  @media (prefers-reduced-transparency: reduce), (prefers-contrast: more), (forced-colors: active) {
+    .vedic-mobile-view-trigger,
+    .vedic-mobile-inspector-dock {
+      background-color: var(--xy-surface-raised);
+      -webkit-backdrop-filter: none;
+      backdrop-filter: none;
+      box-shadow: 0 0 0 1px var(--xy-border-strong);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .vedic-mobile-planet-card,
+    .vedic-dasha-lord-pill,
+    .vedic-plain-card,
+    .vedic-horary-panel {
+      transition: background-color 180ms ease, border-color 180ms ease;
+    }
+  }
+}

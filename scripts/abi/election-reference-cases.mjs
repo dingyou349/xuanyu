@@ -22,6 +22,12 @@ export const electionReferenceV316Delta = Object.freeze({
   count: 10,
 });
 
+export const electionReferenceV317Delta = Object.freeze({
+  file: "technique-http-python-scans-v317-delta.json",
+  sha256: "8c736cde4141ac610e2d7e302f0c09727aeb304df056546d04e029127635f6c1",
+  count: 2,
+});
+
 export async function loadElectionReferenceCases() {
   const groups = await Promise.all(electionReferenceRecordings.map(async recording => {
     const file = new URL("../../rust/xuanyu-contract/test-data/" + recording.file, import.meta.url);
@@ -32,22 +38,24 @@ export async function loadElectionReferenceCases() {
     return cases;
   }));
   const cases = groups.flat();
-  const deltaUrl = new URL("../../rust/xuanyu-contract/test-data/" + electionReferenceV316Delta.file, import.meta.url);
-  const deltaBytes = await readFile(deltaUrl);
-  assert.equal(
-    createHash("sha256").update(deltaBytes).digest("hex"),
-    electionReferenceV316Delta.sha256,
-    electionReferenceV316Delta.file,
-  );
-  const { cases: deltaCases } = JSON.parse(deltaBytes.toString("utf8"));
-  assert.equal(deltaCases.length, electionReferenceV316Delta.count, electionReferenceV316Delta.file);
   const byId = new Map(cases.map((row, index) => [row.id, index]));
-  for (const patch of deltaCases) {
-    const index = byId.get(patch.id);
-    assert.notEqual(index, undefined, `missing base case for delta ${patch.id}`);
-    assert.equal(cases[index].endpoint, patch.endpoint, patch.id);
-    assert.equal(cases[index].requestText, patch.requestText, patch.id);
-    cases[index] = patch;
+  for (const delta of [electionReferenceV316Delta, electionReferenceV317Delta]) {
+    const deltaUrl = new URL("../../rust/xuanyu-contract/test-data/" + delta.file, import.meta.url);
+    const deltaBytes = await readFile(deltaUrl);
+    assert.equal(
+      createHash("sha256").update(deltaBytes).digest("hex"),
+      delta.sha256,
+      delta.file,
+    );
+    const { cases: deltaCases } = JSON.parse(deltaBytes.toString("utf8"));
+    assert.equal(deltaCases.length, delta.count, delta.file);
+    for (const patch of deltaCases) {
+      const index = byId.get(patch.id);
+      assert.notEqual(index, undefined, `missing base case for delta ${patch.id}`);
+      assert.equal(cases[index].endpoint, patch.endpoint, patch.id);
+      assert.equal(cases[index].requestText, patch.requestText, patch.id);
+      cases[index] = patch;
+    }
   }
   assert.equal(new Set(cases.map(row => row.id)).size, cases.length, "duplicate election fixture IDs");
   return cases;

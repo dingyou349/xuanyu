@@ -231,7 +231,7 @@ const DECLARED_MENU: TechniqueMenuItem[] = [
     ],
   },
   { id: "aianalysis", label: "AI分析", group: "工具", icon: "ai", page: "ai" },
-  { id: "planetarium", label: "天文馆", group: "工具", icon: "planetariumDome", page: "planetarium" },
+  { id: "planetarium", label: "天文馆", group: "工具", icon: "planetariumDome", page: "/lidian/planetarium" },
   {
     id: "calendar", label: "黄历", group: "工具", icon: "calendar", kind: "calendar",
     subtabs: [
@@ -253,11 +253,11 @@ const DECLARED_MENU: TechniqueMenuItem[] = [
       { id: "pithy", label: "八字规则", subGroup: "命理口诀", plainGuide: "子平常用格局、刑冲合害与实战断语规则速查", kind: "auxiliary-pithy", searchAliases: "规则速查" },
     ],
   },
-  { id: "xuanshi", label: "玄学史", group: "工具", icon: "book", page: "xuanshi" },
-  { id: "dianji", label: "典籍", group: "工具", icon: "book", page: "dianji", entryHint: "186种古籍全文检索", helpKey: "dianji" },
-  { id: "verify", label: "验证", group: "工具", icon: "success", page: "verify", entryHint: "统计命题与事盘回访", helpKey: "verify" },
+  { id: "xuanshi", label: "玄学史", group: "工具", icon: "scrollTools", page: "/xuanshi" },
+  { id: "dianji", label: "典籍", group: "工具", icon: "book", page: "/dianji", entryHint: "186种古籍全文检索", helpKey: "dianji" },
+  { id: "verify", label: "验证", group: "工具", icon: "success", page: "/lidian/verify", entryHint: "统计命题与事盘回访", helpKey: "verify" },
   { id: "astrochart3D", label: "3D星盘", group: "工具", icon: "celestialSphere", kind: "chart3d" },
-  { id: "astrodata", label: "数据库", group: "工具", icon: "database", page: "astrodata" },
+  { id: "astrodata", label: "数据库", group: "工具", icon: "database", page: "/lidian/astrodata" },
   {
     id: "zeri",
     label: "择日",

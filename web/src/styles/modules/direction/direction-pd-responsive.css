@@ -190,7 +190,7 @@
     display: block;
     max-width: 100%;
     overflow-x: auto;
-    max-height: clamp(460px, calc(100vh - 290px), 780px);
+    max-height: clamp(460px, calc(100dvh - 290px), 780px);
     background: var(--xy-surface);
     border: 1px solid var(--xy-hairline-strong, var(--xy-border));
     border-radius: var(--xy-radius-md);

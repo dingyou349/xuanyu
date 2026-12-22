@@ -47,7 +47,7 @@ export function TarotNativeLayout({
       <div className="tarot-workbench-shell">
         {commandBar}
         {workspacePhase === "ritual" ? (
-          <div className="tarot-mobile-stage">
+          <div key="ritual" className="tarot-mobile-stage tarot-phase-stage" data-phase="ritual">
             {feedback}
             {ritualStageNode}
           </div>
@@ -62,7 +62,12 @@ export function TarotNativeLayout({
             onDetailsOpenChange={onDetailsOpenChange}
             desktopContent={null}
             settings={<>{feedback}{settingsPanel}</>}
-            stage={<div className="tarot-mobile-stage">{feedback}{cardsStage}</div>}
+            stage={
+              <div key="reading" className="tarot-mobile-stage tarot-phase-stage" data-phase="reading">
+                {feedback}
+                {cardsStage}
+              </div>
+            }
             details={<>{feedback}{lensPanel}</>}
           />
         )}
@@ -78,7 +83,9 @@ export function TarotNativeLayout({
       stage={
         <div className="tarot-stage-column">
           {feedback}
-          {workspacePhase === "ritual" ? ritualStageNode : cardsStage}
+          <div key={workspacePhase} className="tarot-phase-stage" data-phase={workspacePhase}>
+            {workspacePhase === "ritual" ? ritualStageNode : cardsStage}
+          </div>
         </div>
       }
       deck={

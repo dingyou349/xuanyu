@@ -89,7 +89,7 @@ pub(crate) fn calculate(method: &str, params: &Value, input: &Value) -> Result<V
     if method == "solarreturn" && datetime.is_none() {
         let birth_date = args["date"].as_str().ok_or("invalid source date")?;
         let ad = args.get("ad").and_then(Value::as_i64).unwrap_or(1);
-        let (birth_year, _, _) =
+        let (_birth_year, _, _) =
             civil_calendar::parse_date(birth_date, if ad == 1 { 1 } else { -1 })?;
         let birth_zone = &params["zone"];
         let birth_position = ReturnPosition {
@@ -111,19 +111,17 @@ pub(crate) fn calculate(method: &str, params: &Value, input: &Value) -> Result<V
         // PerChart.setupSouthChart on the returned geometry.
         let mut raw_args = args.clone();
         raw_args.remove("southchart");
+        let birth_zone_hours = chart_parameters::zone(Some(birth_zone))?.0;
+        let year_days = if sidereal { 365.25636 } else { 365.24219 };
         let mut rows = Vec::with_capacity(89);
         for offset in 1..=89 {
-            let display_year = civil_calendar::display_year(birth_year + offset);
-            let seed = chart_parameters::chart_time(
-                &json!({"date":civil_calendar::format_display_date(display_year,1,1,'/'),
-                "time":"00:00","zone":birth_zone}),
-            )?
-            .jd;
+            let raw_seed = natal.jd + (offset as f64) * year_days - 10.0;
+            let (s_day, s_hours, _, _) = flatlib_local_parts(raw_seed, birth_zone_hours);
+            let seed = s_day + s_hours / 24.0 - birth_zone_hours / 24.0 - 0.5;
             let jd = {
-                // The undated series calls Flatlib's nextSolarReturn after the natal
-                // sidereal context ends. It stops at the original tolerance.
-                let session = xuanyu_ephe::EphemerisSession::new(None)?;
-                solar_return_jd(&session, seed, sun, true, flags)?
+                // v3.17.0: solarReturnNearAnniversary preserves natal sidereal_mode and uses dateSolarReturn.
+                let session = ephemeris_session(args).map_err(|error| format!("{error:?}"))?;
+                return_moment_jd(&session, seed, sun, 0, flags)?
             };
             // Chart.solarReturn retains the natal place and natal UTC offset.
             // dirZone changes only the subsequent Datetime.fromJD display.

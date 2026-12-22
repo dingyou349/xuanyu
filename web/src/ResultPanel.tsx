@@ -11,7 +11,7 @@ import type { UserProfile } from "./profile/profileManager";
 import {
   type BaZiOpt,
   loadSavedBaZiOpt,
-} from "./renderers/bazi/BaZiSettingsSidebar";
+} from "./renderers/bazi/settings/baziSettingsConstants";
 import { restoreBaZiChartOptions } from "./renderers/bazi/settings/baziChartRestore";
 import { notFetched } from "./renderers/degradeCopy";
 import type { LingQiWorkspace } from "./renderers/lingqi/LingQiJingBoard";

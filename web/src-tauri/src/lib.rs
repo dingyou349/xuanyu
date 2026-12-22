@@ -1,6 +1,8 @@
 #![recursion_limit = "256"]
 
 mod dianji_runtime;
+mod mcp_bridge;
+mod updater_bridge;
 mod xuanshi_runtime;
 mod native_commands;
 mod oauth_return;
@@ -90,6 +92,7 @@ pub use xuanyu_western::chart3d_state;
 mod asset_bundle;
 pub mod metaphysics_engine;
 mod portless_storage;
+mod vault_bridge;
 // 太乙神数（原版前端 `web/src/platform/taiyi/*` 的 Rust 逐字移植，金标驱动）：
 // tables/geju/engine/shuli/duanfa/school/nayin 已搬入 xuanyu-core；其余仍按原版 1 文件 1 模块。
 pub mod taiyi_nongli;
@@ -754,7 +757,20 @@ pub fn run() {
             cancel_oauth_return,
             native_commands::universal_backend_rpc,
             portless_storage::local_storage_request,
-            portless_storage::predict_pd_native
+            portless_storage::predict_pd_native,
+            vault_bridge::vault_status,
+            vault_bridge::vault_put_secret,
+            vault_bridge::vault_get_secret,
+            vault_bridge::vault_delete_secret,
+            mcp_bridge::mcp_get_status,
+            mcp_bridge::mcp_check_config,
+            mcp_bridge::mcp_apply_config,
+            mcp_bridge::mcp_open_config_dir,
+            updater_bridge::updater_get_state,
+            updater_bridge::updater_set_preferences,
+            updater_bridge::updater_check_now,
+            updater_bridge::updater_download_and_stage,
+            updater_bridge::updater_install_staged
         ])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");

@@ -254,7 +254,7 @@ export const REMAINDER_SCHOOLS: RemainderSchoolDef[] = [
       const y = Number(v.year);
       const m = Number(v.month);
       const d = Number(v.day);
-      if (v.mode === "年神") return zeri.yearGods(y);
+      if (v.mode === "年神") return zeri.yearGods(Number.isInteger(m) && Number.isInteger(d) && m >= 1 && m <= 12 && d >= 1 && d <= 31 ? zeri.liChunYearOfDate(y, m, d) : y);
       if (v.mode === "造命") return zeri.zaoMing({ zuoShan: v.zuoShan, y, m, d, laiLong: v.laiLong || undefined });
       return zeri.dayCourse(y, m, d);
     },

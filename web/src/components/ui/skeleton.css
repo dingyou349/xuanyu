@@ -5,29 +5,30 @@
    ========================================================================== */
 
 :root {
-  --xy-skel-tone-strong: color-mix(in oklab, var(--xy-text) 13%, var(--xy-surface));
-  --xy-skel-tone: color-mix(in oklab, var(--xy-text) 8.5%, var(--xy-surface-sunken));
-  --xy-skel-tone-subtle: color-mix(in oklab, var(--xy-text) 5%, var(--xy-surface-sunken));
+  --xy-skel-tone-strong: color-mix(in oklab, var(--xy-text) 10%, var(--xy-surface));
+  --xy-skel-tone: color-mix(in oklab, var(--xy-text) 6.8%, var(--xy-surface-sunken));
+  --xy-skel-tone-subtle: color-mix(in oklab, var(--xy-text) 4.2%, var(--xy-surface-sunken));
   --xy-skel-base: var(--xy-skel-tone);
   --xy-skel-surface: var(--xy-surface);
-  --xy-skel-border: color-mix(in oklab, var(--xy-text) 8%, transparent);
-  --xy-skel-duration: 1.8s;
+  --xy-skel-border: color-mix(in oklab, var(--xy-text) 6%, transparent);
+  --xy-skel-duration: 1.9s;
+  --xy-skel-delay: 260ms;
   --xy-skel-ease: cubic-bezier(0.37, 0, 0.63, 1);
 }
 
 :root[data-theme="paper"][data-xuanyu-tone="snow"] {
-  --xy-skel-tone-strong: color-mix(in oklab, var(--xy-text) 11.5%, var(--xy-surface));
-  --xy-skel-tone: color-mix(in oklab, var(--xy-text) 7%, var(--xy-surface-sunken));
-  --xy-skel-tone-subtle: color-mix(in oklab, var(--xy-text) 4.2%, var(--xy-surface-sunken));
-  --xy-skel-border: color-mix(in oklab, var(--xy-text) 7.5%, transparent);
+  --xy-skel-tone-strong: color-mix(in oklab, var(--xy-text) 9.5%, var(--xy-surface));
+  --xy-skel-tone: color-mix(in oklab, var(--xy-text) 6.2%, var(--xy-surface-sunken));
+  --xy-skel-tone-subtle: color-mix(in oklab, var(--xy-text) 3.8%, var(--xy-surface-sunken));
+  --xy-skel-border: color-mix(in oklab, var(--xy-text) 6%, transparent);
 }
 
 :root[data-theme="ink"] {
-  --xy-skel-tone-strong: color-mix(in oklab, var(--xy-text) 14%, var(--xy-surface-raised));
-  --xy-skel-tone: color-mix(in oklab, var(--xy-text) 9.5%, var(--xy-surface-raised));
-  --xy-skel-tone-subtle: color-mix(in oklab, var(--xy-text) 5.5%, var(--xy-surface-raised));
+  --xy-skel-tone-strong: color-mix(in oklab, var(--xy-text) 12%, var(--xy-surface-raised));
+  --xy-skel-tone: color-mix(in oklab, var(--xy-text) 7.5%, var(--xy-surface-raised));
+  --xy-skel-tone-subtle: color-mix(in oklab, var(--xy-text) 4.5%, var(--xy-surface-raised));
   --xy-skel-surface: var(--xy-surface);
-  --xy-skel-border: color-mix(in oklab, var(--xy-text) 9%, transparent);
+  --xy-skel-border: color-mix(in oklab, var(--xy-text) 7%, transparent);
 }
 
 @keyframes xy-skel-breathe {
@@ -37,7 +38,7 @@
   }
 
   50% {
-    opacity: 0.56;
+    opacity: 0.52;
   }
 }
 

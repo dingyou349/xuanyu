@@ -8,10 +8,13 @@ const commerceReads = new Set([
 const serviceReads = new Set([
   "/api/v2/ai/mode",
   "/api/v2/ai/models",
+  "/api/v2/ai/model-capabilities",
   "/api/v2/me/ai-usage",
+  "/api/v2/me/e2ee-vault",
   "/api/v2/system/notices",
   "/api/v2/storefront/16688",
   "/api/v2/cloud-drive/quota",
+  "/api/v2/cloud-drive/search",
   "/api/v2/cloud-drive/files",
 ]);
 
@@ -21,7 +24,8 @@ export function publicCloudV2Route(method, pathname) {
     if (serviceReads.has(pathname)) return "service";
     if (
       /^\/api\/v2\/cloud-drive\/files\/[A-Za-z0-9_-]{8,64}\/(?:book|content)$/.test(pathname) ||
-      /^\/api\/v2\/cloud-drive\/files\/[A-Za-z0-9_-]{8,64}\/chapters\/\d{1,5}$/.test(pathname)
+      /^\/api\/v2\/cloud-drive\/files\/[A-Za-z0-9_-]{8,64}\/chapters\/\d{1,5}$/.test(pathname) ||
+      /^\/api\/v2\/me\/e2ee-vault\/slots\/[a-z0-9_-]{1,64}$/.test(pathname)
     ) {
       return "service";
     }
@@ -46,9 +50,25 @@ export function publicCloudV2Route(method, pathname) {
   }
   if (method === "PUT") {
     if (pathname === "/api/v2/me/cosmetics/loadout") return "commerce";
+    if (
+      pathname === "/api/v2/me/e2ee-vault/setup" ||
+      pathname === "/api/v2/me/e2ee-vault/passphrase" ||
+      /^\/api\/v2\/me\/e2ee-vault\/slots\/[a-z0-9_-]{1,64}$/.test(pathname)
+    ) {
+      return "service";
+    }
   }
-  if (method === "PATCH" || method === "DELETE") {
+  if (method === "PATCH") {
     if (/^\/api\/v2\/cloud-drive\/files\/[A-Za-z0-9_-]{8,64}$/.test(pathname)) return "service";
+  }
+  if (method === "DELETE") {
+    if (
+      /^\/api\/v2\/cloud-drive\/files\/[A-Za-z0-9_-]{8,64}$/.test(pathname) ||
+      pathname === "/api/v2/me/e2ee-vault" ||
+      /^\/api\/v2\/me\/e2ee-vault\/slots\/[a-z0-9_-]{1,64}$/.test(pathname)
+    ) {
+      return "service";
+    }
   }
   return undefined;
 }

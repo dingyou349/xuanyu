@@ -567,8 +567,61 @@ fn syzygy_jd(session: &EphemerisSession, mut jd: f64) -> Result<f64, String> {
     }
     Err("Syzygy iteration did not converge".into())
 }
-/// Exact source `flatlib.ephem.eph.lastSunrise(jd, lat, lon)`: call the
-/// Swiss next-sunrise function at jd - 1.0 UT, NOT the natal sunrise window.
+/// Exact source `flatlib.ephem.eph._lastEvent` (used by `lastSunrise` / `lastSunset`):
+/// the latest rise/set event at or before `jd`, checking `jd - 2.0` if `jd - 1.0`
+/// lands after `jd` and checking `first + 1/1440` when two events fall in `(jd-1, jd]`.
+pub fn last_sun_event_with_session(
+    _session: &EphemerisSession,
+    jd: f64,
+    lat: f64,
+    lon: f64,
+    rise: bool,
+) -> Result<f64, String> {
+    let next_fn = |start_jd: f64| -> Result<f64, String> {
+        let mut geo = [lon, lat, 0.0];
+        let mut event = [0.0; 10];
+        let mut error = [0 as c_char; 256];
+        let status = unsafe {
+            swe_rise_trans(
+                start_jd,
+                0,
+                std::ptr::null_mut(),
+                ephemeris::SWIEPH,
+                if rise { 1 } else { 2 },
+                geo.as_mut_ptr(),
+                0.0,
+                0.0,
+                event.as_mut_ptr(),
+                error.as_mut_ptr(),
+            )
+        };
+        // Source pyswisseph returns status -2 with JD=0 for polar night.
+        // Its caller treats that as a real numeric result.
+        // Only status -1 raises.
+        if status == -1 || status < -2 || !event[0].is_finite() {
+            return Err(format!(
+                "KP sunrise calculation unavailable (Swiss status {status}): {}",
+                unsafe { CStr::from_ptr(error.as_ptr()) }.to_string_lossy()
+            ));
+        }
+        Ok(event[0])
+    };
+    let mut first = next_fn(jd - 1.0)?;
+    if first > jd {
+        match next_fn(jd - 2.0) {
+            Ok(earlier) if earlier <= jd => first = earlier,
+            _ => return Ok(first),
+        }
+    }
+    if let Ok(later) = next_fn(first + 1.0 / 1440.0) {
+        if first <= later && later <= jd {
+            return Ok(later);
+        }
+    }
+    Ok(first)
+}
+
+/// Exact source `flatlib.ephem.eph.lastSunrise(jd, lat, lon)`.
 pub fn last_sunrise_jd(jd:f64, lat:f64, lon:f64)->Result<f64,String> {
     use std::collections::HashMap;
     use std::sync::{Mutex,OnceLock};
@@ -583,22 +636,8 @@ pub fn last_sunrise_jd(jd:f64, lat:f64, lon:f64)->Result<f64,String> {
         if let Some(found)=map.get(&key) {return found.clone();}
     }
     let result=(||{
-        let _session=EphemerisSession::new(None)?;
-        let mut geo=[lon,lat,0.0];
-        let mut event=[0.0;10];
-        let mut error=[0 as c_char;256];
-        let status=unsafe{ swe_rise_trans(
-            jd-1.0,0,std::ptr::null_mut(),ephemeris::SWIEPH,1,
-            geo.as_mut_ptr(),0.0,0.0,event.as_mut_ptr(),error.as_mut_ptr()
-        )};
-        // Source pyswisseph returns status -2 with JD=0 for polar night.
-        // Its caller treats that as a real numeric result (weekday Moon).
-        // Only status -1 raises and falls back to civil weekday.
-        if status==-1 {
-            return Err(format!("KP sunrise calculation unavailable (Swiss status {status}): {}",
-                unsafe{CStr::from_ptr(error.as_ptr())}.to_string_lossy()));
-        }
-        Ok(event[0])
+        let session=EphemerisSession::new(None)?;
+        last_sun_event_with_session(&session,jd,lat,lon,true)
     })();
     if let Ok(mut map)=cache.lock(){
         if map.len()>=128 {map.clear();}
@@ -638,9 +677,14 @@ fn next_transit(
     }
     Ok(event[0])
 }
+fn civil_day_sunrise(session: &EphemerisSession, input: &SourceInput) -> Result<f64, String> {
+    // Source IndiaChartKernel._civilDaySunrise: nextSunrise from local 00:00:00 of birth civil date.
+    let midnight_jd = input.jdn as f64 - input.zone / 24.0 - 0.5;
+    next_transit(session, midnight_jd, input, true)
+}
 fn rise_set(session: &EphemerisSession, input: &SourceInput) -> Value {
     let times = (|| -> Result<(String, String), String> {
-        let sunrise = next_transit(session, input.jd - 0.5, input, true)?;
+        let sunrise = civil_day_sunrise(session, input)?;
         let sunset = next_transit(session, sunrise, input, false)?;
         Ok((
             datetime_time_string(&datetime_from_jd(sunrise, &input.zone_value()))?,
@@ -653,7 +697,7 @@ fn rise_set(session: &EphemerisSession, input: &SourceInput) -> Value {
 pub fn india_sunrise_info(params: &Value) -> Result<Value, String> {
     let input = SourceInput::parse(params)?;
     let session = EphemerisSession::new(None)?;
-    let sunrise = next_transit(&session, input.jd - 0.5, &input, true).and_then(|jd| {
+    let sunrise = civil_day_sunrise(&session, &input).and_then(|jd| {
         let datetime = datetime_from_jd(jd, &input.zone_value());
         let time = datetime_time_string(&datetime)?;
         Ok((datetime, time))

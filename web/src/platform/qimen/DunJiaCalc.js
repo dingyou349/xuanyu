@@ -3,6 +3,7 @@ import { buildQimenBaGongSnapshotLines, buildQimenBaGongKeYingSnapshotLines, bui
 import { buildFaQimenAnalysis } from './DunJiaFaCalc';
 import { LUOSHU_NUM } from './DunJiaFaDoc';
 import { parseDateParts } from './dateStrSafe';
+import { civilJdnOfYmd } from '../calendar/civilCalendar';
 import { jianChuRing, formatJianChuLines } from '../calendar/jianChu';
 import { resolveDayBoundaryOptions } from '../yizhangjing/dayBoundaryOptions';
 import { GUA_POS_MAP, PALACE_NAME, OUTER_RING_CLOCKWISE } from './qimenPalaces';
@@ -133,9 +134,9 @@ export function panAnGan(mode, ctx){
 	}
 	const isYang = String(c.yy || '').charAt(0) === '阳';
 	const step = isYang ? 1 : -1;
-	if(mode === 'manpan_fei'){
-		// 起宫 = 时柱旬首遁仪(值符)在地盘的落宫(取不到遁仪时按戊)
-		const dun = String(c.shiDun || '').charAt(0) || '戊';
+	if(mode === 'manpan_fei' || mode === 'manpan_fei_wu'){
+		// 起宫:manpan_fei = 时柱旬首遁仪(值符)在地盘的落宫;manpan_fei_wu = 一律地盘戊宫(甲子戊)
+		const dun = mode === 'manpan_fei_wu' ? '戊' : (String(c.shiDun || '').charAt(0) || '戊');
 		let startGong = null;
 		Object.keys(c.dipanGua || {}).forEach((g)=>{ if(String(c.dipanGua[g] || '').charAt(0) === dun){ startGong = g; } });
 		if(!startGong){ Object.keys(c.dipanGua || {}).forEach((g)=>{ if(String(c.dipanGua[g] || '').charAt(0) === '戊'){ startGong = g; } }); }
@@ -1038,31 +1039,31 @@ function calcYueJiaMeta(ganzhi, yueJiaQiJuType){
 const DAY_BLOCK_JU = { 阳: [1, 7, 4], 阴: [9, 3, 6] };
 const DAY_BLOCK_YUAN = ['上元', '中元', '下元'];
 function dayJiaHalfYear(seeds, dateParts){
-	// 以「至」定半年(非节令!):夏至≤date<本年末冬至 → 阴遁(至=夏至);本年末冬至后或本年夏至前 → 阳遁(至=最近冬至)。
-	// 节令(nongli.jieqi)在至界会滞后(如06-22已过夏至仍报芒种)→ 必须用至日期判,否则阴阳遁错半年。
+	// 把相邻几年种子里的冬至 / 夏至按日期排好,取不晚于当日的最近一个「至」—— 冬至 → 阳遁,夏至 → 阴遁。
 	if(!seeds){ return null; }
 	const y = dateParts.year;
-	const dU = keyToUtcDay(`${y}${`${dateParts.month}`.padStart(2, '0')}${`${dateParts.day}`.padStart(2, '0')}`);
+	const dU = keyToUtcDay(`${y < 0 ? '-' : ''}${`${Math.abs(y)}`.padStart(4, '0')}${`${dateParts.month}`.padStart(2, '0')}${`${dateParts.day}`.padStart(2, '0')}`);
 	if(!Number.isFinite(dU)){ return null; }
-	// ⚠ 种子约定有两种:后端「年内至 seeds[y].冬至=Dec(y)」vs 本地 buildLocalJieqiYearSeed「上年至 seeds[y].冬至=Dec(y-1)」。
-	//   故不按种子索引年取(会因约定不同错半年,曾致 12-22 退阴九),改按「至日实际年份」跨 y-1/y/y+1 三年定位——
-	//   两种约定都能取到 Dec(y-1)/Dec(y)/Jun(y),彻底兼容。
-	const pick = (term, yr)=>{
-		let found = null;
-		[y - 1, y, y + 1].forEach((yy)=>{
-			const s = seeds[yy] && seeds[yy][term];
-			if(s && s.dateKey && `${s.dateKey}`.slice(0, 4) === `${yr}`){ found = s; }
+	const solstices = [];
+	const seen = {};
+	for(let yy = y - 2; yy <= y + 2; yy++){
+		const row = seeds[yy];
+		if(!row){ continue; }
+		['冬至', '夏至'].forEach((term)=>{
+			const s = row[term];
+			if(!s || !s.dateKey || seen[s.dateKey]){ return; }
+			const u = keyToUtcDay(s.dateKey);
+			if(!Number.isFinite(u)){ return; }
+			seen[s.dateKey] = true;
+			solstices.push({ term, u, seed: s });
 		});
-		return found;
-	};
-	const xz = pick('夏至', y);            // 本年夏至(约 Jun y)
-	const dzStart = pick('冬至', y - 1);    // 本年初冬至(约 Dec y-1),启动本年阳半年
-	const dzEnd = pick('冬至', y);          // 本年末冬至(约 Dec y),阴→阳界
-	if(!xz || !xz.dateKey){ return null; }
-	const xzU = keyToUtcDay(xz.dateKey);
-	if(dzEnd && dzEnd.dateKey && dU >= keyToUtcDay(dzEnd.dateKey)){ return { yang: true, zhiSeed: dzEnd }; }  // 本年末冬至后 → 阳遁
-	if(dU >= xzU){ return { yang: false, zhiSeed: xz }; }                                                      // 本年夏至后 → 阴遁
-	return { yang: true, zhiSeed: dzStart || null };                                                           // 夏至前 → 阳遁(至=上年冬至)
+	}
+	solstices.sort((a, b)=>a.u - b.u);
+	let last = null;
+	solstices.forEach((it)=>{ if(it.u <= dU){ last = it; } });
+	if(last){ return { yang: last.term === '冬至', zhiSeed: last.seed }; }
+	if(solstices.some((it)=>it.term === '夏至' && it.u > dU)){ return { yang: true, zhiSeed: null }; }
+	return null;
 }
 function calcDayJiaMeta(dateParts, dayGanZhi, jieqi, context, dayJiaJu){
 	const seeds = context && context.jieqiYearSeeds ? context.jieqiYearSeeds : null;
@@ -1495,10 +1496,23 @@ export async function fetchQimenPan(fields, nongli, options, context){
 	return fetchQimenPanRaw(payload);
 }
 
+function pillarYear(year, yearGz){
+	const y = Number(year);
+	if(!Number.isFinite(y) || !yearGz){ return year; }
+	const key = normalizeGanZhi(yearGz);
+	if(!key || GAN.indexOf(key[0]) < 0 || ZHI.indexOf(key[1]) < 0){ return year; }
+	const idx = getGanzhiIndex(key);
+	const n = (((y - 4) % 60) + 60) % 60;
+	if(idx === n){ return y; }
+	if(idx === (n + 59) % 60){ return y - 1; }
+	if(idx === (n + 1) % 60){ return y + 1; }
+	return y;
+}
+
 function resolvePaiPanMeta(opts, ganzhi, jieqi, dateParts, context){
 	const paiPanType = normalizeNum(opts && opts.paiPanType, 3);
 	if(paiPanType === 0){
-		return calcYearJiaMeta(dateParts.year, opts && opts.yearJiaJu);
+		return calcYearJiaMeta(pillarYear(dateParts.year, ganzhi && ganzhi.year), opts && opts.yearJiaJu);
 	}
 	if(paiPanType === 1){
 		return calcYueJiaMeta(ganzhi, opts && opts.yueJiaQiJuType);
@@ -2079,13 +2093,17 @@ function parseDayFromTime(timeStr){
 }
 
 function keyToUtcDay(key){
-	if(!key || key.length !== 8){
+	if(!key){
 		return NaN;
 	}
-	const y = normalizeNum(key.substring(0, 4), 0);
-	const m = normalizeNum(key.substring(4, 6), 1);
-	const d = normalizeNum(key.substring(6, 8), 1);
-	return Math.floor(Date.UTC(y, m - 1, d) / 86400000);
+	const m = /^(-?\d{1,6})(\d{2})(\d{2})$/.exec(String(key).trim());
+	if(!m){
+		return NaN;
+	}
+	const y = normalizeNum(m[1], 0);
+	const mo = normalizeNum(m[2], 1);
+	const d = normalizeNum(m[3], 1);
+	return civilJdnOfYmd(y, mo, d) - 2440588;
 }
 
 function utcDayToKey(daynum){

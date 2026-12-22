@@ -14,10 +14,12 @@
 }
 
 .tarot-ritual-topbar {
+  position: relative;
+  z-index: var(--tarot-layer-loupe);
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 10px;
+  gap: 8px;
   flex-wrap: wrap;
 }
 
@@ -206,9 +208,11 @@
 }
 
 .tarot-ritual-start-btn {
-  min-height: 38px;
-  padding: 0 18px;
-  font-size: 13.5px;
+  min-height: 42px;
+  padding: 0 22px;
+  border-radius: var(--xy-radius-full);
+  font-size: 14px;
+  letter-spacing: 0.02em;
 }
 
 .tarot-ritual-slots {
@@ -384,25 +388,6 @@
 @supports not (scrollbar-width: none) {
   .tarot-ritual-fan-viewport::-webkit-scrollbar {
     display: none;
-  }
-}
-
-@media (max-width: 767px) {
-  .tarot-ritual-stage {
-    min-height: clamp(460px, calc(100svh - 134px), 680px);
-    padding: 14px 12px;
-  }
-
-  .tarot-ritual-chip {
-    min-height: 36px;
-    padding: 0 12px;
-  }
-
-  .tarot-fan-card-btn {
-    flex: 0 0 64px;
-    width: 64px;
-    height: 106px;
-    margin-left: -26px;
   }
 }
 

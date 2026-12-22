@@ -1,5 +1,10 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { civilLastDayOfMonth } from '../../platform/calendar/civilCalendar';
+import {
+  getPersistentChart,
+  getPersistentChartSync,
+  setPersistentChart,
+} from '../../platform/chartPersistentCache';
 import { calculateChartNative } from '../../platform/tauriBridge';
 import { applyGuolaoNodeMode } from './qizhengFullChart';
 import { asRecord } from './qizhengRecordHelpers';
@@ -16,6 +21,64 @@ export interface UseQizhengStudioTransitInput {
   guolaoNodeMode: unknown;
 }
 
+const guolaoTransitInflight = new Map<string, Promise<QizhengRecord>>();
+
+export function fetchGuolaoTransitOnce(
+  cacheKey: string,
+  fullParamKey: string,
+  transitParams: { date: string; time: string; zone: string },
+  name: string,
+): Promise<QizhengRecord> {
+  const existing = guolaoTransitInflight.get(cacheKey);
+  if (existing) return existing;
+  const promise = (async () => {
+    const data = await calculateChartNative<QizhengRecord>({
+      kind: 'astrology',
+      name,
+      fullAstrology: true,
+      params: {
+        ...(JSON.parse(fullParamKey) as QizhengRecord),
+        date: transitParams.date,
+        time: transitParams.time,
+        zone: transitParams.zone,
+        ad: 1,
+        predictive: 1,
+      },
+    });
+    const dataRec = asRecord(data) || {};
+    const transitRoot = asRecord(dataRec.result) || {};
+    const transitChart = asRecord(transitRoot.chart) || asRecord(dataRec.chart) || {};
+    const rawObjects = transitChart.objects ?? transitRoot.objects ?? dataRec.objects;
+    const objects = Array.isArray(rawObjects) ? rawObjects : [];
+    if (!objects.length) throw new Error('未返回流年星曜');
+    const resolved: QizhengRecord = { ...transitRoot, chart: { ...transitChart, objects }, planets: objects };
+    setPersistentChart('qizheng-transit', cacheKey, resolved);
+    return resolved;
+  })().finally(() => {
+    if (guolaoTransitInflight.get(cacheKey) === promise) guolaoTransitInflight.delete(cacheKey);
+  });
+  guolaoTransitInflight.set(cacheKey, promise);
+  return promise;
+}
+
+function minuteAlignedTransitMoment(zone: unknown): { date: string; time: string; zone: string } {
+  const moment = currentTransitMoment(zone);
+  const alignedTime = /^(\d{2}:\d{2})(?::\d{2})?$/.test(moment.time)
+    ? `${moment.time.slice(0, 5)}:00`
+    : moment.time;
+  return { ...moment, time: alignedTime };
+}
+
+/** Speculatively launches Guolao current-year transit in parallel with natal calculation (browser only). */
+export function prefetchGuolaoTransit(fullParamKey: string, zone: unknown, name: string): void {
+  if (typeof indexedDB === 'undefined') return;
+  const anchor = minuteAlignedTransitMoment(zone);
+  const transitParams = { date: anchor.date, time: anchor.time, zone: anchor.zone };
+  const cacheKey = JSON.stringify([fullParamKey, transitParams]);
+  if (getPersistentChartSync<QizhengRecord>('qizheng-transit', cacheKey)) return;
+  void fetchGuolaoTransitOnce(cacheKey, fullParamKey, transitParams, name || '七政流年').catch(() => {});
+}
+
 export function useQizhengStudioTransit({
   zone,
   usingFull,
@@ -25,7 +88,7 @@ export function useQizhengStudioTransit({
   chartParams,
   guolaoNodeMode,
 }: UseQizhengStudioTransitInput) {
-  const [transitAnchor, setTransitAnchor] = useState(() => currentTransitMoment(zone));
+  const [transitAnchor, setTransitAnchor] = useState(() => minuteAlignedTransitMoment(zone));
   const [transitDraft, setTransitDraft] = useState(transitAnchor);
   const [transitInputIssue, setTransitInputIssue] = useState('');
   const [fullTransitYear, setFullTransitYear] = useState<number>(() => Number(transitAnchor.date.slice(0, 4)));
@@ -49,6 +112,13 @@ export function useQizhengStudioTransit({
   }, [transitYear, transitAnchor]);
 
   const transitActive = usingFull && fullTransitEnabled;
+  const canFetchTransit =
+    usingFull &&
+    transitActive &&
+    fullStatus === 'ready' &&
+    Boolean(chartParams?.date) &&
+    Boolean(transitParams.date);
+  const transitCacheKey = JSON.stringify([fullParamKey, transitParams]);
   const transitKey = JSON.stringify([
     usingFull,
     fullParamKey,
@@ -68,60 +138,71 @@ export function useQizhengStudioTransit({
     value?: QizhengRecord;
     error?: string;
   } | null>(null);
-  const localTransit = transitState?.key === transitKey ? (transitState.value ?? null) : null;
+  const syncTransit = canFetchTransit
+    ? getPersistentChartSync<QizhengRecord>('qizheng-transit', transitCacheKey)
+    : null;
+  const localTransit = syncTransit ?? (transitState?.key === transitKey ? (transitState.value ?? null) : null);
   const transitPending =
     usingFull &&
     transitActive &&
     fullStatus === 'ready' &&
+    !syncTransit &&
     (!transitState || transitState.key !== transitKey || (!transitState.value && !transitState.error));
   const transitError = transitState?.key === transitKey ? (transitState.error ?? '') : '';
 
   useEffect(() => {
-    if (!usingFull || !transitActive || fullStatus !== 'ready' || !chartParams?.date || !transitParams.date) {
+    if (!canFetchTransit) {
       setTransitState(null);
       return;
     }
+    const immediate = getPersistentChartSync<QizhengRecord>('qizheng-transit', transitCacheKey);
+    if (immediate) {
+      setTransitState({ key: transitKey, value: immediate });
+      return;
+    }
     let cancelled = false;
+    let rafId: number | undefined;
     setTransitState({ key: transitKey });
-    void (async () => {
-      try {
-        const data = await calculateChartNative<QizhengRecord>({
-          kind: 'astrology',
-          name: chartName || '七政流年',
-          fullAstrology: true,
-          params: {
-            ...(JSON.parse(fullParamKey) as QizhengRecord),
-            date: transitParams.date,
-            time: transitParams.time,
-            zone: transitParams.zone,
-            ad: 1,
-            predictive: 1,
-          },
-        });
-        if (cancelled) return;
-        const dataRec = asRecord(data) || {};
-        const transitRoot = asRecord(dataRec.result) || {};
-        const transitChart = asRecord(transitRoot.chart) || asRecord(dataRec.chart) || {};
-        const rawObjects = transitChart.objects ?? transitRoot.objects ?? dataRec.objects;
-        const objects = Array.isArray(rawObjects) ? rawObjects : [];
-        if (!objects.length) throw new Error('未返回流年星曜');
-        setTransitState({
-          key: transitKey,
-          value: { ...transitRoot, chart: { ...transitChart, objects }, planets: objects },
-        });
-      } catch (error: unknown) {
-        if (!cancelled) {
-          setTransitState({
-            key: transitKey,
-            error: String(error instanceof Error ? error.message : error),
-          });
+    const startFetch = () => {
+      if (cancelled) return;
+      void (async () => {
+        try {
+          const l2Hit = typeof indexedDB !== 'undefined'
+            ? await getPersistentChart<QizhengRecord>('qizheng-transit', transitCacheKey)
+            : null;
+          if (cancelled) return;
+          if (l2Hit) {
+            setTransitState({ key: transitKey, value: l2Hit });
+            return;
+          }
+          const resolved = await fetchGuolaoTransitOnce(
+            transitCacheKey,
+            fullParamKey,
+            transitParams,
+            chartName || '七政流年',
+          );
+          if (cancelled) return;
+          setTransitState({ key: transitKey, value: resolved });
+        } catch (error: unknown) {
+          if (!cancelled) {
+            setTransitState({
+              key: transitKey,
+              error: String(error instanceof Error ? error.message : error),
+            });
+          }
         }
-      }
-    })();
+      })();
+    };
+    if (typeof window !== 'undefined' && typeof window.requestAnimationFrame === 'function') {
+      rafId = window.requestAnimationFrame(startFetch);
+    } else {
+      startFetch();
+    }
     return () => {
       cancelled = true;
+      if (rafId !== undefined) window.cancelAnimationFrame(rafId);
     };
-  }, [transitKey, usingFull, transitActive, fullStatus]);
+  }, [canFetchTransit, transitKey, transitCacheKey]);
 
   const displayTransit = useMemo<QizhengRecord | null>(
     () => (usingFull && transitActive ? applyGuolaoNodeMode(localTransit, guolaoNodeMode) : null),

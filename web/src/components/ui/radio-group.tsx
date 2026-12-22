@@ -1,13 +1,61 @@
-import { useCallback } from "react";
+import { useCallback, useRef, type MutableRefObject } from "react";
 import { Radio as RadioPrimitive } from "@base-ui/react/radio";
 import { RadioGroup as RadioGroupPrimitive } from "@base-ui/react/radio-group";
 import { cn } from "@/design/cn";
 import { controlCoarseHit, controlFocus } from "./control-classes";
 import { LiquidTabIndicator } from "./liquid-tab-indicator";
+import { useHorizontalScrub } from "./useHorizontalScrub";
 
-function RadioGroup<T>({ className, children, liquidTabs = false, ...props }: RadioGroupPrimitive.Props<T> & { liquidTabs?: boolean }) {
+function RadioGroup<T>({
+  className,
+  children,
+  liquidTabs = false,
+  ref,
+  onPointerDown,
+  onPointerMove,
+  onPointerUp,
+  onPointerCancel,
+  ...props
+}: RadioGroupPrimitive.Props<T> & { liquidTabs?: boolean }) {
+  const hostRef = useRef<HTMLDivElement>(null);
+  const mergedRef = useCallback(
+    (node: HTMLDivElement | null) => {
+      hostRef.current = node;
+      if (typeof ref === "function") ref(node);
+      else if (ref && "current" in ref) (ref as MutableRefObject<HTMLDivElement | null>).current = node;
+    },
+    [ref],
+  );
+  const { scrubbing, scrubHandlers } = useHorizontalScrub({
+    ref: hostRef,
+    itemSelector: '[role="radio"]:not([data-disabled]):not([aria-disabled="true"])',
+    activeSelector: '[aria-checked="true"]',
+    enabled: liquidTabs && !props.disabled,
+  });
   return (
-    <RadioGroupPrimitive data-slot="radio-group" className={cn(liquidTabs && "xy-has-tab-indicator", className)} {...props}>
+    <RadioGroupPrimitive
+      ref={mergedRef}
+      data-slot="radio-group"
+      data-scrubbing={scrubbing ? "true" : undefined}
+      className={cn(liquidTabs && "xy-has-tab-indicator touch-pan-y select-none", className)}
+      onPointerDown={(event) => {
+        scrubHandlers.onPointerDown(event);
+        onPointerDown?.(event);
+      }}
+      onPointerMove={(event) => {
+        scrubHandlers.onPointerMove(event);
+        onPointerMove?.(event);
+      }}
+      onPointerUp={(event) => {
+        scrubHandlers.onPointerUp(event);
+        onPointerUp?.(event);
+      }}
+      onPointerCancel={(event) => {
+        scrubHandlers.onPointerCancel(event);
+        onPointerCancel?.(event);
+      }}
+      {...props}
+    >
       {children}
       {liquidTabs && <LiquidTabIndicator />}
     </RadioGroupPrimitive>

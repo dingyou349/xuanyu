@@ -1,0 +1,439 @@
+/* ==========================================================================
+   iOS 27 · Floating Liquid Glass Overlay & Inset Grouped Interior Foundation
+   --------------------------------------------------------------------------
+   统一全站弹窗（AppModal / Dialog / ResponsiveDialog）、悬浮侧抽屉（SlideDrawer）、
+   移动端底抽屉（BottomSheet / Drawer）与悬浮菜单（Popover）的圆角、呼吸留白、
+   液态玻璃材质、关闭胶囊按钮、Inset Grouped 内层排版与临界阻尼弹簧动效。
+   ========================================================================== */
+@layer components {
+  /* ==================== 1. 悬浮玻璃表层（基础实底 + 现代毛玻璃增强） ==================== */
+  .xy-ios27-overlay-panel,
+  .xy-ios27-dialog-surface,
+  .xy-ios27-popover-surface,
+  .xy-dialog,
+  .xy-sheet,
+  .xy-responsive-dialog-popup,
+  .pd-modal-dialog,
+  .radix-modal-dialog,
+  .technique-glass-dialog {
+    background-color: var(--xy-surface-raised);
+    border: 1px solid var(--xy-border-strong);
+    color: var(--xy-text);
+    box-shadow:
+      var(--xy-glass-shadow),
+      inset 0 1px 0.5px var(--xy-glass-inset-top),
+      inset 0 -0.5px 1px var(--xy-glass-inset-bot);
+  }
+
+  .xy-ios27-popover-surface {
+    border-radius: 18px;
+  }
+
+  /* 桌面端：居中弹窗 26px 同心圆角且释放 480px 硬锁（遵循 AppModal maxWidth）；悬浮侧抽屉 24px 圆角 */
+  @media (min-width: 768px) {
+    .xy-dialog {
+      width: 100%;
+    }
+
+    .xy-dialog,
+    .xy-responsive-dialog-popup[data-presentation="dialog"],
+    .xy-ios27-dialog-surface,
+    .pd-modal-dialog,
+    .radix-modal-dialog,
+    .technique-glass-dialog {
+      border-radius: 26px;
+      overflow: hidden;
+    }
+
+    .xy-ios27-floating-drawer {
+      border-radius: 24px;
+      overflow: hidden;
+    }
+
+    .xy-sheet {
+      border-radius: 24px;
+      overflow: hidden;
+    }
+  }
+
+  /* 移动端：底抽屉统一 34px 顶部大圆角 */
+  @media (max-width: 767px) {
+    .xy-dialog,
+    .xy-sheet,
+    .xy-slide-drawer-popup,
+    .xy-responsive-dialog-popup[data-presentation="drawer"],
+    .mobile-drawer-sheet,
+    .astro-mobile-planet-drawer {
+      border-radius: 34px 34px 0 0;
+      border-bottom: 0;
+      overflow: hidden;
+    }
+  }
+
+  @supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
+    .xy-ios27-overlay-panel,
+    .xy-ios27-dialog-surface,
+    .xy-dialog,
+    .xy-sheet,
+    .xy-responsive-dialog-popup,
+    .pd-modal-dialog,
+    .radix-modal-dialog,
+    .technique-glass-dialog {
+      background-color: rgb(var(--xy-glass-bg-rgb) / calc(var(--xy-glass-fill-a) + 0.24));
+      border-color: var(--xy-glass-rim-mid);
+      -webkit-backdrop-filter: blur(var(--xy-glass-blur)) saturate(1.85);
+      backdrop-filter: blur(var(--xy-glass-blur)) saturate(1.85);
+    }
+
+    :root[data-theme="paper"] :is(
+      .xy-ios27-overlay-panel,
+      .xy-ios27-dialog-surface,
+      .xy-dialog,
+      .xy-sheet,
+      .xy-responsive-dialog-popup,
+      .pd-modal-dialog,
+      .radix-modal-dialog,
+      .technique-glass-dialog
+    ) {
+      background-color: rgb(var(--xy-glass-bg-rgb) / calc(var(--xy-glass-fill-a) + 0.28));
+      border-color: color-mix(in srgb, var(--xy-border-strong) 72%, rgb(255 255 255 / 0.85));
+    }
+
+    .xy-ios27-popover-surface {
+      background-color: rgb(var(--xy-glass-bg-rgb) / calc(var(--xy-glass-fill-a) + 0.18));
+      border-color: var(--xy-glass-rim-mid);
+      -webkit-backdrop-filter: blur(var(--xy-glass-blur)) saturate(1.85);
+      backdrop-filter: blur(var(--xy-glass-blur)) saturate(1.85);
+    }
+
+    /* 柔雾景深遮罩 */
+    .xy-overlay-backdrop,
+    [data-slot="dialog-overlay"],
+    [data-slot="drawer-overlay"],
+    .xy-responsive-dialog-backdrop {
+      background-color: rgb(0 0 0 / 0.56);
+    }
+
+    :root[data-theme="paper"] :is(
+      .xy-overlay-backdrop,
+      [data-slot="dialog-overlay"],
+      [data-slot="drawer-overlay"],
+      .xy-responsive-dialog-backdrop
+    ) {
+      background-color: rgb(15 20 26 / 0.34);
+    }
+  }
+
+  /* ==================== 2. 统一吸顶玻璃页眉、页脚与圆形关闭胶囊 ==================== */
+  .xy-overlay-head,
+  .xy-overlay-plain-head,
+  .pd-modal-dialog .modal-header,
+  .direction-techniques-drawer .drawer-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 14px 18px 13px;
+    border-bottom: 1px solid color-mix(in srgb, var(--xy-border) 68%, transparent);
+    background-color: color-mix(in srgb, var(--xy-surface-raised) 56%, transparent);
+  }
+
+  .xy-overlay-head h2,
+  .xy-overlay-plain-head h2,
+  .xy-overlay-plain-head [data-slot="dialog-title"],
+  .xy-overlay-plain-head [data-slot="drawer-title"],
+  .pd-modal-dialog .modal-header h4,
+  .direction-techniques-drawer .drawer-header h3 {
+    margin: 0;
+    font-family: var(--xy-font-ui);
+    font-size: 16.5px;
+    font-weight: 600;
+    letter-spacing: -0.022em;
+    line-height: 1.3;
+    color: var(--xy-text);
+  }
+
+  .xy-overlay-body {
+    padding: 16px 18px 20px;
+  }
+
+  .xy-overlay-foot,
+  .xy-overlay-plain-foot,
+  .pd-modal-dialog .modal-footer,
+  .xy-ios-sticky-foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 8px;
+    padding: 12px 18px calc(13px + var(--xy-safe-bottom, 0px));
+    border-top: 1px solid color-mix(in srgb, var(--xy-border) 68%, transparent);
+    background-color: color-mix(in srgb, var(--xy-surface-sunken) 48%, transparent);
+  }
+
+  /* iOS 圆形毛玻璃关闭按钮 */
+  .xy-ios-close-orb,
+  .xy-sheet-close-btn,
+  .pd-modal-dialog .close-btn,
+  .direction-techniques-drawer .drawer-close {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: none;
+    width: 32px;
+    height: 32px;
+    min-width: 32px;
+    min-height: 32px;
+    border-radius: 999px;
+    border: 1px solid color-mix(in srgb, var(--xy-border) 62%, transparent);
+    background-color: color-mix(in srgb, var(--xy-text) 8%, transparent);
+    color: var(--xy-text-secondary);
+    cursor: pointer;
+    transition: background-color 150ms ease, color 150ms ease, border-color 150ms ease;
+  }
+
+  @media (max-width: 767px) {
+    .xy-ios-close-orb,
+    .xy-sheet-close-btn,
+    .pd-modal-dialog .close-btn,
+    .direction-techniques-drawer .drawer-close {
+      min-width: 36px;
+      min-height: 36px;
+      width: 36px;
+      height: 36px;
+    }
+  }
+
+  /* ==================== 3. 全局 iOS Inset Grouped 内层排版原语 ==================== */
+  .xy-ios-section {
+    display: grid;
+    gap: 8px;
+    min-width: 0;
+  }
+
+  .xy-ios-group-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 0 4px;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.01em;
+    color: var(--xy-text-secondary);
+  }
+
+  .xy-ios-group {
+    display: grid;
+    min-width: 0;
+    border-radius: 16px;
+    border: 1px solid color-mix(in srgb, var(--xy-border) 72%, transparent);
+    background-color: color-mix(in srgb, var(--xy-surface) 84%, transparent);
+    overflow: hidden;
+  }
+
+  :root[data-theme="paper"] .xy-ios-group {
+    background-color: color-mix(in srgb, var(--xy-surface-raised) 90%, transparent);
+    box-shadow: 0 1px 2px rgb(0 0 0 / 0.03);
+  }
+
+  .xy-ios-group-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 11px 14px;
+    min-width: 0;
+  }
+
+  .xy-ios-group-row + .xy-ios-group-row {
+    border-top: 1px solid color-mix(in srgb, var(--xy-border) 56%, transparent);
+  }
+
+  .xy-ios-kv-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .xy-ios-kv-tile {
+    display: grid;
+    gap: 3px;
+    padding: 10px 12px;
+    border-radius: 14px;
+    border: 1px solid color-mix(in srgb, var(--xy-border) 68%, transparent);
+    background-color: color-mix(in srgb, var(--xy-surface) 82%, transparent);
+    font-variant-numeric: tabular-nums;
+  }
+
+  :root[data-theme="paper"] .xy-ios-kv-tile {
+    background-color: color-mix(in srgb, var(--xy-surface-raised) 92%, transparent);
+  }
+
+  .xy-ios-kv-tile-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 11.5px;
+    color: var(--xy-text-secondary);
+  }
+
+  .xy-ios-kv-tile-value {
+    font-size: 13.5px;
+    font-weight: 600;
+    color: var(--xy-text);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .xy-ios-micro-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 2px 7px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--xy-text-secondary);
+    background-color: color-mix(in srgb, var(--xy-text) 7%, transparent);
+  }
+
+  /* ==================== 4. 悬停、弹簧动效与无障碍降级 ==================== */
+  @media (hover: hover) and (pointer: fine) {
+    .xy-ios-close-orb:hover,
+    .xy-sheet-close-btn:hover,
+    .pd-modal-dialog .close-btn:hover,
+    .direction-techniques-drawer .drawer-close:hover {
+      background-color: color-mix(in srgb, var(--xy-text) 14%, transparent);
+      color: var(--xy-text);
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    /* 恢复悬浮侧抽屉的临界阻尼侧滑（避免被 ios27-motion.css 的通用 scale-only 覆盖） */
+    [data-slot="dialog-popup"][data-xy-motion="side-right"],
+    [data-slot="dialog-popup"][data-xy-motion="side-left"] {
+      transition:
+        opacity 220ms var(--xy-ios-ease-smooth),
+        translate var(--xy-ios-smooth-dur, 400ms) var(--xy-ios-ease-smooth);
+    }
+
+    [data-slot="dialog-popup"][data-xy-motion="side-right"]:is([data-starting-style], [data-ending-style]) {
+      opacity: 0;
+      scale: 1;
+      translate: calc(100% + 24px) 0;
+    }
+
+    [data-slot="dialog-popup"][data-xy-motion="side-left"]:is([data-starting-style], [data-ending-style]) {
+      opacity: 0;
+      scale: 1;
+      translate: calc(-100% - 24px) 0;
+    }
+
+    .xy-ios-close-orb:active,
+    .xy-sheet-close-btn:active,
+    .pd-modal-dialog .close-btn:active,
+    .direction-techniques-drawer .drawer-close:active {
+      scale: 0.93;
+    }
+
+    .xy-toast-stack:not(.xy-calculation-download-notice) .xy-toast-pill {
+      transition:
+        transform var(--xy-ios-pop-dur, 320ms) var(--xy-ios-ease-liquid),
+        opacity 200ms var(--xy-ios-ease-smooth);
+    }
+
+    .xy-toast-stack:not(.xy-calculation-download-notice) .xy-toast-pill[data-starting-style] {
+      opacity: 0;
+      transform: translate3d(0, -18px, 0) scale(0.92);
+    }
+
+    .xy-toast-stack:not(.xy-calculation-download-notice) .xy-toast-pill[data-ending-style] {
+      opacity: 0;
+      transform: translate3d(0, -14px, 0) scale(0.94);
+      transition-duration: 180ms;
+    }
+
+    .xy-toast-stack:not(.xy-calculation-download-notice) .xy-toast-pill[data-toast-swiping="true"] {
+      transition: none;
+    }
+
+    /* 6. 多层堆叠 Sheet / Dialog 逐层景深缩退（底层浮层微缩上移退让） */
+    :is([data-slot="dialog-popup"], [data-slot="dialog-content"], [data-slot="drawer-popup"])[data-stack-depth] {
+      transition:
+        transform var(--xy-ios-smooth-dur, 400ms) var(--xy-ios-ease-smooth),
+        scale var(--xy-ios-smooth-dur, 400ms) var(--xy-ios-ease-smooth),
+        translate var(--xy-ios-smooth-dur, 400ms) var(--xy-ios-ease-smooth),
+        filter var(--xy-ios-smooth-dur, 400ms) var(--xy-ios-ease-smooth);
+    }
+
+    :is([data-slot="dialog-popup"], [data-slot="dialog-content"], [data-slot="drawer-popup"])[data-stack-depth="1"] {
+      scale: 0.955;
+      translate: 0 -10px;
+      filter: brightness(0.86);
+      pointer-events: none;
+    }
+
+    :is([data-slot="dialog-popup"], [data-slot="dialog-content"], [data-slot="drawer-popup"])[data-stack-depth="2"] {
+      scale: 0.91;
+      translate: 0 -20px;
+      filter: brightness(0.75);
+      pointer-events: none;
+    }
+  }
+
+  /* 5. 全端统一 iOS 顶中灵动胶囊通知（不受减弱动态开关影响居中几何） */
+  .xy-toast-stack:not(.xy-calculation-download-notice) {
+    top: max(12px, calc(var(--xy-safe-top, 0px) + 10px));
+    left: 0;
+    right: 0;
+    bottom: auto;
+    transform: none;
+    margin-inline: auto;
+    width: min(calc(100vw - 24px), 420px);
+    max-width: min(calc(100vw - 24px), 420px);
+    align-items: center;
+  }
+
+  .xy-toast-stack:not(.xy-calculation-download-notice) .xy-toast-pill {
+    width: fit-content;
+    max-width: 100%;
+    padding: 8px 12px 8px 14px;
+    border-radius: 24px;
+    touch-action: pan-x;
+    cursor: grab;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    [data-slot="dialog-popup"][data-xy-motion="side-right"],
+    [data-slot="dialog-popup"][data-xy-motion="side-left"],
+    .xy-ios-close-orb,
+    .xy-sheet-close-btn {
+      transition: none;
+    }
+  }
+
+  @media (prefers-reduced-transparency: reduce), (prefers-contrast: more), (forced-colors: active) {
+    .xy-ios27-overlay-panel,
+    .xy-ios27-dialog-surface,
+    .xy-ios27-popover-surface,
+    .xy-dialog,
+    .xy-sheet,
+    .xy-responsive-dialog-popup,
+    .pd-modal-dialog,
+    .radix-modal-dialog,
+    .technique-glass-dialog {
+      background-color: var(--xy-surface-raised);
+      border-color: var(--xy-border-strong);
+      -webkit-backdrop-filter: none;
+      backdrop-filter: none;
+    }
+
+    .xy-overlay-backdrop,
+    [data-slot="dialog-overlay"],
+    [data-slot="drawer-overlay"],
+    .xy-responsive-dialog-backdrop {
+      -webkit-backdrop-filter: none;
+      backdrop-filter: none;
+    }
+  }
+}

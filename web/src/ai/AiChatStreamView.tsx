@@ -203,7 +203,7 @@ export function AiChatStreamView({
   const hasMessages = chatMessages.length > 0 || isStreaming;
 
   return (
-    <div className={`ai-chat-stream-container${!hasMessages ? " is-opening" : ""}`}>
+    <div className={`ai-chat-stream-container${!hasMessages ? " is-opening" : ""}`} data-ai-chat-surface="1">
       <div className={`ai-messages-scroll-area font-size-${fontSizeMode}`} onScroll={handleScroll}>
         {!hasMessages && opening && <div className="ai-opening-lane">{opening}</div>}
 

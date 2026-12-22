@@ -1,0 +1,28 @@
+[package]
+name = "xuanyu-mcp"
+version = "0.3.0"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+description = "Xuanyu local offline MCP server & CLI for Claude, Codex, and Antigravity."
+
+[[bin]]
+name = "xuanyu-mcp"
+path = "src/main.rs"
+
+[dependencies]
+chrono = "0.4.45"
+flate2 = "1.1.10"
+rusqlite = { version = "0.41", features = ["bundled"] }
+serde = { workspace = true }
+serde_json = { workspace = true }
+sha2 = "0.11"
+tokio = { version = "1", features = ["full"] }
+uuid = { version = "1", features = ["v4"] }
+xuanyu-contract = { path = "../xuanyu-contract" }
+xuanyu-core = { path = "../xuanyu-core" }
+xuanyu-ephe = { path = "../xuanyu-ephe" }
+xuanyu-service = { path = "../xuanyu-service" }
+
+[dev-dependencies]
+tempfile = "3"

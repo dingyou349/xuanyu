@@ -1,7 +1,10 @@
 import { useEffect, useRef, useState } from "react";
 import type { CaseLaunch } from "../ai/caseConversation";
 import type { ChartAnchorRef } from "../ai/provenanceContracts";
+import { prefetchServerAiCatalog } from "../ai/serverCatalogQueries";
 import { getSession, getSessionGeneration } from "../api";
+import { hostedCloudAiEnabled } from "../cloudCapabilities";
+import { appQueryClient } from "../platform/queryClient";
 import type { SaveOperation } from "../archive/SavePanel";
 import { COMPLETE_MODULE_DIRECTORY } from "../components/module-form/completeModuleDirectory";
 import { useAppToast } from "../components/shared/ToastHost";
@@ -28,6 +31,13 @@ export function useAppCoreState() {
   const toast = useAppToast();
   useBackgroundTaskRunners(session, generation, toast);
 
+  // Warm cloud AI admission & model catalog early during app boot (skipped in unit tests).
+  useEffect(() => {
+    const isTest = (import.meta as { env?: { MODE?: string } }).env?.MODE === "test";
+    if (isTest || !hostedCloudAiEnabled()) return;
+    prefetchServerAiCatalog(appQueryClient, generation, session?.user.id ?? null);
+  }, [generation, session?.user.id]);
+
   const initial = useRef(readInitialRoute());
   const route = useRef<Route>(initial.current);
   const routeEpoch = useRef(0);
@@ -39,6 +49,9 @@ export function useAppCoreState() {
   const [lidianSubtab, setLidianSubtab] = useState(
     initial.current.page === "lidian" ? initial.current.subtab : undefined,
   );
+  const [xuanshiSubtab, setXuanshiSubtab] = useState(
+    initial.current.page === "xuanshi" ? initial.current.subtab : undefined,
+  );
   const lastAiRoute = useRef<{ route: Route; generation: number; direction: boolean } | null>(null);
   const [reuseAiChart, setReuseAiChart] = useState(false);
   const [aiSourceLaunchId, setAiSourceLaunchId] = useState(0);
@@ -49,14 +62,36 @@ export function useAppCoreState() {
   const restoreRecentFocus = useRef(false);
 
   useEffect(() => {
+    const target = pageScroll.current[page] ?? 0;
+    let cancelled = false;
+    let settleTimer: number | null = null;
+    const cancelSettle = () => {
+      cancelled = true;
+      if (settleTimer !== null) {
+        window.clearTimeout(settleTimer);
+        settleTimer = null;
+      }
+    };
+    window.addEventListener("wheel", cancelSettle, { passive: true, once: true });
+    window.addEventListener("touchstart", cancelSettle, { passive: true, once: true });
     const frame = requestAnimationFrame(() => {
-      setShellScrollTop(pageScroll.current[page] ?? 0);
+      setShellScrollTop(target);
       if (page === "home" && restoreRecentFocus.current) {
         restoreRecentFocus.current = false;
         recentHomeButton.current?.focus({ preventScroll: true });
       }
+      if (target > 0 && !cancelled) {
+        settleTimer = window.setTimeout(() => {
+          if (!cancelled) setShellScrollTop(target);
+        }, 120);
+      }
     });
-    return () => cancelAnimationFrame(frame);
+    return () => {
+      cancelSettle();
+      cancelAnimationFrame(frame);
+      window.removeEventListener("wheel", cancelSettle);
+      window.removeEventListener("touchstart", cancelSettle);
+    };
   }, [page]);
 
   const [chart, setChart] = useState<Chart | null>(null);
@@ -102,7 +137,7 @@ export function useAppCoreState() {
     activeObservationTrace, setActiveObservationTrace, homeProjectionRef, pendingChartFocusRef,
     session, updateSession, generation, updateGeneration,
     initial, route, routeEpoch, page, setPage, step, setStep, pageMotionMode, setPageMotionMode,
-    astrodataHostRef, astrodataEdgeRef, lidianSubtab, setLidianSubtab, lastAiRoute,
+    astrodataHostRef, astrodataEdgeRef, lidianSubtab, setLidianSubtab, xuanshiSubtab, setXuanshiSubtab, lastAiRoute,
     reuseAiChart, setReuseAiChart, aiSourceLaunchId, setAiSourceLaunchId, aiCaseLaunch, setAiCaseLaunch,
     pageScroll, recentEntryId, restoreRecentFocus,
     chart, setChart, chartProfileKey, setChartProfileKey, provenance, setProvenance,

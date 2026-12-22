@@ -166,7 +166,7 @@ async function chooseModule(label: string) {
 }
 it("groups discovered modules and serializes required target seconds into options", async () => {
   const s = server();
-  window.location.hash = "#chart/input";
+  window.history.replaceState(null, "", "/chart/input");
   render(<App />);
   const list = await openModuleList();
   expect(within(list).getByRole("group", { name: "推运合盘" })).toBeInTheDocument();
@@ -199,7 +199,7 @@ it("groups discovered modules and serializes required target seconds into option
 });
 it("second person form preserves typed gender, zone and numerical zero coordinates", async () => {
   const s = server();
-  window.location.hash = "#chart/input";
+  window.history.replaceState(null, "", "/chart/input");
   render(<App />);
   await chooseModule("比较盘");
   for (const [label, value] of [
@@ -228,7 +228,7 @@ it("second person form preserves typed gender, zone and numerical zero coordinat
 it("integer choices stay numerical and bounds reject fractional or out of range options", async () => {
   // 太乙已改为客户端原版源码引擎（CLIENT_STANDALONE），整数选项校验改用同目录的 chart3d。
   const s = server();
-  window.location.hash = "#chart/input";
+  window.history.replaceState(null, "", "/chart/input");
   render(<App />);
   await chooseModule("三维星图");
   fireEvent.change(screen.getByLabelText("轨道采样数"), {
@@ -252,7 +252,7 @@ it("integer choices stay numerical and bounds reject fractional or out of range 
 });
 it("boolean fields serialize false without leaking previous module options", async () => {
   const s = server();
-  window.location.hash = "#chart/input";
+  window.history.replaceState(null, "", "/chart/input");
   render(<App />);
   await chooseModule("三维星图");
   // 模块高级设置默认收起，展开后再勾选布尔项。
@@ -272,7 +272,7 @@ it("catalog unavailable falls back to the complete local directory", async () =>
       ? Response.json({}, { status: 503 })
       : Response.json({ coreConfigured: true }),
   );
-  window.location.hash = "#chart/input";
+  window.history.replaceState(null, "", "/chart/input");
   render(<App />);
   expect(await screen.findByText(/已切换为本地完整列表/)).toBeVisible();
   // 目录是静态真值：接口不可用时本地面板技法仍须可达。
@@ -282,11 +282,11 @@ it("catalog unavailable falls back to the complete local directory", async () =>
 });
 it("一级根页保留五栏底栏，二级推栈隐藏根底栏", () => {
   server();
-  window.location.hash = "#home";
+  window.history.replaceState(null, "", "/home");
   const root = render(<App />);
   expect(document.querySelectorAll(".xy-dock-item")).toHaveLength(5);
   root.unmount();
-  window.location.hash = "#chart/input";
+  window.history.replaceState(null, "", "/chart/input");
   render(<App />);
   expect(document.querySelectorAll(".xy-dock-item")).toHaveLength(0);
 });
@@ -302,7 +302,7 @@ it("account changes do not refetch or reset the public module directory", async 
           : Response.json(directory))
       : Response.json({ coreConfigured: true }),
   );
-  window.location.hash = "#chart/input";
+  window.history.replaceState(null, "", "/chart/input");
   render(<App />);
   await screen.findByLabelText("排盘模块");
   unavailable = true;
@@ -313,7 +313,7 @@ it("account changes do not refetch or reset the public module directory", async 
 });
 it("archive uses metadata then loads actual owned result only on selection", async () => {
   const s = server();
-  window.location.hash = "#chart/input";
+  window.history.replaceState(null, "", "/chart/input");
   render(<App />);
   fireEvent.click(screen.getByRole("button", { name: "命盘" }));
   fireEvent.click(await screen.findByRole("tab", { name: "云端" }, { timeout: 10000 }));
@@ -338,7 +338,7 @@ it("when the catalog is unavailable, local-only panels remain reachable without 
     if (url.endsWith("/predict/native")) return new Response(null, { status: 503 });
     return Response.json({ coreConfigured: true });
   });
-  window.history.replaceState(null, "", "/#chart/input");
+  window.history.replaceState(null, "", "/chart/input");
   render(<App />);
   expect(await screen.findByText(/已切换为本地完整列表/)).toBeVisible();
   await chooseModule("月历");

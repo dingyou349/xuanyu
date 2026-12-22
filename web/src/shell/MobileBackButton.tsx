@@ -1,7 +1,10 @@
 import { Button as ShadcnButton } from "@/components/ui/button";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { createPortal } from "react-dom";
+import { renderMotionBodyPortal } from "../components/motion/MotionPrimitives";
+import { useInterruptiblePresence } from "../components/motion/useInterruptiblePresence";
 import { Icon } from "../design/icons";
+import { REDUCED_MOTION } from "../design/motion";
+import { useMediaQuery } from "../hooks/useMediaQuery";
 import { haptic } from "../mobile/mobileHaptics";
 import {
   originPageLabel,
@@ -40,6 +43,11 @@ export function MobileBackButton({
   onJumpRecentTechnique,
 }: MobileBackButtonProps) {
   const [menuOpen, setMenuOpen] = useState(false);
+  const reduced = useMediaQuery(REDUCED_MOTION);
+  const { mounted: menuMounted, active: menuActive, onExitSettled } = useInterruptiblePresence(menuOpen, {
+    reduced,
+    fallbackMs: 240,
+  });
   const [pressing, setPressing] = useState(false);
   const buttonRef = useRef<HTMLButtonElement | null>(null);
   const timerRef = useRef<number | null>(null);
@@ -112,7 +120,7 @@ export function MobileBackButton({
         ref={buttonRef}
         unstyled
         type="button"
-        className={`xy-mobile-topbar-back${pressing ? " is-holding" : ""}${menuOpen ? " is-menu-open" : ""}`}
+        className={`xy-mobile-topbar-back xy-ios-glass-orb${pressing ? " is-holding" : ""}${menuOpen ? " is-menu-open" : ""}`}
         aria-label={label}
         aria-haspopup={canOpenMenu ? "menu" : undefined}
         aria-expanded={canOpenMenu ? menuOpen : undefined}
@@ -160,69 +168,72 @@ export function MobileBackButton({
         <Icon name="arrowLeft" size={19} />
       </ShadcnButton>
 
-      {menuOpen && typeof document !== "undefined"
-        ? createPortal(
-            <div className="xy-back-menu-layer">
-              <div
-                className="xy-back-menu-backdrop"
-                aria-hidden="true"
-                onClick={() => closeMenu(false)}
-              />
-              <div
-                className="xy-back-menu-popover"
-                role="menu"
-                aria-label="快速返回与最近浏览"
-              >
-                <div className="xy-back-menu-head">
-                  <span className="xy-back-menu-title">快速返回</span>
-                  <span className="xy-back-menu-origin">来源 · {originText}</span>
-                </div>
-
-                {onNavigateSection ? (
-                  <div className="xy-back-menu-sections" role="group" aria-label="主板块直达">
-                    {PRIMARY_SECTION_NAV.map((item) => {
-                      const isOrigin = item.page === originPage;
-                      return (
-                        <button
-                          key={item.page}
-                          type="button"
-                          role="menuitem"
-                          className={`xy-back-menu-section-btn${isOrigin ? " is-origin" : ""}`}
-                          onClick={() => handleSelectSection(item.page)}
-                        >
-                          <Icon name={item.icon} size={15} aria-hidden="true" />
-                          <span>{item.label}</span>
-                        </button>
-                      );
-                    })}
-                  </div>
-                ) : null}
-
-                {recentItems.length > 0 ? (
-                  <div className="xy-back-menu-recent">
-                    <div className="xy-back-menu-subtitle">最近浏览技法</div>
-                    <div className="xy-back-menu-list">
-                      {recentItems.map((entry) => (
-                        <button
-                          key={entry.key}
-                          type="button"
-                          role="menuitem"
-                          className="xy-back-menu-item"
-                          onClick={() => handleSelectRecent(entry)}
-                        >
-                          <Icon name="technique" size={14} aria-hidden="true" />
-                          <span className="xy-back-menu-item-label">{entry.label}</span>
-                          <Icon name="arrowRight" size={13} aria-hidden="true" className="xy-back-menu-item-arrow" />
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-                ) : null}
+      {renderMotionBodyPortal(
+        menuMounted ? (
+          <div className="xy-back-menu-layer" data-state={menuActive ? "open" : "closing"}>
+            <div
+              className="xy-back-menu-backdrop"
+              aria-hidden="true"
+              onClick={() => closeMenu(false)}
+            />
+            <div
+              className="xy-back-menu-popover"
+              role="menu"
+              aria-label="快速返回与最近浏览"
+              aria-hidden={!menuActive || undefined}
+              onTransitionEnd={(event) => {
+                if (!menuActive && event.target === event.currentTarget) onExitSettled();
+              }}
+            >
+              <div className="xy-back-menu-head">
+                <span className="xy-back-menu-title">快速返回</span>
+                <span className="xy-back-menu-origin">来源 · {originText}</span>
               </div>
-            </div>,
-            document.body,
-          )
-        : null}
+
+              {onNavigateSection ? (
+                <div className="xy-back-menu-sections" role="group" aria-label="主板块直达">
+                  {PRIMARY_SECTION_NAV.map((item) => {
+                    const isOrigin = item.page === originPage;
+                    return (
+                      <button
+                        key={item.page}
+                        type="button"
+                        role="menuitem"
+                        className={`xy-back-menu-section-btn${isOrigin ? " is-origin" : ""}`}
+                        onClick={() => handleSelectSection(item.page)}
+                      >
+                        <Icon name={item.icon} size={15} aria-hidden="true" />
+                        <span>{item.label}</span>
+                      </button>
+                    );
+                  })}
+                </div>
+              ) : null}
+
+              {recentItems.length > 0 ? (
+                <div className="xy-back-menu-recent">
+                  <div className="xy-back-menu-subtitle">最近浏览技法</div>
+                  <div className="xy-back-menu-list">
+                    {recentItems.map((entry) => (
+                      <button
+                        key={entry.key}
+                        type="button"
+                        role="menuitem"
+                        className="xy-back-menu-item"
+                        onClick={() => handleSelectRecent(entry)}
+                      >
+                        <Icon name="technique" size={14} aria-hidden="true" />
+                        <span className="xy-back-menu-item-label">{entry.label}</span>
+                        <Icon name="arrowRight" size={13} aria-hidden="true" className="xy-back-menu-item-arrow" />
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              ) : null}
+            </div>
+          </div>
+        ) : null,
+      )}
     </>
   );
 }

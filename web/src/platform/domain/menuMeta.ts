@@ -1,6 +1,6 @@
 import { TECHNIQUE_MENU, type MenuGroup, type TechniqueMenuItem, type TechniqueSubtab } from "../../design/techniqueMenu";
 import { TECHNIQUE_METADATA } from "../../domainRegistry";
-import { readRoute, routeHash, type Route } from "../../routes/appRoute";
+import { readRouteFromWindow, routeToRouterPath, stripAppBasepath, type Route } from "../../routes/appRoute";
 
 /**
  * 结果页三标准的唯一数据源（E13）：
@@ -67,7 +67,7 @@ function routeMatchesKind(route: Route | null | undefined, match: MenuMatch): bo
 }
 
 function hashForMenu(item: TechniqueMenuItem, subtab?: TechniqueSubtab): string {
-  return routeHash({
+  return routeToRouterPath({
     page: "chart",
     step: "input",
     menu: item.id,
@@ -83,8 +83,8 @@ export function breadcrumbForKind(kind: string, route?: Route | null): ResultCru
   const match = menuMatchForKind(kind);
   if (!match) {
     return [
-      { label: RESULT_CRUMB_LABELS.home, hash: "#home" },
-      { label: RESULT_CRUMB_LABELS.technique, hash: "#techniques" },
+      { label: RESULT_CRUMB_LABELS.home, hash: "/home" },
+      { label: RESULT_CRUMB_LABELS.technique, hash: "/techniques" },
       { label: kindLabelForKind(kind) },
     ];
   }
@@ -93,7 +93,7 @@ export function breadcrumbForKind(kind: string, route?: Route | null): ResultCru
     ? allSubtabKinds(match.item).find((s) => s.id === current.subtab)
     : match.subtab;
   const crumbs: ResultCrumb[] = [
-    { label: RESULT_CRUMB_LABELS.home, hash: "#home" },
+    { label: RESULT_CRUMB_LABELS.home, hash: "/home" },
     { label: match.item.group },
     { label: match.item.label, hash: hashForMenu(match.item) },
   ];
@@ -104,8 +104,10 @@ export function breadcrumbForKind(kind: string, route?: Route | null): ResultCru
 /** 浏览器环境下取当前路由；测试/SSR 无 location 时返回 null（面包屑退回菜单表反查）。 */
 export function safeReadRoute(): Route | null {
   try {
-    if (typeof location === "undefined" || !location.hash) return null;
-    return readRoute();
+    if (typeof location === "undefined") return null;
+    const localPath = stripAppBasepath(location.pathname);
+    if (!localPath || localPath === "/" || localPath === "/home" || localPath === "/index.html") return null;
+    return readRouteFromWindow();
   } catch {
     return null;
   }

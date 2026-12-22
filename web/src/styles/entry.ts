@@ -14,6 +14,7 @@ import "./base/transitions.css";
 import "./base/native-controls.css";
 
 import "./v2/tokens.css";
+import "./v2/accent-tokens.css";
 import "./v2/cosmetic-tokens.css";
 import "./v2/wuxing-tokens.css";
 import "./v2/domain-palette-tokens.css";
@@ -34,6 +35,7 @@ import "./v2/shell.css";
 
 /* Shared material comes last so it can refine both v2 and retained surfaces. */
 import "./v2/glass.css";
+import "./v2/ios27-glass.css";
 import "./v2/technique-navigation.css";
 import "./v2/tabs.css";
 import "./v2/data-tables.css";
@@ -42,4 +44,14 @@ import "./v2/content.css";
 import "./modules/studio-shared.css";
 import "./v2/dropdown.css";
 import "./v2/motion.css";
+import "./v2/ios27-motion.css";
+import "./v2/ios27-overlays.css";
+import "./v2/ios27-technique-modals.css";
+import "./v2/ios27-workbench.css";
+import "./v2/ios27-workbench-spaces.css";
+import "./v2/ios27-foldables-shell.css";
+import "./v2/ios27-foldables-spaces.css";
+import "./v2/ios27-scroll-edge.css";
+import "./v2/ios27-viewport-polish.css";
 import "./v2/mobile-native.css";
+import "./v2/english-layout.css";

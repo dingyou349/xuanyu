@@ -1,19 +1,23 @@
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { ResponsiveDialog } from "@/components/ui/responsive-dialog";
-import { FieldSelect } from "@/components/shared/FieldSelect";
+import { SegmentedControl } from "@/components/ui/segmented-control";
 import { ResultFeedback } from "@/components/ui/feedback";
 import { SectionHeader } from "@/components/shared/SectionHeader";
 import { ViewportControls } from "@/components/shared/ViewportControls";
-import { RESPONSIVE_QUERIES } from "@/design/breakpoints";
-import { useMediaQuery } from "@/hooks/useMediaQuery";
+import { MotionCollapse, MotionContentSwap } from "@/components/motion/MotionPrimitives";
 import { ensureScriptConverter, matchesUserQuery } from "@/locale/scriptMode";
-import { CalendarRange } from "lucide-react";
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import echarts from "./echartsCore";
 import type { EChartsType } from "./echartsCore";
 import { fetchMap, type MapData, type MapPointItem } from "./dataService";
-import { XuanShiMapCityDetail, XuanShiMapCityList, XuanShiMapSvgFallback } from "./XuanShiMapCityDetail";
+import {
+  XuanShiMapCityDetail,
+  XuanShiMapCityList,
+  XuanShiMapSvgFallback,
+  XuanShiMapToolbar,
+} from "./XuanShiMapCityDetail";
+import { useXuanShiMobile } from "./XuanShiMobileShell";
 import { XuanShiPageHeader } from "./XuanShiPageHeader";
 import {
   MAP_MACROS,
@@ -41,7 +45,7 @@ const ZOOM_LIMIT = { min: 0.8, max: 5 };
 const fitMapWidth = (width: number, height: number) => Math.max(1, Math.min(width - 32, (height - 28) * MAP_ASPECT));
 
 const XuanShiMap: React.FC<XuanShiMapProps> = ({ ui, onPersist, onHome, onSelectPoint }) => {
-  const phone = useMediaQuery(RESPONSIVE_QUERIES.workbenchPhone, false, { widthFallback: true });
+  const { phone } = useXuanShiMobile();
   const [period, setPeriod] = useState(() => MAP_MACROS.find((item) => item === ui?.map?.period) ?? "");
   const [data, setData] = useState<MapData | null>(null);
   const [allTotal, setAllTotal] = useState<number | null>(null);
@@ -50,6 +54,7 @@ const XuanShiMap: React.FC<XuanShiMapProps> = ({ ui, onPersist, onHome, onSelect
   const [chartReady, setChartReady] = useState(false);
   const [allowRoam, setAllowRoam] = useState(false);
   const [showAllCities, setShowAllCities] = useState(false);
+  const [mobileView, setMobileView] = useState<"list" | "map">("list");
   const [search, setSearch] = useState("");
   const [scriptsReady, setScriptsReady] = useState(false);
   const mapElRef = useRef<HTMLDivElement>(null);
@@ -144,7 +149,10 @@ const XuanShiMap: React.FC<XuanShiMapProps> = ({ ui, onPersist, onHome, onSelect
 
   useEffect(() => {
     const el = mapElRef.current;
-    if (!geoOk || !el) return;
+    if (!geoOk || !el) {
+      if (chartRef.current) { chartRef.current.dispose(); chartRef.current = null; setChartReady(false); }
+      return;
+    }
     const byName = new Map(ranked.map((city) => [city.modern, city]));
     const highlightCount = phone ? 3 : 5;
     const colors = () => {
@@ -270,7 +278,7 @@ const XuanShiMap: React.FC<XuanShiMapProps> = ({ ui, onPersist, onHome, onSelect
       appearance.disconnect();
       if (boundChart && !boundChart.isDisposed()) boundChart.off("click", selectOnMap);
     };
-  }, [geoOk, ranked, activeCity, phone, canRoam, maxCount, pickCity]);
+  }, [geoOk, ranked, activeCity, phone, canRoam, maxCount, pickCity, mobileView]);
 
   useEffect(
     () => () => {
@@ -313,34 +321,15 @@ const XuanShiMap: React.FC<XuanShiMapProps> = ({ ui, onPersist, onHome, onSelect
         按朝代查看史料地点{allTotal === null ? "" : ` · ${allTotal} 座城市`}
       </XuanShiPageHeader>
 
-      <div className="xuanshi-explore-toolbar">
-        <div className="xuanshi-explore-field">
-          <CalendarRange aria-hidden="true" />
-          <FieldSelect
-            className="xuanshi-explore-select"
-            ariaLabel="按朝代筛选"
-            density="compact"
-            value={period}
-            onChange={(next) => changePeriod(next)}
-            options={[
-              { value: "", label: "全部朝代" },
-              ...MAP_MACROS.map((item) => ({ value: item, label: item })),
-            ]}
-          />
-        </div>
-        <div className="xuanshi-explore-summary" role="status">
-          {loading ? (
-            "载入舆图…"
-          ) : err ? (
-            "地图数据暂不可用"
-          ) : (
-            <>
-              <strong>{points.length}</strong> 个城市 · <strong>{pinCount.toLocaleString()}</strong> 起事件
-              {period ? `（${period}）` : ""}
-            </>
-          )}
-        </div>
-      </div>
+      <XuanShiMapToolbar
+        period={period}
+        phone={phone}
+        loading={loading}
+        err={err}
+        pointsCount={points.length}
+        pinCount={pinCount}
+        onChangePeriod={changePeriod}
+      />
 
       {err && (
         <ResultFeedback
@@ -354,74 +343,82 @@ const XuanShiMap: React.FC<XuanShiMapProps> = ({ ui, onPersist, onHome, onSelect
           <Button size="field" variant="outline" type="button" onClick={reloadMap}>重新载入</Button>
         </div>
       )}
-      <div className="xuanshi-map-grid" aria-busy={loading}>
-        <Card as="section" variant="default" className="xuanshi-map-card xuanshi-map-atlas gap-0" aria-label="地图事件分布">
-          <SectionHeader
-            title="事件分布"
-            titleAs="h2"
-            titleClassName="xuanshi-map-panel-title"
-            className="xuanshi-map-head"
-            action={
-              <ViewportControls
-                subject="地图"
-                fitLabel="重置地图"
-                disabled={!chartReady}
-                pan={phone ? { enabled: allowRoam, toggle: () => setAllowRoam((value) => !value) } : undefined}
-                onZoom={zoomMap}
-                onFit={() => chartRef.current?.setOption({ geo: { zoom: 1, center: null } })}
-              />
-            }
+      {phone && (
+        <div className="mb-3" data-testid="xuanshi-map-mobile-toggle">
+          <SegmentedControl<"list" | "map">
+            ariaLabel="地理分野视图切换" fullWidth size="sm" value={mobileView} onValueChange={setMobileView}
+            options={[{ value: "list", label: `名录榜单 (${points.length})` }, { value: "map", label: "可视化舆图" }]}
           />
-          <div className="xuanshi-map-plot" data-roam={canRoam}>
-            <div
-              className="xuanshi-map-canvas"
-              ref={mapElRef}
-              role={chartReady ? "img" : undefined}
-              tabIndex={-1}
-              aria-label={chartReady ? "中国历史地理全境地图" : undefined}
-              aria-hidden={!chartReady || undefined}
+        </div>
+      )}
+      <MotionContentSwap contentKey={phone ? mobileView : "desktop"} offsetY={phone ? 6 : 0}>
+        <div className="xuanshi-map-grid" aria-busy={loading}>
+          {(!phone || mobileView === "map") && (
+          <Card as="section" variant="default" className="xuanshi-map-card xuanshi-map-atlas gap-0" aria-label="地图事件分布">
+            <SectionHeader
+              title="事件分布"
+              titleAs="h2"
+              titleClassName="xuanshi-map-panel-title"
+              className="xuanshi-map-head"
+              action={
+                <div className="xuanshi-viewport-pill">
+                  <ViewportControls
+                    subject="地图"
+                    fitLabel="重置地图"
+                    disabled={!chartReady}
+                    pan={phone ? { enabled: allowRoam, toggle: () => setAllowRoam((value) => !value) } : undefined}
+                    onZoom={zoomMap}
+                    onFit={() => chartRef.current?.setOption({ geo: { zoom: 1, center: null } })}
+                  />
+                </div>
+              }
             />
-            {!chartReady && (
-              <XuanShiMapSvgFallback
-                svgGeoFeatures={svgGeoFeatures}
-                ranked={ranked}
-                activeCity={activeCity}
-                maxCount={maxCount}
-                onPickCity={pickCity}
+            <div className="xuanshi-map-plot" data-roam={canRoam}>
+              <div
+                className="xuanshi-map-canvas"
+                ref={mapElRef}
+                role={chartReady ? "img" : undefined}
+                tabIndex={-1}
+                aria-label={chartReady ? "中国历史地理全境地图" : undefined}
+                aria-hidden={!chartReady || undefined}
               />
-            )}
-            {loading && <div className="xuanshi-map-layer-message">载入舆图…</div>}
-            {!loading && !err && points.length === 0 && <div className="xuanshi-map-layer-message">当前朝代暂无定位钉点</div>}
-          </div>
-          <div className="xuanshi-map-footer">
-            <span className="xuanshi-map-key"><span aria-hidden="true" />点大小对应事件数</span>
-            {activeCity && <span className="xuanshi-map-key is-selected"><span aria-hidden="true" />{activeCity}</span>}
-          </div>
-        </Card>
+              {!chartReady && (
+                <XuanShiMapSvgFallback
+                  svgGeoFeatures={svgGeoFeatures}
+                  ranked={ranked}
+                  activeCity={activeCity}
+                  maxCount={maxCount}
+                  onPickCity={pickCity}
+                />
+              )}
+              {loading && <div className="xuanshi-map-layer-message">载入舆图…</div>}
+              {!loading && !err && points.length === 0 && <div className="xuanshi-map-layer-message">当前朝代暂无定位钉点</div>}
+            </div>
+            <div className="xuanshi-map-footer">
+              <span className="xuanshi-map-key"><span aria-hidden="true" />点大小对应事件数</span>
+              {activeCity && <span className="xuanshi-map-key is-selected"><span aria-hidden="true" />{activeCity}</span>}
+            </div>
+          </Card>
+          )}
 
-        <aside className="xuanshi-map-rail" aria-label="城市资料">
-          {!phone && detail}
-          <XuanShiMapCityList
-            ranked={ranked}
-            listedCities={listedCities}
-            pointsCount={points.length}
-            cityQuery={cityQuery}
-            period={period}
-            loading={loading}
-            err={err}
-            search={search}
-            activeCity={activeCity}
-            showAllCities={showAllCities}
-            cityLimit={CITY_LIMIT}
-            onSearchChange={(value) => {
-              setSearch(value);
-              setShowAllCities(false);
-            }}
-            onToggleShowAll={() => setShowAllCities(!showAllCities)}
-            onPickCity={pickCity}
-          />
-        </aside>
-      </div>
+          {(!phone || mobileView === "list") && (
+          <aside className="xuanshi-map-rail" aria-label="城市资料">
+            {!phone && (
+              <MotionCollapse open={Boolean(detail)}>
+                {detail ? <MotionContentSwap contentKey={selected?.modern ?? "city"} offsetY={4}>{detail}</MotionContentSwap> : null}
+              </MotionCollapse>
+            )}
+            <XuanShiMapCityList
+              ranked={ranked} listedCities={listedCities} pointsCount={points.length} cityQuery={cityQuery}
+              period={period} loading={loading} err={err} search={search} activeCity={activeCity}
+              showAllCities={showAllCities} cityLimit={CITY_LIMIT} hasDetail={Boolean(!phone && detail)}
+              onSearchChange={(value) => { setSearch(value); setShowAllCities(false); }}
+              onToggleShowAll={() => setShowAllCities(!showAllCities)} onPickCity={pickCity}
+            />
+          </aside>
+          )}
+        </div>
+      </MotionContentSwap>
       <ResponsiveDialog
         open={phone && !!selected}
         label={selected?.modern ?? "城市详情"}

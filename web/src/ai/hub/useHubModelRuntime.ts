@@ -9,6 +9,8 @@ import {
 import { AiConversationSync, type ConversationSyncSnapshot } from "../aiConversationSync";
 import { CUSTOM_PROVIDERS_CHANGED_EVENT } from "../customProviderPersistence";
 import { readModelRouting } from "../modelRouting";
+import { setOracleSidebarSessions } from "../../mobile/mobileHomeBridge";
+import { resolveHubActiveModelLabel } from "../panel/serverCatalogHelpers";
 import { useAiServerCatalog } from "../panel/useAiServerCatalog";
 import { trialDeviceId } from "../trialIdentity";
 import { readAutoResumePref } from "./hubSlashCommands";
@@ -45,7 +47,10 @@ export function useHubModelRuntime({ session, visible = true }: UseHubModelRunti
   const [anonSessions, setAnonSessions] = useState<ChatSession[]>(() => getChatSessions());
   const sync = useMemo(() => {
     if (!accountOwner) return null;
-    const transport = cloudConversationSyncEnabled() ? createConversationTransport() : undefined;
+    const generation = getSessionGeneration();
+    const transport = cloudConversationSyncEnabled()
+      ? createConversationTransport(accountOwner, generation)
+      : undefined;
     return new AiConversationSync(accountOwner, createSyncStorageAdapter(), transport);
   }, [accountOwner]);
   const syncRef = useRef<AiConversationSync | null>(sync);
@@ -85,6 +90,10 @@ export function useHubModelRuntime({ session, visible = true }: UseHubModelRunti
     },
     [chatIdStorageKey],
   );
+
+  useEffect(() => {
+    setOracleSidebarSessions(localSessions, activeChatId);
+  }, [localSessions, activeChatId]);
 
   useEffect(() => {
     if (lastOwnerRef.current !== accountOwner) {
@@ -219,17 +228,21 @@ export function useHubModelRuntime({ session, visible = true }: UseHubModelRunti
   }, [aiMode, catalog.activeServerModel, customConfig.model, customSelection, providerRead.state.profiles.length]);
 
   const activeModelLabel = useMemo(() => {
-    if (aiMode === "custom") {
-      if (providerRead.state.profiles.length > 0 && !customSelection) return "请重新选择模型";
-      if (executionMode === "offline") return "离线真盘速览";
-      const prof = providerRead.state.profiles.find((p) => p.id === customSelection?.providerId);
-      if (prof && activeModelId) return `${prof.name} · ${activeModelId}`;
-      return activeModelId || "自定义模型";
-    }
-    if (catalog.trialActive && !session) return "免登录试用";
-    if (executionMode === "offline") return "离线真盘速览";
-    return catalog.activeServerModel || "云端默认模型";
-  }, [activeModelId, aiMode, catalog.activeServerModel, catalog.trialActive, customSelection, executionMode, providerRead.state.profiles, session]);
+    const prof = providerRead.state.profiles.find((p) => p.id === customSelection?.providerId);
+    return resolveHubActiveModelLabel({
+      aiMode, executionMode,
+      customProfilesCount: providerRead.state.profiles.length,
+      customProviderName: prof?.name,
+      hasCustomSelection: Boolean(customSelection),
+      activeModelId,
+      activeServerModel: catalog.activeServerModel,
+      serverModelMeta: catalog.serverModelMeta,
+      signedIn: Boolean(session),
+      trialActive: catalog.trialActive,
+      isUnlimitedMode: catalog.isUnlimitedMode,
+      isBootstrappingServerCatalog: catalog.isBootstrappingServerCatalog,
+    });
+  }, [activeModelId, aiMode, catalog.activeServerModel, catalog.isBootstrappingServerCatalog, catalog.isUnlimitedMode, catalog.serverModelMeta, catalog.trialActive, customSelection, executionMode, providerRead.state.profiles, session]);
 
   const buildTurnExecutionParams = useCallback(() => {
     const trial =
@@ -242,11 +255,12 @@ export function useHubModelRuntime({ session, visible = true }: UseHubModelRunti
     return {
       mode: executionMode,
       serverModel: catalog.activeServerModel || undefined,
+      allowTrialModel: !session && catalog.isUnlimitedMode,
       trial,
       customConfig: aiMode === "custom" ? customConfig : undefined,
       temperature: aiMode === "custom" ? customConfig.temperature : undefined,
     };
-  }, [aiMode, catalog.activeServerModel, catalog.trialActive, catalog.trialTokenRef, customConfig, executionMode, session]);
+  }, [aiMode, catalog.activeServerModel, catalog.isUnlimitedMode, catalog.trialActive, catalog.trialTokenRef, customConfig, executionMode, session]);
 
   const persistTurnsToHistory = useCallback(
     (turns: AgentConversationTurn[], meta?: string | PersistTurnsMeta) => {

@@ -54,6 +54,7 @@ export function ProfileIdentity({
   const [openEmailRequest, setOpenEmailRequest] = useState<{ kind: "email"; nonce: number } | null>(null);
   const accountId = session?.user.id ?? "";
   const username = session?.user.username ?? "";
+  const phone = session?.user.phone ?? "";
 
   useEffect(() => {
     if (!copiedId) return;
@@ -73,14 +74,10 @@ export function ProfileIdentity({
 
   const name =
     session?.user.displayName ||
-    (username ? `@${username}` : session?.user.email) ||
+    (username ? `@${username}` : session?.user.email || phone) ||
     "本地档案模式";
   const subtitle = session
-    ? username && session.user.email
-      ? `@${username} · ${session.user.email}`
-      : username
-        ? `@${username}`
-        : session.user.email || ""
+    ? [username ? `@${username}` : "", session.user.email, !session.user.email ? phone : ""].filter(Boolean).join(" · ")
     : "数据默认保存在此设备，无需登录即可使用";
   const needsEmailBindNudge = Boolean(
     session &&
@@ -167,7 +164,11 @@ export function ProfileIdentity({
 
         {needsEmailBindNudge && (
           <div className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-xy-border bg-xy-surface-subtle px-3 py-2 text-xs text-xy-text-secondary">
-            <span>当前为纯用户名账号，建议绑定常用邮箱以便找回密码与接收安全提醒。</span>
+            <span>
+              {username && !phone
+                ? "当前为纯用户名账号，建议绑定常用邮箱以便找回密码与接收安全提醒。"
+                : "当前账号尚未绑定邮箱，建议绑定常用邮箱以便找回密码与接收安全提醒。"}
+            </span>
             <ShadcnButton
               type="button"
               variant="link"
@@ -202,6 +203,7 @@ export function ProfileIdentity({
           userId={session.user.id}
           email={session.user.email}
           username={username}
+          phone={phone}
           role={session.user.role}
           disabled={busy}
           sharedStatus={authStatus}

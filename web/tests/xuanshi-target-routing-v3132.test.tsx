@@ -25,7 +25,7 @@ vi.mock("../src/hooks/useTechniqueCalculation", () => ({
 describe("玄学史目标路由", () => {
   beforeEach(() => {
     localStorage.clear(); sessionStorage.clear(); mocks.trigger.mockReset(); mocks.epoch.current = 0;
-    history.replaceState(null, "", "/#xuanshi");
+    history.replaceState(null, "", "/xuanshi/events");
     vi.stubGlobal("fetch", async () => Response.json([]));
   });
   afterEach(() => vi.unstubAllGlobals());
@@ -46,7 +46,7 @@ describe("玄学史目标路由", () => {
     const priorEpoch = mocks.epoch.current;
     fireEvent.click(await screen.findByRole("button", { name: "打开天文馆" }));
     expect(await screen.findByTestId("sky-profile")).toHaveTextContent("1054-07-04 测试地点");
-    expect(history.state.xuanyu.page).toBe("planetarium");
+    expect(history.state.xuanyu).toMatchObject({ page: "lidian", subtab: "planetarium" });
     expect(mocks.epoch.current).toBeGreaterThan(priorEpoch);
     expect(mocks.trigger).not.toHaveBeenCalled();
   });

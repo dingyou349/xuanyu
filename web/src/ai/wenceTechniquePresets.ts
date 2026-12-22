@@ -51,10 +51,10 @@ function filterValidKeys(keys: readonly string[]): string[] {
 export const WENCE_CHART_PRESETS: readonly WenceTechniquePreset[] = [
   {
     id: "all-core",
-    label: "四维全参",
-    description: "占星、八字、紫微、吠陀四大核心合参",
+    label: "五维全参",
+    description: "占星、八字、紫微斗数、七政四余、印度占星五大核心合参",
     mode: "chart",
-    keys: filterValidKeys(["natal", "bazi", "ziwei", "vedic"]),
+    keys: filterValidKeys(["natal", "bazi", "ziwei", "qizheng", "vedic"]),
   },
   {
     id: "eastern-deep",

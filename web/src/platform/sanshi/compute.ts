@@ -3,7 +3,7 @@
  */
 import { calculateZiweiFull } from "../ziwei/ziweiCalculation";
 import { calcDunJia, normalizeKinqimenData } from "../qimen/DunJiaCalc.js";
-import { computeTaiyiPan, extractTaiyiEpochRefusal, TAIYI_ACCUM_BEFORE_EPOCH_REASON } from "../taiyi/compute";
+import { computeTaiyiPan, extractTaiyiEpochRefusal, resolveTaiyiDayConst, resolveTaiyiYearBound, TAIYI_ACCUM_BEFORE_EPOCH_REASON, TAIYI_DAY_CONST_OPTIONS, TAIYI_YEAR_BOUND_OPTIONS } from "../taiyi/compute";
 import { resolveTaiyiDisplayPan } from "../taiyi/displayPan";
 import { computeLiurenCase, signForYuejiang } from "../liureng/compute";
 import { buildLiuRengReferenceBundle } from "../liureng/liurenReference.js";
@@ -139,6 +139,10 @@ export function computeSanshiUnited(params: SanshiComputeParams): SanshiComputeR
 
 	// ── 太乙 ──
 	const basis = options.taiyiTimeBasis === "trueSolar" ? "trueSolar" : "direct";
+	const taiyiYearBound = resolveTaiyiYearBound(options.taiyiYearBound);
+	const taiyiDayConst = resolveTaiyiDayConst(options.taiyiDayConst);
+	const taiyiYearBoundLabel = (TAIYI_YEAR_BOUND_OPTIONS as readonly { value: string; label: string }[]).find((item) => item.value === taiyiYearBound)?.label ?? "";
+	const taiyiDayConstLabel = (TAIYI_DAY_CONST_OPTIONS as readonly { value: string; label: string }[]).find((item) => item.value === taiyiDayConst)?.label ?? "";
 	const school = options.taiyiSchool as Record<string, string> | undefined;
 	let taiyiUnavailable = String(params.taiyiUnavailable || extractTaiyiEpochRefusal(params.taiyiBackendPan) || "").trim();
 	const backendTaiyi = !taiyiUnavailable && params.preferBackendTaiyi
@@ -160,6 +164,8 @@ export function computeSanshiUnited(params: SanshiComputeParams): SanshiComputeR
 				time: calculationTime,
 				style: options.taiyiStyle === undefined ? 3 : Number(options.taiyiStyle),
 				tn: options.taiyiAccum === undefined ? 0 : Number(options.taiyiAccum),
+				yearBound: taiyiYearBound,
+				dayConst: taiyiDayConst,
 				sex,
 				school,
 				nongli: taiyiNongli,
@@ -168,15 +174,22 @@ export function computeSanshiUnited(params: SanshiComputeParams): SanshiComputeR
 				taiyiUnavailable = res.error || "";
 			}
 			taiyi = res && res.ok ? (res.pan as SanshiComputeResult["taiyi"]) : null;
-			if (taiyi && needsAdjustedNongli) {
+			if (taiyi) {
+				const styleVal = options.taiyiStyle === undefined ? 3 : Number(options.taiyiStyle);
 				taiyi = {
 					...taiyi,
-					clockTime: `${date} ${time}`,
-					realSunTime: solarTime,
+					...(needsAdjustedNongli ? { clockTime: `${date} ${time}`, realSunTime: solarTime } : {}),
 					options: {
 						...(taiyi.options || {}),
-						timeBasisLabel: basis === "trueSolar" ? "真太阳时" : "直接时间",
-						daySwitchLabel: after23 ? "23点算第二天" : "24点算第二天",
+						...(needsAdjustedNongli ? {
+							timeBasisLabel: basis === "trueSolar" ? "真太阳时" : "直接时间",
+							daySwitchLabel: after23 ? "23点算第二天" : "24点算第二天",
+						} : {}),
+						jiStyle: styleVal,
+						yearBound: taiyiYearBound,
+						dayConst: taiyiDayConst,
+						yearBoundLabel: taiyiYearBoundLabel,
+						dayConstLabel: taiyiDayConstLabel,
 					},
 				};
 			}

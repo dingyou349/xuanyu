@@ -23,8 +23,10 @@
   background: color-mix(in srgb, var(--xy-surface-raised) 96%, transparent);
   color: var(--xy-text);
   box-shadow: var(--xy-shadow-floating, var(--xy-shadow-sheet));
-  animation: wheelTelemetryIn 160ms var(--xy-ease-spring, cubic-bezier(0.22, 1, 0.36, 1));
+  opacity: 1; transform: translate3d(0, 0, 0);
+  transition: opacity 160ms var(--xy-ios-ease-smooth, ease), transform 180ms var(--xy-ios-ease-snappy, var(--xy-ease-spring));
 }
+@starting-style { .wheel-telemetry-hud { opacity: 0; transform: translate3d(0, -3px, 0); } }
 .wheel-telemetry-hud.is-pinned {
   border-color: var(--xy-accent);
 }
@@ -42,10 +44,6 @@
     bottom: 6px;
     right: 6px;
   }
-}
-@keyframes wheelTelemetryIn {
-  from { opacity: 0; transform: translateY(-3px); }
-  to { opacity: 1; transform: translateY(0); }
 }
 .wheel-telemetry-head {
   display: flex;
@@ -408,7 +406,7 @@
 svg.pc-astro-svg[data-reference-palette="true"] { background: transparent; filter: none; }
 .astro-meaning-tooltip {
   width: min(560px, calc(100vw - 28px));
-  max-height: min(460px, calc(100vh - 28px));
+  max-height: min(460px, calc(100dvh - 28px));
   box-sizing: border-box;
   display: flex;
   border: 1px solid var(--xy-border-strong);
@@ -421,7 +419,7 @@ svg.pc-astro-svg[data-reference-palette="true"] { background: transparent; filte
 .astro-meaning-tooltip-scroll {
   box-sizing: border-box;
   width: 100%;
-  max-height: calc(min(460px, 100vh - 28px) - 2px);
+  max-height: calc(min(460px, 100dvh - 28px) - 2px);
   overflow-y: auto;
   overflow-x: hidden;
   padding: 14px 16px;
@@ -463,14 +461,11 @@ svg.pc-astro-svg[data-reference-palette="true"] { background: transparent; filte
   padding: 10px 12px;
   box-shadow: var(--xy-shadow-sheet);
   color: var(--xy-text);
-  font-size: 12px;
-  animation: wheelPopoverFadeIn 0.16s ease-out;
+  font-size: 12px; opacity: 1; transform: translate3d(0, 0, 0) scale(1);
+  transition: opacity 160ms var(--xy-ios-ease-smooth, ease-out), transform 180ms var(--xy-ios-ease-snappy, ease-out);
   will-change: transform, opacity;
 }
-@keyframes wheelPopoverFadeIn {
-  from { opacity: 0; transform: translateY(4px) scale(0.98); }
-  to { opacity: 1; transform: translateY(0) scale(1); }
-}
+@starting-style { .wheel-planet-popover { opacity: 0; transform: translate3d(0, 4px, 0) scale(0.98); } }
 .wheel-planet-popover .popover-header {
   @apply flex items-center justify-between;
   border-bottom: 1px solid var(--xy-border);

@@ -1,23 +1,7 @@
 //! The complete original Jyotish basics subset, with explicit D1 dependencies.
 use crate::india_primitives as primitive;
 use serde_json::{json, Map, Value};
-use std::os::raw::{c_char, c_double, c_int};
 use std::sync::OnceLock;
-
-extern "C" {
-    fn swe_rise_trans(
-        jd: c_double,
-        body: c_int,
-        star: *mut c_char,
-        flags: c_int,
-        rsmi: c_int,
-        geo: *mut c_double,
-        pressure: c_double,
-        temperature: c_double,
-        result: *mut c_double,
-        error: *mut c_char,
-    ) -> c_int;
-}
 
 const METHODS: [&str; 9] = [
     "panchanga",
@@ -110,8 +94,8 @@ pub fn compute_india_basic_method(
         "ashtakavarga" => ashtakavarga(display),
         "jaimini" => jaimini(display, params, d1),
         "arudha" => arudha(d1),
-        "grahaYuddha" => graha_yuddha(d1, params),
-        "grahaMaitri" => graha_maitri(d1),
+        "grahaYuddha" => graha_yuddha(display, params, d1),
+        "grahaMaitri" => graha_maitri(display, params, d1),
         _ => Err(format!("Unsupported India basic method {method}")),
     }
 }
@@ -385,7 +369,13 @@ fn node_rasi_drishti(display: &Value) -> Result<Value, String> {
     }
     Ok(json!(result))
 }
-fn graha_yuddha(display: &Value, params: &Value) -> Result<Value, String> {
+fn graha_yuddha(display: &Value, params: &Value, d1: &Value) -> Result<Value, String> {
+    let pa_basis = if primitive::panel_basis(params) == "d1" {
+        "d1"
+    } else {
+        "display"
+    };
+    let pa_chart = if pa_basis == "d1" { d1 } else { display };
     let criterion = if params["yuddhaCriterion"].as_str() == Some("longitude") {
         "longitude"
     } else {
@@ -393,7 +383,7 @@ fn graha_yuddha(display: &Value, params: &Value) -> Result<Value, String> {
     };
     let objs = ["Mars", "Mercury", "Jupiter", "Venus", "Saturn"]
         .into_iter()
-        .filter_map(|id| object(display, id).map(|obj| (id, obj)))
+        .filter_map(|id| object(pa_chart, id).map(|obj| (id, obj)))
         .collect::<Vec<_>>();
     let mut pairs = Vec::new();
     for i in 0..objs.len() {
@@ -437,7 +427,7 @@ fn graha_yuddha(display: &Value, params: &Value) -> Result<Value, String> {
             "winner":winner,"winnerLabel":planet_label(winner),"loser":loser,"loserLabel":planet_label(loser),"sepDeg":primitive::round_decimal(sep,3)}));
         }
     }
-    Ok(json!({"available":true,"pairs":pairs,"criterion":criterion,"basis":"d1"}))
+    Ok(json!({"available":true,"pairs":pairs,"criterion":criterion,"basis":pa_basis}))
 }
 #[cfg(test)]
 mod source_war_conversion_regression {
@@ -448,12 +438,18 @@ mod source_war_conversion_regression {
             {"id":"Mars","sign":"Taurus","lon":45.0,"lat":"0"},
             {"id":"Mercury","sign":"Taurus","lon":45.1,"lat":"1"}
         ]}});
-        let result = graha_yuddha(&display, &json!({"yuddhaCriterion":"latitude"})).unwrap();
+        let result = graha_yuddha(&display, &json!({"yuddhaCriterion":"latitude"}), &display).unwrap();
         assert_eq!(result["pairs"][0]["winner"], "Mercury");
     }
 }
-fn graha_maitri(display: &Value) -> Result<Value, String> {
-    let signs = planet_signs(display, &primitive::SEVEN)?;
+fn graha_maitri(display: &Value, params: &Value, d1: &Value) -> Result<Value, String> {
+    let pa_basis = if primitive::panel_basis(params) == "d1" {
+        "d1"
+    } else {
+        "display"
+    };
+    let pa_chart = if pa_basis == "d1" { d1 } else { display };
+    let signs = planet_signs(pa_chart, &primitive::SEVEN)?;
     let planets = primitive::SEVEN
         .into_iter()
         .filter(|p| signs.get(*p).is_some())
@@ -480,7 +476,7 @@ fn graha_maitri(display: &Value) -> Result<Value, String> {
     }
     let rasi=primitive::SIGNS.into_iter().map(|s|{let seen=primitive::rasi_drishti(s);json!({"sign":s,"signLabel":sign_label(s),"aspects":seen,"aspectLabels":seen.iter().map(|s|sign_label(s)).collect::<Vec<_>>()})}).collect::<Vec<_>>();
     Ok(
-        json!({"available":true,"basis":"d1","planets":planets,"planetLabels":planets.iter().map(|p|planet_label(p)).collect::<Vec<_>>(),"matrix":matrix,
+        json!({"available":true,"basis":pa_basis,"planets":planets,"planetLabels":planets.iter().map(|p|planet_label(p)).collect::<Vec<_>>(),"matrix":matrix,
         "legend":[{"key":"adhimitra","label":"大友"},{"key":"mitra","label":"友"},{"key":"sama","label":"中立"},{"key":"satru","label":"敌"},{"key":"adhisatru","label":"大敌"}],"rasiDrishti":rasi}),
     )
 }
@@ -741,11 +737,16 @@ fn arudha(d1: &Value) -> Result<Value, String> {
         "upapadaLagna":arudha_of_sign(primitive::offset_sign(lagna,12),&signs,&longitudes),"argala":argala,"grahaPadas":graha,"available":true}),
     )
 }
-fn jaimini(_display: &Value, params: &Value, d1: &Value) -> Result<Value, String> {
-    let display = d1;
+fn jaimini(display: &Value, params: &Value, d1: &Value) -> Result<Value, String> {
+    let pa_basis = if primitive::panel_basis(params) == "d1" {
+        "d1"
+    } else {
+        "display"
+    };
+    let pa_chart = if pa_basis == "d1" { d1 } else { display };
     let mut longitudes = Map::new();
     for id in primitive::KARAKA_PLANETS {
-        if let Some(obj) = object(display, id) {
+        if let Some(obj) = object(pa_chart, id) {
             longitudes.insert(id.into(), json!(longitude(obj)?));
         }
     }
@@ -755,44 +756,20 @@ fn jaimini(_display: &Value, params: &Value, d1: &Value) -> Result<Value, String
     let mut rows = Vec::new();
     for row in karakas.as_array().unwrap() {
         let id = row["planet"].as_str().unwrap();
-        let obj = object(display, id).unwrap();
+        let obj = object(pa_chart, id).unwrap();
         let s = sign(obj)?;
         rows.push(json!({"karaka":row["full"],"karakaLabel":row["label"],"planet":id,"label":planet_label(id),
             "sign":s,"signLabel":sign_label(s),"signlon":obj["signlon"],"karakaDegree":row["degree"]}));
     }
     Ok(
-        json!({"charaKarakas":rows,"karakaScheme":scheme,"basis":"d1","ayurTriPair":ayur_tri_pair(display,d1)}),
+        json!({"charaKarakas":rows,"karakaScheme":scheme,"basis":pa_basis,"ayurTriPair":ayur_tri_pair(display,d1)}),
     )
 }
 fn last_sunrise(d1: &Value) -> Result<f64, String> {
     let jd = primitive::source_number(&chart(d1)["date"]["jd"])?;
     let lat = primitive::source_number(&chart(d1)["geo"]["lat"])?;
     let lon = primitive::source_number(&chart(d1)["geo"]["lon"])?;
-    // A session guards all Swiss mutable state, including direct sunrise FFI.
-    let _session = xuanyu_ephe::EphemerisSession::new(None)?;
-    let mut star = [0 as c_char; 1];
-    let mut geo = [lon, lat, 0.0];
-    let mut result = [0.0; 10];
-    let mut error = [0 as c_char; 256];
-    let status = unsafe {
-        swe_rise_trans(
-            jd - 1.0,
-            0,
-            star.as_mut_ptr(),
-            2,
-            1,
-            geo.as_mut_ptr(),
-            0.0,
-            0.0,
-            result.as_mut_ptr(),
-            error.as_mut_ptr(),
-        )
-    };
-    if status < -2 || status == -1 {
-        return Err("Sunrise calculation failed".into());
-    }
-    // The original accepts Swiss status -2 (circumpolar), whose returned JD is 0.
-    Ok(result[0])
+    crate::india_kernel::last_sunrise_jd(jd, lat, lon)
 }
 pub(crate) fn ayur_tri_pair(display: &Value, d1: &Value) -> Value {
     let asc = object(d1, "Asc").or_else(|| object(display, "Asc"));

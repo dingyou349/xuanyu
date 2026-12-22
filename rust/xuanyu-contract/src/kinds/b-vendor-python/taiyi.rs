@@ -281,6 +281,30 @@ pub fn legacy(v: &Validated, today: (i64, i64, i64)) -> Result<Value, ContractEr
         ((jd * 1440.0).floor() - (pjd * 1440.0).floor()).div_euclid(1440.0) as i64
     };
 
+    let style = opt_int(v, "style", 3);
+    let tn = opt_int(v, "tn", 0);
+    let raw_in = crate::mancy_reference_api::raw_input(v);
+    let year_bound_raw = raw_in
+        .and_then(|m| m.get("yearBound"))
+        .or_else(|| v.options.get("yearBound"))
+        .and_then(Value::as_str)
+        .unwrap_or("pillar");
+    let day_const_raw = raw_in
+        .and_then(|m| m.get("dayConst"))
+        .or_else(|| v.options.get("dayConst"))
+        .and_then(Value::as_str)
+        .unwrap_or("sync");
+    let year_bound = if year_bound_raw == "lunar" && style != 5 {
+        "lunar"
+    } else {
+        "pillar"
+    };
+    let day_const = if day_const_raw == "literal" {
+        "literal"
+    } else {
+        "sync"
+    };
+
     let ctx = TaiyiCtx {
         year,
         month,
@@ -299,6 +323,8 @@ pub fn legacy(v: &Validated, today: (i64, i64, i64)) -> Result<Value, ContractEr
         jieqi,
         jq_distance,
         today,
+        year_bound: year_bound.into(),
+        day_const: day_const.into(),
     }
     .with_moment_pillars(
         jie_year_month.as_ref().map(|(y, m)| (y.as_str(), m.as_str())),
@@ -306,8 +332,6 @@ pub fn legacy(v: &Validated, today: (i64, i64, i64)) -> Result<Value, ContractEr
         &civil_day,
     );
 
-    let style = opt_int(v, "style", 3);
-    let tn = opt_int(v, "tn", 0);
     let sex = if v.params.get("gender").and_then(Value::as_str) == Some("female") {
         "女"
     } else {

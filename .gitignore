@@ -78,6 +78,8 @@ web/src-tauri/test-data/generated/**/*.json
 !/web/tests/fixtures/ai-india-germany-v315-snapshot-delta.json
 !/web/tests/fixtures/zeri-owned-source-adaptations.json
 !/web/tests/fixtures/v3161-source-adaptations.json
+!/web/tests/fixtures/v3170-source-adaptations.json
+!/web/tests/fixtures/frontend-v3170-reference-updates.json
 # Frozen inputs imported directly by v3.12 parity tests.
 !/web/tests/fixtures/ai-india-natal-synthetic.json
 !/web/tests/fixtures/ai-india-mount-v3132-oracle.json

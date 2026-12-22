@@ -1,4 +1,4 @@
-import React, { useMemo } from "react";
+import React, { useMemo, useState } from "react";
 import {
   SI_HUA_COLORS,
   SI_HUA_MAP,
@@ -50,6 +50,7 @@ export interface ZiWeiCenterPalaceProps {
   onSelectZi?: (ziIdx: number) => void;
   birthYearGan?: string;
   sihuaMap?: SiHuaTable;
+  linesFocusing?: boolean;
 }
 
 export const ZiWeiCenterPalace: React.FC<ZiWeiCenterPalaceProps> = ({
@@ -61,7 +62,9 @@ export const ZiWeiCenterPalace: React.FC<ZiWeiCenterPalaceProps> = ({
   onSelectZi,
   birthYearGan,
   sihuaMap,
+  linesFocusing = false,
 }) => {
+  const [centerHidden, setCenterHidden] = useState(false);
   // 性别与阴阳标签 (兼容 Female / female / 坤造 / 阴女 / 阳男 等)
   const genderLabel = useMemo(() => {
     const rawG = String(chartData.gender || "").toLowerCase();
@@ -197,7 +200,23 @@ export const ZiWeiCenterPalace: React.FC<ZiWeiCenterPalaceProps> = ({
 
   return (
     <div className="ziwei-center-palace">
-      <div className="center-card-content ziwei-center-shield" data-liquid-glass="floating">
+      <button
+        type="button"
+        className="ziwei-center-visibility-btn"
+        aria-pressed={centerHidden}
+        aria-label={centerHidden ? "显示中宫信息" : "隐藏中宫信息"}
+        title={centerHidden ? "显示中宫信息" : "隐藏中宫信息，专注查看三方四正与飞星连线"}
+        onClick={() => setCenterHidden((prev) => !prev)}
+      >
+        {centerHidden ? "显示中宫" : "隐藏中宫"}
+      </button>
+      <div
+        className="center-card-content ziwei-center-shield"
+        data-center-transparent="true"
+        data-lines-focusing={linesFocusing ? "true" : undefined}
+        data-center-hidden={centerHidden ? "true" : undefined}
+        aria-hidden={centerHidden || undefined}
+      >
         <h5 className="sr-only">命盘核心总览</h5>
         <div className="center-header">
           <span className="center-gender-ju">

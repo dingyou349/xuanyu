@@ -7,11 +7,17 @@ import { Icon } from "../design/icons";
 import { type TechniqueUiCapabilities, techniqueTimeLabels } from "../design/techniqueCapabilities";
 import { haptic } from "../mobile/mobileHaptics";
 import { prefetchTechniquePicker } from "../routes/routePrefetch";
-import type { PaperTone } from "./appearance";
+import {
+  readAppearanceMode,
+  resolveThemeForAppearance,
+  saveAppearanceMode,
+  type PaperTone,
+} from "./appearance";
 import type { AppearanceMode } from "./PrecisionTopRail";
 import type { TopBarActionsProps } from "./TopBarActions";
 import { MobileBackButton } from "./MobileBackButton";
 import { TopBarMobileToolbox } from "./TopBarMobileToolbox";
+import { useMobileScrollProgress } from "./useMobileScrollProgress";
 
 interface TopBarMobileViewProps {
   props: TopBarActionsProps;
@@ -88,20 +94,20 @@ export function TopBarMobileView({
   } = props;
 
   const [mobileActionsOpen, setMobileActionsOpen] = useState(false);
+  useMobileScrollProgress(currentTechniqueKey || kindLabel, !isRootStack);
 
-  const activeAppearance: AppearanceMode = isDark ? "ink" : paperTone === "snow" ? "snow" : "xuan";
+  const activeAppearance: AppearanceMode = readAppearanceMode();
   const pickAppearance = (mode: AppearanceMode) => {
     haptic("selection");
     if (onSelectAppearance) {
       onSelectAppearance(mode);
       return;
     }
-    if (mode === "ink") {
-      if (!isDark) onToggleTheme();
-    } else {
-      if (isDark) onToggleTheme();
-      onPaperToneChange(mode as PaperTone);
-    }
+    saveAppearanceMode(mode);
+    const nextTheme = resolveThemeForAppearance(mode);
+    if ((nextTheme === "ink") !== isDark) onToggleTheme();
+    void paperTone;
+    void onPaperToneChange;
   };
 
   const overlays = (
@@ -142,7 +148,7 @@ export function TopBarMobileView({
           <ShadcnButton
             unstyled
             type="button"
-            className="xy-mobile-topbar-title"
+            className="xy-mobile-topbar-title xy-ios-glass-pill"
             aria-label="导航：切换技法与页面"
             aria-haspopup="dialog"
             onPointerEnter={prefetchTechniquePicker}
@@ -157,13 +163,13 @@ export function TopBarMobileView({
             <Icon name="down" size={11} />
           </ShadcnButton>
         ) : (
-          <span className="xy-mobile-topbar-title">{mobilePageLabel || kindLabel}</span>
+          <span className="xy-mobile-topbar-title xy-ios-glass-pill">{mobilePageLabel || kindLabel}</span>
         )}
         {workbench && showProfileSwitch && (
           <ShadcnButton
             unstyled
             type="button"
-            className="xy-mobile-topbar-profile"
+            className="xy-mobile-topbar-profile xy-ios-glass-pill"
             aria-label="切换档案"
             aria-haspopup="dialog"
             title={workbench.chartName || workbench.profileName}
@@ -185,7 +191,7 @@ export function TopBarMobileView({
         <ShadcnButton
           unstyled
           type="button"
-          className="xy-mobile-topbar-more"
+          className="xy-mobile-topbar-more xy-ios-glass-orb"
           aria-label="页面操作"
           aria-haspopup="dialog"
           aria-expanded={mobileActionsOpen}

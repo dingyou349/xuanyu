@@ -37,6 +37,10 @@ export interface TaiyiComputeParams {
   tn?: number;
   /** 命法性别：0 女 1 男 */
   sex?: number;
+  /** 年月计交界：pillar（随四柱）/ lunar（按农历） */
+  yearBound?: "pillar" | "lunar";
+  /** 日计积日：sync（与日辰同步）/ literal（各派原常数） */
+  dayConst?: "sync" | "literal";
   /** 流派五轴（可选；旧存案中的 shijiCoord 自动忽略） */
   school?: Record<string, string>;
   nongli?: TaiyiNongli;
@@ -277,10 +281,14 @@ export function computeTaiyiPan(params: TaiyiComputeParams | Record<string, unkn
   const styleParam = param("style");
   const tnParam = param("tn");
   const sexParam = param("sex");
+  const yearBoundParam = param("yearBound");
+  const dayConstParam = param("dayConst");
   const options = {
     style: styleParam === undefined ? 3 : Number(styleParam),
     tn: tnParam === undefined ? 0 : Number(tnParam),
     sex: sexParam === undefined ? 1 : Number(sexParam),
+    yearBound: Core.resolveTaiyiYearBound(yearBoundParam),
+    dayConst: Core.resolveTaiyiDayConst(dayConstParam),
   };
   let pan: TaiyiPan | null | undefined;
   try {
@@ -309,5 +317,9 @@ export function computeTaiyiPan(params: TaiyiComputeParams | Record<string, unkn
 
 export const TAIYI_STYLE_OPTIONS = Core.TAIYI_STYLE_OPTIONS;
 export const TAIYI_ACCUM_OPTIONS = Core.TAIYI_ACCUM_OPTIONS;
+export const TAIYI_YEAR_BOUND_OPTIONS = Core.TAIYI_YEAR_BOUND_OPTIONS;
+export const TAIYI_DAY_CONST_OPTIONS = Core.TAIYI_DAY_CONST_OPTIONS;
+export const resolveTaiyiYearBound = Core.resolveTaiyiYearBound;
+export const resolveTaiyiDayConst = Core.resolveTaiyiDayConst;
 export const TAIYI_SCHOOL_OPTIONS = School.TAIYI_SCHOOL_OPTIONS;
 export const DEFAULT_TAIYI_SCHOOL = School.DEFAULT_TAIYI_SCHOOL;

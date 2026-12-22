@@ -6,6 +6,7 @@ import { sanitizeCalculateBody } from "./calculateContractParams";
 import { canpingChartFromRpc, canpingRpcPayload } from "./canpingChart";
 import { calculateSkillChart, pilotForChart } from "../techniques/chartAdapter";
 import { usesSkill } from "../techniques/settings";
+import { trySendBrowserJsonRequest } from "./apiTransport";
 import { apiFetchWithLocalWake, invokeRustBackend, isTauriRuntime } from "./tauriWindowBridge";
 import { invokeChartRpc } from "./tauriServiceBridge";
 
@@ -122,16 +123,28 @@ export async function runCalculateChartNative<T = unknown>(
     if (isTauriRuntime()) {
       envelope = asRecord(await invokeRustBackend<unknown>("pc_operation", { request }));
     } else {
-      const response = await apiFetchWithLocalWake("/pc/operations", {
+      const requestInit: RequestInit = {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(request),
-      });
-      envelope = asRecord(await response.json().catch(() => null));
-      if (!response.ok) {
-        const message = typeof envelope.message === "string" ? envelope.message : "";
-        console.error(`[TauriBridge] 本地占星计算失败（HTTP ${response.status}）:`, message);
-        throw new Error(message || "排盘计算暂未完成，请稍后重试");
+      };
+      const direct = trySendBrowserJsonRequest("/pc/operations", requestInit);
+      if (direct) {
+        const reply = await direct;
+        envelope = asRecord(reply.data);
+        if (reply.status < 200 || reply.status >= 300) {
+          const message = typeof envelope.message === "string" ? envelope.message : "";
+          console.error(`[TauriBridge] 本地占星计算失败（HTTP ${reply.status}）:`, message);
+          throw new Error(message || "排盘计算暂未完成，请稍后重试");
+        }
+      } else {
+        const response = await apiFetchWithLocalWake("/pc/operations", requestInit);
+        envelope = asRecord(await response.json().catch(() => null));
+        if (!response.ok) {
+          const message = typeof envelope.message === "string" ? envelope.message : "";
+          console.error(`[TauriBridge] 本地占星计算失败（HTTP ${response.status}）:`, message);
+          throw new Error(message || "排盘计算暂未完成，请稍后重试");
+        }
       }
     }
 
@@ -205,11 +218,23 @@ export async function runCalculateChartNative<T = unknown>(
       return canpingChartFromRpc(body, envelope) as T;
     }
     const path = payload.kind === "chart3d" && payload.contractChart3d ? "/charts/calculate" : "/calculate";
-    const response = await apiFetchWithLocalWake(path, {
+    const requestInit: RequestInit = {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(sanitizeCalculateBody(body)),
-    });
+    };
+    const direct = trySendBrowserJsonRequest(path, requestInit);
+    if (direct) {
+      const reply = await direct;
+      const data = reply.data as { message?: unknown } | null;
+      if (reply.status < 200 || reply.status >= 300) {
+        const message = data && typeof data.message === "string" ? data.message : "";
+        console.error(`[TauriBridge] 本地计算服务不可用（calculate_chart，HTTP ${reply.status}）:`, message);
+        throw new Error(message || "本机排盘引擎暂未响应，请稍后重试");
+      }
+      return data as T;
+    }
+    const response = await apiFetchWithLocalWake(path, requestInit);
     const data = (await response.json().catch(() => null)) as { message?: unknown } | null;
     if (!response.ok) {
       const message = data && typeof data.message === "string" ? data.message : "";

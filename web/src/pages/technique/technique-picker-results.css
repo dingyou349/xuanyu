@@ -102,17 +102,17 @@
   box-shadow:
     inset 0 1px 0 var(--xy-specular-top),
     var(--xy-shadow-floating);
-  animation: xy-picker-panel-in 190ms var(--xy-ease-spring);
+  opacity: 1;
+  transform: translate3d(0, 0, 0) scale(1);
+  transition:
+    opacity 180ms var(--xy-ios-ease-smooth, ease),
+    transform 220ms var(--xy-ios-ease-snappy, var(--xy-ease-spring));
 }
 
-@keyframes xy-picker-panel-in {
-  from {
+@starting-style {
+  .xy-picker-drawer-floating {
     opacity: 0;
-    transform: translateY(8px) scale(0.98);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0) scale(1);
+    transform: translate3d(0, 8px, 0) scale(0.98);
   }
 }
 
@@ -362,7 +362,7 @@
   }
 
   .xy-picker-drawer-floating {
-    animation: none;
+    transition: none;
   }
 
   .xy-picker-cat-btn:active,

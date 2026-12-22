@@ -2,7 +2,7 @@
  * Xuanyu Service RPC Bridges (XuanShi / DianJi / Chart RPC / PC Operations)
  * Split from tauriBridge.ts (zero explicit any).
  */
-import { apiFetch } from "./apiTransport";
+import { apiFetch, trySendBrowserJsonRequest } from "./apiTransport";
 import { apiFetchWithLocalWake, invokeRustBackend, isTauriRuntime } from "./tauriWindowBridge";
 
 /** HTTP error returned by the local Rust XuanShi service. */
@@ -173,13 +173,36 @@ export async function invokeChartRpc<T = unknown>(
   payload: unknown = {},
 ): Promise<T> {
   if (!isTauriRuntime()) {
+    const requestInit: RequestInit = {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ action, payload }),
+    };
+    const direct = trySendBrowserJsonRequest("/chart-rpc", requestInit);
+    if (direct) {
+      let reply;
+      try {
+        reply = await direct;
+      } catch (reason) {
+        console.error(`[TauriBridge] 本地数算服务不可达（chart_rpc·${action}）:`, reason);
+        throw new Error("本机排盘引擎暂未响应，请稍后重试", { cause: reason });
+      }
+      const data = reply.data as { message?: unknown; code?: unknown } | null;
+      if (reply.status < 200 || reply.status >= 300) {
+        const message = data && typeof data.message === "string" && data.message ? data.message : "";
+        const code = data && typeof data.code === "string" ? data.code : "";
+        console.error(`[TauriBridge] 本地数算服务返回错误（chart_rpc·${action}，HTTP ${reply.status}）:`, message || code);
+        throw new Error(message || "本机排盘引擎暂未响应，请稍后重试");
+      }
+      if (data === null) {
+        console.error(`[TauriBridge] 本地数算服务返回空响应（chart_rpc·${action}）`);
+        throw new Error("本机排盘引擎暂未响应，请稍后重试");
+      }
+      return data as T;
+    }
     let response: Response;
     try {
-      response = await apiFetchWithLocalWake("/chart-rpc", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ action, payload }),
-      });
+      response = await apiFetchWithLocalWake("/chart-rpc", requestInit);
     } catch (reason) {
       console.error(`[TauriBridge] 本地数算服务不可达（chart_rpc·${action}）:`, reason);
       throw new Error("本机排盘引擎暂未响应，请稍后重试", { cause: reason });
@@ -208,11 +231,23 @@ export async function pcOperationNative<T = unknown>(request: unknown): Promise<
 /** Invoke the same PC operation through Tauri or the local browser service. */
 export async function pcOperation<T = unknown>(request: unknown): Promise<T> {
   if (isTauriRuntime()) return pcOperationNative<T>(request);
-  const response = await apiFetchWithLocalWake("/pc/operations", {
+  const requestInit: RequestInit = {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(request),
-  });
+  };
+  const direct = trySendBrowserJsonRequest("/pc/operations", requestInit);
+  if (direct) {
+    const reply = await direct;
+    const body = reply.data as { message?: unknown } | null;
+    if (reply.status < 200 || reply.status >= 300) {
+      const message = typeof body?.message === "string" ? body.message : "";
+      console.error(`[TauriBridge] 本地计算失败（HTTP ${reply.status}）:`, message);
+      throw new Error(message || "排盘计算暂未完成，请稍后重试");
+    }
+    return body as T;
+  }
+  const response = await apiFetchWithLocalWake("/pc/operations", requestInit);
   const body = (await response.json().catch(() => null)) as { message?: unknown } | null;
   if (!response.ok) {
     const message = typeof body?.message === "string" ? body.message : "";

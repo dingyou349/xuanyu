@@ -392,6 +392,7 @@ export const ZiWeiGridMatrix: React.FC<ZiWeiGridMatrixProps> = ({
           onSelectZi={onSelectZi}
           birthYearGan={birthYearGan}
           sihuaMap={sihuaMap}
+          linesFocusing={hoveredZi !== null}
         />
       </div>
 

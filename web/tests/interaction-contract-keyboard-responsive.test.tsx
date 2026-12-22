@@ -77,7 +77,7 @@ function stubMedia(state: MediaState) {
 
 function mountAt(hash: string) {
   stubServer();
-  window.location.hash = hash;
+  window.history.replaceState(null, "", hash.startsWith("#") ? `/${hash.slice(1)}` : hash);
   return render(<App />);
 }
 
@@ -259,7 +259,7 @@ describe("交互契约 · 窄屏首屏（390x844）与四断点", () => {
     expect(screen.getByRole("heading", { name: "技法库" })).toHaveFocus();
     expect(items()).toHaveLength(allLabels.length);
     fireEvent.click(items().find(item => item.querySelector(".tile-name-label")?.textContent === "八字")!);
-    expect(window.location.hash.startsWith("#chart")).toBe(true);
+    expect(window.location.pathname.startsWith("/chart")).toBe(true);
   });
 
   it("390 下通过选择器访问全部 14 档子技法并保留深链接选中项", async () => {

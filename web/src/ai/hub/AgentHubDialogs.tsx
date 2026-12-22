@@ -1,9 +1,16 @@
-import type { ReactNode } from "react";
+import { useEffect, useMemo, useRef, type ReactNode } from "react";
 import "../ai-chat-layout.css";
 import { AppModal } from "@/components/ui/adaptive-dialog";
 import { applicationApiBase, getSessionGeneration } from "../../api";
 import type { ChatMessage, ChatSession } from "../../aiModelService";
 import { isTauri } from "../../platform/tauriBridge";
+import {
+  clearLiveSettingsHubBridge,
+  isGlobalSettingsHostMounted,
+  isGlobalSettingsOpen,
+  openUnifiedSettings,
+  setLiveSettingsHubBridge,
+} from "../../settings/settingsEvents";
 import type { Chart, Session } from "../../types";
 import type { AiWorkspaceBundle } from "../aiWorkspaceStore";
 import { AiConversationDrawer } from "../AiConversationHistory";
@@ -19,18 +26,22 @@ import { saveScheduledConversation } from "../scheduledConversation";
 import { scheduledOwner } from "../scheduledTaskRuntime";
 import { AgentHubPlanDialog } from "./AgentHubPlanDialog";
 import { AgentHubRewindDialog } from "./AgentHubRewindDialog";
-import { AgentHubSettingsTabs } from "./AgentHubSettingsTabs";
 import { AgentHubSideDialog } from "./AgentHubSideDialog";
+import type { AgentTechniquePolicy } from "../agent/types";
 import { AgentHubTechniqueDialog } from "./AgentHubTechniqueDialog";
+import { MobileModelQuickSheet } from "./MobileModelQuickSheet";
 import { useHubServerJobs } from "./useHubServerJobs";
 import type { useHubModelRuntime } from "./useHubModelRuntime";
 import type { useHubWorkspacePrefs } from "./useHubWorkspacePrefs";
+import type { UserProfile } from "../../profile/profileManager";
 
 export interface AgentHubDialogsProps {
   session?: Session | null;
   currentChart?: Chart | null;
   requiredSourceSignature?: string;
   onApplyTechniques?: (keys: string[]) => void;
+  techniquePolicy?: AgentTechniquePolicy;
+  onChangeTechniquePolicy?: (policy: AgentTechniquePolicy) => void;
   techCompute?: ReturnType<typeof import("./useHubTechniqueComputation").useHubTechniqueComputation>;
   bundles?: AiWorkspaceBundle[];
   selectedRefs?: Set<string>;
@@ -70,6 +81,14 @@ export interface AgentHubDialogsProps {
   onFocusStage?: () => void;
   onSaveArchive?: () => void;
   onGoalCreated?: () => void;
+  mobileModelSheet?: {
+    open: boolean;
+    onClose: () => void;
+    selfProfile?: UserProfile | null;
+    partnerProfile?: UserProfile | null;
+    onSelectSelfProfile?: (profile: UserProfile) => void;
+    onOpenProfileModal?: () => void;
+  };
 }
 
 export function AgentHubDialogs({
@@ -77,6 +96,8 @@ export function AgentHubDialogs({
   currentChart,
   requiredSourceSignature,
   onApplyTechniques,
+  techniquePolicy,
+  onChangeTechniquePolicy,
   techCompute,
   bundles = [],
   selectedRefs,
@@ -109,8 +130,68 @@ export function AgentHubDialogs({
   onFocusStage,
   onSaveArchive,
   onGoalCreated,
+  mobileModelSheet,
 }: AgentHubDialogsProps) {
   const serverJobs = useHubServerJobs(session, runtime.isTaskCenterOpen);
+  const bridgeOwnerRef = useRef<symbol>(Symbol("AgentHubDialogs"));
+
+  const liveHubContext = useMemo(
+    () => ({
+      runtime,
+      prefs,
+      currentChart,
+      hasCoordinator,
+      activeMessages,
+      previewVariables,
+      onFocusStage,
+      onSaveArchive,
+      onInsertIntoComposer,
+      onOpenDoctor: () => {
+        runtime.setIsSettingsOpen(false);
+        runtime.setIsDoctorOpen(true);
+      },
+      onOpenTaskCenter: () => {
+        runtime.setIsSettingsOpen(false);
+        runtime.setIsTaskCenterOpen(true);
+      },
+    }),
+    [
+      runtime,
+      prefs,
+      currentChart,
+      hasCoordinator,
+      activeMessages,
+      previewVariables,
+      onFocusStage,
+      onSaveArchive,
+      onInsertIntoComposer,
+    ],
+  );
+
+  useEffect(() => {
+    setLiveSettingsHubBridge(bridgeOwnerRef.current, {
+      hubContext: liveHubContext,
+      onOpenSubscription: () => {
+        runtime.setIsSettingsOpen(false);
+        runtime.setIsSubscriptionOpen(true);
+      },
+      onOpenExternal: () => runtime.setIsSettingsOpen(true),
+      onCloseExternal: () => runtime.setIsSettingsOpen(false),
+    });
+  }, [liveHubContext, runtime]);
+
+  useEffect(() => {
+    const owner = bridgeOwnerRef.current;
+    return () => clearLiveSettingsHubBridge(owner);
+  }, []);
+
+  useEffect(() => {
+    if (!runtime.isSettingsOpen) return;
+    if (isGlobalSettingsHostMounted() && !isGlobalSettingsOpen()) {
+      openUnifiedSettings({ tab: "model" });
+    }
+  }, [runtime.isSettingsOpen]);
+
   return (
     <>
       <AiConversationDrawer
@@ -135,35 +216,6 @@ export function AgentHubDialogs({
           prefs.exportSessions(runtime.localSessions, ids, format, runtime.getLatestSessions)
         }
       />
-
-      <AppModal
-        open={runtime.isSettingsOpen}
-        title="模型接入与灵枢设置"
-        width={760}
-        onClose={() => runtime.setIsSettingsOpen(false)}
-      >
-        <AgentHubSettingsTabs
-          runtime={runtime}
-          prefs={prefs}
-          session={session ?? null}
-          currentChart={currentChart}
-          hasCoordinator={hasCoordinator}
-          activeMessages={activeMessages}
-          previewVariables={previewVariables}
-          onLogin={onLogin}
-          onFocusStage={onFocusStage}
-          onSaveArchive={onSaveArchive}
-          onInsertIntoComposer={onInsertIntoComposer}
-          onOpenDoctor={() => {
-            runtime.setIsSettingsOpen(false);
-            runtime.setIsDoctorOpen(true);
-          }}
-          onOpenTaskCenter={() => {
-            runtime.setIsSettingsOpen(false);
-            runtime.setIsTaskCenterOpen(true);
-          }}
-        />
-      </AppModal>
 
       {runtime.isTaskCenterOpen && (
         <AiTaskCenter
@@ -265,6 +317,8 @@ export function AgentHubDialogs({
           requiredSourceSignature={requiredSourceSignature}
           selectedTechniques={techCompute?.effectiveKeys ?? prefs.selectedTechniqueKeys}
           onApplyTechniques={onApplyTechniques}
+          techniquePolicy={techniquePolicy}
+          onChangeTechniquePolicy={onChangeTechniquePolicy}
           techCompute={techCompute}
           materials={prefs.materials}
           bundles={bundles}
@@ -337,6 +391,36 @@ export function AgentHubDialogs({
       )}
 
       {planTools?.toolsDialogProps && <AiReadOnlyToolsDialog {...planTools.toolsDialogProps} />}
+
+      {mobileModelSheet ? (
+        <MobileModelQuickSheet
+          open={mobileModelSheet.open}
+          onClose={mobileModelSheet.onClose}
+          aiMode={runtime.aiMode}
+          activeModelId={runtime.activeModelId}
+          activeModelLabel={runtime.activeModelLabel}
+          serverModels={runtime.catalog.serverModels}
+          serverModelMeta={runtime.catalog.serverModelMeta}
+          activeServerModel={runtime.catalog.activeServerModel}
+          isSyncingServerCatalog={runtime.catalog.isSyncingServerCatalog}
+          customProfiles={runtime.providerRead.state.profiles}
+          customSelection={runtime.customSelection}
+          thinkingLevel={prefs.advancedSettings.thinkingLevel}
+          onThinkingChange={(level) =>
+            prefs.updateAdvancedSettings({ ...prefs.advancedSettings, thinkingLevel: level })
+          }
+          signedIn={Boolean(session)}
+          unlimited={runtime.catalog.isUnlimitedMode}
+          selfProfile={mobileModelSheet.selfProfile}
+          partnerProfile={mobileModelSheet.partnerProfile}
+          onSelectServerModel={runtime.selectServerModel}
+          onSelectCustomModel={runtime.selectCustomModel}
+          onRefreshServerModels={runtime.catalog.refreshServerCatalog}
+          onOpenModelConfig={runtime.openCustomConfig}
+          onSelectSelfProfile={mobileModelSheet.onSelectSelfProfile}
+          onOpenProfileModal={mobileModelSheet.onOpenProfileModal}
+        />
+      ) : null}
     </>
   );
 }

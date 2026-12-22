@@ -44,6 +44,9 @@ function SegmentedControl<T extends string = string>({
   buttonClassName,
 }: SegmentedControlProps<T>) {
   const buttonRefs = React.useRef<Array<HTMLButtonElement | null>>([])
+  const railRef = React.useRef<HTMLDivElement | null>(null)
+  const scrubRef = React.useRef<{ startX: number; moved: boolean } | null>(null)
+  const [scrubbing, setScrubbing] = React.useState(false)
 
   function focusEnabledOption(fromIndex: number, step: 1 | -1) {
     const count = options.length
@@ -85,16 +88,54 @@ function SegmentedControl<T extends string = string>({
     }
   }
 
+  const pickAtClientX = (clientX: number) => {
+    for (let i = 0; i < buttonRefs.current.length; i++) {
+      const btn = buttonRefs.current[i]
+      const opt = options[i]
+      if (!btn || !opt || disabled || opt.disabled) continue
+      const r = btn.getBoundingClientRect()
+      if (clientX >= r.left && clientX <= r.right) {
+        if (opt.value !== value) onValueChange(opt.value)
+        return
+      }
+    }
+  }
+
   return (
     <div
+      ref={railRef}
       role="group"
       aria-label={ariaLabel}
       data-slot="segmented-control"
+      data-scrubbing={scrubbing ? "true" : undefined}
+      onPointerDown={(e) => {
+        if (disabled || wrap || e.button > 0) return
+        scrubRef.current = { startX: e.clientX, moved: false }
+      }}
+      onPointerMove={(e) => {
+        const s = scrubRef.current
+        if (!s || disabled || wrap) return
+        if (!s.moved && Math.abs(e.clientX - s.startX) < 8) return
+        if (!s.moved) {
+          s.moved = true
+          setScrubbing(true)
+          railRef.current?.setPointerCapture?.(e.pointerId)
+        }
+        pickAtClientX(e.clientX)
+      }}
+      onPointerUp={() => {
+        scrubRef.current = null
+        setScrubbing(false)
+      }}
+      onPointerCancel={() => {
+        scrubRef.current = null
+        setScrubbing(false)
+      }}
       className={cn(
         "xy-has-tab-indicator relative inline-flex max-w-full items-center gap-0.5 border border-xy-border bg-[var(--xy-control-track,var(--xy-surface-sunken))] p-[3px] shadow-[var(--xy-control-shadow-well)] [&:has(>_.xy-tab-indicator:not([hidden]))_[aria-pressed='true']]:border-transparent [&:has(>_.xy-tab-indicator:not([hidden]))_[aria-pressed='true']]:bg-transparent [&:has(>_.xy-tab-indicator:not([hidden]))_[aria-pressed='true']]:shadow-none",
         wrap
           ? "flex-wrap rounded-(--xy-r-card,14px)"
-          : "flex-nowrap overflow-x-auto overscroll-x-contain rounded-full [scrollbar-width:none] [&::-webkit-scrollbar]:hidden",
+          : "flex-nowrap overflow-x-auto overscroll-x-contain rounded-full touch-pan-y select-none [scrollbar-width:none] [&::-webkit-scrollbar]:hidden",
         fullWidth && "flex w-full",
         className
       )}

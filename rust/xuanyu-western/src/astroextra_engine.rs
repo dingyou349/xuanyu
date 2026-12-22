@@ -1245,6 +1245,17 @@ pub fn almuten_table(chart: &ChartView, params: &Value, dignities: &DignitySet) 
     json!({"rows": rows, "totals": totals, "winner": winner})
 }
 
+/// 排盘接口附带的 `chart.almutenFiguris`（与 `almuten_table` 同单源口径）。
+pub fn chart_almuten_figuris(chart: &Value, params: &Value) -> Result<Value, String> {
+    let view = chart_view(chart, params)?;
+    let dignities = DignitySet::new(params, view.is_diurnal)?;
+    let alm = almuten_table(&view, params, &dignities);
+    Ok(json!({
+        "winner": alm["winner"],
+        "totals": alm["totals"],
+    }))
+}
+
 // ── extra_lots（astroextra.py 510-541，flatlib arabicparts 33 点）────────────────────
 pub fn extra_lots(
     session: &EphemerisSession, chart: &Value, lot_source: &Value, params: &Value,

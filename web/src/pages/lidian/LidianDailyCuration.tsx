@@ -1,20 +1,16 @@
-import { useMemo, useState } from "react";
-import { ArrowRight, BookOpen, Calendar, ChevronDown, RefreshCw } from "lucide-react";
+import { useEffect, useMemo, useState, type ReactNode } from "react";
+import { ArrowRight, BookOpen, Check, ChevronDown, Copy, RefreshCw } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { SegmentedControl, type SegmentedOption } from "@/components/ui/segmented-control";
-import { Icon } from "../../design/icons";
 import { useDianjiScriptDisplay } from "../../dianji/dianjiScriptDisplay";
 import { LidianSectionHead } from "./LidianSectionHead";
 import { useGlobalScriptMode } from "./LidianScriptToggle";
+import { LidianAuspiciousPanel } from "./LidianAuspiciousPanel";
 import {
-  AUSPICIOUS_PURPOSES,
   excerptBySentence,
-  formatCivilYmd,
   getLidianCelestials,
   getLidianStories,
   getLidianTechniques,
-  getUpcomingAuspiciousDaysByPurpose,
-  type AuspiciousPurposeId,
 } from "./lidianData";
 import { useAlmanacClock } from "./useAlmanacClock";
 
@@ -26,15 +22,12 @@ const CURATION_KIND_OPTIONS: readonly SegmentedOption<CurationKind>[] = [
   { value: "celestial", label: "天象占辞" },
 ];
 
-const PURPOSE_OPTIONS: readonly SegmentedOption<AuspiciousPurposeId>[] = AUSPICIOUS_PURPOSES.map((item) => ({
-  value: item.id,
-  label: item.label,
-}));
-
 export interface LidianDailyCurationProps {
   onOpenXuanshi?: () => void;
   onOpenDianji?: () => void;
   onOpenAlmanacDate?: (date: string, hour?: number, view?: "huangli" | "tongshu" | "nongli" | "rizi") => void;
+  /** 当外部四栏视图已把「近期吉日」独立放入「月历择吉」栏时，可传入自定义右栏内容（如典藏六卷）。 */
+  rightSlot?: ReactNode;
 }
 
 function splitParagraphs(text: string): string[] {
@@ -48,8 +41,9 @@ export function LidianDailyCuration({
   onOpenXuanshi,
   onOpenDianji,
   onOpenAlmanacDate,
+  rightSlot,
 }: LidianDailyCurationProps) {
-  const { now: anchor, todayYmd } = useAlmanacClock();
+  const { now: anchor } = useAlmanacClock();
   const globalScriptMode = useGlobalScriptMode();
   const displayClassic = useDianjiScriptDisplay(globalScriptMode === "hant" ? "hant" : "hans");
   const daySeed = useMemo(
@@ -64,18 +58,17 @@ export function LidianDailyCuration({
   const [kind, setKind] = useState<CurationKind>("story");
   const [stepOffset, setStepOffset] = useState(0);
   const [expanded, setExpanded] = useState(false);
-  const [purpose, setPurpose] = useState<AuspiciousPurposeId>("all");
+  const [copied, setCopied] = useState(false);
+
+  useEffect(() => {
+    if (!copied) return;
+    const id = window.setTimeout(() => setCopied(false), 1800);
+    return () => window.clearTimeout(id);
+  }, [copied]);
 
   const activeStory = stories.length ? stories[(daySeed + stepOffset) % stories.length] : null;
   const activeTechnique = techniques.length ? techniques[(daySeed + stepOffset) % techniques.length] : null;
   const activeCelestial = celestials.length ? celestials[(daySeed + stepOffset) % celestials.length] : null;
-
-  const upcomingDays = useMemo(
-    () => getUpcomingAuspiciousDaysByPurpose(anchor, purpose),
-    [anchor, purpose],
-  );
-
-  const activePurposeDef = AUSPICIOUS_PURPOSES.find((item) => item.id === purpose) ?? AUSPICIOUS_PURPOSES[0];
 
   const switchKind = (next: CurationKind) => {
     setKind(next);
@@ -102,13 +95,33 @@ export function LidianDailyCuration({
     (kind === "technique" && Boolean(techBody?.truncated)) ||
     (kind === "celestial" && Boolean(celestialBody?.truncated));
 
+  const copyCurrentExcerpt = async () => {
+    let text = "";
+    if (kind === "story" && activeStory) {
+      text = `${activeStory.title}（${activeStory.dynasty}）\n${activeStory.originalQuote || ""}\n${storyBodySource}`.trim();
+    } else if (kind === "technique" && activeTechnique) {
+      text = `${activeTechnique.name} · ${activeTechnique.oneLiner}\n${activeTechnique.excerpt}`.trim();
+    } else if (kind === "celestial" && activeCelestial) {
+      text = `${activeCelestial.name} · ${activeCelestial.oneLiner}\n${activeCelestial.excerpt}`.trim();
+    }
+    if (!text) return;
+    try {
+      if (navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(text);
+        setCopied(true);
+      }
+    } catch {
+      /* ignore clipboard denial */
+    }
+  };
+
   return (
     <section className="xy-lidian-curation-section" aria-labelledby="xy-lidian-curation-heading">
       <LidianSectionHead
         id="xy-lidian-curation-heading"
-        title="典籍一读 · 近期吉日"
-        lead="每日摘读正史天象与术数源流，速览近十四日通书吉辰"
-        summary="离线典藏精选 · 通书择吉实算"
+        title={rightSlot ? "日读典藏 · 六卷书目" : "典籍一读 · 近期吉日"}
+        lead={rightSlot ? "每日摘读正史天象与术数源流，一键直达六大离线典藏馆" : "每日摘读正史天象与术数源流，速览近十四日通书吉辰"}
+        summary={rightSlot ? "离线典藏精选 · 中外术数合流" : "离线典藏精选 · 通书择吉实算"}
       />
 
       <div className="xy-lidian-curation-grid">
@@ -125,16 +138,28 @@ export function LidianDailyCuration({
               buttonClassName="xy-lidian-seg-btn max-md:h-(--xy-touch) max-md:min-h-(--xy-touch)"
             />
 
-            <Button
-              variant="outline"
-              size="compact"
-              type="button"
-              className="max-md:h-(--xy-touch) max-md:min-h-(--xy-touch)"
-              onClick={nextPick}
-            >
-              <RefreshCw size={12} aria-hidden="true" />
-              <span>换一篇</span>
-            </Button>
+            <div className="inline-flex items-center gap-1.5">
+              <Button
+                variant="ghost"
+                size="compact"
+                type="button"
+                className="max-md:h-(--xy-touch) max-md:min-h-(--xy-touch)"
+                onClick={() => void copyCurrentExcerpt()}
+              >
+                {copied ? <Check size={12} aria-hidden="true" /> : <Copy size={12} aria-hidden="true" />}
+                <span>{copied ? "已复制" : "摘录"}</span>
+              </Button>
+              <Button
+                variant="outline"
+                size="compact"
+                type="button"
+                className="max-md:h-(--xy-touch) max-md:min-h-(--xy-touch)"
+                onClick={nextPick}
+              >
+                <RefreshCw size={12} aria-hidden="true" />
+                <span>换一篇</span>
+              </Button>
+            </div>
           </div>
 
           {kind === "story" && activeStory && (
@@ -236,77 +261,8 @@ export function LidianDailyCuration({
           )}
         </article>
 
-        {/* 右栏：近十四日 / 按事项筛选吉日速递 */}
-        <aside className="xy-lidian-auspicious-card" aria-label="近十四日通书吉日速递">
-          <div className="xy-lidian-auspicious-head">
-            <div>
-              <h3>{purpose === "all" ? "近十四日吉日速递" : `近三十日「${activePurposeDef.label}」吉日`}</h3>
-              <p>
-                {purpose === "all"
-                  ? "黄道 · 建除吉 · 董公择净实算筛选"
-                  : `按「${activePurposeDef.label}」宜事匹配未来 30 日吉辰`}
-              </p>
-            </div>
-            {onOpenAlmanacDate && (
-              <Button
-                variant="outline"
-                size="compact"
-                type="button"
-                className="max-md:h-(--xy-touch) max-md:min-h-(--xy-touch)"
-                onClick={() => onOpenAlmanacDate(upcomingDays[0]?.ymd || todayYmd || formatCivilYmd(anchor), 12, "tongshu")}
-              >
-                <Calendar size={12} aria-hidden="true" />
-                <span>更多吉日</span>
-              </Button>
-            )}
-          </div>
-
-          <SegmentedControl<AuspiciousPurposeId>
-            value={purpose}
-            options={PURPOSE_OPTIONS}
-            onValueChange={setPurpose}
-            ariaLabel="按生活事项筛选吉日"
-            size="xs"
-            className="xy-lidian-purpose-bar"
-            buttonClassName="xy-lidian-seg-btn max-md:h-(--xy-touch) max-md:min-h-(--xy-touch)"
-          />
-
-          {upcomingDays.length > 0 ? (
-            <div className="xy-lidian-auspicious-list">
-              {upcomingDays.map((item) => (
-                <button
-                  key={item.ymd}
-                  type="button"
-                  className="xy-lidian-auspicious-row"
-                  onClick={() => onOpenAlmanacDate?.(item.ymd, 12, "huangli")}
-                >
-                  <span className="xy-lidian-auspicious-date">
-                    <strong className="xy-telemetry-num">{item.shortDate}</strong>
-                    <span>周{item.week} · {item.lunarText}</span>
-                  </span>
-                  <span className="xy-lidian-auspicious-mid">
-                    <span className="xy-lidian-auspicious-badges">
-                      <span className="font-display font-semibold text-xy-text">{item.dayGZ}日</span>
-                      <span className="is-good">{item.jianchu}日</span>
-                      <span>{item.huangdao}</span>
-                      {item.sanxing && <span className="is-sanxing">{item.sanxing}</span>}
-                    </span>
-                    <span className="xy-lidian-auspicious-yi">
-                      宜 {item.yiTop.join(" · ") || "诸事平和"}
-                    </span>
-                  </span>
-                  <Icon name="arrowRight" size={14} className="xy-lidian-auspicious-arrow" />
-                </button>
-              ))}
-            </div>
-          ) : (
-            <p className="m-0 py-6 text-center text-xs text-xy-text-muted">
-              {purpose === "all"
-                ? "近期十四日内暂无高分吉日，可进入通书查看年度吉日榜。"
-                : `未来 30 日内暂无高分「${activePurposeDef.label}」吉日，可点右上角「更多吉日」扩大范围查看。`}
-            </p>
-          )}
-        </aside>
+        {/* 右栏：外部传入的典藏六卷，或独立渲染时的近十四日吉日速递 */}
+        {rightSlot ?? <LidianAuspiciousPanel onOpenAlmanacDate={onOpenAlmanacDate} />}
       </div>
     </section>
   );

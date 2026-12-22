@@ -137,6 +137,34 @@ export async function readDurableCustomProviders(): Promise<DurableProviderSnaps
   });
 }
 
+export function countStoredCustomProviderSecrets(profiles: CustomApiProfile[]): number {
+  let count = 0;
+  for (const profile of profiles) {
+    if (profile.config.apiKey.trim() || (profile.config.extraHeadersJson ?? '').trim()) {
+      count += 1;
+    }
+  }
+  return count;
+}
+
+export function stripCustomProviderSecrets(
+  profiles: CustomApiProfile[],
+): { profiles: CustomApiProfile[]; clearedCount: number } {
+  let clearedCount = 0;
+  const cleaned = profiles.map((profile) => {
+    const hadSecret = Boolean(profile.config.apiKey.trim() || (profile.config.extraHeadersJson ?? '').trim());
+    if (hadSecret) clearedCount += 1;
+    const nextConfig: CustomApiConfig = { ...profile.config, apiKey: '' };
+    delete nextConfig.extraHeadersJson;
+    return {
+      ...profile,
+      models: [...profile.models],
+      config: nextConfig,
+    };
+  });
+  return { profiles: cleaned, clearedCount };
+}
+
 export function exportCustomProvidersBackup(
   state: CustomApiProfiles,
   options: { includeSecrets: boolean },
@@ -224,7 +252,12 @@ export function parseCustomProvidersBackup(rawText: string): {
       rawModels
         .filter((m): m is string => typeof m === 'string')
         .map((m) => m.trim())
-        .filter((m) => m.length > 0 && m.length <= 160 && !/[\s\x00-\x1f\x7f]|:\/\//.test(m)),
+        .filter(
+          (m) =>
+            m.length > 0 &&
+            m.length <= 160 &&
+            !/[\u0000-\u001f\u007f\t\r\n\v\f\u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000]|:\/\//.test(m),
+        ),
     )];
     const cfgModel = typeof cfg.model === 'string' ? cfg.model.trim() : '';
     if (cfgModel && !models.includes(cfgModel)) models.unshift(cfgModel);
@@ -232,8 +265,8 @@ export function parseCustomProvidersBackup(rawText: string): {
 
     const temperature = typeof cfg.temperature === 'number' && Number.isFinite(cfg.temperature) && cfg.temperature >= 0 && cfg.temperature <= 2
       ? cfg.temperature : 0.7;
-    const maxTokens = typeof cfg.maxTokens === 'number' && Number.isInteger(cfg.maxTokens) && cfg.maxTokens >= 1 && cfg.maxTokens <= 200000
-      ? cfg.maxTokens : 4096;
+    const maxTokens = typeof cfg.maxTokens === 'number' && Number.isInteger(cfg.maxTokens) && cfg.maxTokens >= 0 && cfg.maxTokens <= 10_000_000
+      ? cfg.maxTokens : 0;
 
     const baseId = typeof row.id === 'string' && row.id.trim() ? row.id.trim() : createAiWorkspaceId('api-profile');
     const id = seenIds.has(baseId) ? createAiWorkspaceId('api-profile') : baseId;

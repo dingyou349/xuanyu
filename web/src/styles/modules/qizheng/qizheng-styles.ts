@@ -6,3 +6,4 @@ import "./qizheng-plain-deck.css";
 import "./qizheng-pro-panel.css";
 import "./qizheng-settings.css";
 import "./qizheng-mobile.css";
+import "./qizheng-ios27.css";

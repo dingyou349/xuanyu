@@ -103,7 +103,7 @@ const relativeOptionKeys = ["innerName", "secondName", "innerStrongRecption", "s
 const WORKBENCH_CONTRACT_OPTIONS: Record<string, readonly string[]> = {
   bazi: ["timeAlg", "after23NewDay", "lateZiHourUseNextDay"],
   ziwei: ["timeAlg", "after23NewDay", "lateZiHourUseNextDay", "sihua"],
-  taiyi: ["timeBasis", "after23NewDay", "lateZiHourUseNextDay", "gameTheory", "includeDisplayMetadata"],
+  taiyi: ["timeBasis", "after23NewDay", "lateZiHourUseNextDay", "gameTheory", "includeDisplayMetadata", "yearBound", "dayConst"],
   jinkou: ["timeBasis", ...MANTIC_DAY_BOUNDARY_KEYS],
   wangji: ["historyYear", "classicKey", "xinyiMethod", "upperNum", "lowerNum", "upperStrokes", "lowerStrokes", "objectGua", "direction", ...MANTIC_DAY_BOUNDARY_KEYS],
   wuzhao: ["mode", "manual", "manualSplits", "shifaVariant", "qianThrows", "qianAuto", "zhaoNums", "xingshenMonth", "mingZhi", "gender", "castSeed", ...MANTIC_DAY_BOUNDARY_KEYS],
@@ -214,7 +214,8 @@ function encodeBaziContractFlags(params: Record<string, unknown>) {
 
 const BAZI_WORKBENCH_OPTIONS = new Set([
   ...WORKBENCH_CONTRACT_OPTIONS.bazi,
-  "phaseType", "godKeyPos", "minggongMethod", "southMonth", "adjustJieqi", "useZodicalLon", "ad",
+  "phaseType", "godKeyPos", "minggongMethod", "southMonth", "jieqiFrame", "luRenGe", "guaScheme",
+  "adjustJieqi", "useZodicalLon", "ad",
   "dayunPrecision", "cangVersion", "fenyeVersion", "tianyiSchool", "withoutLuck",
 ]);
 

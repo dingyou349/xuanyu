@@ -6,7 +6,7 @@
     border-radius: 0;
     background: transparent;
     box-shadow: none;
-    padding: 12px 2px 4px;
+    padding: 14px 2px 4px;
     display: flex;
     flex-direction: column;
     gap: 10px;
@@ -15,22 +15,24 @@
 
   .xy-briefing-head {
     display: flex;
-    align-items: center;
+    align-items: flex-start;
     justify-content: space-between;
-    gap: 8px;
+    gap: 10px;
     flex-wrap: wrap;
   }
 
   .xy-briefing-title-wrap {
     display: flex;
-    align-items: center;
-    gap: 8px;
+    align-items: flex-start;
+    gap: 10px;
     min-width: 0;
+    flex: 1 1 260px;
   }
 
   .xy-briefing-dot {
-    width: 24px;
-    height: 24px;
+    width: 26px;
+    height: 26px;
+    margin-top: 1px;
     border-radius: var(--xy-r-pill);
     display: inline-flex;
     align-items: center;
@@ -44,19 +46,282 @@
     font-size: var(--xy-text-sm);
     font-weight: 600;
     color: var(--xy-text);
-    line-height: 1.3;
+    line-height: 1.35;
   }
 
   .xy-briefing-sub {
-    font-size: var(--xy-text-xs);
+    margin: 4px 0 0;
+    font-size: 13px;
+    color: var(--xy-text-secondary);
+    line-height: 1.6;
+  }
+
+  .xy-rhythm-theme-pill {
+    display: inline-flex;
+    align-items: center;
+    padding: 2px 8px;
+    border-radius: var(--xy-radius-full);
+    background: var(--xy-accent-soft);
+    color: var(--xy-accent);
+    font-size: 11.5px;
+    font-weight: 500;
+    line-height: 1.3;
+  }
+
+  .xy-rhythm-streak {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    padding: 2px 7px;
+    border-radius: var(--xy-radius-full);
+    border: 1px solid var(--xy-hairline);
     color: var(--xy-text-muted);
-    line-height: 1.35;
+    font-size: 11px;
+    font-variant-numeric: tabular-nums;
   }
 
   .xy-briefing-actions {
     display: flex;
     align-items: center;
+    gap: 4px;
+    flex-wrap: wrap;
+  }
+
+  .xy-daily-draw-panel {
+    border: 1px solid var(--xy-hairline);
+    border-radius: var(--xy-radius-lg);
+    background: var(--xy-surface-sunken);
+    padding: 12px 14px;
+    display: flex;
+    flex-direction: column;
     gap: 6px;
+  }
+
+  .xy-daily-draw-head {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .xy-daily-draw-badge {
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--xy-seal);
+    background: color-mix(in srgb, var(--xy-seal) 10%, transparent);
+    padding: 2px 8px;
+    border-radius: var(--xy-radius-full);
+  }
+
+  .xy-daily-draw-title {
+    font-family: var(--xy-font-display);
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--xy-text);
+  }
+
+  .xy-daily-draw-verse {
+    margin: 2px 0 0;
+    font-family: var(--xy-font-prose);
+    font-size: 14px;
+    color: var(--xy-text);
+    line-height: 1.65;
+  }
+
+  .xy-daily-draw-advice {
+    margin: 0;
+    font-size: 13px;
+    color: var(--xy-text-secondary);
+    line-height: 1.65;
+  }
+
+  .xy-daily-draw-actions {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-top: 4px;
+  }
+
+  .xy-rhythm-checkin-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+    padding-top: 4px;
+  }
+
+  .xy-rhythm-checkin-label {
+    font-size: 12.5px;
+    color: var(--xy-text-muted);
+  }
+
+  .xy-rhythm-mood-group {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+
+  .xy-rhythm-mood-chip {
+    appearance: none;
+    min-width: 34px;
+    min-height: 28px;
+    padding: 0 10px;
+    border-radius: var(--xy-radius-full);
+    border: 1px solid var(--xy-hairline);
+    background: transparent;
+    color: var(--xy-text-secondary);
+    font-size: 12.5px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: border-color 140ms var(--xy-ease), background-color 140ms var(--xy-ease), color 140ms var(--xy-ease);
+  }
+
+  .xy-rhythm-mood-chip.is-active {
+    border-color: var(--xy-accent);
+    background: var(--xy-accent-soft);
+    color: var(--xy-accent);
+  }
+
+  .xy-rhythm-note-trigger {
+    appearance: none;
+    border: 0;
+    background: transparent;
+    color: var(--xy-text-muted);
+    font-size: 12px;
+    padding: 4px 6px;
+    cursor: pointer;
+  }
+
+  .xy-rhythm-note-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .xy-quick-birth-card {
+    width: 100%;
+    border: 1px solid var(--xy-hairline);
+    border-radius: var(--xy-radius-lg);
+    background: var(--xy-surface-sunken);
+    padding: 14px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .xy-quick-birth-card.is-ready {
+    border-color: color-mix(in srgb, var(--xy-accent) 36%, var(--xy-hairline));
+  }
+
+  .xy-quick-birth-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 10px;
+  }
+
+  .xy-quick-birth-title {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--xy-text);
+  }
+
+  .xy-quick-birth-sub {
+    margin: 4px 0 0;
+    font-size: 12.5px;
+    color: var(--xy-text-muted);
+    line-height: 1.55;
+  }
+
+  .xy-quick-birth-form {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .xy-quick-birth-input {
+    flex: 1 1 220px;
+    min-height: 40px;
+    font-size: 15px;
+  }
+
+  .xy-quick-birth-preview {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+    font-size: 12px;
+    color: var(--xy-text-muted);
+  }
+
+  .xy-quick-birth-pill {
+    padding: 2px 8px;
+    border-radius: var(--xy-radius-full);
+    background: var(--xy-surface);
+    border: 1px solid var(--xy-hairline);
+    color: var(--xy-text-secondary);
+    font-size: 12px;
+  }
+
+  .xy-quick-birth-alt {
+    display: flex;
+    justify-content: flex-start;
+  }
+
+  .xy-quick-birth-link {
+    appearance: none;
+    border: 0;
+    background: transparent;
+    padding: 2px 0;
+    font-size: 12px;
+    color: var(--xy-text-muted);
+    cursor: pointer;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  .xy-quick-birth-tags {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .xy-quick-birth-tag {
+    border: 1px solid var(--xy-hairline);
+    border-radius: var(--xy-radius-md);
+    background: var(--xy-surface);
+    padding: 10px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .xy-quick-birth-tag strong {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--xy-text);
+  }
+
+  .xy-quick-birth-tag span {
+    font-size: 12px;
+    color: var(--xy-text-secondary);
+    line-height: 1.5;
+  }
+
+  .xy-quick-birth-foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
     flex-wrap: wrap;
   }
 
@@ -129,24 +394,45 @@
   }
 
   @media (hover: hover) and (pointer: fine) {
-    .xy-briefing-card:hover {
+    .xy-briefing-card:hover,
+    .xy-companion-item:hover,
+    .xy-rhythm-mood-chip:hover {
       border-color: var(--xy-border-strong);
     }
 
-    .xy-companion-item:hover {
-      border-color: var(--xy-border-strong);
+    .xy-quick-birth-link:hover,
+    .xy-rhythm-note-trigger:hover {
+      color: var(--xy-accent);
     }
   }
 
   @media (max-width: 767px) {
     .xy-briefing-actions {
-      gap: 8px;
+      gap: 6px;
     }
 
     .xy-briefing-actions [data-slot="button"] {
       min-height: var(--xy-touch, 44px);
     }
 
+    .xy-rhythm-mood-chip {
+      min-width: 44px;
+      min-height: 44px;
+    }
+
+    .xy-rhythm-note-trigger {
+      min-height: 44px;
+      padding: 0 10px;
+      display: inline-flex;
+      align-items: center;
+    }
+
+    .xy-quick-birth-input {
+      font-size: 16px;
+      min-height: 44px;
+    }
+
+    .xy-quick-birth-tags,
     .xy-briefing-body {
       grid-template-columns: 1fr;
     }
@@ -163,7 +449,8 @@
 
   @media (prefers-reduced-motion: reduce) {
     .xy-briefing-card,
-    .xy-companion-item {
+    .xy-companion-item,
+    .xy-rhythm-mood-chip {
       transition: none;
     }
   }

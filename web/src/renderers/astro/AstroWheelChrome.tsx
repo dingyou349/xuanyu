@@ -121,8 +121,6 @@ export function AstroWheelMobileHudCorners({
   toggleSect,
   hudDayer,
   hudTimer,
-  showMobileMatrix,
-  onOpenMatrix,
 }: {
   hudHouseLabel: string | null;
   hudZodiacLabel: string | null;
@@ -132,43 +130,37 @@ export function AstroWheelMobileHudCorners({
   toggleSect: () => void;
   hudDayer: string | null;
   hudTimer: string | null;
-  showMobileMatrix: boolean;
-  onOpenMatrix: () => void;
+  showMobileMatrix?: boolean;
+  onOpenMatrix?: () => void;
 }) {
+  if (!hudHouseLabel && !hudZodiacLabel && !hasRealSect && !hudDayer && !hudTimer) return null;
   return (
-    <>
+    <div className="astro-mobile-caliber-strip">
       {(hudHouseLabel || hudZodiacLabel) && (
-        <div className="astro-mobile-hud-corner astro-mobile-hud-tl" aria-label="盘面口径">
-          {hudHouseLabel && <strong>{hudHouseLabel}</strong>}
+        <div className="astro-mobile-caliber-meta" aria-label="盘面口径">
           {hudZodiacLabel && <span>{hudZodiacLabel}</span>}
+          {hudZodiacLabel && hudHouseLabel && (
+            <span className="astro-mobile-caliber-dot" aria-hidden="true">·</span>
+          )}
+          {hudHouseLabel && <strong>{hudHouseLabel}</strong>}
         </div>
       )}
       {(hasRealSect || hudDayer || hudTimer) && (
-        <div className="astro-mobile-hud-corner astro-mobile-hud-tr" aria-label="昼夜与主星">
+        <div className="astro-mobile-caliber-sect" aria-label="昼夜与主星">
           {hasRealSect && (
             <button type="button" className="astro-mobile-hud-sect-btn" aria-label={sectTitle} onClick={toggleSect}>
               {isDiurnal ? "日生盘" : "夜生盘"}
             </button>
           )}
-          {hudDayer && <span className="astro-mobile-hud-star">日主：{astroBodyLabelZh(hudDayer)}</span>}
-          {hudTimer && <span className="astro-mobile-hud-star">时主：{astroBodyLabelZh(hudTimer)}</span>}
+          {(hudDayer || hudTimer) && (
+            <span className="astro-mobile-hud-stars">
+              {hudDayer && <span className="astro-mobile-hud-star">日主：{astroBodyLabelZh(hudDayer)}</span>}
+              {hudTimer && <span className="astro-mobile-hud-star">时主：{astroBodyLabelZh(hudTimer)}</span>}
+            </span>
+          )}
         </div>
       )}
-      <div className="astro-mobile-hud-corner astro-mobile-hud-bl">
-        <button
-          type="button"
-          className="astro-mobile-matrix-toggle"
-          aria-label="主要相位矩阵"
-          aria-pressed={showMobileMatrix}
-          title="切换至下三角主要相位矩阵"
-          onClick={onOpenMatrix}
-        >
-          <svg viewBox="0 0 24 24" width={18} height={18} fill="none" stroke="currentColor" strokeWidth="1.65" aria-hidden="true">
-            <path d="M4 5h5v5H4zM4 10h5v5H4zM9 10h5v5H9zM4 15h5v5H4zM9 15h5v5H9zM14 15h5v5h-5z" />
-          </svg>
-        </button>
-      </div>
-    </>
+    </div>
   );
 }
 

@@ -32,6 +32,17 @@ export const TAIYI_ACCUM_OPTIONS = [
 	{ value: 3, label: '太乙局' },
 ];
 
+export const TAIYI_YEAR_BOUND_OPTIONS = [
+	{ value: 'pillar', label: '随四柱（立春换年、交节换月）' },
+	{ value: 'lunar', label: '按农历（正月初一换年、农历月）' },
+];
+export const TAIYI_DAY_CONST_OPTIONS = [
+	{ value: 'sync', label: '与日辰同步' },
+	{ value: 'literal', label: '各派原常数' },
+];
+export function resolveTaiyiYearBound(v){ return v === 'lunar' ? 'lunar' : 'pillar'; }
+export function resolveTaiyiDayConst(v){ return v === 'literal' ? 'literal' : 'sync'; }
+
 export const TAIYI_METHOD_SOURCE_OPTIONS = [
 	{ value: 0, source: '《太乙統宗寶鑑》' },
 	{ value: 1, source: '《太乙金鏡式經》' },
@@ -186,8 +197,11 @@ function lunarMonthOf(dateParts, nongli){
 }
 
 // 积数对齐历上之柱(年 / 日计;月计直接由月柱推,见 getAccNum)的修正量,与后端 _pillar_shift 同口径。
-function pillarShift(style, dateParts, nongli){
+function pillarShift(style, dateParts, nongli, jopt){
 	if(!dateParts || (style !== 0 && style !== 2)){
+		return 0;
+	}
+	if(style === 0 && resolveTaiyiYearBound(jopt && jopt.yearBound) === 'lunar'){
 		return 0;
 	}
 	const gz = buildGanZhi(nongli || {});
@@ -206,31 +220,33 @@ function pillarShift(style, dateParts, nongli){
 	return found === undefined ? 0 : found;
 }
 
-// 年神虚星(五福 / 大游 / 小游)所用的「年」:与年计积年同一年口径(随年柱,立春换年);与后端 _taiyi_year 同口径
-function taiyiYearOf(dateParts, nongli){
-	return addDisplayYears(guessLunarYear(dateParts, nongli), pillarShift(0, dateParts, nongli));
+// 年神虚星(五福 / 大游 / 小游)所用的「年」:与年计积年同一年口径(缺省随年柱立春换年;年月计交界选按农历时取农历年);与后端 _taiyi_year 同口径
+function taiyiYearOf(dateParts, nongli, jopt){
+	return addDisplayYears(guessLunarYear(dateParts, nongli), pillarShift(0, dateParts, nongli, jopt));
 }
 
-function getAccNum(style, tn, dateParts, nongli){
+function getAccNum(style, tn, dateParts, nongli, jopt){
 	const lunarYear = guessLunarYear(dateParts, nongli);
 	const lunarMonth = lunarMonthOf(dateParts, nongli);
 	const lunarDay = nongli && nongli.dayInt ? normalizeNum(nongli.dayInt, dateParts.day) : dateParts.day;
 	const tndict = { 0: 10153917, 1: 1936557, 2: 10154193, 3: 10153917 };
 	const tnc = tndict[tn] !== undefined ? tndict[tn] : tndict[0];
 	if(style === 0){
-		return tnc + lunarYear + (lunarYear < 0 ? 1 : 0) + pillarShift(0, dateParts, nongli);
+		return tnc + lunarYear + (lunarYear < 0 ? 1 : 0) + pillarShift(0, dateParts, nongli, jopt);
 	}
 	if(style === 1){
-		// 积月 = (年计积年 − 1) × 12 + 2 + 月柱自寅起的月序(寅 1 … 丑 12);月柱不可得才退回农历月
-		const accyear = tnc + lunarYear + (lunarYear < 0 ? 1 : 0) + pillarShift(0, dateParts, nongli);
-		const mz = DI_ZHI.indexOf(safeSecondChar(buildGanZhi(nongli || {}).month));
+		// 积月 = (年计积年 − 1) × 12 + 2 + 月柱自寅起的月序(寅 1 … 丑 12);月柱不可得才退回农历月;按农历时取农历年与农历月
+		const accyear = tnc + lunarYear + (lunarYear < 0 ? 1 : 0) + pillarShift(0, dateParts, nongli, jopt);
+		const mz = resolveTaiyiYearBound(jopt && jopt.yearBound) === 'lunar' ? -1 : DI_ZHI.indexOf(safeSecondChar(buildGanZhi(nongli || {}).month));
 		const m = mz >= 0 ? mod(mz - 2, 12) + 1 : lunarMonth;
 		return (accyear - 1) * 12 + 2 + m;
 	}
 	if(style === 2){
 		const diff = dayDiffUTC(dateParts, 1900, 6, 19);
-		const configNum = tn === 3 ? 539280 : 708010920;
-		const result = configNum + diff + pillarShift(2, dateParts, nongli);
+		const literal = resolveTaiyiDayConst(jopt && jopt.dayConst) === 'literal';
+		const configNum = tn === 3 ? 539280 : (literal ? ({ 0: 708011105, 1: 708010920, 2: 697857188 }[tn] || 708011105) : 708010920);
+		const literalFree = literal && tn !== 3;
+		const result = configNum + diff + (literalFree ? 0 : pillarShift(2, dateParts, nongli, jopt));
 		if(result <= 0){
 			throw new AccumBeforeEpoch(TAIYI_ACCUM_BEFORE_EPOCH_MESSAGE);
 		}
@@ -575,7 +591,8 @@ export function calcTaiyiPanFromKintaiyi(fields, nongli, options){
 	const gz = buildGanZhi(nongli || {});
 	const currentJie = extractCurrentJieqi(nongli);
 	const yinYang = getYinYang(styleForPan, currentJie, safeFirstChar(gz.day), safeSecondChar(gz.time));
-	const accNum = getAccNum(styleForPan, tnForPan, dateParts, nongli || {});
+	const jopt = { yearBound: style === 5 ? 'pillar' : resolveTaiyiYearBound(opt.yearBound), dayConst: resolveTaiyiDayConst(opt.dayConst) };
+	const accNum = getAccNum(styleForPan, tnForPan, dateParts, nongli || {}, jopt);
 	const kook = getKook(accNum, yinYang);
 
 	const taishui = getTaiSui(styleForPan, gz);
@@ -607,7 +624,7 @@ export function calcTaiyiPanFromKintaiyi(fields, nongli, options){
 	const flyfu = getFlyFu(accNum);
 
 	// 五福/大游/小游按「年」算(与后端 _taiyi_year 同口径);三/五/八风仍随当前位积数。
-	const taiyiYear = taiyiYearOf(dateParts, nongli || {});
+	const taiyiYear = taiyiYearOf(dateParts, nongli || {}, jopt);
 	const wufuNum = getWufu(taiyiYear);
 	const threewindNum = getThreeWind(accNum);
 	const fivewindNum = getFiveWind(accNum);
@@ -632,7 +649,7 @@ export function calcTaiyiPanFromKintaiyi(fields, nongli, options){
 		accNum,
 		jiyuan: calcJiyuan(styleForPan, accNum),
 		// [Q-269/T-258] 三元(纪元推)是年计概念:时计/日计/月计盘 jiyuan 为空 → 择日「三元」判面恒不命中;按同盘年计积年另给一份纪元供其取用。
-		jiyuanByYear: styleForPan === 0 ? calcJiyuan(0, accNum) : calcJiyuan(0, getAccNum(0, tnForPan, dateParts, nongli || {})),
+		jiyuanByYear: styleForPan === 0 ? calcJiyuan(0, accNum) : calcJiyuan(0, getAccNum(0, tnForPan, dateParts, nongli || {}, jopt)),
 		kook,
 		taishui,
 		hegod,

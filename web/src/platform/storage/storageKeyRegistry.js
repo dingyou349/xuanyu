@@ -199,6 +199,14 @@ export const STORAGE_KEY_REGISTRY = [
 	{ key: 'horosaUpdateUiV2', kind: 'device-local', backup: false, label: '更新提示 UI 状态(绑定已装版本,跨机带走会骗新机)' },
 	{ key: 'horosa.storage.persisted', kind: 'device-local', backup: false, label: 'persist() 授予状态(本设备引擎决定,健康页显示用)' },
 	{ key: 'horosa.backup.lastResult', kind: 'device-local', backup: false, label: '自动备份最近结果(时间/指纹/路径;本机备份序列状态,不迁移)' },
+	// ── 会话令牌与第三方私钥(严禁随通用本地备份导出明文) ───────────────────────────
+	{ key: 'xuanyu.session', kind: 'device-local', backup: false, label: '登录状态(不随通用备份导出)' },
+	{ key: 'xuanyu.session.meta', kind: 'device-local', backup: false, label: '登录会话元数据(不随通用备份导出)' },
+	{ key: 'xuanyu.session.preferredMode', kind: 'device-local', backup: false, label: '登录持久化偏好(设备绑定)' },
+	{ key: 'xuanyu.ai.custom_config', kind: 'device-local', backup: false, label: '自定义模型配置及密钥(不随通用备份导出)' },
+	{ key: 'xuanyu.ai.custom_profiles.v1', kind: 'device-local', backup: false, label: '多模型供应商配置及密钥(不随通用备份导出)' },
+	{ key: 'xuanyu.ai.external-tools.v1', kind: 'device-local', backup: false, label: '外部 MCP 与联网检索密钥(不随通用备份导出)' },
+	{ key: 'xuanyu.ai.openrouter.pkce.v1', kind: 'device-local', backup: false, label: 'OpenRouter OAuth PKCE 一次性状态(不备份)' },
 ];
 
 // 精确 key 优先,其次最长 prefix。未登记 → null(备份侧按防呆带走并留痕)。

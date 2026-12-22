@@ -1,6 +1,9 @@
-import { RotateCcw } from "lucide-react";
+import { navigateAppPath } from "../../routes/router";
+import { lazy, Suspense, useEffect, useState } from "react";
+import { RotateCcw, X } from "lucide-react";
 import { OverlayShell } from "@/components/ui/overlay-chrome";
 import { Button as ShadcnButton } from "@/components/ui/button";
+import { useUiEnglish } from "../../locale/uiEnglish";
 /**
  * 技法「操作手册」弹层（移动端底部抽屉）：标题 + 滚动正文 + 关闭。
  *
@@ -29,6 +32,8 @@ import { getHelpDoc, getHelpTitle } from "./helpRegistry";
 import { HelpBookContext, type HelpContext } from "./HelpBook";
 import "./help-book.css";
 import "./help-sheet.css";
+
+const LazyTermGlossary = lazy(() => import("./TermGlossary"));
 
 /** 未登记手册时的占位文案（不伪造功能说明）。 */
 export const HELP_SHEET_EMPTY_TEXT = "该技法暂无操作手册";
@@ -126,6 +131,12 @@ export interface HelpSheetProps {
 export function HelpSheet({ open, kind, ctx, onClose }: HelpSheetProps) {
 	useBodyScrollLock(open);
 	const isDesktop = useMediaQuery(RESPONSIVE_QUERIES.shellDesktop, true, { widthFallback: true });
+	const uiEnglish = useUiEnglish();
+	const [showGlossary, setShowGlossary] = useState(false);
+
+	useEffect(() => {
+		if (!open || !uiEnglish) setShowGlossary(false);
+	}, [open, uiEnglish, kind]);
 
 	const workspaceManual = isWorkspaceHelpKey(kind)
 		? kind === "home" && !isDesktop
@@ -156,8 +167,8 @@ export function HelpSheet({ open, kind, ctx, onClose }: HelpSheetProps) {
 	const handleReopenOnboarding = () => {
 		onClose();
 		if (typeof window !== "undefined") {
-			if (window.location.hash !== "#home") {
-				window.location.hash = "#home";
+			if (!window.location.pathname.endsWith("/home")) {
+				navigateAppPath("/home");
 			}
 			window.setTimeout(() => {
 				requestReopenOnboarding(1);
@@ -175,8 +186,16 @@ export function HelpSheet({ open, kind, ctx, onClose }: HelpSheetProps) {
 							bodyClassName="help-sheet-body"
 							title={<DialogTitle className="help-sheet-title">{title}</DialogTitle>}
 							close={
-								<ShadcnButton type="button" variant="ghost" size="icon-sm" className="help-sheet-close" aria-label="关闭" onClick={onClose}>
-									×
+								<ShadcnButton
+									type="button"
+									variant="ghost"
+									size="icon-sm"
+									className="help-sheet-close xy-ios-close-orb size-8 rounded-full border border-xy-border/65 bg-xy-text/[0.08] text-xy-text-secondary hover:bg-xy-text/[0.14] hover:text-xy-text"
+									aria-label="关闭"
+									title="关闭"
+									onClick={onClose}
+								>
+									<X size={16} aria-hidden="true" />
 								</ShadcnButton>
 							}
 							footer={
@@ -197,7 +216,33 @@ export function HelpSheet({ open, kind, ctx, onClose }: HelpSheetProps) {
 							}
 						>
 							<HelpBookContext.Provider value={ctx ?? { hostTechnique: kind ?? undefined }}>
-								{workspaceManual ? (
+								{uiEnglish && kind ? (
+									<div className="mb-3 flex items-center gap-2 border-b border-xy-hairline pb-2">
+										<ShadcnButton
+											type="button"
+											size="xs"
+											variant={!showGlossary ? "default" : "outline"}
+											aria-pressed={!showGlossary}
+											onClick={() => setShowGlossary(false)}
+										>
+											操作手册
+										</ShadcnButton>
+										<ShadcnButton
+											type="button"
+											size="xs"
+											variant={showGlossary ? "default" : "outline"}
+											aria-pressed={showGlossary}
+											onClick={() => setShowGlossary(true)}
+										>
+											术语中英对照
+										</ShadcnButton>
+									</div>
+								) : null}
+								{uiEnglish && showGlossary ? (
+									<Suspense fallback={<div className="py-4 text-xs text-xy-text-muted">加载中…</div>}>
+										<LazyTermGlossary kind={kind} />
+									</Suspense>
+								) : workspaceManual ? (
 									<div className="help-book is-compact">
 										<div className="help-book-main" role="region" aria-label={title} tabIndex={0}>
 											<p className="help-book-crumb">{workspaceManual.title}</p>

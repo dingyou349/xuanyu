@@ -1,7 +1,11 @@
+import { useEffect, useRef } from "react";
 import { Button as ShadcnButton } from "@/components/ui/button";
 import type { ChatMessage } from "../aiModelService";
 import { SafeHtml } from "../components/shared/SafeHtml";
 import { renderMarkdown } from "../xuanshi/xuanshiMarkdown";
+import "./ai-editorial-prose.css";
+import { enhanceCelestialCitationsHtml, resolveCelestialChipClick } from "./celestialCitations";
+import { dispatchOracleProject } from "./oracleBridge";
 import { closeStreamingInlineMd, normalizeMarkdown as normalizeReportMarkdown } from "./reportMarkdownNormalize";
 import { answerEvidenceMarkdown, readTurnEvidence } from "./turnEvidence";
 
@@ -11,6 +15,7 @@ export function QuickAskBody({
   liveText,
   chips,
   evidenceOwner,
+  chartKind,
   error,
   onSendPrompt,
   onLogin,
@@ -21,11 +26,27 @@ export function QuickAskBody({
   liveText?: string;
   chips: readonly string[];
   evidenceOwner: string;
+  chartKind?: string;
   error: string;
   onSendPrompt: (chip: string) => void;
   onLogin?: () => void;
   onOpenCustomConfig: () => void;
 }) {
+  const errorRef = useRef<HTMLDivElement>(null);
+  const bottomRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (error) {
+      errorRef.current?.scrollIntoView?.({ block: "nearest", behavior: "smooth" });
+    }
+  }, [error]);
+
+  useEffect(() => {
+    if (isStreaming || messages.length > 0) {
+      bottomRef.current?.scrollIntoView?.({ block: "end" });
+    }
+  }, [isStreaming, liveText, messages.length]);
+
   return (
     <div className="xy-quick-ask-body">
       {messages.length === 0 && !isStreaming ? (
@@ -63,18 +84,28 @@ export function QuickAskBody({
               }
             >
               {msg.role === "assistant" ? (
-                <SafeHtml
-                  className="ai-markdown-body"
-                  html={renderMarkdown(
-                    normalizeReportMarkdown(
-                      answerEvidenceMarkdown(
-                        msg.content,
-                        readTurnEvidence(evidenceOwner, msg.provenance?.evidenceBundleId || msg.id),
+                <div
+                  className="ai-markdown-body xy-editorial-prose is-compact"
+                  onClick={(event) => {
+                    const resolved = resolveCelestialChipClick(event);
+                    if (resolved) dispatchOracleProject({ ...resolved, stayOnHome: false });
+                  }}
+                >
+                  <SafeHtml
+                    html={enhanceCelestialCitationsHtml(
+                      renderMarkdown(
+                        normalizeReportMarkdown(
+                          answerEvidenceMarkdown(
+                            msg.content,
+                            readTurnEvidence(evidenceOwner, msg.provenance?.evidenceBundleId || msg.id),
+                          ),
+                        ),
+                        { escapeHtml: true },
                       ),
-                    ),
-                    { escapeHtml: true },
-                  )}
-                />
+                      chartKind ? { chartKind } : undefined,
+                    )}
+                  />
+                </div>
               ) : (
                 msg.content
               )}
@@ -83,13 +114,17 @@ export function QuickAskBody({
           {isStreaming && (
             <div className="xy-quick-ask-msg is-assistant is-streaming">
               {liveText ? (
-                <SafeHtml
-                  className="ai-markdown-body streaming"
-                  html={renderMarkdown(
-                    normalizeReportMarkdown(closeStreamingInlineMd(liveText)),
-                    { escapeHtml: true },
-                  )}
-                />
+                <div className="ai-markdown-body xy-editorial-prose is-compact streaming" data-streaming="true">
+                  <SafeHtml
+                    html={enhanceCelestialCitationsHtml(
+                      renderMarkdown(
+                        normalizeReportMarkdown(closeStreamingInlineMd(liveText)),
+                        { escapeHtml: true },
+                      ),
+                      chartKind ? { chartKind } : undefined,
+                    )}
+                  />
+                </div>
               ) : (
                 "正在思考并梳理要点…"
               )}
@@ -99,7 +134,7 @@ export function QuickAskBody({
       )}
 
       {error && (
-        <div className="xy-quick-ask-error" role="alert">
+        <div ref={errorRef} className="xy-quick-ask-error" role="alert">
           <span>{error}</span>
           {error.includes("请先登录") && onLogin ? (
             <ShadcnButton
@@ -125,6 +160,7 @@ export function QuickAskBody({
           ) : null}
         </div>
       )}
+      <div ref={bottomRef} aria-hidden="true" />
     </div>
   );
 }

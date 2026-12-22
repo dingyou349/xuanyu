@@ -1,9 +1,9 @@
 import { useSyncExternalStore } from "react";
 import type { IconName } from "../design/icons";
 import type { QuantifiedView } from "../design/techniqueMenu";
-import type { Route } from "./appRoute";
+import { LIDIAN_KNOWLEDGE_SUBTABS, type Route } from "./appRoute";
 
-export type OriginRootPage = "home" | "techniques" | "community" | "lidian" | "profile";
+export type OriginRootPage = "home" | "techniques" | "community" | "lidian" | "dianji" | "xuanshi" | "profile";
 
 export interface PrimarySectionNavItem {
   page: OriginRootPage;
@@ -14,18 +14,16 @@ export interface PrimarySectionNavItem {
 export const PRIMARY_SECTION_NAV: readonly PrimarySectionNavItem[] = [
   { page: "home", label: "问策", icon: "home" },
   { page: "techniques", label: "排盘", icon: "technique" },
+  { page: "lidian", label: "历典", icon: "calendar" },
+  { page: "dianji", label: "典籍", icon: "book" },
+  { page: "xuanshi", label: "玄学史", icon: "scrollTools" },
   { page: "community", label: "星社", icon: "sparkle" },
-  { page: "lidian", label: "历典", icon: "book" },
   { page: "profile", label: "档案", icon: "user" },
 ];
 
-export const LIDIAN_CHILD_PAGES = new Set([
-  "planetarium",
-  "xuanshi",
-  "astrodata",
-  "dianji",
-  "verify",
-]);
+export function isLidianChildRoute(route: Pick<Route, "page" | "subtab">): boolean {
+  return route.page === "lidian" && Boolean(route.subtab && LIDIAN_KNOWLEDGE_SUBTABS.has(route.subtab));
+}
 
 export interface WorkbenchHistoryMeta {
   xuanyuCanBack?: boolean;
@@ -42,10 +40,12 @@ export interface RecentTechniqueEntry {
   view?: QuantifiedView;
 }
 
+export type PushStackFallbackPage = "lidian" | "techniques" | "profile";
+
 export type PushStackBackAction =
   | { type: "history-back" }
   | { type: "history-go"; delta: number }
-  | { type: "fallback"; page: "lidian" | "techniques" };
+  | { type: "fallback"; page: PushStackFallbackPage };
 
 const MAX_RECENT_TECHNIQUES = 8;
 let recentTechniques: readonly RecentTechniqueEntry[] = [];
@@ -112,8 +112,11 @@ export function resolveOriginRootPage(page: string | undefined): OriginRootPage 
       return "community";
     case "lidian":
       return "lidian";
+    case "dianji":
+      return "dianji";
+    case "xuanshi":
+      return "xuanshi";
     case "profile":
-    case "history":
     case "member":
       return "profile";
     default:
@@ -153,7 +156,7 @@ export function shouldReplacePeerHistory(
     }
     return true;
   }
-  if (LIDIAN_CHILD_PAGES.has(prev.page) && LIDIAN_CHILD_PAGES.has(next.page) && prev.page !== next.page) {
+  if (isLidianChildRoute(prev) && isLidianChildRoute(next) && prev.subtab !== next.subtab) {
     return true;
   }
   return explicitReplace;
@@ -195,11 +198,23 @@ export function computeWorkbenchHistoryMeta(
     };
   }
 
-  if (LIDIAN_CHILD_PAGES.has(next.page)) {
-    const entering = !LIDIAN_CHILD_PAGES.has(prev.page);
+  if (isLidianChildRoute(next)) {
+    const entering = !isLidianChildRoute(prev);
     const origin = entering
       ? (resolveOriginRootPage(prev.page) ?? prevOrigin ?? "lidian")
       : (prevOrigin ?? "lidian");
+    return {
+      xuanyuCanBack: willReplace ? prevCanBack : true,
+      xuanyuOriginPage: origin,
+      xuanyuChartDepth: 0,
+    };
+  }
+
+  if (next.page === "member" || next.page === "payment-return") {
+    const entering = prev.page !== "member" && prev.page !== "payment-return";
+    const origin = entering
+      ? (resolveOriginRootPage(prev.page) ?? prevOrigin ?? "profile")
+      : (prevOrigin ?? "profile");
     return {
       xuanyuCanBack: willReplace ? prevCanBack : true,
       xuanyuOriginPage: origin,
@@ -216,7 +231,7 @@ export function resolvePushStackBackAction(
   currentRoute: Route,
   historyState: WorkbenchHistoryMeta | null | undefined,
   historyLength: number,
-  fallbackPage: "lidian" | "techniques",
+  fallbackPage: PushStackFallbackPage,
 ): PushStackBackAction {
   const canBack = Boolean(historyState?.xuanyuCanBack) && historyLength > 1;
   if (!canBack) {
@@ -243,5 +258,7 @@ export function readCurrentOriginPage(
 ): OriginRootPage {
   const stored = resolveOriginRootPage(historyState?.xuanyuOriginPage);
   if (stored) return stored;
-  return LIDIAN_CHILD_PAGES.has(page) ? "lidian" : "techniques";
+  if (page === "lidian") return "lidian";
+  if (page === "member" || page === "payment-return") return "profile";
+  return "techniques";
 }

@@ -86,10 +86,10 @@ describe("全局霞鹜文楷字体架构与阅读字号动态缩放", () => {
     const siteBase = readRepo("site/src/styles/base.css");
     const siteHtml = readRepo("site/index.html");
 
-    expect(webTokens).toContain('"LXGW WenKai Screen"');
+    expect(webTokens).toContain('"SF Pro Text"');
+    expect(webTokens).toContain('"Noto Sans SC Variable"');
     expect(webTokens).toContain("--xy-prose-scale:");
     expect(webTokens).toContain("--xy-ui-scale:");
-    expect(webBase).toContain("font-synthesis: none;");
     expect(webBase).toContain("font-size-adjust: from-font;");
     expect(webBase).toContain("@supports not (font-size-adjust: from-font)");
     expect(webHtml).toContain('<meta name="text-scale" content="scale" />');

@@ -1,43 +1,61 @@
-import { useMemo, useState } from "react";
-import { AlertCircle, Check, Copy, GitBranch, LogIn, RefreshCw, RotateCcw, Settings } from "lucide-react";
+import { useMemo, useRef, useState } from "react";
+import { AlertCircle, LogIn, RefreshCw, Settings, Sparkles, X } from "lucide-react";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { SafeHtml } from "@/components/shared/SafeHtml";
 import type { UserProfile } from "../../profile/profileManager";
 import type { ChatMessage } from "../../aiModelService";
-import { renderMarkdown } from "../../xuanshi/xuanshiMarkdown";
-import type { AgentActionChip, AgentConversationTurn, SynthesisCard } from "../agent/types";
+import { haptic } from "../../mobile/mobileHaptics";
+import "../ai-editorial-prose.css";
+import type { AgentActionChip, AgentConversationTurn, OrchestrationResult, SynthesisCard } from "../agent/types";
 import { AiAgentRun, type AiAgentActivity } from "../AiAgentRun";
 import { AiComparisonCards } from "../AiComparisonCards";
 import { AiEvidenceDialog, evidenceFromLink } from "../AiEvidenceDialog";
 import { AiOrchestrationPanel } from "../AiOrchestrationPanel";
 import { AiReviewNotes } from "../AiReviewNotes";
-import { enhanceCelestialCitationsHtml, resolveCelestialChipClick } from "../celestialCitations";
+import { resolveCelestialChipClick } from "../celestialCitations";
 import type { ChartAnchorRef } from "../provenanceContracts";
-import { closeStreamingInlineMd } from "../reportMarkdownNormalize";
-import { answerEvidenceMarkdown, readTurnEvidence, type TurnEvidenceEntry } from "../turnEvidence";
+import type { TurnEvidenceEntry } from "../turnEvidence";
 import { AgentFollowupBar } from "./AgentFollowupBar";
 import { AgentSynthesisCard } from "./AgentSynthesisCard";
+import { CelestialEntityPopover } from "./CelestialEntityPopover";
 import { MobileArtifactCard } from "./MobileArtifactCard";
-import { AiVoiceReadAloudControl } from "../voice/AiVoiceReadAloudControl";
+import type { MobileMessageActionTarget } from "./MobileMessageActionSheet";
+import {
+  MobileTurnOverlays,
+  TurnAssistantActionBar,
+  useLongPressAssistantTrigger,
+} from "./MobileTurnOverlays";
 import { AgentTimelineStrip } from "./AgentTimelineStrip";
+import { UserTurnBubble } from "./UserTurnBubble";
+import {
+  buildTurnEnhancedHtml,
+  buildTurnEvidenceMap,
+  findTurnAssistantMessage,
+  useTurnChartLinkage,
+} from "./useTurnChartLinkage";
 import styles from "./agent-hub.module.css";
 
 export interface AgentTurnListProps {
   turns: AgentConversationTurn[];
   selfProfile: UserProfile | null;
   partnerProfile: UserProfile | null;
+  liveOrchestration?: OrchestrationResult | null;
+  mountedTechniques?: readonly string[];
   evidenceOwner?: string;
   busy: boolean;
   onFocusAnchor: (anchor?: ChartAnchorRef, kind?: string) => void;
-  onRetryTurn: (query: string) => void;
+  onRetryTurn: (turnId: string, query: string) => void;
+  onEditAndResend?: (turnId: string, nextPrompt: string) => void;
+  onCompareTurn?: (query: string) => void;
   onOpenSettings: () => void;
   onLogin?: () => void;
   onSaveArchive: () => void;
   onExportSummary: (card: SynthesisCard, turn: AgentConversationTurn) => void;
   onActionChip: (chip: AgentActionChip) => void;
   onSelectFollowup: (question: string) => void;
+  onQuoteSnippet?: (snippet: string) => void;
+  onActionFeedback?: (message: string) => void;
   onForkFromTurn?: (turnId: string) => void;
   onRewindTurn?: (turnId: string) => void;
   sessionMessages?: ChatMessage[];
@@ -57,16 +75,22 @@ export function AgentTurnList({
   turns,
   selfProfile,
   partnerProfile,
+  liveOrchestration = null,
+  mountedTechniques = [],
   evidenceOwner = "guest",
   busy,
   onFocusAnchor,
   onRetryTurn,
+  onEditAndResend,
+  onCompareTurn,
   onOpenSettings,
   onLogin,
   onSaveArchive,
   onExportSummary,
   onActionChip,
   onSelectFollowup,
+  onQuoteSnippet,
+  onActionFeedback,
   onForkFromTurn,
   onRewindTurn,
   sessionMessages = [],
@@ -88,135 +112,80 @@ export function AgentTurnList({
   } | null>(null);
   const [expandedStepsIds, setExpandedStepsIds] = useState<Record<string, boolean>>({});
   const [copiedTurnId, setCopiedTurnId] = useState<string | null>(null);
+  const [sheetTarget, setSheetTarget] = useState<MobileMessageActionTarget | null>(null);
+  const [posterTurn, setPosterTurn] = useState<AgentConversationTurn | null>(null);
+  const [editingTurnId, setEditingTurnId] = useState<string | null>(null);
+  const listRootRef = useRef<HTMLDivElement>(null);
+  const turnSignature = turns.map((t) => `${t.id}:${t.markdown?.length ?? 0}`).join("|");
+  const linkage = useTurnChartLinkage(listRootRef, turnSignature);
+  const longPressAssistant = useLongPressAssistantTrigger((turn) => setSheetTarget({ kind: "assistant", turn }));
+  const effectiveOrchestration = [...turns].reverse().find((t) => t.orchestration)?.orchestration ?? liveOrchestration;
 
-  const handleCopyTurn = (turnId: string, text: string) => {
+  const handleCopyTurn = (turnId: string, text: string, notice?: string) => {
     if (!text.trim()) return;
     void navigator.clipboard?.writeText(text).then(() => {
       setCopiedTurnId(turnId);
+      if (notice) onActionFeedback?.(notice);
       window.setTimeout(() => {
         setCopiedTurnId((curr) => (curr === turnId ? null : curr));
       }, 1800);
     }).catch(() => {});
   };
 
-  const turnEntriesMap = useMemo(() => {
-    const map = new Map<string, TurnEvidenceEntry[]>();
-    for (const turn of turns) {
-      if (!turn.markdown || !/【(?:本机)?依据:|[\[【]\s*E[1-9]/i.test(turn.markdown)) continue;
-      const msg =
-        sessionMessages.find((m) => m.role === "assistant" && (m.id === turn.id || m.id === `${turn.id}-a`)) ??
-        (() => {
-          const uIdx = sessionMessages.findIndex((m) => m.id === turn.id || m.id === `${turn.id}-u`);
-          return uIdx >= 0 && sessionMessages[uIdx + 1]?.role === "assistant" ? sessionMessages[uIdx + 1] : undefined;
-        })();
-      const candidates = [msg?.id, `${turn.id}-a`, turn.id].filter((v): v is string => Boolean(v));
-      let entries: TurnEvidenceEntry[] = [];
-      for (const ansId of candidates) {
-        const owned = readTurnEvidence(evidenceOwner, ansId);
-        entries = owned.length ? owned : readTurnEvidence("guest", ansId);
-        if (entries.length) break;
-      }
-      if (entries.length) map.set(turn.id, entries);
-    }
-    return map;
-  }, [evidenceOwner, sessionMessages, turns]);
+  const turnEntriesMap = useMemo(
+    () => buildTurnEvidenceMap(turns, sessionMessages, evidenceOwner),
+    [evidenceOwner, sessionMessages, turns],
+  );
+
+  const allEvidenceEntries = useMemo(() => Array.from(turnEntriesMap.values()).flat(), [turnEntriesMap]);
 
   return (
-    <>
+    <div ref={listRootRef} className="flex flex-col gap-5">
+      {linkage.reverseHighlight && linkage.reverseMatchCount > 0 ? (
+        <div className={styles.reverseSyncBar} role="status" aria-live="polite">
+          <span className="inline-flex items-center gap-1.5">
+            <Sparkles className="size-3.5 text-xy-accent" aria-hidden="true" />
+            <span>
+              右侧已定位「<strong>{linkage.reverseHighlight.label}</strong>」，在当前解读中照亮 {linkage.reverseMatchCount} 处关联段落
+            </span>
+          </span>
+          <div className="flex items-center gap-1.5">
+            <Button type="button" variant="outline" size="xs" onClick={() => onSelectFollowup(linkage.reverseHighlight!.promptHint)}>
+              追问此盘
+            </Button>
+            <Button type="button" variant="ghost" size="icon-xs" aria-label="清除关联高亮" onClick={linkage.clearReverseHighlight}>
+              <X className="size-3.5" aria-hidden="true" />
+            </Button>
+          </div>
+        </div>
+      ) : null}
+
       {turns.map((turn, turnIdx) => {
-        const msg =
-          sessionMessages.find(
-            (m) => m.role === "assistant" && (m.id === turn.id || m.id === `${turn.id}-a`),
-          ) ??
-          (() => {
-            const uIdx = sessionMessages.findIndex((m) => m.id === turn.id || m.id === `${turn.id}-u`);
-            return uIdx >= 0 && sessionMessages[uIdx + 1]?.role === "assistant"
-              ? sessionMessages[uIdx + 1]
-              : undefined;
-          })();
+        const msg = findTurnAssistantMessage(sessionMessages, turn.id);
         const userMsg = sessionMessages.find(
           (m) => m.role === "user" && (m.id === turn.id || m.id === `${turn.id}-u`),
         );
         const entries = turnEntriesMap.get(turn.id) ?? [];
-        const evidenceMd =
-          turn.markdown && entries.length
-            ? answerEvidenceMarkdown(closeStreamingInlineMd(turn.markdown), entries)
-            : turn.markdown
-              ? closeStreamingInlineMd(turn.markdown)
-              : "";
-        const rawHtml = evidenceMd ? renderMarkdown(evidenceMd, { escapeHtml: true }) : "";
-        const enhancedHtml = rawHtml
-          ? enhanceCelestialCitationsHtml(rawHtml, {
-              mountedTechniques: turn.plan?.recommendedTechniques.map((t) => t.key) ?? [],
-              chartKind: turn.orchestration?.projection.primaryKind,
-            })
-          : "";
+        const enhancedHtml = buildTurnEnhancedHtml({ turn, entries, liveOrchestration, mountedTechniques });
 
         return (
           <article key={turn.id} className={styles.turnBlock} aria-label="问策对话轮次">
-            <div className={styles.userBubbleWrap}>
-              <div className={styles.userBubble}>{turn.query}</div>
-              <div className="flex flex-wrap items-center gap-1.5 text-[11px] text-xy-text-muted">
-                <span>{selfProfile?.name || "命主"}</span>
-                {partnerProfile && (
-                  <Badge variant="outline" size="xs">
-                    合盘：{partnerProfile.name}
-                  </Badge>
-                )}
-                {onRewindTurn && (
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    size="icon-xs"
-                    aria-label="回退到此消息"
-                    title="回退到此消息"
-                    disabled={busy}
-                    onClick={() => onRewindTurn(turn.id)}
-                  >
-                    <RotateCcw className="size-3" aria-hidden="true" />
-                  </Button>
-                )}
-                {onForkFromTurn && msg?.rewriteOf && (
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    size="icon-xs"
-                    aria-label="从此消息创建分支"
-                    title="从原稿创建分支"
-                    disabled={busy}
-                    onClick={() => onForkFromTurn(msg.rewriteOf!)}
-                  >
-                    <GitBranch className="size-3" aria-hidden="true" />
-                  </Button>
-                )}
-                {onForkFromTurn && msg && userMsg && (
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    size="icon-xs"
-                    aria-label="从此提问创建分支"
-                    title="从此提问创建分支"
-                    disabled={busy}
-                    onClick={() => onForkFromTurn(userMsg.id)}
-                  >
-                    <GitBranch className="size-3" aria-hidden="true" />
-                  </Button>
-                )}
-                {onForkFromTurn && (
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    size="icon-xs"
-                    aria-label="从此消息创建分支"
-                    title="从此消息创建分支"
-                    disabled={busy}
-                    onClick={() => onForkFromTurn(msg?.id ?? turn.id)}
-                  >
-                    <GitBranch className="size-3" aria-hidden="true" />
-                  </Button>
-                )}
-              </div>
-            </div>
+            <UserTurnBubble
+              turnId={turn.id}
+              query={turn.query}
+              partnerProfile={partnerProfile}
+              busy={busy}
+              copied={copiedTurnId === `${turn.id}-q`}
+              msg={msg}
+              userMsg={userMsg}
+              editRequested={editingTurnId === turn.id}
+              onEditRequestHandled={() => setEditingTurnId(null)}
+              onLongPress={() => setSheetTarget({ kind: "user", turn })}
+              onCopy={() => handleCopyTurn(`${turn.id}-q`, turn.query)}
+              onEditAndResend={onEditAndResend}
+              onRewindTurn={onRewindTurn}
+              onForkFromTurn={onForkFromTurn}
+            />
 
             <div className={styles.assistantWrap}>
               <AgentTimelineStrip
@@ -226,7 +195,12 @@ export function AgentTurnList({
 
               {!msg?.comparison && enhancedHtml && (
                 <div
-                  className={styles.markdownBody}
+                  className={`${styles.markdownBody} xy-editorial-prose`}
+                  data-streaming={turn.status === "streaming" ? "true" : undefined}
+                  onMouseOver={linkage.handleProseMouseOver}
+                  onMouseOut={linkage.handleProseMouseOut}
+                  onFocus={linkage.handleProseFocus}
+                  {...longPressAssistant.bindTouch(turn)}
                   onClick={(event) => {
                     if (entries.length) {
                       const hit = evidenceFromLink(event, entries);
@@ -237,6 +211,14 @@ export function AgentTurnList({
                     }
                     const resolved = resolveCelestialChipClick(event);
                     if (resolved) {
+                      const isMobile = typeof window !== "undefined" && window.matchMedia("(max-width: 767px)").matches;
+                      const chip = event.target instanceof Element ? event.target.closest<HTMLButtonElement>("button.xy-celestial-chip") : null;
+                      if (isMobile && chip) {
+                        haptic("selection");
+                        linkage.openForChip(chip, true);
+                        return;
+                      }
+                      linkage.closePopoverNow();
                       onFocusAnchor(resolved.anchorRef, resolved.kind);
                     }
                   }}
@@ -256,7 +238,7 @@ export function AgentTurnList({
                         type="button"
                         variant="outline"
                         size="xs"
-                        onClick={() => onRetryTurn(turn.query)}
+                        onClick={() => onRetryTurn(turn.id, turn.query)}
                       >
                         <RefreshCw className="size-3" aria-hidden="true" />
                         <span>重新推演</span>
@@ -330,6 +312,7 @@ export function AgentTurnList({
                   onAdopt={(id) => onComparisonAdopt?.(msg.id, id)}
                   onJudge={() => onComparisonJudge?.(msg.id)}
                   onMerge={() => onComparisonMerge?.(msg.id)}
+                  onFocusAnchor={onFocusAnchor}
                 />
               )}
 
@@ -375,34 +358,22 @@ export function AgentTurnList({
                     turn.synthesisCards
                       .map((c) => [c.title, c.summary, ...c.consensus, ...c.divergence].filter(Boolean).join("。"))
                       .join("\n");
-                  const isCopied = copiedTurnId === turn.id;
                   return (
-                    <div className={styles.actionRow}>
-                      <Button
-                        type="button"
-                        variant="ghost"
-                        size="xs"
-                        motionPreset="none"
-                        aria-label={isCopied ? "已复制回答" : "复制回答"}
-                        onClick={() => handleCopyTurn(turn.id, plainReplyText)}
-                      >
-                        {isCopied ? <Check className="size-3.5 text-xy-accent" aria-hidden="true" /> : <Copy className="size-3.5" aria-hidden="true" />}
-                        <span>{isCopied ? "已复制" : "复制"}</span>
-                      </Button>
-                      <AiVoiceReadAloudControl text={plainReplyText} disabled={busy} />
-                      <Button
-                        type="button"
-                        variant="ghost"
-                        size="xs"
-                        motionPreset="none"
-                        aria-label="重新生成回答"
-                        disabled={busy}
-                        onClick={() => onRetryTurn(turn.query)}
-                      >
-                        <RefreshCw className="size-3.5" aria-hidden="true" />
-                        <span>重试</span>
-                      </Button>
-                    </div>
+                    <TurnAssistantActionBar
+                      turn={turn}
+                      plainReplyText={plainReplyText}
+                      isCopied={copiedTurnId === turn.id}
+                      busy={busy}
+                      selfProfile={selfProfile}
+                      msgId={msg?.id}
+                      onCopy={() => handleCopyTurn(turn.id, plainReplyText)}
+                      onRetry={() => onRetryTurn(turn.id, turn.query)}
+                      onOpenSnippets={() => setSheetTarget({ kind: "assistant", turn, initialMode: "snippets" })}
+                      onOpenPoster={() => setPosterTurn(turn)}
+                      onForkFromTurn={onForkFromTurn}
+                      onCompareTurn={onCompareTurn}
+                      onReviewMessage={onReviewMessage}
+                    />
                   );
                 })()}
 
@@ -434,6 +405,17 @@ export function AgentTurnList({
         </article>
       )}
 
+      <CelestialEntityPopover
+        preview={linkage.preview}
+        orchestration={effectiveOrchestration}
+        evidence={allEvidenceEntries}
+        onMouseEnter={linkage.keepPopoverOpen}
+        onMouseLeave={linkage.scheduleClose}
+        onFocusAnchor={onFocusAnchor}
+        onAskEntity={onSelectFollowup}
+        onClose={linkage.closePopoverNow}
+      />
+
       <AiEvidenceDialog
         citation={citation ? { entry: citation.entry, trigger: citation.trigger } : null}
         owner={evidenceOwner}
@@ -441,6 +423,23 @@ export function AgentTurnList({
         onLocateAnchor={(anchor) => onFocusAnchor(anchor, anchor.kind)}
         onClose={() => setCitation(null)}
       />
-    </>
+
+      <MobileTurnOverlays
+        sheetTarget={sheetTarget}
+        posterTurn={posterTurn}
+        selfProfile={selfProfile}
+        busy={busy}
+        onCloseSheet={() => setSheetTarget(null)}
+        onClosePoster={() => setPosterTurn(null)}
+        onOpenPoster={(turn) => setPosterTurn(turn)}
+        onEditUserTurn={(turnId) => setEditingTurnId(turnId)}
+        onCopyText={handleCopyTurn}
+        onRewindTurn={onRewindTurn}
+        onForkFromTurn={onForkFromTurn}
+        onRetryTurn={onRetryTurn}
+        onQuoteSnippet={onQuoteSnippet}
+        onActionFeedback={onActionFeedback}
+      />
+    </div>
   );
 }

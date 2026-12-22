@@ -1,4 +1,4 @@
-import { closeAiTechniqueDetails, openAiContextPreview, openAiTechniqueDetails } from "./helpers/aiWorkspaceNavigation";
+import { closeAiTechniqueDetails, openAiContextPreview, openAiTechniqueDetails, openAiTechniqueTab } from "./helpers/aiWorkspaceNavigation";
 import {beforeEach,describe,expect,it,vi} from 'vitest';
 import {act,fireEvent,render,screen,waitFor,within} from '@testing-library/react';
 import {AIPanel} from '../src/AIPanel';
@@ -39,10 +39,12 @@ describe('v3.12 帮助、实况与辅助槽真实接线',()=>{
     getLocal.mockResolvedValue({id:'b',name:'对方乙',recordType:'chart',chart:partner});
     const panel=render(<AIPanel currentChart={self as any}/>);
     await send('第一问');expect(JSON.stringify(vi.mocked(streamChatCompletion).mock.calls.at(-1)![0].messages)).not.toContain('本人独有事实');
-    const sheet=await openAiTechniqueDetails(false);
+    const sheet=await openAiTechniqueDetails(false,'preview');
     fireEvent.click(within(sheet).getByLabelText('发送命主实况：本人'));
+    openAiTechniqueTab(sheet,'source');
     await within(within(sheet).getByLabelText('合盘对方')).findByRole('option',{name:/本机.*对方乙/});
     fireEvent.change(within(sheet).getByLabelText('合盘对方'),{target:{value:'local:b'}});
+    openAiTechniqueTab(sheet,'preview');
     await within(sheet).findByTestId('subject-facts-对方');
     fireEvent.click(within(sheet).getByLabelText('发送命主实况：对方'));
     await closeAiTechniqueDetails();
@@ -54,7 +56,7 @@ describe('v3.12 帮助、实况与辅助槽真实接线',()=>{
     await send('第二问');const sent=JSON.stringify(vi.mocked(streamChatCompletion).mock.calls.at(-1)![0].messages);
     expect(vi.mocked(streamChatCompletion).mock.calls.at(-1)![0].messages[0].content).toContain(preview!);
     expect(sent).toContain('本人独有事实');expect(sent).toContain('对方独有事实');
-    const sheet2=await openAiTechniqueDetails(false);
+    const sheet2=await openAiTechniqueDetails(false,'source');
     fireEvent.change(within(sheet2).getByLabelText('合盘对方'),{target:{value:''}});
     await closeAiTechniqueDetails();
     await send('第三问');expect(JSON.stringify(vi.mocked(streamChatCompletion).mock.calls.at(-1)![0].messages)).not.toContain('对方独有事实');
@@ -67,7 +69,7 @@ describe('v3.12 帮助、实况与辅助槽真实接线',()=>{
     listLocal.mockResolvedValue([{id:'b',name:'对方乙',recordType:'chart',chart:{kind:'astrology'}}]);
     saveSubjectFacts(partner,{values:{},journal:[{at:'',text:'过时对方事实'}]});setSubjectFactsEnabled(partner,true);
     const panel=render(<AIPanel currentChart={self as any}/>);
-    const sheet=await openAiTechniqueDetails(false);
+    const sheet=await openAiTechniqueDetails(false,'source');
     await within(within(sheet).getByLabelText('合盘对方')).findByRole('option',{name:/本机.*对方乙/});
     fireEvent.change(within(sheet).getByLabelText('合盘对方'),{target:{value:'local:b'}});
     const next={...self,name:'新本人',params:{...self.params,date:'2001-01-01'}};
@@ -84,7 +86,7 @@ describe('v3.12 帮助、实况与辅助槽真实接线',()=>{
     const panel=render(<AIPanel currentChart={first as any}/>);await send('甲的提问');
     expect(vi.mocked(streamChatCompletion).mock.calls.at(-1)![0].messages[0].content).toContain('稳定ID甲的私密实况');
     panel.rerender(<AIPanel currentChart={twin as any}/>);
-    const sheet=await openAiTechniqueDetails(false);
+    const sheet=await openAiTechniqueDetails(false,'preview');
     expect(within(sheet).getByLabelText('发送命主实况：本人')).toBeVisible();
     await closeAiTechniqueDetails();
     fireEvent.change(screen.getByRole('textbox',{name:'输入研判问题'}),{target:{value:'乙的提问'}});

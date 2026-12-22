@@ -83,6 +83,8 @@
    "keZiZhengHuanShi":b(&o["keZiZhengHuanShi"]),
    "yearJiaJu":year_ju,"yearJiaJuLabel":lookup("YEARJIA_JU_OPTIONS",&json!(year_ju)),
    "anGanModeLabel":if angan == "tianpan_zhuan" { "时干加值使·按天盘干序转".into() }
+    else if angan == "manpan_fei" { "满盘旋转飞(值符地盘宫起甲)".into() }
+    else if angan == "manpan_fei_wu" { "满盘旋转飞(地盘戊宫起甲)".into() }
     else { lookup("ANGAN_MODE_OPTIONS", &json!(angan)) },
    "fullNameTips":b(&o["fullNameTips"]),
    "dingFaLabel":dingfa,

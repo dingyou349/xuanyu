@@ -392,7 +392,8 @@ describe("Wave 2: TopBarActions Hygiene & Theme Order Unification", () => {
     expect(document.body.textContent).not.toContain("xuanyu.local");
   });
 
-  it("unifies canonical theme order (松墨 / 宣纸 / 素白) with zero 银灰 across PrecisionTopRail, MoreSheet, TopBarActions & CommandPalette", () => {
+  it("unifies canonical theme order (浅色 / 深色 / 跟随系统) with zero 银灰 across PrecisionTopRail, MoreSheet, TopBarActions & CommandPalette", () => {
+    window.localStorage.setItem("xuanyu.appearance.mode", "dark");
     // 1. PrecisionTopRail: single swatch pill opening canonical tri-theme popover
     const railView = render(
       <PrecisionTopRail
@@ -403,13 +404,13 @@ describe("Wave 2: TopBarActions Hygiene & Theme Order Unification", () => {
         onSelectAppearance={vi.fn()}
       />,
     );
-    fireEvent.click(screen.getByRole("button", { name: "外观主题：松墨" }));
+    fireEvent.click(screen.getByRole("button", { name: "外观主题：深色" }));
     const themeGroup = screen.getByRole("group", { name: "外观主题" });
     const railButtons = within(themeGroup).getAllByRole("button");
     expect(railButtons.map((b) => b.querySelector(".xy-theme-swatch-name")?.textContent?.trim())).toEqual([
-      "松墨",
-      "宣纸",
-      "素白",
+      "浅色",
+      "深色",
+      "跟随系统",
     ]);
     expect(document.body.textContent).not.toContain("银灰");
     railView.unmount();
@@ -419,16 +420,16 @@ describe("Wave 2: TopBarActions Hygiene & Theme Order Unification", () => {
       <MoreSheet
         open
         onClose={vi.fn()}
-        activeAppearance="xuan"
+        activeAppearance="light"
         onSelectAppearance={vi.fn()}
       />,
     );
     const moreGroup = screen.getByRole("radiogroup", { name: "外观主题切换" });
     const moreRadios = within(moreGroup).getAllByRole("radio");
     expect(moreRadios.map((r) => r.querySelector(".xy-more-appearance-label")?.textContent)).toEqual([
-      "松墨",
-      "宣纸",
-      "素白",
+      "浅色",
+      "深色",
+      "跟随系统",
     ]);
     expect(document.body.textContent).not.toContain("银灰");
     moreView.unmount();
@@ -442,9 +443,9 @@ describe("Wave 2: TopBarActions Hygiene & Theme Order Unification", () => {
     const tbGroup = screen.getByRole("radiogroup", { name: "外观质感切换" });
     const tbRadios = within(tbGroup).getAllByRole("radio");
     expect(tbRadios.map((r) => r.querySelector(".xy-toolbox-appearance-label")?.textContent)).toEqual([
-      "松墨",
-      "宣纸",
-      "素白",
+      "浅色",
+      "深色",
+      "跟随系统",
     ]);
     expect(document.body.textContent).not.toContain("银灰");
     topbarView.unmount();
@@ -454,7 +455,7 @@ describe("Wave 2: TopBarActions Hygiene & Theme Order Unification", () => {
       <LingShuCommandPalette
         open
         onClose={vi.fn()}
-        activeAppearance="ink"
+        activeAppearance="dark"
         onSelectTechnique={vi.fn()}
         onSelectProfile={vi.fn()}
         onNavigatePage={vi.fn()}
@@ -470,10 +471,11 @@ describe("Wave 2: TopBarActions Hygiene & Theme Order Unification", () => {
     const themeOptions = screen
       .getAllByRole("option")
       .map((el) => el.querySelector(".xy-cmd-item-title")?.textContent ?? "")
-      .filter((t) => t.startsWith("切换") && t.endsWith("外观"));
-    expect(themeOptions).toEqual(["切换松墨外观", "切换宣纸外观", "切换素白外观"]);
+      .filter((t) => t.startsWith("切换") && t.endsWith("外观") || t === "外观跟随系统");
+    expect(themeOptions).toEqual(["切换浅色外观", "切换深色外观", "外观跟随系统"]);
     expect(document.body.textContent).not.toContain("银灰");
     paletteView.unmount();
+    window.localStorage.removeItem("xuanyu.appearance.mode");
   });
 });
 

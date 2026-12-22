@@ -7,8 +7,14 @@ use std::sync::OnceLock;
 
 fn corpus() -> &'static Vec<Value> {
     static ROWS: OnceLock<Vec<Value>> = OnceLock::new();
-    ROWS.get_or_init(|| serde_json::from_str(include_str!("lingqi_gua_source.json"))
-        .expect("Authentic original 125 Lingqi entries must parse"))
+    ROWS.get_or_init(|| {
+        serde_json::from_str(xuanyu_ephe::pack_str!(
+            "taiyi-wangji",
+            "lingqi_gua_source.json",
+            "lingqi_gua_source.json"
+        ))
+        .expect("Authentic original 125 Lingqi entries must parse")
+    })
 }
 fn count(value: &Value) -> Result<usize,String> {
     value.as_f64()

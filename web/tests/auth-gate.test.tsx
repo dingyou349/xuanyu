@@ -62,8 +62,15 @@ function oauthFetch(
   });
 }
 
-function openLogin(authenticated = vi.fn()) {
-  return render(<StrictMode><AuthModal auth="login" onClose={vi.fn()} onAuthenticated={authenticated} onToggleMode={vi.fn()} /></StrictMode>);
+function agreeLegalTerms() {
+  const checkbox = screen.getByRole("checkbox", { name: "我已阅读并同意" }) as HTMLInputElement;
+  if (!checkbox.checked) fireEvent.click(checkbox);
+}
+
+function openLogin(authenticated = vi.fn(), acceptLegal = true) {
+  const view = render(<StrictMode><AuthModal auth="login" onClose={vi.fn()} onAuthenticated={authenticated} onToggleMode={vi.fn()} /></StrictMode>);
+  if (acceptLegal) agreeLegalTerms();
+  return view;
 }
 
 it("Google 登录通过同源弹窗回传 returnTicket 自动完成，全程无确认码、无 Cookie", async () => {
@@ -226,6 +233,7 @@ it.each([
     return Response.json({ expiresIn: 600, retryAfter: 60 });
   });
   render(<AuthModal auth="register" onClose={vi.fn()} onAuthenticated={authenticated} onToggleMode={vi.fn()} />);
+  agreeLegalTerms();
   fireEvent.click(await screen.findByRole("button", { name: `使用 ${label} 登录` }));
   await screen.findByText(new RegExp(`请在新打开的 ${label} 页面完成确认`));
   await deliverOAuthReturnToOpener({ provider: provider as "qq" | "linuxdo", attemptId: ATTEMPT_ID, returnTicket: RETURN_TICKET });
@@ -236,9 +244,9 @@ it.each([
   const email = screen.getByRole("textbox", { name: "邮箱" });
   expect(email).toHaveFocus();
   fireEvent.change(email, { target: { value: " MyQQ@Example.Test " } });
-  const code = screen.getByRole("textbox", { name: "邮箱验证码" });
   await act(async () => { fireEvent.click(screen.getByRole("button", { name: "发送验证码" })); });
   expect(delivered).toHaveBeenCalledExactlyOnceWith({ purpose: "register", email: "myqq@example.test" });
+  const code = await screen.findByRole("textbox", { name: "邮箱验证码" });
   expect(code).toHaveFocus();
   fireEvent.change(code, { target: { value: "123456" } });
   await act(async () => { fireEvent.click(submit); });
@@ -381,9 +389,8 @@ it("邮箱验证码登录使用匿名请求，支持粘贴验证码并按发送�
   expect(screen.getByRole("button", { name: /1 秒/ })).toBeDisabled();
   await act(async () => { await vi.advanceTimersByTimeAsync(1_000); });
   expect(screen.getByRole("button", { name: "重新发送验证码" })).toBeEnabled();
-  fireEvent.change(code, { target: { value: "012 345" } });
+  await act(async () => { fireEvent.change(code, { target: { value: "012 345" } }); });
   expect(code).toHaveValue("012345");
-  await act(async () => { fireEvent.click(screen.getByRole("button", { name: "登录" })); });
   expect(payloads).toEqual([
     { purpose: "login", email: "signed-in@example.test" },
     { purpose: "login", email: "signed-in@example.test", code: "012345" },
@@ -408,14 +415,14 @@ it("服务器重发限制和验证码错误都可原地恢复，切换登录方�
   fireEvent.click(screen.getByRole("tab", { name: "密码登录" }));
   fireEvent.click(screen.getByRole("tab", { name: "验证码登录" }));
   expect(screen.getByRole("button", { name: /12 秒/ })).toBeDisabled();
+  fireEvent.click(screen.getByRole("button", { name: "已收到验证码？直接输入" }));
   const code = screen.getByLabelText("邮箱验证码");
-  fireEvent.change(code, { target: { value: "123456" } });
-  await act(async () => { fireEvent.click(screen.getByRole("button", { name: "登录" })); });
+  await act(async () => { fireEvent.change(code, { target: { value: "123456" } }); });
   expect(screen.getByRole("alert")).toHaveTextContent(/验证码.*无效或已过期/);
   expect(code).toHaveFocus();
   expect(code).toHaveValue("123456");
   expect(code).toHaveAttribute("aria-invalid", "true");
-  fireEvent.change(code, { target: { value: "654321" } });
+  fireEvent.change(code, { target: { value: "65432" } });
   expect(screen.queryByRole("alert")).toBeNull();
 });
 
@@ -425,17 +432,18 @@ it("切换邮箱清除已填验证码，原邮箱的回执按实际时间过期"
   openLogin();
   fireEvent.click(await screen.findByRole("tab", { name: "验证码登录" }));
   const email = screen.getByLabelText("邮箱", { exact: true });
-  const code = screen.getByLabelText("邮箱验证码");
   fireEvent.change(email, { target: { value: "a@example.test" } });
   vi.useFakeTimers();
   await act(async () => { fireEvent.click(screen.getByRole("button", { name: "发送验证码" })); });
-  fireEvent.change(code, { target: { value: "321654" } });
-  fireEvent.change(email, { target: { value: "b@example.test" } });
-  expect(code).toHaveValue("");
+  const code = screen.getByLabelText("邮箱验证码");
+  fireEvent.change(code, { target: { value: "32165" } });
+  fireEvent.click(screen.getByRole("button", { name: "修改邮箱" }));
+  const emailAgain = screen.getByLabelText("邮箱", { exact: true });
+  fireEvent.change(emailAgain, { target: { value: "b@example.test" } });
   expect(screen.queryByRole("status")).toBeNull();
   expect(screen.getByRole("button", { name: "发送验证码" })).toBeEnabled();
   await act(async () => { await vi.advanceTimersByTimeAsync(600_000); });
-  fireEvent.change(email, { target: { value: "a@example.test" } });
+  fireEvent.change(emailAgain, { target: { value: "a@example.test" } });
   expect(screen.getByRole("status")).toHaveTextContent("验证码已过期");
   expect(screen.getByRole("button", { name: "重新发送验证码" })).toBeEnabled();
 });
@@ -452,13 +460,16 @@ it("需要验证的注册提交昵称和验证码并登录", async () => {
     return Response.json(session);
   });
   render(<AuthModal auth="register" onClose={vi.fn()} onAuthenticated={authenticated} onToggleMode={vi.fn()} />);
-  const code = await screen.findByLabelText("邮箱验证码");
+  agreeLegalTerms();
+  await screen.findByRole("button", { name: "发送验证码" });
+  expect(screen.queryByLabelText("邮箱验证码")).toBeNull();
   fireEvent.change(screen.getByLabelText("昵称（选填）"), { target: { value: "新用户" } });
   fireEvent.change(screen.getByLabelText("邮箱", { exact: true }), { target: { value: "new-account@example.test" } });
   fireEvent.change(screen.getByLabelText("密码", { exact: true }), { target: { value: "synthetic-password" } });
   fireEvent.change(screen.getByLabelText("确认密码"), { target: { value: "synthetic-password" } });
   fireEvent.click(screen.getByRole("button", { name: "发送验证码" }));
   await screen.findByRole("status");
+  const code = await screen.findByLabelText("邮箱验证码");
   fireEvent.change(code, { target: { value: "314159" } });
   await act(async () => { fireEvent.click(screen.getByRole("button", { name: "注册并登录" })); });
   expect(requests).toEqual([
@@ -532,6 +543,7 @@ it("注册窗口也可以通过受支持的第三方授权直接创建会话", a
     return Response.json({ expiresIn: 600, retryAfter: 60 });
   });
   render(<AuthModal auth="register" onClose={vi.fn()} onAuthenticated={authenticated} onToggleMode={vi.fn()} />);
+  agreeLegalTerms();
   const github = await screen.findByRole("button", { name: "使用 GitHub 登录" });
   expect(screen.getByRole("button", { name: "使用 Google 登录" })).toBeEnabled();
   expect(screen.getByRole("button", { name: "使用 Discord 登录" })).toBeEnabled();
@@ -623,13 +635,15 @@ it("注册能力发现失败后仍可根据服务器要求补填验证码", asyn
     return Response.json(session);
   });
   render(<AuthModal auth="register" onClose={vi.fn()} onAuthenticated={authenticated} onToggleMode={vi.fn()} />);
+  agreeLegalTerms();
   fireEvent.change(screen.getByLabelText("邮箱", { exact: true }), { target: { value: "registration-recovery@example.test" } });
   fireEvent.change(screen.getByLabelText("昵称（选填）"), { target: { value: "新用户" } });
   fireEvent.change(screen.getByLabelText("密码", { exact: true }), { target: { value: "synthetic-password" } });
   fireEvent.change(screen.getByLabelText("确认密码"), { target: { value: "synthetic-password" } });
   fireEvent.click(screen.getByRole("button", { name: "注册并登录" }));
   expect(await screen.findByRole("alert")).toHaveTextContent("请发送验证码");
-  fireEvent.change(screen.getByLabelText("邮箱验证码"), { target: { value: "342193" } });
+  fireEvent.click(screen.getByRole("button", { name: "已有验证码？" }));
+  fireEvent.change(await screen.findByLabelText("邮箱验证码"), { target: { value: "342193" } });
   await act(async () => { fireEvent.click(screen.getByRole("button", { name: "注册并登录" })); });
   expect(authenticated).toHaveBeenCalledExactlyOnceWith(session, "register");
 });
@@ -643,7 +657,7 @@ it("忘记密码保留已填邮箱，核对新密码后恢复登录", async () =
     requests.push([path, JSON.parse(String(init.body))]);
     return path.endsWith("/code") ? Response.json({ expiresIn: 600, retryAfter: 60 }) : Response.json(session);
   });
-  openLogin(authenticated);
+  openLogin(authenticated, false);
   fireEvent.change(screen.getByLabelText("邮箱", { exact: true }), { target: { value: "recover@example.test" } });
   fireEvent.click(await screen.findByRole("button", { name: "忘记密码？" }));
   const dialog = screen.getByRole("dialog", { name: "重置密码" });
@@ -678,6 +692,7 @@ it.each(["login", "register"] as const)("旧版账号服务可继续使用密码
   });
   render(<AuthModal auth={mode} onClose={vi.fn()} onAuthenticated={authenticated} onToggleMode={vi.fn()} />);
   await act(async () => {});
+  agreeLegalTerms();
   expect(screen.queryByRole("tab", { name: "验证码登录" })).toBeNull();
   expect(screen.queryByLabelText("邮箱验证码")).toBeNull();
   fireEvent.change(screen.getByLabelText("邮箱", { exact: true }), { target: { value: "legacy@example.test" } });
@@ -696,14 +711,15 @@ it("登录弹窗关闭时取消验证码提交并忽略迟到的会话", async (
   let completionSignal: AbortSignal | null | undefined;
   emailAuthFetch((path, init) => {
     if (path.endsWith("/status")) return Response.json(mailStatus);
+    if (path.endsWith("/code")) return Response.json({ expiresIn: 600, retryAfter: 60 });
     completionSignal = init.signal;
     return new Promise<Response>((resolve) => { deliver = resolve; });
   });
   const view = openLogin(authenticated);
   fireEvent.click(await screen.findByRole("tab", { name: "验证码登录" }));
   fireEvent.change(screen.getByLabelText("邮箱", { exact: true }), { target: { value: "a@example.test" } });
-  fireEvent.change(screen.getByLabelText("邮箱验证码"), { target: { value: "123456" } });
-  fireEvent.click(screen.getByRole("button", { name: "登录" }));
+  await act(async () => { fireEvent.click(screen.getByRole("button", { name: "发送验证码" })); });
+  fireEvent.change(await screen.findByLabelText("邮箱验证码"), { target: { value: "123456" } });
   expect(completionSignal?.aborted).toBe(false);
   view.unmount();
   await act(async () => deliver(Response.json(account("a"))));
@@ -803,9 +819,9 @@ it("匿名排盘直接计算且不携带身份或写入档案", async () => {
     }
     return Response.json({ coreConfigured: true });
   });
-  window.location.hash = "#chart/input";
+  window.history.replaceState(null, "", "/chart/input");
   render(<App />);
-  fireEvent.click(screen.getByRole("button", { name: "开始排盘" }));
+  fireEvent.click(await screen.findByRole("button", { name: "开始排盘" }));
   expect(await screen.findByText("匿名结果")).toBeVisible();
   expect(screen.queryByRole("dialog")).toBeNull();
   expect(calculated).toBe(true);
@@ -1079,6 +1095,7 @@ it("仅通过邮箱注册与登录（昵称选填），并在个人页展示 8 �
 
   // 1. Register mode is email-only (no username tab) and displayName is optional.
   const regView = render(<AuthModal auth="register" onClose={vi.fn()} onAuthenticated={authenticated} onToggleMode={vi.fn()} />);
+  agreeLegalTerms();
   expect(await screen.findByLabelText("邮箱", { exact: true })).toBeVisible();
   expect(screen.queryByRole("tab", { name: "用户名注册" })).toBeNull();
   fireEvent.change(screen.getByLabelText("邮箱", { exact: true }), { target: { value: "star@example.test" } });
@@ -1091,6 +1108,7 @@ it("仅通过邮箱注册与登录（昵称选填），并在个人页展示 8 �
 
   // 2. Login mode is email-only.
   const loginView = render(<AuthModal auth="login" onClose={vi.fn()} onAuthenticated={authenticated} onToggleMode={vi.fn()} />);
+  agreeLegalTerms();
   const emailInput = await screen.findByLabelText("邮箱", { exact: true });
   expect(screen.queryByLabelText("用户名或邮箱")).toBeNull();
   fireEvent.change(emailInput, { target: { value: "star@example.test" } });

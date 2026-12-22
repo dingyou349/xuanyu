@@ -323,6 +323,7 @@ export function readStudioViewMode(studio: StudioPreferenceKey): StudioViewMode 
 export function writeStudioViewMode(studio: StudioPreferenceKey, mode: StudioViewMode): void {
   const canonicalKey = studioViewModeStorageKey(studio);
   writeLocalPreference(canonicalKey, mode);
+  writeLocalPreference(DEFAULT_VIEW_MODE_KEY, mode);
 }
 
 export function readStoredStudioPinnedSidebar(studio: StudioPreferenceKey): boolean | null {

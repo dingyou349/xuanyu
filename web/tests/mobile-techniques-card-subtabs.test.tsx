@@ -55,12 +55,17 @@ describe("万象：子技法只由卡片承载", () => {
     expect(document.querySelector(".mobile-subtechnique-catalog")).toBeNull();
   });
 
-  it("辅盘卡内直接列出子技法，点击带上模块与子页", () => {
+  it("辅盘卡默认预览 4 项子技法，展开后显示全部 14 项，点击带上模块与子页", () => {
     const { onSelectTarget } = mount();
     const card = moduleCard("辅盘");
     const group = within(card).getByRole("group", { name: "辅盘子技法" });
-    const subtabs = within(group).getAllByRole("button");
-    expect(subtabs).toHaveLength(14);
+    const previewPills = group.querySelectorAll(".xy-ts-subtab-pill");
+    expect(previewPills).toHaveLength(4);
+    const expandBtn = within(group).getByRole("button", { name: "其余 10 项" });
+    expect(expandBtn).toHaveAttribute("aria-expanded", "false");
+    fireEvent.click(expandBtn);
+    expect(group.querySelectorAll(".xy-ts-subtab-pill")).toHaveLength(14);
+    expect(within(group).getByRole("button", { name: "收起" })).toHaveAttribute("aria-expanded", "true");
     fireEvent.click(within(group).getByRole("button", { name: "变换盘" }));
     expect(onSelectTarget).toHaveBeenCalledExactlyOnceWith("auxchart", "transformchart");
   });
@@ -106,6 +111,8 @@ describe("模块与菜单的归属歧义", () => {
     ["数算", "铁板神数", "shusuan", "tieban"]])("%s 在同一卡内承载 %s", (label, child, menu, tab) => {
     const { onSelectTarget } = mount();
     const tabs = within(moduleCard(label)).getByRole("group", { name: `${label}子技法` });
+    const more = within(tabs).queryByRole("button", { name: /其余 \d+ 项/ });
+    if (more) fireEvent.click(more);
     const entry = screen.getByRole("button", { name: child });
     expect(tabs).toContainElement(entry);
     fireEvent.click(entry);
@@ -148,6 +155,9 @@ describe("自身即子技法的模块", () => {
     render(<MobileTechniquesPage modules={withXiao} kind="xiaoliuren" onSelectTechnique={vi.fn()}
       onSelectTarget={onSelectTarget} />);
     const list = screen.getByRole("group", { name: "术数技法列表" });
+    const otherGroup = within(moduleCard("其他易卜")).getByRole("group", { name: "其他易卜子技法" });
+    const more = within(otherGroup).queryByRole("button", { name: /其余 \d+ 项/ });
+    if (more) fireEvent.click(more);
     const tile = within(list).getByRole("button", { name: "小六壬" });
     expect(within(moduleCard("其他易卜")).getByRole("group", { name: "其他易卜子技法" })).toContainElement(tile);
     fireEvent.click(tile);

@@ -26,14 +26,16 @@ export function LanguageControl({ compact = false }: { compact?: boolean }) {
       setBusy(false);
     }
   };
-  const target = mode === "hant" ? "hans" : "hant";
-  const actionLabel = target === "hant" ? "切换为繁体" : "切换为简体";
+  const target: ScriptMode = mode === "hans" ? "hant" : mode === "hant" ? "en" : "hans";
+  const actionLabel =
+    target === "hant" ? "切换为繁體" : target === "en" ? "Switch to English" : "切换为简体";
+  const compactBadge = mode === "hant" ? "繁" : mode === "en" ? "EN" : "简";
 
   return (
     <div className={`xy-language-control${compact ? " is-compact" : ""}`} aria-busy={busy}>
       {compact ? (
         <Button variant="ghost" size="sm" aria-label={actionLabel} title={actionLabel} disabled={busy} onClick={() => void change(target)} type="button">
-          <span className="xuanyu-script-keep">{mode === "hant" ? "繁" : "简"}</span>
+          <span className="xuanyu-script-keep">{compactBadge}</span>
         </Button>
       ) : (
         <>
@@ -43,7 +45,11 @@ export function LanguageControl({ compact = false }: { compact?: boolean }) {
               value={mode}
               ariaLabel="界面语言"
               size="sm"
-              options={[{ value: "hans", label: "简体", disabled: busy }, { value: "hant", label: "繁體", disabled: busy }]}
+              options={[
+                { value: "hans", label: "简体", disabled: busy },
+                { value: "hant", label: "繁體", disabled: busy },
+                { value: "en", label: "English", disabled: busy },
+              ]}
               onChange={next => void change(next)}
             />
           </div>

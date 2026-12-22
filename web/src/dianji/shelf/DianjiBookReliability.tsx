@@ -1,8 +1,14 @@
+import { navigateAppPath } from "../../routes/router";
 import React, { useState } from "react";
-import { BookOpen, Check, CheckCircle2, Copy, Download, ExternalLink, X } from "lucide-react";
+import { BookOpen, Check, CheckCircle2, Copy, Download, ExternalLink, User, X } from "lucide-react";
 import { Button } from "../../components/ui/button";
 import { DialogTitle } from "../../components/ui/dialog";
 import { Table } from "../../components/ui/table";
+import {
+  dispatchOpenDianshi,
+  findCanonByDianjiBookId,
+  findFigureSlugForBook,
+} from "../../dianshi/data/dianshiBridge";
 import { rareSafeText } from "../../platform/rareChars";
 import { copyToClipboard } from "../../platform/tauriBridge";
 import type { DianjiExportFormat } from "../dianjiExport";
@@ -187,6 +193,9 @@ export function DianjiBookReliability({
     window.setTimeout(() => setUrlCopied(false), 1800);
   };
 
+  const linkedFigureSlug = findFigureSlugForBook(book.id, book.author);
+  const curatedCanon = findCanonByDianjiBookId(book.id);
+
   return (
     <div className="flex max-h-[82vh] flex-col gap-4 overflow-y-auto p-5">
       {/* Header with miniature 4-hole cover + title + chips */}
@@ -204,6 +213,12 @@ export function DianjiBookReliability({
           <p className="mt-1 text-xs text-xy-text-secondary xuanyu-script-keep">
             {displayText(byLine(book, true))}
           </p>
+          {curatedCanon && (
+            <p className="mt-1.5 rounded-md bg-xy-surface-sunken px-2.5 py-1.5 text-xs leading-5 text-xy-text-secondary">
+              <strong className="text-xy-accent">白话导读：</strong>
+              {curatedCanon.plainSummary}
+            </p>
+          )}
           <div className="mt-2 flex flex-wrap items-center gap-1.5">
             <span className="xy-dianji-book-cat">{book.category}</span>
             <CompBadge book={book} alwaysChip />
@@ -222,6 +237,20 @@ export function DianjiBookReliability({
             {recentEntry && (
               <Button size="sm" variant="outline" onClick={() => onOpenChapter(book.id, 0)}>
                 从首{unit}开读
+              </Button>
+            )}
+            {linkedFigureSlug && (
+              <Button
+                size="sm"
+                variant="outline"
+                onClick={() => {
+                  onClose();
+                  dispatchOpenDianshi({ channel: "people", subtab: "figures", figureSlug: linkedFigureSlug });
+                  navigateAppPath("/xuanshi/figures");
+                }}
+              >
+                <User className="size-3.5" />
+                <span>查阅作者玄史列传</span>
               </Button>
             )}
           </div>

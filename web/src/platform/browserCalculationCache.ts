@@ -31,11 +31,12 @@ import {
   type BrowserEngineUpdatePlan,
   type CacheScope,
 } from "./browserCalculationCacheStore";
-import { loadBrowserAssetGroup } from "./browserCalculationCacheDownload";
+import { loadBrowserAssetGroup, loadBrowserDataPack } from "./browserCalculationCacheDownload";
 
 export {
   BrowserDownloadDeferredError,
   loadBrowserAssetGroup,
+  loadBrowserDataPack,
   requestPersistentEngineStorage,
   type BrowserAssetDownloadPlan,
   type BrowserAssetProgress,
@@ -132,6 +133,22 @@ async function readStorageDiagnostics(): Promise<{
   return { storagePersisted, storageEstimate };
 }
 
+export async function areBrowserAssetsCached(
+  root: string,
+  assets: BrowserCalculationAssets,
+  group: BrowserAssetGroup,
+): Promise<boolean> {
+  const scope = await openScope(root);
+  if (!scope.assetCache && scope.previousShells.length === 0) return false;
+  const items = assetsForGroup(assets, group);
+  if (items.length === 0) return true;
+  const hits = await Promise.all(items.map(async (asset) => {
+    const hit = await match(scope, assetKey(root, asset));
+    return Boolean(hit && hasValidHeaderMetadata(hit.response, asset));
+  }));
+  return hits.every(Boolean);
+}
+
 export async function inspectBrowserAssetCache(
   root: string,
   assets: BrowserCalculationAssets,
@@ -146,7 +163,7 @@ export async function inspectBrowserAssetCache(
   ]);
   const core = coreResult.stats;
   const history = historyResult.stats;
-  const current = [...baseAssets, ...historyAssets].map(asset => assetKey(root, asset));
+  const current = [...baseAssets, ...historyAssets, ...(assets.dataPacks ?? [])].map(asset => assetKey(root, asset));
   const legacy = assets.extendedEphemeris?.legacy;
   if (legacy && history.cachedFiles < history.totalFiles) {
     const key = assetKey(root, legacy);
@@ -360,7 +377,7 @@ export function removeBrowserAssetCache(
     if (group === "obsolete") {
       const core = assetsForGroup(assets, "core");
       const history = assetsForGroup(assets, "history");
-      const current = [...core, ...history].map(asset => assetKey(root, asset));
+      const current = [...core, ...history, ...(assets.dataPacks ?? [])].map(asset => assetKey(root, asset));
       const state = await groupStateWithFiles(root, scope, history, "history", assets.wasm.url);
       if (legacy && state.stats.cachedFiles < state.stats.totalFiles) current.push(assetKey(root, legacy));
       const obsolete = await obsoleteEntries(root, scope, current);

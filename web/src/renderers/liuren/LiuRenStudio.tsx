@@ -31,6 +31,7 @@ import { LiuRenStudioCommandBar } from "./LiuRenStudioCommandBar";
 import { LiuRenStudioStage } from "./LiuRenStudioStage";
 import { useLiuRenCourseState } from "./useLiuRenCourseState";
 import "../../styles/modules/liuren/liuren-studio.css";
+import "../../styles/modules/liuren/liuren-ios27.css";
 
 const LIUREN_BRANCHES = ["子", "丑", "寅", "卯", "辰", "巳", "午", "未", "申", "酉", "戌", "亥"] as const;
 

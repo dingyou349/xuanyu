@@ -2,9 +2,9 @@ import React, { type ReactNode } from "react";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { displayNameCn } from "./engine/cardSchema.js";
 import { sourceCardArtUrl } from "./starqueCardArt";
+import { TarotCardArtImage } from "./TarotCardArtImage";
 import type { SourceDeck } from "./starqueNativeContract";
 import { drawOrientation, nativeCardKeywords, nativeCardName } from "./tarotCardFields";
-import { TarotVectorCardFace } from "./TarotVectorCardFace";
 import type { TarotDraw, TarotGrandTableauData } from "./tarotTypes";
 
 export function TarotStageHeader({
@@ -12,19 +12,30 @@ export function TarotStageHeader({
   deckTitle,
   detail,
   action,
+  compactHeading = false,
 }: {
   title: string;
   deckTitle?: string;
   detail: ReactNode;
   action?: ReactNode;
+  compactHeading?: boolean;
 }) {
   return (
-    <header className="tarot-altar-header tarot-native-stage-header">
+    <header
+      className={`tarot-altar-header tarot-native-stage-header${compactHeading ? " is-streamlined" : ""}`}
+    >
       <div className="tarot-altar-heading-wrap">
-        <div className="tarot-altar-title-row">
-          <h3 className="tarot-altar-title tarot-stage-spread-title">{title}</h3>
-          {deckTitle ? <span className="tarot-altar-deck-tag">{deckTitle}</span> : null}
-        </div>
+        {compactHeading ? (
+          <h3 className="tarot-altar-title tarot-stage-spread-title sr-only">
+            {title}
+            {deckTitle ? ` · ${deckTitle}` : ""}
+          </h3>
+        ) : (
+          <div className="tarot-altar-title-row">
+            <h3 className="tarot-altar-title tarot-stage-spread-title">{title}</h3>
+            {deckTitle ? <span className="tarot-altar-deck-tag">{deckTitle}</span> : null}
+          </div>
+        )}
         <div className="tarot-altar-meta tarot-stage-meta">{detail}</div>
       </div>
       {action}
@@ -110,20 +121,13 @@ export function TarotHoverLoupe({
   return (
     <aside className="tarot-hover-loupe" aria-hidden="true">
       <div className="tarot-hover-loupe-art">
-        {hoveredArt ? (
-          <img
-            src={hoveredArt}
-            alt=""
-            className={draw.isReversed ? "is-reversed" : undefined}
-          />
-        ) : (
-          <TarotVectorCardFace
-            card={draw.card}
-            deckId={deck.id}
-            isReversed={Boolean(draw.isReversed)}
-            compact
-          />
-        )}
+        <TarotCardArtImage
+          card={draw.card}
+          deckId={deck.id}
+          artUrl={hoveredArt}
+          isReversed={Boolean(draw.isReversed)}
+          compact
+        />
       </div>
       <div className="tarot-hover-loupe-copy">
         <span className="tarot-hover-loupe-pos">

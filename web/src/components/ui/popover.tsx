@@ -41,7 +41,7 @@ function PopoverContent({
           data-slot="popover-content"
           data-solid-glass={unstyled ? undefined : "pane"}
           className={cn(
-            !unstyled && "flex w-72 flex-col gap-2.5 rounded-[12px] border border-xy-hairline-strong bg-xy-surface-raised p-3 text-sm text-xy-text shadow-[inset_0_1px_0_var(--xy-specular-top,rgba(255,255,255,0.10)),var(--xy-shadow-floating)] overscroll-contain outline-hidden",
+            !unstyled && "xy-ios27-popover-surface flex w-72 flex-col gap-2.5 rounded-[18px] p-3 text-sm text-xy-text overscroll-contain outline-hidden",
             className
           )}
           {...props}

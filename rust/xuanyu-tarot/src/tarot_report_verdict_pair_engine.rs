@@ -9,7 +9,7 @@ use crate::tarot_verdict_engine::{original_yes_no,quintessence_card,
  theosophical_groups_for};
 fn rules()->&'static Value{
  static V:OnceLock<Value>=OnceLock::new();
- V.get_or_init(||serde_json::from_str(include_str!("tarot_report_verdict_rules_original.json"))
+ V.get_or_init(||serde_json::from_str(xuanyu_ephe::pack_str!("tarot", "tarot_report_verdict_rules_original.json", "tarot_report_verdict_rules_original.json"))
  .expect("Real original StarQue court/combo/verdict static source rules"))
 }
 fn name(deck:&str,c:&Value)->String{

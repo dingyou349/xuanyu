@@ -68,9 +68,56 @@ export function FengshuiEngineCanvasStage({
           <ShadcnButton variant="outline" size="xs" type="button" className="pd-btn" disabled={dis} onClick={() => engine?.zoomOut()}>−</ShadcnButton>
           <span className="text-xs">{vm?.zoomPct ?? 100}%</span>
           <ShadcnButton variant="outline" size="xs" type="button" className="pd-btn" disabled={dis} onClick={() => engine?.zoomIn()}>＋</ShadcnButton>
-          <ShadcnButton variant="outline" size="xs" type="button" className="pd-btn" disabled={dis} onClick={() => engine?.resetView()}>重置视图</ShadcnButton>
+          <ShadcnButton variant="outline" size="xs" type="button" className="pd-btn" disabled={dis} onClick={() => engine?.resetView()}>适配全图</ShadcnButton>
+          <ShadcnButton
+            variant="outline"
+            size="xs"
+            type="button"
+            className="pd-btn"
+            disabled={dis || imageWidth <= 0 || imageHeight <= 0}
+            onClick={() => {
+              if (!engine || imageWidth <= 0 || imageHeight <= 0) return;
+              engine.handleKey({ key: "Escape" });
+              engine.addMarkerAt({ x: Math.round(imageWidth / 2), y: Math.round(imageHeight / 2) });
+              if (vm?.techMode === "naqi" && vm?.markerType === "stove") {
+                engine.startStoveFacing(engine.selectedMarkerId);
+              } else {
+                engine.setStatus("已在画面中心放置标记。");
+                engine.emit();
+              }
+            }}
+          >
+            居中放点
+          </ShadcnButton>
         </div>
-        <div className="xuanyu-fengshui-canvas-host">
+        <div
+          className="xuanyu-fengshui-canvas-host"
+          tabIndex={0}
+          role="region"
+          aria-label="风水户型图画布区，聚焦后可用方向键微调视角，加减号缩放，Esc 取消当前工具"
+          onKeyDown={(event) => {
+            if (!engine || dis) return;
+            if (event.key === "+" || event.key === "=") {
+              event.preventDefault();
+              engine.zoomIn();
+              return;
+            }
+            if (event.key === "-" || event.key === "_") {
+              event.preventDefault();
+              engine.zoomOut();
+              return;
+            }
+            if (event.key === "0") {
+              event.preventDefault();
+              engine.resetView();
+              return;
+            }
+            if (event.key === "Escape" || event.key === "Delete" || event.key === "Backspace" || event.key.startsWith("Arrow")) {
+              if (event.key.startsWith("Arrow")) event.preventDefault();
+              engine.handleKey(event.nativeEvent);
+            }
+          }}
+        >
           <canvas
             ref={canvasRef}
             aria-label="风水户型图画布"

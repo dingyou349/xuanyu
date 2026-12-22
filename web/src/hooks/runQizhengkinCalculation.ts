@@ -1,5 +1,6 @@
 import type { MutableRefObject } from "react";
 import { publicApi } from "../api";
+import { buildContractChartCacheKey, getPersistentChart } from "../platform/chartPersistentCache";
 import { invokeUniversalBackendRpc } from "../platform/tauriBridge";
 import { techniqueCalculationErrorMessage } from "../utils/techniqueCalculationError";
 import type { Chart, OptionValue } from "../types";
@@ -133,6 +134,18 @@ export function runQizhengkinCalculation({
 
   void (async () => {
     try {
+      if (typeof indexedDB !== "undefined") {
+        const contractKey = buildContractChartCacheKey("qizhengkin", { ...params, gender: effGender, options: kinOptions ?? {} });
+        const l2Hit = (await getPersistentChart<Chart>("technique", cacheKey))
+          ?? (contractKey ? await getPersistentChart<Chart>("contract", contractKey) : null);
+        if (epochNow !== calculateEpoch.current) return;
+        if (l2Hit) {
+          setCachedTechniqueChart(cacheKey, l2Hit, requestProfileKey);
+          publishResult(l2Hit);
+          setNotice("");
+          return;
+        }
+      }
       const [data, { isQizhengkinContract }] = await Promise.all([
         publicApi<ContractResponseEnvelope>("/charts/calculate", "POST", {
           kind: "qizhengkin",

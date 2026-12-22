@@ -6,6 +6,7 @@ import { useThemeMode } from "../theme";
 import { BrandMark } from "./BrandMark";
 import { ExternalIcon } from "./Icons";
 import { LanguageToggle } from "./LanguageToggle";
+import { SiteLink } from "./SiteLink";
 import { ThemeToggle } from "./ThemeToggle";
 
 const DOWNLOADS = downloadsJson as unknown as DownloadsData;
@@ -47,10 +48,10 @@ export function SiteFooter({ pathname, locale, copy, isHome = false }: Props) {
         <div className="closing__links">
           <div className="grid">
             <div className="span-4 footer__brand-col">
-              <a className="nav__logo" href={pathFor("home", locale)}>
+              <SiteLink className="nav__logo" href={pathFor("home", locale)}>
                 <BrandMark lazy />
                 <span>{locale === "zh" ? "玄语" : "Xuanyu"}</span>
-              </a>
+              </SiteLink>
               <p className="footer__lede">{copy.footer.blurb}</p>
               <div className="footer__prefs">
                 <ThemeToggle copy={copy} />
@@ -63,7 +64,7 @@ export function SiteFooter({ pathname, locale, copy, isHome = false }: Props) {
               <ul>
                 {copy.footer.productLinks.map((link) => (
                   <li key={link.href}>
-                    <a href={link.href}>{link.label}</a>
+                    <SiteLink href={link.href}>{link.label}</SiteLink>
                   </li>
                 ))}
               </ul>
@@ -80,7 +81,7 @@ export function SiteFooter({ pathname, locale, copy, isHome = false }: Props) {
                         <ExternalIcon width={12} height={12} />
                       </a>
                     ) : (
-                      <a href={link.href}>{link.label}</a>
+                      <SiteLink href={link.href}>{link.label}</SiteLink>
                     )}
                   </li>
                 ))}
@@ -92,7 +93,7 @@ export function SiteFooter({ pathname, locale, copy, isHome = false }: Props) {
               <ul>
                 {copy.footer.legalLinks.map((link) => (
                   <li key={link.href}>
-                    <a href={link.href}>{link.label}</a>
+                    <SiteLink href={link.href}>{link.label}</SiteLink>
                   </li>
                 ))}
               </ul>
@@ -103,9 +104,9 @@ export function SiteFooter({ pathname, locale, copy, isHome = false }: Props) {
             <span>
               {copy.footer.rights} · {copy.footer.disclaimer}
             </span>
-            <a href={pathFor("changelog", locale)}>
+            <SiteLink href={pathFor("changelog", locale)}>
               v{DOWNLOADS.version} · {copy.footer.versionState}
-            </a>
+            </SiteLink>
           </div>
         </div>
       </div>

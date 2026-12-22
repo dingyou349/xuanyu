@@ -6,6 +6,7 @@
  * - 键名沿用 AI 模块现有的 `xuanyu.ai.*` 命名空间（aiModelService 亦为直接 localStorage）。
  */
 
+import { AI_WORKSPACE_STORE_EVENT } from "../settings/settingsEvents";
 import {
   AI_WORKSPACE_LIMITS,
   AI_WORKSPACE_STORAGE_KEYS,
@@ -67,6 +68,9 @@ function writeJson(key: string, value: unknown): boolean {
     const store = storage();
     if (!store) return false;
     store.setItem(key, JSON.stringify(value));
+    if (typeof window !== "undefined") {
+      window.dispatchEvent(new CustomEvent(AI_WORKSPACE_STORE_EVENT, { detail: { key } }));
+    }
     return true;
   } catch {
     return false;
@@ -87,6 +91,9 @@ function writeString(key: string, value: string | null): boolean {
     if (!store) return false;
     if (value == null) store.removeItem(key);
     else store.setItem(key, value);
+    if (typeof window !== "undefined") {
+      window.dispatchEvent(new CustomEvent(AI_WORKSPACE_STORE_EVENT, { detail: { key } }));
+    }
     return true;
   } catch {
     return false;

@@ -1,0 +1,125 @@
+@layer components {
+  /* English interface layout refinements — active ONLY when root is in English mode.
+     Simplified & Traditional Chinese layouts remain untouched. */
+
+  :root[data-xuanyu-script="en"] {
+    font-feature-settings: "kern" 1, "liga" 1;
+  }
+
+  /* Restore body font when English text lands inside an astrological glyph-font container. */
+  :root[data-xuanyu-script="en"] [data-horosa-i18n-latin] {
+    font-family: var(--xy-font-sans);
+  }
+
+  /* Allow narrow interactive controls, tabs, and headers to wrap long English labels cleanly. */
+  :root[data-xuanyu-script="en"] button:not([data-icon-only="true"]),
+  :root[data-xuanyu-script="en"] [role="tab"],
+  :root[data-xuanyu-script="en"] .xy-cgpt-seg-btn,
+  :root[data-xuanyu-script="en"] th {
+    overflow-wrap: break-word;
+    hyphens: auto;
+    hyphenate-limit-chars: 9 4 4;
+  }
+
+  :root[data-xuanyu-script="en"] .xy-cgpt-seg-group {
+    flex-wrap: wrap;
+  }
+
+  :root[data-xuanyu-script="en"] .xy-cgpt-seg-btn {
+    white-space: normal;
+    line-height: 1.25;
+  }
+
+  :root[data-xuanyu-script="en"] .xy-cgpt-row-label {
+    white-space: normal;
+    overflow-wrap: break-word;
+  }
+
+  :root[data-xuanyu-script="en"] .xy-sidebar-item,
+  :root[data-xuanyu-script="en"] .xy-mobile-tab-item {
+    letter-spacing: 0;
+  }
+
+  :root[data-xuanyu-script="en"] .xy-mobile-tab-label {
+    font-size: 11px;
+    line-height: 1.15;
+    max-width: 68px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  :root[data-xuanyu-script="en"] .xy-language-control .xy-segmented button {
+    padding-inline: 6px;
+    font-size: 12px;
+  }
+
+  /* Give sidebar 3-theme switcher generous room for English labels without cramping. */
+  :root[data-xuanyu-script="en"] .xy-study-theme-row {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 6px;
+  }
+
+  :root[data-xuanyu-script="en"] .xy-study-theme-pills {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 4px;
+  }
+
+  :root[data-xuanyu-script="en"] .xy-study-theme-btn {
+    padding-inline: 4px;
+    font-size: 11px;
+    line-height: 1.2;
+    white-space: normal;
+    text-align: center;
+  }
+
+  /* Term glossary inside HelpBook / HelpSheet (English mode). */
+  .xy-term-glossary {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .xy-term-glossary-heading {
+    margin: 6px 0 2px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--xy-text-secondary);
+  }
+
+  .xy-term-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 8px;
+    margin: 0;
+    padding: 0;
+  }
+
+  .xy-term-row {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: 8px 10px;
+    border: 1px solid var(--xy-hairline);
+    border-radius: var(--xy-radius-sm);
+    background: var(--xy-surface-sunken);
+  }
+
+  .xy-term-row dt {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--xy-text);
+  }
+
+  .xy-term-row dd {
+    margin: 0;
+    font-size: 12px;
+    color: var(--xy-text-secondary);
+  }
+
+  /* Force subtle table height recalculation after switching back from English to Chinese. */
+  :root[data-horosa-relayout="1"] table {
+    padding-bottom: 1px;
+  }
+}

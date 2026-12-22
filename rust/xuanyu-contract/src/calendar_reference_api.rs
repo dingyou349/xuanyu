@@ -541,13 +541,9 @@ fn planet(
     )
 }
 
-fn jd_to_seconds(jd: f64, zone: f64) -> i64 {
-    let reconstructed = roundtrip(jd, zone);
-    let local = reconstructed + zone / 24.0;
-    let reform = 2_299_160.5 - zone / 24.0;
-    let (_, _, _, h, m, s) = xuanyu_ephe::ut1_to_utc_no_session(local, reconstructed >= reform);
-    let seconds = s + m as f64 * 60.0 + h as f64 * 3600.0 + jd.abs().floor() * 86400.0;
-    (seconds * if jd > 0.0 { 1.0 } else { -1.0 }).round_ties_even() as i64
+fn jd_to_seconds(jd: f64, _zone: f64) -> i64 {
+    // Horosa v3.17.0 BirthJieQi.jdToSecond: jd is a JD delta in days -> round_ties_even(jd * 86400.0).
+    (jd * 86400.0).round_ties_even() as i64
 }
 
 fn one(params: &Value, key: &str) -> bool {

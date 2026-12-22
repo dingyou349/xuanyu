@@ -11,7 +11,12 @@ use std::sync::OnceLock;
 pub fn tables() -> &'static Value {
     static TABLES: OnceLock<Value> = OnceLock::new();
     TABLES.get_or_init(|| {
-        serde_json::from_str(include_str!("../data/tables.json")).expect("taiyi tables")
+        serde_json::from_str(xuanyu_ephe::pack_str!(
+            "taiyi-wangji",
+            "kintaiyi_tables.json",
+            "../data/tables.json"
+        ))
+        .expect("taiyi tables")
     })
 }
 
@@ -655,6 +660,10 @@ pub struct TaiyiCtx {
     pub jq_distance: i64,
     /// 请求时刻的本地公历日（year_gua/calculateAge 口径；可注入便于金标回放）。
     pub today: (i64, i64, i64),
+    /// v3.17.0 年月计交界：`"pillar"`（缺省，随四柱立春换年/交节换月）或 `"lunar"`（按农历正月初一换年/农历月）。
+    pub year_bound: String,
+    /// v3.17.0 日计积日：`"sync"`（缺省，与日辰同步）或 `"literal"`（统宗/金镜/淘金歌各用原常数、不对日辰）。
+    pub day_const: String,
 }
 
 impl TaiyiCtx {
@@ -689,8 +698,29 @@ impl TaiyiCtx {
         self.jq_distance = jq_distance;
         self
     }
+    /// v3.17.0 注入年月计交界（`"pillar"` / `"lunar"`）。
+    pub fn with_year_bound(mut self, year_bound: &str) -> Self {
+        self.year_bound = if year_bound == "lunar" {
+            "lunar".into()
+        } else {
+            "pillar".into()
+        };
+        self
+    }
+    /// v3.17.0 注入日计积日（`"sync"` / `"literal"`）。
+    pub fn with_day_const(mut self, day_const: &str) -> Self {
+        self.day_const = if day_const == "literal" {
+            "literal".into()
+        } else {
+            "sync".into()
+        };
+        self
+    }
     /// `_pillar_shift(ji_style)`：積數對齊歷上之柱的修正量（年 / 日計）。
     pub fn pillar_shift(&self, ji: i64) -> i64 {
+        if ji == 0 && self.year_bound == "lunar" {
+            return 0;
+        }
         let gz = match ji {
             0 => self.gz(0),
             2 => self.gz(2),
@@ -833,19 +863,35 @@ impl TaiyiCtx {
             0 => tn_c + ly + if ly < 0 { 1 } else { 0 } + self.pillar_shift(0),
             1 => {
                 let accyear = tn_c + ly + if ly < 0 { 1 } else { 0 } + self.pillar_shift(0);
-                let m = DI_ZHI
-                    .iter()
-                    .position(|&z| z == self.gz_branch(1))
-                    .map(|p| ((p as i64 - 2).rem_euclid(12)) + 1)
-                    .unwrap_or(lm);
+                let m = if self.year_bound == "lunar" {
+                    lm
+                } else {
+                    DI_ZHI
+                        .iter()
+                        .position(|&z| z == self.gz_branch(1))
+                        .map(|p| ((p as i64 - 2).rem_euclid(12)) + 1)
+                        .unwrap_or(lm)
+                };
                 (accyear - 1) * 12 + 2 + m
             }
             2 => {
-                let config_num = match tn {
-                    3 => 539_280,
-                    _ => 708_010_920,
+                let literal = self.day_const == "literal";
+                let config_num = if literal {
+                    match tn {
+                        0 => 708_011_105,
+                        1 => 708_010_920,
+                        2 => 697_857_188,
+                        3 => 539_280,
+                        _ => 708_011_105,
+                    }
+                } else {
+                    match tn {
+                        3 => 539_280,
+                        _ => 708_010_920,
+                    }
                 };
-                config_num + d0619 + self.pillar_shift(2)
+                let literal_free = literal && tn != 3;
+                config_num + d0619 + if literal_free { 0 } else { self.pillar_shift(2) }
             }
             3 => {
                 let config_num = 708011105 - if matches!(tn, 1 | 2) { 10153917 } else { 0 };

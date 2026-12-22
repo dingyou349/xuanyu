@@ -1,5 +1,3 @@
-import { triggerHaptic } from "../platform/tauriBridge";
-
 export type MobileHapticKind = "selection" | "light" | "medium" | "warning";
 
 const WEB_VIBRATE_PATTERNS: Record<MobileHapticKind, number | number[]> = {
@@ -22,17 +20,11 @@ function prefersReducedMotion(): boolean {
 
 /**
  * Unified tactile micro-haptics for mobile interactions.
- * Uses native Tauri haptics when available and gracefully falls back to
- * lightweight Web Vibration API on touch devices, while honoring reduced-motion.
+ * Keeps zero heavy platform imports so shared UI primitives (e.g. radio-group)
+ * used by both web/ and site/ stay decoupled from app runtime modules.
  */
 export function haptic(kind: MobileHapticKind = "selection"): void {
   if (typeof window === "undefined" || prefersReducedMotion()) return;
-  try {
-    const tauriKind = kind === "warning" ? "medium" : kind === "selection" ? "light" : kind;
-    void triggerHaptic(tauriKind);
-  } catch {
-    // Ignore native bridge unavailability in plain browser sessions.
-  }
   try {
     if (
       typeof navigator !== "undefined" &&

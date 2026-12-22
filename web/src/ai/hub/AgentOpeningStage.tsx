@@ -1,63 +1,62 @@
-import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import { Solar } from "lunar-javascript";
-import { Sparkles } from "lucide-react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
+import {
+  Briefcase,
+  CalendarCheck2,
+  CalendarRange,
+  Compass,
+  Heart,
+  MoreHorizontal,
+  Sparkles,
+  UserRoundPen,
+  X,
+} from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   streamChatCompletion,
   type AiMode,
   type CustomApiConfig,
 } from "../../aiModelService";
-import { readEffectiveSolarTerm, readSolarTermPref } from "../../design/solarTerms";
 import { isSampleProfile, type UserProfile } from "../../profile/profileManager";
 import { openingExampleMessages, parseOpeningExamples, type OpeningSource } from "../aiOpeningPrompts";
-import { DailyBriefingBar } from "../companion/DailyBriefingBar";
+import { DailyRhythmCard } from "../companion/DailyRhythmCard";
+import { InlineQuickBirthCard } from "./InlineQuickBirthCard";
 import styles from "./agent-hub.module.css";
 
-interface QuickServiceItem {
+interface QuickTopicChip {
   id: string;
-  question: string;
-  title: string;
+  label: string;
   prompt: string;
+  icon: typeof Compass;
 }
 
-const MULTIDIM_SERVICE_ITEMS: readonly QuickServiceItem[] = [
-  {
-    id: "comprehensive",
-    question: "聊聊我的性格底色、天赋优势和盲区",
-    title: "全景命盘",
-    prompt: "帮我全面看看性格天赋、事业方向与感情格局",
-  },
-  {
-    id: "annual",
-    question: "今年整体节奏怎样，哪些节点值得留意？",
-    title: "流年运势",
-    prompt: "我今年下半年运势如何？什么时候会出现关键转机？",
-  },
+const MORE_TOPIC_CHIPS: readonly QuickTopicChip[] = [
   {
     id: "career",
-    question: "现阶段适合稳守深耕，还是看新机会？",
-    title: "事业财运",
+    label: "事业财运",
     prompt: "从八字与紫微看，我适合跳槽还是深耕现状？正财偏财哪个更强？",
+    icon: Briefcase,
   },
   {
     id: "relationship",
-    question: "我在感情里最看重什么，相处怎么磨合？",
-    title: "感情合盘",
+    label: "感情合盘",
     prompt: "帮我分析感情与婚姻走势，以及相处中最需留意的磨合点",
+    icon: Heart,
   },
   {
     id: "divination",
-    question: "眼前有件小事拿不准，帮我起一卦理思路",
-    title: "即时起课",
+    label: "即时起课",
     prompt: "起一卦问问近期正在推进的一件事能不能顺利成事？",
+    icon: Sparkles,
   },
   {
     id: "election",
-    question: "未来两周哪几天适合签约、搬家或启程？",
-    title: "择吉日课",
+    label: "择吉日课",
     prompt: "下周或未来两周哪天适合签约、搬家或开启重要计划？",
+    icon: CalendarCheck2,
   },
 ];
+
+type OpeningDrawerPanel = "birth" | "rhythm" | "more" | null;
 
 export interface AgentOpeningStageProps {
   selfProfile: UserProfile | null;
@@ -74,6 +73,7 @@ export interface AgentOpeningStageProps {
   composerSlot?: ReactNode;
   onSelectPrompt: (prompt: string) => void;
   onOpenSettings?: () => void;
+  onOpenProfileModal?: () => void;
 }
 
 export function AgentOpeningStage({
@@ -91,25 +91,14 @@ export function AgentOpeningStage({
   composerSlot,
   onSelectPrompt,
   onOpenSettings,
+  onOpenProfileModal,
 }: AgentOpeningStageProps) {
   const hasRealSelf = Boolean(selfProfile && selfProfile.date && selfProfile.time && !isSampleProfile(selfProfile));
+  const [openPanel, setOpenPanel] = useState<OpeningDrawerPanel>(null);
   const [aiExamples, setAiExamples] = useState<string[]>([]);
   const [loadingExamples, setLoadingExamples] = useState(false);
   const exampleAbortRef = useRef<AbortController | null>(null);
   const exampleEpochRef = useRef(0);
-
-  const seasonalTag = useMemo(() => {
-    const now = new Date();
-    const term = readEffectiveSolarTerm(now, readSolarTermPref());
-    let lunarDay = "";
-    try {
-      const lunar = Solar.fromYmd(now.getFullYear(), now.getMonth() + 1, now.getDate()).getLunar();
-      lunarDay = `${lunar.getMonthInChinese()}月${lunar.getDayInChinese()}`;
-    } catch {
-      /* fallback */
-    }
-    return [term.current.name, lunarDay].filter(Boolean).join(" · ");
-  }, []);
 
   const abortExamples = () => {
     exampleEpochRef.current += 1;
@@ -127,6 +116,7 @@ export function AgentOpeningStage({
     if (turnCount > 0 || busy) {
       abortExamples();
       setAiExamples([]);
+      setOpenPanel(null);
     }
   }, [busy, turnCount]);
 
@@ -171,123 +161,243 @@ export function AgentOpeningStage({
     return "晚上好";
   })();
 
-  const heading = hasRealSelf
-    ? `${selfProfile?.name || timeGreeting}，最近有什么想聊聊的事？`
-    : `${timeGreeting}，最近有什么想聊聊的事？`;
+  const cleanSelfName = (selfProfile?.name || "").trim();
+  const isGenericSelfName =
+    !cleanSelfName || ["我", "本人", "我的命盘", "我的本命盘"].includes(cleanSelfName);
 
-  const subtitle = partnerProfile
-    ? `已绑定合盘对象「${partnerProfile.name}」，直接聊单人或双人相处都可以。`
-    : "直接用日常的话提问，我会结合盘面用大白话为你讲清。";
+  const heading =
+    hasRealSelf && !isGenericSelfName
+      ? `${cleanSelfName}，想聊点什么？`
+      : `${timeGreeting}，想聊点什么？`;
+
+  const togglePanel = (panel: Exclude<OpeningDrawerPanel, null>) => {
+    setOpenPanel((curr) => (curr === panel ? null : panel));
+  };
+
+  const extraTopics = hasRealSelf
+    ? MORE_TOPIC_CHIPS.filter((t) => t.id !== "relationship")
+    : MORE_TOPIC_CHIPS;
 
   return (
     <section className={styles.openingStage} aria-label="灵枢智能体开场引导">
       <div className={styles.openingHeader}>
-        <span className={styles.openingEyebrow}>{seasonalTag || "静水书房"}</span>
         <h1 className={styles.openingTitle}>{heading}</h1>
-        <p className={styles.openingSubtitle}>{subtitle}</p>
+        {partnerProfile ? (
+          <p className={styles.openingPartnerHint}>
+            已绑定合盘对象「{partnerProfile.name}」
+          </p>
+        ) : null}
       </div>
 
       {composerSlot ? <div className={styles.openingComposerHost}>{composerSlot}</div> : null}
 
-      {noModelPreview && (
-        <div className={styles.openingNotice} role="status">
-          <span>
-            当前为无模型推演预览模式{offlineReason ? `（${offlineReason}）` : ""}：提问仍会实算真盘、生成结构化摘要与后续问题。
-          </span>
-          <div className="flex flex-wrap items-center gap-2">
-            <Button
-              type="button"
-              variant="ghost"
-              size="xs"
-              motionPreset="none"
-              onClick={() => onSelectPrompt("先帮我说明问策的用法")}
-            >
-              先帮我说明问策的用法
-            </Button>
-            {onOpenSettings && (
-              <Button type="button" variant="outline" size="xs" motionPreset="none" onClick={onOpenSettings}>
-                连接模型
-              </Button>
-            )}
-          </div>
-        </div>
-      )}
-
-      <div className={styles.openingSectionHead}>
-        <span className={styles.openingSectionLabel}>也可以从这些话题开始</span>
-        <div className={styles.openingAuxBar}>
-          {!noModelPreview && !isGuestTrial && (
-            <>
-              <Button
-                type="button"
-                variant="ghost"
-                size="xs"
-                motionPreset="none"
-                disabled={loadingExamples}
-                onClick={() => void handleGenerateExamples()}
-              >
-                <Sparkles className="size-3.5" aria-hidden="true" />
-                <span>{loadingExamples ? "正在生成 AI 例题…" : "启用 AI 例题"}</span>
-              </Button>
-              {aiExamples.length > 0 && (
-                <Button type="button" variant="ghost" size="xs" motionPreset="none" onClick={() => setAiExamples([])}>
-                  关闭 AI 例题
-                </Button>
-              )}
-            </>
-          )}
-          {!noModelPreview && isGuestTrial && (
-            <Button
-              type="button"
-              variant="ghost"
-              size="xs"
-              motionPreset="none"
-              onClick={() => onSelectPrompt("先帮我说明问策的用法")}
-            >
-              先帮我说明问策的用法
-            </Button>
-          )}
-        </div>
-      </div>
-
-      {!noModelPreview && !isGuestTrial && aiExamples.length > 0 && (
-        <section className="flex flex-wrap gap-1.5" aria-label="提问建议">
-          {aiExamples.map((example) => (
-            <Button
-              key={example}
-              type="button"
-              variant="outline"
-              size="xs"
-              motionPreset="none"
-              onClick={() => onSelectPrompt(example)}
-            >
-              {example}
-            </Button>
-          ))}
-        </section>
-      )}
-
-      <div className={styles.openingList} role="group" aria-label="六大多维命理服务入口">
-        {MULTIDIM_SERVICE_ITEMS.map((item) => (
+      <div
+        className={styles.openingPillStrip}
+        role="group"
+        aria-label="快捷问策入口"
+        data-prevent-edge-drawer="true"
+      >
+        {!hasRealSelf ? (
           <Button
-            key={item.id}
             unstyled
             type="button"
-            className={styles.openingRow}
-            onClick={() => onSelectPrompt(item.prompt)}
+            className={`${styles.openingPill}${openPanel === "birth" ? ` ${styles.openingPillActive}` : ""}`}
+            aria-expanded={openPanel === "birth"}
+            onClick={() => togglePanel("birth")}
           >
-            <span className={styles.openingRowQuestion}>{item.question}</span>
-            <span className={styles.openingRowTag}>
-              <span>{item.title}</span>
-              <span aria-hidden="true">→</span>
-            </span>
+            <UserRoundPen className={`${styles.openingPillIcon} ${styles.pillToneAccent}`} aria-hidden="true" />
+            <span>填写生辰</span>
           </Button>
-        ))}
+        ) : (
+          <Button
+            unstyled
+            type="button"
+            className={styles.openingPill}
+            onClick={() => onSelectPrompt("帮我分析感情与婚姻走势，以及相处中最需留意的磨合点")}
+          >
+            <Heart className={`${styles.openingPillIcon} ${styles.pillToneWarm}`} aria-hidden="true" />
+            <span>感情合盘</span>
+          </Button>
+        )}
+
+        <Button
+          unstyled
+          type="button"
+          className={`${styles.openingPill}${openPanel === "rhythm" ? ` ${styles.openingPillActive}` : ""}`}
+          aria-expanded={openPanel === "rhythm"}
+          onClick={() => togglePanel("rhythm")}
+        >
+          <Sparkles className={`${styles.openingPillIcon} ${styles.pillToneAccent}`} aria-hidden="true" />
+          <span>今日一签</span>
+        </Button>
+
+        <Button
+          unstyled
+          type="button"
+          className={styles.openingPill}
+          onClick={() => onSelectPrompt("帮我全面看看性格天赋、事业方向与感情格局")}
+        >
+          <Compass className={`${styles.openingPillIcon} ${styles.pillToneCool}`} aria-hidden="true" />
+          <span>看本命底色</span>
+        </Button>
+
+        <Button
+          unstyled
+          type="button"
+          className={styles.openingPill}
+          onClick={() => onSelectPrompt("我今年下半年运势如何？什么时候会出现关键转机？")}
+        >
+          <CalendarRange className={`${styles.openingPillIcon} ${styles.pillToneSage}`} aria-hidden="true" />
+          <span>今年流年</span>
+        </Button>
+
+        <Button
+          unstyled
+          type="button"
+          className={`${styles.openingPill}${openPanel === "more" ? ` ${styles.openingPillActive}` : ""}`}
+          aria-expanded={openPanel === "more"}
+          onClick={() => togglePanel("more")}
+        >
+          <MoreHorizontal className={styles.openingPillIcon} aria-hidden="true" />
+          <span>更多</span>
+        </Button>
       </div>
 
-      <div className={styles.openingBriefingDock}>
-        <DailyBriefingBar selfProfile={selfProfile} onSelectPrompt={onSelectPrompt} />
-      </div>
+      {openPanel === "birth" ? (
+        <div className={styles.openingRevealSlot}>
+          <div className={styles.openingRevealClose}>
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon-xs"
+              motionPreset="none"
+              aria-label="收起填写生辰"
+              onClick={() => setOpenPanel(null)}
+            >
+              <X className="size-3.5" aria-hidden="true" />
+            </Button>
+          </div>
+          <InlineQuickBirthCard
+            selfProfile={selfProfile}
+            onOpenFullProfile={onOpenProfileModal}
+            onSelectPrompt={onSelectPrompt}
+          />
+        </div>
+      ) : null}
+
+      {openPanel === "rhythm" ? (
+        <div className={styles.openingRevealSlot}>
+          <div className={styles.openingRevealClose}>
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon-xs"
+              motionPreset="none"
+              aria-label="收起今日一签"
+              onClick={() => setOpenPanel(null)}
+            >
+              <X className="size-3.5" aria-hidden="true" />
+            </Button>
+          </div>
+          <DailyRhythmCard selfProfile={selfProfile} onSelectPrompt={onSelectPrompt} />
+        </div>
+      ) : null}
+
+      {openPanel === "more" ? (
+        <div className={styles.openingMoreTray} role="region" aria-label="更多问策方向">
+          <div className={styles.openingPillStrip}>
+            {extraTopics.map((item) => {
+              const TopicIcon = item.icon;
+              return (
+                <Button
+                  key={item.id}
+                  unstyled
+                  type="button"
+                  className={styles.openingPill}
+                  onClick={() => onSelectPrompt(item.prompt)}
+                >
+                  <TopicIcon className={styles.openingPillIcon} aria-hidden="true" />
+                  <span>{item.label}</span>
+                </Button>
+              );
+            })}
+            <Button
+              unstyled
+              type="button"
+              className={styles.openingPill}
+              onClick={() => onSelectPrompt("先帮我说明问策的用法")}
+            >
+              <span>问策用法</span>
+            </Button>
+            {!noModelPreview && !isGuestTrial ? (
+              <>
+                <Button
+                  unstyled
+                  type="button"
+                  className={styles.openingPill}
+                  disabled={loadingExamples}
+                  onClick={() => void handleGenerateExamples()}
+                >
+                  <Sparkles className={`${styles.openingPillIcon} ${styles.pillToneAccent}`} aria-hidden="true" />
+                  <span>{loadingExamples ? "正在生成 AI 例题…" : "启用 AI 例题"}</span>
+                </Button>
+                {aiExamples.length > 0 ? (
+                  <Button
+                    unstyled
+                    type="button"
+                    className={styles.openingPill}
+                    onClick={() => setAiExamples([])}
+                  >
+                    <span>关闭 AI 例题</span>
+                  </Button>
+                ) : null}
+              </>
+            ) : null}
+          </div>
+
+          {!noModelPreview && !isGuestTrial && aiExamples.length > 0 ? (
+            <section className={styles.openingPillStrip} aria-label="提问建议">
+              {aiExamples.map((example) => (
+                <Button
+                  key={example}
+                  unstyled
+                  type="button"
+                  className={styles.openingPill}
+                  onClick={() => onSelectPrompt(example)}
+                >
+                  <span>{example}</span>
+                </Button>
+              ))}
+            </section>
+          ) : null}
+        </div>
+      ) : null}
+
+      {noModelPreview ? (
+        <div className={styles.openingQuietNotice} role="status">
+          <span>
+            当前为无模型推演预览模式{offlineReason ? `（${offlineReason}）` : ""}，提问仍会实算真盘
+          </span>
+          {onOpenSettings ? (
+            <Button
+              unstyled
+              type="button"
+              className={styles.openingQuietLink}
+              onClick={onOpenSettings}
+            >
+              连接模型
+            </Button>
+          ) : null}
+          <Button
+            unstyled
+            type="button"
+            className={styles.openingQuietLink}
+            onClick={() => onSelectPrompt("先帮我说明问策的用法")}
+          >
+            先帮我说明问策的用法
+          </Button>
+        </div>
+      ) : null}
     </section>
   );
 }

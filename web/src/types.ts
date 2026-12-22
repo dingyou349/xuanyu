@@ -43,6 +43,7 @@ export interface User {
   id: string;
   email: string;
   username?: string;
+  phone?: string;
   displayName: string;
   role: "USER" | "ADMIN";
   status: "ACTIVE" | "DISABLED";
@@ -50,6 +51,7 @@ export interface User {
 export interface Session {
   accessToken: string;
   refreshToken: string;
+  refreshTokenTransport?: "cookie" | "token";
   expiresIn: number;
   user: User;
 }

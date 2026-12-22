@@ -204,7 +204,7 @@ export function DianjiComparisonView({
           <span className="xy-telemetry-num">{sourceTexts.length} 段</span>
         </div>
         {convertedSourceTexts.map((txt, idx) => (
-          <div key={idx} id={`xy-dj-p-${idx}`} data-dj-para={idx} className="xy-dianji-both-para">
+          <div key={idx} id={`xy-dj-p-${idx}`} data-dj-para={idx} className="xy-dianji-both-para xuanyu-script-classic">
             {renderBlockBody(idx, convertedBlocks?.[idx], txt)}
           </div>
         ))}

@@ -151,7 +151,7 @@ export function QimenZeriPanel(props: ZeriPanelProps & ZeriSearchArchiveControls
     defaultGeo: zeriGeoFromChart(props.chart), runScan: QMSE.scanQimen, explainAt: QMSE.explainQimenAt,
     badgeColumns: [{ label: "局", pick: (row: ZeriScanRow) => String(row.juText || "—") }],
     schemeStore: qimenZeriSchemeStore, schemeFileLabel: "奇门择日方案",
-    onLoadScheme: (rec: ZeriScanSchemeRecord) => setOptions((o) => ({ ...o, ...(rec?.config?.options || {}) })),
+    onLoadScheme: (rec: ZeriScanSchemeRecord) => setOptions(() => ({ ...QIMEN_DEFAULT_OPTIONS, ...(rec?.config?.options || {}) })),
     onTreeChange: (next: ZeriUiNode) => setTree(next),
     snapshotBuilder: (f: ZeriSnapshotBuilderInput) => QMSNAP.buildQimenZeriSnapshotExtra({
       cfg: f.cfg, geo: f.geo, options: f.options, tree: f.uiTree,

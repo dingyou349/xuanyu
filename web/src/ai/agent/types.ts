@@ -221,6 +221,7 @@ export interface AgentTurnRequestInput {
   partnerProfile?: UserProfile | null;
   mode: AgentTurnExecutionMode;
   serverModel?: string;
+  allowTrialModel?: boolean;
   trial?: { device: string; token?: string };
   customConfig?: CustomApiConfig;
   temperature?: number;
@@ -272,6 +273,7 @@ export interface SubmitAgentTurnOptions {
   mode: AgentTurnExecutionMode;
   activeChartKind?: string;
   serverModel?: string;
+  allowTrialModel?: boolean;
   trial?: { device: string; token?: string };
   customConfig?: CustomApiConfig;
   temperature?: number;

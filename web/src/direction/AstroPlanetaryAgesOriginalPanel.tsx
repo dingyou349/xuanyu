@@ -71,12 +71,12 @@ export function AstroPlanetaryAgesOriginalPanel({chart}:{chart?:DirectionChartLi
      showPlanets={wheelArt!=='classic'||chartSettings.showPlanets} showDegrees={wheelArt!=='classic'||chartSettings.showDegrees} showSu28Text={wheelArt==='classic'&&chartSettings.showSu28Text}
      planets={display.planets} lots={display.lots}/>
    </>:<p role="status">缺少完整本命盘星体或宫位数据，无法显示本命盘。</p>}
-   {data.curAge!==null&&currentStage&&<p className="planetary-ages-mobile-summary">当前约 {Math.floor(data.curAge)} 岁 · {cn(currentStage.planet)}主政</p>}
+   {data.curAge!==null&&currentStage&&<p className="planetary-ages-mobile-summary">当前约 {Math.trunc(data.curAge)} 岁 · {cn(currentStage.planet)}主政</p>}
   </div>;
  const details=<section className="planetary-ages-details" aria-label="行星年龄设置与阶段">
    <div className="planetary-ages-heading">
     <h2>行星年龄</h2><span>托勒密人生七阶</span>
-    {data.curAge!==null&&<span className="planetary-ages-current">当前年龄：约 {Math.floor(data.curAge)} 岁</span>}
+    {data.curAge!==null&&<span className="planetary-ages-current">当前年龄：约 {Math.trunc(data.curAge)} 岁</span>}
     <details><summary>口径说明</summary><p className="planetary-ages-popover">七政各有四档通用年数：小年为传统定数（七政小年之和为 129），中年为小年与大年之平均，大年为五星各自所辖界度数之和（日取 120、月取 108），极大年为传统极数。</p></details>
    </div>
    <div className="planetary-ages-caption">行星年四档</div>

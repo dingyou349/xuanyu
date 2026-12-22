@@ -11,14 +11,14 @@ function pageScope(owner?: AbortSignal) {
   const page = window.location.href;
   const abort = () => controller.abort();
   owner?.addEventListener("abort", abort, { once: true });
-  for (const event of ["pagehide", "hashchange", "popstate"]) window.addEventListener(event, abort);
+  for (const event of ["pagehide", "popstate"]) window.addEventListener(event, abort);
   if (owner?.aborted) abort();
   return {
     signal: controller.signal,
     check() { if (controller.signal.aborted || window.location.href !== page) { abort(); throw cancelled(); } },
     dispose() {
       owner?.removeEventListener("abort", abort);
-      for (const event of ["pagehide", "hashchange", "popstate"]) window.removeEventListener(event, abort);
+      for (const event of ["pagehide", "popstate"]) window.removeEventListener(event, abort);
     },
   };
 }

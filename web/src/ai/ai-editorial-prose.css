@@ -1,0 +1,391 @@
+/* ═══════════════════════════════════════════════════════════════════════════════
+ * 玄语 · 典藏彩墨编辑部排版系统（宣纸 / 素白 / 松墨三套主题原生矿石色谱）
+ * 统一服务于 #home 主对话、/多模型 对比卡、/side 旁问与工作台「灵枢问策」浮层。
+ * ═══════════════════════════════════════════════════════════════════════════════ */
+
+@layer components {
+.xy-editorial-prose {
+  font-family: var(--xy-font-prose);
+  font-size: var(--xy-text-prose, 16px);
+  line-height: 1.84;
+  letter-spacing: 0.014em;
+  color: var(--xy-text);
+  overflow-wrap: anywhere;
+  font-kerning: normal;
+}
+
+.xy-editorial-prose > p:first-child {
+  font-size: 1.03em;
+  line-height: 1.82;
+  color: var(--xy-text);
+}
+
+.xy-editorial-prose h1,
+.xy-editorial-prose h2,
+.xy-editorial-prose h3,
+.xy-editorial-prose h4 {
+  margin: 22px 0 9px;
+  font-family: var(--xy-font-display);
+  font-weight: 600;
+  line-height: 1.42;
+  letter-spacing: 0.01em;
+  color: var(--xy-text);
+}
+
+.xy-editorial-prose h1:first-child,
+.xy-editorial-prose h2:first-child,
+.xy-editorial-prose h3:first-child {
+  margin-top: 2px;
+}
+
+.xy-editorial-prose h1 {
+  font-size: 1.24rem;
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--xy-hairline);
+}
+
+.xy-editorial-prose h2 {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 1.11rem;
+  padding-bottom: 5px;
+  border-bottom: 1px solid color-mix(in oklab, var(--xy-hairline) 75%, transparent);
+}
+
+.xy-editorial-prose h2::before {
+  content: "";
+  display: inline-block;
+  width: 3px;
+  height: 0.92em;
+  border-radius: var(--xy-radius-full);
+  background: linear-gradient(180deg, var(--xy-accent), var(--xy-gold));
+  flex: none;
+}
+
+.xy-editorial-prose h3 {
+  font-size: 1.03rem;
+  color: var(--xy-text);
+}
+
+.xy-editorial-prose h4 {
+  font-size: 0.95rem;
+  color: var(--xy-text-secondary);
+}
+
+.xy-editorial-prose p {
+  margin: 0 0 12px;
+}
+
+.xy-editorial-prose p:last-child {
+  margin-bottom: 0;
+}
+
+.xy-editorial-prose strong {
+  font-weight: 600;
+  color: var(--xy-text);
+  background: linear-gradient(
+    transparent 64%,
+    color-mix(in oklab, var(--xy-gold) 15%, transparent) 64%
+  );
+  padding-inline: 1px;
+  border-radius: 2px;
+}
+
+.xy-editorial-prose em {
+  font-style: normal;
+  color: var(--xy-text-secondary);
+}
+
+.xy-editorial-prose ul,
+.xy-editorial-prose ol {
+  margin: 8px 0 14px;
+  padding-inline-start: 22px;
+}
+
+.xy-editorial-prose li {
+  margin-bottom: 6px;
+}
+
+.xy-editorial-prose li:last-child {
+  margin-bottom: 0;
+}
+
+.xy-editorial-prose ul > li::marker {
+  color: var(--xy-accent);
+}
+
+.xy-editorial-prose ol > li::marker {
+  color: var(--xy-gold);
+  font-family: var(--xy-font-mono);
+  font-size: 0.86em;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.xy-editorial-prose blockquote {
+  margin: 14px 0;
+  padding: 11px 16px;
+  border-inline-start: 2.5px solid var(--xy-accent);
+  border-radius: 0 var(--xy-radius-md) var(--xy-radius-md) 0;
+  background: color-mix(in oklab, var(--xy-surface-sunken) 78%, transparent);
+  color: var(--xy-text-secondary);
+  font-family: var(--xy-font-prose);
+}
+
+.xy-editorial-prose blockquote strong {
+  color: var(--xy-text);
+}
+
+.xy-editorial-prose hr {
+  border: 0;
+  height: 1px;
+  margin: 20px 0;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    var(--xy-hairline-strong) 16%,
+    var(--xy-hairline-strong) 84%,
+    transparent
+  );
+}
+
+.xy-editorial-prose code {
+  padding: 1px 5px;
+  border: 1px solid var(--xy-hairline);
+  border-radius: 5px;
+  background: var(--xy-surface-sunken);
+  color: var(--xy-text);
+  font-family: var(--xy-font-mono);
+  font-size: 0.86em;
+  font-variant-numeric: tabular-nums;
+}
+
+.xy-editorial-prose pre {
+  margin: 12px 0;
+  padding: 12px 14px;
+  overflow-x: auto;
+  border: 1px solid var(--xy-hairline);
+  border-radius: var(--xy-radius-md);
+  background: var(--xy-surface-sunken);
+  font-family: var(--xy-font-mono);
+  font-size: 0.85rem;
+  line-height: 1.6;
+}
+
+.xy-editorial-prose pre code {
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+
+.xy-editorial-prose table {
+  width: 100%;
+  margin: 14px 0;
+  border-collapse: collapse;
+  font-family: var(--xy-font-ui);
+  font-size: 0.875rem;
+  line-height: 1.55;
+  font-variant-numeric: tabular-nums;
+}
+
+.xy-editorial-prose th,
+.xy-editorial-prose td {
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--xy-hairline);
+  text-align: left;
+  vertical-align: top;
+}
+
+.xy-editorial-prose th {
+  background: color-mix(in oklab, var(--xy-surface-sunken) 85%, transparent);
+  color: var(--xy-text-secondary);
+  font-weight: 600;
+  font-size: 0.82rem;
+}
+
+@media (hover: hover) {
+  .xy-editorial-prose tbody tr:hover td {
+    background: color-mix(in oklab, var(--xy-accent-soft) 35%, transparent);
+  }
+}
+
+/* ── 典藏彩墨行内实盘联动词条（不打断阅读韵律，原生矿石色 + 细虚线下划线） ── */
+.xy-editorial-prose .xy-celestial-chip {
+  --xy-entity-color: var(--xy-accent);
+  --xy-entity-soft: var(--xy-accent-soft);
+
+  display: inline;
+  min-height: 0;
+  height: auto;
+  padding: 1px 3px 1px 2px;
+  margin: 0 1px;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--xy-entity-color);
+  font: inherit;
+  font-weight: 500;
+  line-height: inherit;
+  text-decoration-line: underline;
+  text-decoration-style: dotted;
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 4px;
+  text-decoration-color: color-mix(in oklab, var(--xy-entity-color) 46%, transparent);
+  cursor: pointer;
+  transition:
+    background-color 140ms var(--xy-ease),
+    text-decoration-color 140ms var(--xy-ease),
+    color 140ms var(--xy-ease);
+}
+
+.xy-editorial-prose strong .xy-celestial-chip {
+  font-weight: 600;
+}
+
+.xy-editorial-prose .xy-celestial-chip[data-celestial-tone="wood"] {
+  --xy-entity-color: var(--xy-wuxing-wood);
+  --xy-entity-soft: var(--xy-wuxing-wood-soft);
+}
+
+.xy-editorial-prose .xy-celestial-chip[data-celestial-tone="fire"] {
+  --xy-entity-color: var(--xy-wuxing-fire);
+  --xy-entity-soft: var(--xy-wuxing-fire-soft);
+}
+
+.xy-editorial-prose .xy-celestial-chip[data-celestial-tone="earth"] {
+  --xy-entity-color: var(--xy-wuxing-earth);
+  --xy-entity-soft: var(--xy-wuxing-earth-soft);
+}
+
+.xy-editorial-prose .xy-celestial-chip[data-celestial-tone="metal"] {
+  --xy-entity-color: var(--xy-wuxing-metal);
+  --xy-entity-soft: var(--xy-wuxing-metal-soft);
+}
+
+.xy-editorial-prose .xy-celestial-chip[data-celestial-tone="water"] {
+  --xy-entity-color: var(--xy-wuxing-water);
+  --xy-entity-soft: var(--xy-wuxing-water-soft);
+}
+
+.xy-editorial-prose .xy-celestial-chip[data-celestial-tone="lu"] {
+  --xy-entity-color: var(--xy-success);
+  --xy-entity-soft: color-mix(in oklab, var(--xy-success) 13%, transparent);
+}
+
+.xy-editorial-prose .xy-celestial-chip[data-celestial-tone="quan"] {
+  --xy-entity-color: var(--xy-gold);
+  --xy-entity-soft: color-mix(in oklab, var(--xy-gold) 14%, transparent);
+}
+
+.xy-editorial-prose .xy-celestial-chip[data-celestial-tone="ke"] {
+  --xy-entity-color: var(--xy-info);
+  --xy-entity-soft: color-mix(in oklab, var(--xy-info) 13%, transparent);
+}
+
+.xy-editorial-prose .xy-celestial-chip[data-celestial-tone="ji"] {
+  --xy-entity-color: var(--xy-seal);
+  --xy-entity-soft: color-mix(in oklab, var(--xy-seal) 13%, transparent);
+}
+
+.xy-editorial-prose .xy-celestial-chip[data-celestial-tone="astro-air"] {
+  --xy-entity-color: var(--xy-zodiac-air);
+  --xy-entity-soft: color-mix(in oklab, var(--xy-zodiac-air) 13%, transparent);
+}
+
+.xy-editorial-prose .xy-celestial-chip-dot {
+  display: none;
+}
+
+.xy-editorial-prose .xy-celestial-chip:focus-visible {
+  outline: 2px solid var(--xy-entity-color);
+  outline-offset: 2px;
+  background: var(--xy-entity-soft);
+  text-decoration-style: solid;
+}
+
+.xy-editorial-prose .xy-celestial-chip.is-reverse-active {
+  background: var(--xy-entity-soft);
+  text-decoration-style: solid;
+  text-decoration-color: var(--xy-entity-color);
+}
+
+@media (hover: hover) {
+  .xy-editorial-prose .xy-celestial-chip:hover {
+    background: var(--xy-entity-soft);
+    text-decoration-style: solid;
+    text-decoration-color: var(--xy-entity-color);
+  }
+}
+
+/* ── 反向联动：右侧盘面点选元素时，左侧对应解读段落柔光定位 ── */
+.xy-editorial-prose .is-reverse-highlight {
+  padding-inline-start: 11px;
+  margin-inline-start: -13.5px;
+  border-inline-start: 2.5px solid var(--xy-accent);
+  border-radius: 0 var(--xy-radius-md) var(--xy-radius-md) 0;
+  background: color-mix(in oklab, var(--xy-accent-soft) 52%, transparent);
+  transition: background-color 240ms var(--xy-ease), border-color 240ms var(--xy-ease);
+}
+
+/* ── 温润水墨流式呼吸光标 ── */
+@keyframes xyInkCaret {
+  0%,
+  100% {
+    opacity: 0.92;
+  }
+  50% {
+    opacity: 0.22;
+  }
+}
+
+@keyframes xyProseReveal {
+  from {
+    opacity: 0.55;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.xy-editorial-prose[data-streaming="true"] > :last-child::after {
+  content: "";
+  display: inline-block;
+  width: 2px;
+  height: 1.04em;
+  margin-inline-start: 4px;
+  border-radius: var(--xy-radius-full);
+  background: linear-gradient(180deg, var(--xy-accent), var(--xy-seal));
+  vertical-align: -0.16em;
+  animation: xyInkCaret 1.15s ease-in-out infinite;
+}
+
+.xy-editorial-prose[data-streaming="true"] > :last-child {
+  animation: xyProseReveal 220ms var(--xy-ease);
+}
+
+/* 紧凑容器适配（/多模型、/side 旁问、灵枢问策浮层） */
+.xy-editorial-prose.is-compact {
+  font-size: 0.9375rem;
+  line-height: 1.76;
+}
+
+.xy-editorial-prose.is-compact h1,
+.xy-editorial-prose.is-compact h2 {
+  margin: 14px 0 6px;
+  font-size: 1rem;
+}
+
+.xy-editorial-prose.is-compact h3 {
+  margin: 12px 0 5px;
+  font-size: 0.95rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .xy-editorial-prose[data-streaming="true"] > :last-child::after,
+  .xy-editorial-prose[data-streaming="true"] > :last-child {
+    animation: none;
+  }
+}
+}

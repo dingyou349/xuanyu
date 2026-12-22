@@ -4,7 +4,18 @@ import {
   mirrorCustomProvidersToDurableStore,
   readDurableCustomProviders,
 } from "../ai/customProviderPersistence";
+import { clearAiExternalToolSecrets } from "../ai/aiExternalTools";
 import { clearProviderConnectionTelemetry } from "../ai/providerTelemetry";
+import {
+  clearProviderSecretsFromNativeVault,
+  hydrateVaultSecretsForProfiles,
+  mergeProviderSecrets,
+  persistableProviderStateForDisk,
+  resetCustomProviderMemorySecrets,
+  syncProviderSecretsToNativeVault,
+} from "./providerSecretVault";
+
+export { resetCustomProviderMemorySecrets };
 import { normalizeProviderFormBase, stripEndpointActionSuffix } from "../../../shared/ai/provider-setup";
 import {
   API_PRESETS,
@@ -39,6 +50,9 @@ export function isCurrentCustomProviderConnection(providerId: string, config: Cu
   return !!current && customProviderConnectionKey(current.config) === customProviderConnectionKey(config);
 }
 
+const MAX_ALLOWED_CUSTOM_MAX_TOKENS = 10_000_000;
+const MAX_TOKENS_POLICY_UPSTREAM_DEFAULT = "upstream-default";
+
 export function getDefaultCustomConfig(): CustomApiConfig {
   return {
     providerPreset: "deepseek",
@@ -46,7 +60,7 @@ export function getDefaultCustomConfig(): CustomApiConfig {
     apiKey: "",
     model: "deepseek-chat",
     temperature: 0.7,
-    maxTokens: 4096,
+    maxTokens: 0,
   };
 }
 
@@ -80,9 +94,20 @@ export function setStoredAiMode(mode: AiMode): boolean {
   }
 }
 
-export function normalizeCustomConfig(value: unknown): CustomApiConfig {
+export function normalizeCustomConfig(
+  value: unknown,
+  options?: { migrateLegacyDefaultMaxTokens?: boolean },
+): CustomApiConfig {
   if (!value || typeof value !== "object" || Array.isArray(value)) throw new Error("服务配置格式无效");
-  const config = { ...getDefaultCustomConfig(), ...(value as Record<string, unknown>) } as CustomApiConfig;
+  const raw = value as Record<string, unknown>;
+  const rawMax = raw.maxTokens;
+  const normalizedMax =
+    rawMax === undefined || rawMax === null || rawMax === ""
+      ? 0
+      : options?.migrateLegacyDefaultMaxTokens && rawMax === 4096
+        ? 0
+        : rawMax;
+  const config = { ...getDefaultCustomConfig(), ...raw, maxTokens: normalizedMax } as CustomApiConfig;
   if (
     !Object.prototype.hasOwnProperty.call(API_PRESETS, config.providerPreset) ||
     typeof config.endpoint !== "string" ||
@@ -93,8 +118,8 @@ export function normalizeCustomConfig(value: unknown): CustomApiConfig {
     config.temperature < 0 ||
     config.temperature > 2 ||
     !Number.isInteger(config.maxTokens) ||
-    config.maxTokens < 1 ||
-    config.maxTokens > 200000
+    config.maxTokens < 0 ||
+    config.maxTokens > MAX_ALLOWED_CUSTOM_MAX_TOKENS
   ) {
     throw new Error("服务配置格式无效");
   }
@@ -102,12 +127,22 @@ export function normalizeCustomConfig(value: unknown): CustomApiConfig {
   return config;
 }
 
-export function normalizeCustomProfiles(value: unknown): CustomApiProfiles {
+export function normalizeCustomProfiles(
+  value: unknown,
+  options?: { migrateLegacyDefaultMaxTokens?: boolean },
+): CustomApiProfiles {
   if (!value || typeof value !== "object" || Array.isArray(value)) throw new Error("服务配置列表格式无效");
-  const data = value as Omit<CustomApiProfiles, "version"> & { version: number; activeId?: string };
+  const data = value as Omit<CustomApiProfiles, "version"> & {
+    version: number;
+    activeId?: string;
+    maxTokensPolicy?: string;
+  };
   if (![1, 2].includes(data.version) || !Array.isArray(data.profiles) || data.profiles.length > 50) {
     throw new Error("服务配置列表格式无效");
   }
+  const migrateLegacy = Boolean(
+    options?.migrateLegacyDefaultMaxTokens && data.maxTokensPolicy !== MAX_TOKENS_POLICY_UPSTREAM_DEFAULT,
+  );
   const ids = new Set<string>();
   const profiles = data.profiles.map((profile) => {
     if (
@@ -122,7 +157,7 @@ export function normalizeCustomProfiles(value: unknown): CustomApiProfiles {
       throw new Error("服务配置列表格式无效");
     }
     ids.add(profile.id);
-    const config = normalizeCustomConfig(profile.config);
+    const config = normalizeCustomConfig(profile.config, { migrateLegacyDefaultMaxTokens: migrateLegacy });
     config.model = config.model.trim();
     const models = data.version === 1 ? (config.model ? [config.model] : []) : profile.models;
     if (!Array.isArray(models) || models.some((model) => typeof model !== "string" || !model.trim())) {
@@ -171,17 +206,25 @@ export function loadCustomApiProfiles(): CustomApiProfilesRead {
       const parsedRec = asRecord(parsed);
       const legacyRetained =
         typeof parsedRec?.legacySource === "string" && (legacy === null || parsedRec.legacySource === legacy);
-      return { valid: true, state: normalizeCustomProfiles(parsed), snapshot, legacyRetained };
+      return {
+        valid: true,
+        state: mergeProviderSecrets(normalizeCustomProfiles(parsed, { migrateLegacyDefaultMaxTokens: true })),
+        snapshot,
+        legacyRetained,
+      };
     }
     const state =
       legacy === null
         ? safeState
-        : normalizeCustomProfiles({
-            version: 1,
-            activeId: "current",
-            profiles: [{ id: "current", name: "当前服务", config: JSON.parse(legacy) as unknown }],
-          });
-    return { valid: true, state, snapshot, legacyRetained: false };
+        : normalizeCustomProfiles(
+            {
+              version: 1,
+              activeId: "current",
+              profiles: [{ id: "current", name: "当前服务", config: JSON.parse(legacy) as unknown }],
+            },
+            { migrateLegacyDefaultMaxTokens: true },
+          );
+    return { valid: true, state: mergeProviderSecrets(state), snapshot, legacyRetained: false };
   } catch {
     return { valid: false, state: safeState, snapshot: "", legacyRetained: false };
   }
@@ -195,7 +238,10 @@ export function saveCustomApiProfiles(state: CustomApiProfiles, expectedSnapshot
   const normalized = normalizeCustomProfiles(state);
   const [rawProfiles, legacy] = JSON.parse(current.snapshot) as [string | null, string | null];
   const migratedSource = rawProfiles === null ? legacy : current.legacyRetained ? legacy : null;
-  const raw = JSON.stringify(migratedSource === null ? normalized : { ...normalized, legacySource: migratedSource });
+  const diskState = persistableProviderStateForDisk(normalized);
+  const persisted = { ...diskState, maxTokensPolicy: MAX_TOKENS_POLICY_UPSTREAM_DEFAULT };
+  const raw = JSON.stringify(migratedSource === null ? persisted : { ...persisted, legacySource: migratedSource });
+  syncProviderSecretsToNativeVault(normalized);
   try {
     localStorage.setItem(CUSTOM_PROFILES_STORAGE_KEY, raw);
   } catch {
@@ -214,37 +260,53 @@ export function saveCustomApiProfiles(state: CustomApiProfiles, expectedSnapshot
         localStorage.getItem(CUSTOM_CFG_STORAGE_KEY) !== migratedSource &&
         localStorage.getItem(CUSTOM_PROFILES_STORAGE_KEY) === raw
       ) {
-        localStorage.setItem(CUSTOM_PROFILES_STORAGE_KEY, JSON.stringify(normalized));
+        localStorage.setItem(CUSTOM_PROFILES_STORAGE_KEY, JSON.stringify(persisted));
       }
     } catch {
       /* The dialog explains when a migrated copy remains. */
     }
   }
-  void mirrorCustomProvidersToDurableStore(normalized, getStoredAiMode());
+  void mirrorCustomProvidersToDurableStore(diskState, getStoredAiMode());
   emitCustomProvidersChanged();
 }
 
-/**
- * 启动期持久恢复：当 localStorage 被意外清空（无新旧存储键），
- * 但 IndexedDB 镜像层存在有效供应商备份时，自动还原到本机存储。
- */
+export function hydrateCustomApiSecretsFromNativeVault(): Promise<boolean> {
+  return hydrateVaultSecretsForProfiles(
+    loadCustomApiProfiles,
+    (diskState) => {
+      localStorage.setItem(
+        CUSTOM_PROFILES_STORAGE_KEY,
+        JSON.stringify({ ...diskState, maxTokensPolicy: MAX_TOKENS_POLICY_UPSTREAM_DEFAULT }),
+      );
+      localStorage.removeItem(CUSTOM_CFG_STORAGE_KEY);
+      void mirrorCustomProvidersToDurableStore(diskState, getStoredAiMode());
+    },
+    emitCustomProvidersChanged,
+  );
+}
+
 export async function hydrateCustomApiProfilesFromDurableStore(): Promise<{ restored: boolean; mode?: AiMode }> {
   try {
-    if (
-      localStorage.getItem(CUSTOM_PROFILES_STORAGE_KEY) !== null ||
-      localStorage.getItem(CUSTOM_CFG_STORAGE_KEY) !== null
-    ) {
+    if (localStorage.getItem(CUSTOM_PROFILES_STORAGE_KEY) !== null || localStorage.getItem(CUSTOM_CFG_STORAGE_KEY) !== null) {
+      await hydrateCustomApiSecretsFromNativeVault();
       return { restored: false };
     }
     const backup = await readDurableCustomProviders();
-    if (!backup || backup.state.profiles.length === 0) return { restored: false };
-    const normalized = normalizeCustomProfiles(backup.state);
-    localStorage.setItem(CUSTOM_PROFILES_STORAGE_KEY, JSON.stringify(normalized));
-    if (backup.mode === "custom" || backup.mode === "platform" || backup.mode === "server") {
-      if (localStorage.getItem(MODE_STORAGE_KEY) === null) {
-        localStorage.setItem(MODE_STORAGE_KEY, backup.mode);
-      }
+    if (!backup || backup.state.profiles.length === 0) {
+      await hydrateCustomApiSecretsFromNativeVault();
+      return { restored: false };
     }
+    const normalized = normalizeCustomProfiles(backup.state, { migrateLegacyDefaultMaxTokens: true });
+    const diskState = persistableProviderStateForDisk(normalized);
+    syncProviderSecretsToNativeVault(normalized);
+    localStorage.setItem(
+      CUSTOM_PROFILES_STORAGE_KEY,
+      JSON.stringify({ ...diskState, maxTokensPolicy: MAX_TOKENS_POLICY_UPSTREAM_DEFAULT }),
+    );
+    if ((backup.mode === "custom" || backup.mode === "platform" || backup.mode === "server") && localStorage.getItem(MODE_STORAGE_KEY) === null) {
+      localStorage.setItem(MODE_STORAGE_KEY, backup.mode);
+    }
+    await hydrateCustomApiSecretsFromNativeVault();
     emitCustomProvidersChanged();
     return { restored: true, mode: getStoredAiMode() };
   } catch {
@@ -252,19 +314,18 @@ export async function hydrateCustomApiProfilesFromDurableStore(): Promise<{ rest
   }
 }
 
-/**
- * 当 localStorage 供应商配置损坏时，尝试从 IndexedDB 持久镜像恢复；
- * 若无可用备份，可由用户显式确认后重置为空配置以解除锁定。
- */
 export async function recoverCorruptedCustomApiProfiles(): Promise<{ recovered: boolean; mode?: AiMode }> {
   try {
     const backup = await readDurableCustomProviders();
     if (!backup) return { recovered: false };
-    const normalized = normalizeCustomProfiles(backup.state);
-    localStorage.setItem(CUSTOM_PROFILES_STORAGE_KEY, JSON.stringify(normalized));
-    if (backup.mode === "custom" || backup.mode === "server") {
-      localStorage.setItem(MODE_STORAGE_KEY, backup.mode);
-    }
+    const normalized = normalizeCustomProfiles(backup.state, { migrateLegacyDefaultMaxTokens: true });
+    const diskState = persistableProviderStateForDisk(normalized);
+    syncProviderSecretsToNativeVault(normalized);
+    localStorage.setItem(
+      CUSTOM_PROFILES_STORAGE_KEY,
+      JSON.stringify({ ...diskState, maxTokensPolicy: MAX_TOKENS_POLICY_UPSTREAM_DEFAULT }),
+    );
+    if (backup.mode === "custom" || backup.mode === "server") localStorage.setItem(MODE_STORAGE_KEY, backup.mode);
     emitCustomProvidersChanged();
     return { recovered: true, mode: backup.mode };
   } catch {
@@ -274,7 +335,10 @@ export async function recoverCorruptedCustomApiProfiles(): Promise<{ recovered: 
 
 export function resetCorruptedCustomApiProfiles(): void {
   const empty: CustomApiProfiles = { version: 2, selection: null, profiles: [] };
+  clearProviderSecretsFromNativeVault();
+  clearAiExternalToolSecrets();
   localStorage.removeItem(CUSTOM_CFG_STORAGE_KEY);
+  localStorage.removeItem("xuanyu.ai.external-tools.v1");
   localStorage.setItem(CUSTOM_PROFILES_STORAGE_KEY, JSON.stringify(empty));
   void mirrorCustomProvidersToDurableStore(empty, getStoredAiMode());
   emitCustomProvidersChanged();

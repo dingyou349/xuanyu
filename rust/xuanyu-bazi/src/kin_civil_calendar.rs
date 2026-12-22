@@ -44,8 +44,20 @@ pub fn exact_jie_year_month(date: &str, time: &str) -> Result<Option<(String, St
         month_branch,
     )))
 }
-const SOURCE_LUNAR: &[u8] = include_bytes!("../data/sxtwl-historical-lunar.bin");
-const PYEPHEM_TERMS: &[u8] = include_bytes!("../data/kin-pyephem-historical-terms.bin");
+fn source_lunar() -> &'static [u8] {
+    xuanyu_ephe::pack_bytes!(
+        "bazi-history",
+        "sxtwl-historical-lunar.bin",
+        "../data/sxtwl-historical-lunar.bin"
+    )
+}
+fn pyephem_terms() -> &'static [u8] {
+    xuanyu_ephe::pack_bytes!(
+        "bazi-history",
+        "kin-pyephem-historical-terms.bin",
+        "../data/kin-pyephem-historical-terms.bin"
+    )
+}
 
 /// Exact source distancejq fallback: PyEphem's own term roots, formatted at
 /// Beijing civil minutes by find_jq_date. Its seed is (now-30)-30 days; retain
@@ -70,11 +82,12 @@ pub fn distance_jieqi(params: &Value) -> Result<i64, String> {
         .iter()
         .position(|s| *s == name)
         .ok_or("Unknown source term")?;
-    let count = u32::from_le_bytes(PYEPHEM_TERMS[6..10].try_into().unwrap()) as usize;
+    let pyephem_terms = pyephem_terms();
+    let count = u32::from_le_bytes(pyephem_terms[6..10].try_into().unwrap()) as usize;
     let stamp = |i: usize| {
         let at = 10 + i * 7;
-        i32::from_le_bytes(PYEPHEM_TERMS[at..at + 4].try_into().unwrap()) as i64 * 1440
-            + u16::from_le_bytes(PYEPHEM_TERMS[at + 4..at + 6].try_into().unwrap()) as i64
+        i32::from_le_bytes(pyephem_terms[at..at + 4].try_into().unwrap()) as i64 * 1440
+            + u16::from_le_bytes(pyephem_terms[at + 4..at + 6].try_into().unwrap()) as i64
     };
     let seed = now - 60 * 1440 + 8 * 60;
     let mut low = 0;
@@ -88,7 +101,7 @@ pub fn distance_jieqi(params: &Value) -> Result<i64, String> {
         }
     }
     for i in low..(low + 25).min(count) {
-        if PYEPHEM_TERMS[10 + i * 7 + 6] as usize == index {
+        if pyephem_terms[10 + i * 7 + 6] as usize == index {
             return Ok((now - stamp(i)) / 1440);
         }
     }
@@ -134,13 +147,14 @@ pub fn source_sxtwl_astronomical_bce_date(year: i32, month: u32, day: u32) -> Re
 }
 
 fn source_sxtwl_lunar_checkpoint(year: i32, month: u32, day: u32) -> Result<Value, String> {
+    let source_lunar = source_lunar();
     let target = (civil::julday(year, month, day, 0.) + 0.5).floor() as i32;
-    let version = u16::from_le_bytes(SOURCE_LUNAR[4..6].try_into().unwrap());
+    let version = u16::from_le_bytes(source_lunar[4..6].try_into().unwrap());
     let stride = if version == 2 { 15 } else { 11 };
-    let count = u32::from_le_bytes(SOURCE_LUNAR[6..10].try_into().unwrap()) as usize;
+    let count = u32::from_le_bytes(source_lunar[6..10].try_into().unwrap()) as usize;
     let key = |i: usize| {
         i32::from_le_bytes(
-            SOURCE_LUNAR[10 + i * stride..14 + i * stride]
+            source_lunar[10 + i * stride..14 + i * stride]
                 .try_into()
                 .unwrap(),
         )
@@ -161,16 +175,16 @@ fn source_sxtwl_lunar_checkpoint(year: i32, month: u32, day: u32) -> Result<Valu
     let at = 10 + (low - 1) * stride;
     let fields = at + if version == 2 { 8 } else { 4 };
     let delta = target - key(low - 1);
-    if version == 2 && target > i32::from_le_bytes(SOURCE_LUNAR[at + 4..at + 8].try_into().unwrap())
+    if version == 2 && target > i32::from_le_bytes(source_lunar[at + 4..at + 8].try_into().unwrap())
     {
         return Err("sxtwl source lunar getter failed in this ancient lunar month".into());
     }
-    let day_number = SOURCE_LUNAR[fields + 6] as i32 + delta;
+    let day_number = source_lunar[fields + 6] as i32 + delta;
     if !(1..=30).contains(&day_number) {
         return Err("sxtwl source lunar checkpoint does not bound date".into());
     }
     Ok(
-        json!({"year":i32::from_le_bytes(SOURCE_LUNAR[fields..fields+4].try_into().unwrap()),"month":SOURCE_LUNAR[fields+4],"leap":SOURCE_LUNAR[fields+5]!=0,"day":day_number}),
+        json!({"year":i32::from_le_bytes(source_lunar[fields..fields+4].try_into().unwrap()),"month":source_lunar[fields+4],"leap":source_lunar[fields+5]!=0,"day":day_number}),
     )
 }
 fn switch(value: &Value, default: bool) -> bool {

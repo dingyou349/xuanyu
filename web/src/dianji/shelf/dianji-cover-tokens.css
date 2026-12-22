@@ -1,0 +1,149 @@
+@layer tokens {
+  /* ==========================================================================
+     藏经阁实体线装书封材质令牌（纯广色域 oklch，零裸十六进制色）
+     设计原则：书衣作为真实实体织锦，在浅色宣纸书案与深色松墨书案下均保持
+     温润浓郁的染绢发色，绝不随浅色主题洗白发灰；题签始终为温润古象牙宣纸。
+     ========================================================================== */
+  :root {
+    /* 题签：古象牙宣纸 + 松烟古墨 + 子母双框 */
+    --xy-codex-slip-bg: oklch(95.8% 0.017 82);
+    --xy-codex-slip-bg-end: oklch(92.2% 0.022 78);
+    --xy-codex-slip-ink: oklch(19.5% 0.014 55);
+    --xy-codex-slip-border: oklch(32% 0.024 62 / 0.52);
+    --xy-codex-slip-inner: oklch(36% 0.026 62 / 0.34);
+
+    /* 朱砂方印（八宝印泥暗朱） */
+    --xy-codex-seal-bg: oklch(47% 0.165 25 / 0.9);
+    --xy-codex-seal-border: oklch(68% 0.13 28 / 0.55);
+    --xy-codex-seal-ink: oklch(96% 0.015 80);
+
+    /* 鎏金细线图腾、四眼真丝订线、暗金锦缎护角与书口页边 */
+    --xy-codex-gold: oklch(84% 0.088 82);
+    --xy-codex-thread: oklch(92% 0.022 82 / 0.84);
+    --xy-codex-hole: oklch(12% 0.015 55 / 0.72);
+    --xy-codex-corner: oklch(68% 0.072 78 / 0.44);
+    --xy-codex-corner-rim: oklch(88% 0.075 82 / 0.36);
+    --xy-codex-paper-edge: oklch(94% 0.018 82 / 0.42);
+    --xy-codex-specular: oklch(98% 0.01 85 / 0.2);
+
+    /* 书封默认丝绢底色（按门类 × 一书一韵覆写） */
+    --xy-codex-cloth-top: oklch(29% 0.052 246);
+    --xy-codex-cloth-bottom: oklch(18% 0.044 252);
+    --xy-codex-spine-shade: oklch(13% 0.028 248 / 0.62);
+
+    /* 深色松墨书案下的实体投影（静息 / 悬停） */
+    --xy-codex-shadow:
+      0 10px 22px -12px oklch(5% 0.01 250 / 0.78),
+      0 3px 8px -3px oklch(5% 0.01 250 / 0.56),
+      0 0 0 0.5px oklch(94% 0.018 82 / 0.14);
+    --xy-codex-shadow-hover:
+      0 18px 34px -12px oklch(4% 0.01 250 / 0.88),
+      0 6px 14px -4px oklch(5% 0.01 250 / 0.64),
+      0 0 0 0.5px oklch(86% 0.085 82 / 0.42);
+  }
+
+  /* 浅色宣纸书案：书封保持真实浓郁古绢发色，投影更通透柔和 */
+  :root[data-theme="paper"] {
+    --xy-codex-slip-bg: oklch(97.4% 0.014 84);
+    --xy-codex-slip-bg-end: oklch(94.4% 0.019 80);
+    --xy-codex-shadow:
+      0 10px 22px -12px oklch(24% 0.024 62 / 0.34),
+      0 3px 8px -3px oklch(24% 0.024 62 / 0.22),
+      0 0 0 0.5px oklch(26% 0.02 60 / 0.16);
+    --xy-codex-shadow-hover:
+      0 18px 32px -12px oklch(22% 0.026 60 / 0.42),
+      0 6px 14px -4px oklch(24% 0.024 62 / 0.26),
+      0 0 0 0.5px oklch(54% 0.09 54 / 0.38);
+  }
+
+  /* ── 六大门类 × 三档一书一韵（a / b / c）真实染绢色谱 ── */
+  /* 1. 星象天文（七政四余 / 紫微 / 占星）：子夜星靛 · 群青 · 墨绀 */
+  [data-plate="xingxiang"] {
+    --xy-codex-cloth-top: oklch(28% 0.068 252);
+    --xy-codex-cloth-bottom: oklch(17% 0.052 258);
+    --xy-codex-gold: oklch(86% 0.092 84);
+  }
+  [data-plate="xingxiang"][data-shade="b"] {
+    --xy-codex-cloth-top: oklch(31% 0.064 238);
+    --xy-codex-cloth-bottom: oklch(19% 0.05 245);
+  }
+  [data-plate="xingxiang"][data-shade="c"] {
+    --xy-codex-cloth-top: oklch(25% 0.056 266);
+    --xy-codex-cloth-bottom: oklch(15% 0.044 270);
+  }
+
+  /* 2. 命理八字（子平 / 禄命）：文渊阁松石黛青 · 苍青 · 墨绿青 */
+  [data-plate="mingli"] {
+    --xy-codex-cloth-top: oklch(33% 0.052 204);
+    --xy-codex-cloth-bottom: oklch(21% 0.04 210);
+    --xy-codex-gold: oklch(86% 0.078 82);
+  }
+  [data-plate="mingli"][data-shade="b"] {
+    --xy-codex-cloth-top: oklch(30% 0.046 192);
+    --xy-codex-cloth-bottom: oklch(19% 0.036 198);
+  }
+  [data-plate="mingli"][data-shade="c"] {
+    --xy-codex-cloth-top: oklch(35% 0.05 218);
+    --xy-codex-cloth-bottom: oklch(23% 0.042 224);
+  }
+
+  /* 3. 三式遁甲（奇门 / 六壬 / 太乙）：墨青云雷 · 古铜黛绿 · 寒潭深青 */
+  [data-plate="sanshi"] {
+    --xy-codex-cloth-top: oklch(30% 0.044 176);
+    --xy-codex-cloth-bottom: oklch(19% 0.034 182);
+    --xy-codex-gold: oklch(84% 0.082 88);
+  }
+  [data-plate="sanshi"][data-shade="b"] {
+    --xy-codex-cloth-top: oklch(32% 0.04 156);
+    --xy-codex-cloth-bottom: oklch(21% 0.032 162);
+  }
+  [data-plate="sanshi"][data-shade="c"] {
+    --xy-codex-cloth-top: oklch(28% 0.046 196);
+    --xy-codex-cloth-bottom: oklch(17% 0.036 202);
+  }
+
+  /* 4. 易占卜筮（周易 / 六爻 / 梅花）：古檀铜褐 · 沉香赭褐 · 栗壳暖褐 */
+  [data-plate="yichan"] {
+    --xy-codex-cloth-top: oklch(35% 0.056 54);
+    --xy-codex-cloth-bottom: oklch(23% 0.044 48);
+    --xy-codex-gold: oklch(87% 0.088 82);
+  }
+  [data-plate="yichan"][data-shade="b"] {
+    --xy-codex-cloth-top: oklch(32% 0.05 42);
+    --xy-codex-cloth-bottom: oklch(20% 0.04 38);
+  }
+  [data-plate="yichan"][data-shade="c"] {
+    --xy-codex-cloth-top: oklch(38% 0.058 66);
+    --xy-codex-cloth-bottom: oklch(25% 0.046 58);
+  }
+
+  /* 5. 堪舆风水（地理 / 相术）：松石青黛 · 竹月苍绿 · 深山碧玉 */
+  [data-plate="kanyu"] {
+    --xy-codex-cloth-top: oklch(33% 0.054 192);
+    --xy-codex-cloth-bottom: oklch(21% 0.042 198);
+    --xy-codex-gold: oklch(86% 0.076 86);
+  }
+  [data-plate="kanyu"][data-shade="b"] {
+    --xy-codex-cloth-top: oklch(31% 0.052 172);
+    --xy-codex-cloth-bottom: oklch(19% 0.04 178);
+  }
+  [data-plate="kanyu"][data-shade="c"] {
+    --xy-codex-cloth-top: oklch(35% 0.048 206);
+    --xy-codex-cloth-bottom: oklch(23% 0.038 212);
+  }
+
+  /* 6. 择吉历法（通书 / 协纪）：故宫绛朱 · 紫檀枣红 · 茜草深绯 */
+  [data-plate="zeji"] {
+    --xy-codex-cloth-top: oklch(33% 0.088 26);
+    --xy-codex-cloth-bottom: oklch(21% 0.068 22);
+    --xy-codex-gold: oklch(88% 0.095 84);
+  }
+  [data-plate="zeji"][data-shade="b"] {
+    --xy-codex-cloth-top: oklch(30% 0.076 14);
+    --xy-codex-cloth-bottom: oklch(19% 0.058 12);
+  }
+  [data-plate="zeji"][data-shade="c"] {
+    --xy-codex-cloth-top: oklch(35% 0.082 38);
+    --xy-codex-cloth-bottom: oklch(23% 0.064 32);
+  }
+}

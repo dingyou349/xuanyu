@@ -339,16 +339,20 @@ export function isDeadLegacyCssVar(name) {
   return DEAD_LEGACY_VAR_PREFIX_RE.test(name) || DEAD_LEGACY_VAR_EXACT.has(name);
 }
 
+function isGeneratedRouteTree(file) {
+  return /(?:^|\/)routeTree\.gen\.ts$/.test(file);
+}
+
 function isTsSource(file) {
-  return /^(?:web|site)\/src\/.+\.[cm]?tsx?$/.test(file) && !file.endsWith(".d.ts");
+  return /^(?:web|site)\/src\/.+\.[cm]?tsx?$/.test(file) && !file.endsWith(".d.ts") && !isGeneratedRouteTree(file);
 }
 
 function isWebTsSource(file) {
-  return /^web\/src\/.+\.[cm]?tsx?$/.test(file) && !file.endsWith(".d.ts");
+  return /^web\/src\/.+\.[cm]?tsx?$/.test(file) && !file.endsWith(".d.ts") && !isGeneratedRouteTree(file);
 }
 
 function isScriptSource(file) {
-  return /^(?:web|site)\/src\/.+\.[cm]?[jt]sx?$/.test(file) && !file.endsWith(".d.ts");
+  return /^(?:web|site)\/src\/.+\.[cm]?[jt]sx?$/.test(file) && !file.endsWith(".d.ts") && !isGeneratedRouteTree(file);
 }
 
 function isTestSource(file) {

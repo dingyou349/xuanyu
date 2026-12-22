@@ -189,6 +189,27 @@ export function BaZiSettingsRulesTab({
               options={[
                 { value: "tongxing", label: "通行版" },
                 { value: "shufa", label: "子平数法" },
+                { value: "fengyou", label: "星命式（逢酉安身）", shortLabel: "星命式" },
+              ]}
+            />
+
+            <FieldSelect<NonNullable<BaZiOpt["jieqiFrame"]>>
+              label="交节比较"
+              value={baziOpt.jieqiFrame ?? "apparent"}
+              onChange={(val) => updateOpt("jieqiFrame", val)}
+              options={[
+                { value: "apparent", label: "按真太阳时" },
+                { value: "absolute", label: "按绝对时刻" },
+              ]}
+            />
+
+            <FieldSelect
+              label="节气"
+              value={baziOpt.adjustJieqi ?? 0}
+              onChange={(val) => updateOpt("adjustJieqi", Number(val) === 1 ? 1 : 0)}
+              options={[
+                { value: 0, label: "不调整节气" },
+                { value: 1, label: "按纬度调整" },
               ]}
             />
 
@@ -239,6 +260,25 @@ export function BaZiSettingsRulesTab({
               options={[
                 { value: "lichun", label: "立春" },
                 { value: "lunar", label: "正月初一" },
+              ]}
+            />
+            <FieldSelect<NonNullable<BaZiOpt["luRenGe"]>>
+              label="禄刃定格"
+              value={baziOpt.luRenGe ?? "luren"}
+              onChange={(val) => updateOpt("luRenGe", val)}
+              options={[
+                { value: "luren", label: "按禄刃位（三命通会）", shortLabel: "按禄刃位" },
+                { value: "benqi", label: "按月令本气比劫", shortLabel: "本气比劫" },
+              ]}
+            />
+
+            <FieldSelect<NonNullable<BaZiOpt["guaScheme"]>>
+              label="卦释配卦"
+              value={baziOpt.guaScheme ?? "najia"}
+              onChange={(val) => updateOpt("guaScheme", val)}
+              options={[
+                { value: "najia", label: "天干按纳甲", shortLabel: "按纳甲" },
+                { value: "fangwei", label: "天干按方位", shortLabel: "按方位" },
               ]}
             />
           </div>

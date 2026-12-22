@@ -9,8 +9,14 @@ use std::sync::OnceLock;
 
 fn verses() -> &'static Value {
     static DATA: OnceLock<Value> = OnceLock::new();
-    DATA.get_or_init(|| serde_json::from_str(include_str!("suanpan_tiaowen_full.json"))
-        .expect("embedded suanpan verse database"))
+    DATA.get_or_init(|| {
+        serde_json::from_str(xuanyu_ephe::pack_str!(
+            "shusuan",
+            "suanpan_tiaowen_full.json",
+            "suanpan_tiaowen_full.json"
+        ))
+        .expect("embedded suanpan verse database")
+    })
 }
 
 fn verse(department: &str, gender: &str, total: i64) -> Value {

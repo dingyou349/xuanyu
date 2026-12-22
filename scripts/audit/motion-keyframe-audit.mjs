@@ -147,19 +147,25 @@ async function applyTheme(cdp, theme) {
   await cdp.evalJson(`(() => {
     const root = document.documentElement;
     if (${JSON.stringify(theme)} === "ink") {
+      localStorage.setItem("xuanyu.appearance.mode", "dark");
       localStorage.setItem("xuanyu_theme", "ink");
       localStorage.setItem("xuanyu_paper_tone", "warm");
       root.dataset.theme = "ink";
+      root.dataset.horosaAppearance = "dark";
       root.dataset.xuanyuTone = "warm";
     } else if (${JSON.stringify(theme)} === "snow") {
+      localStorage.setItem("xuanyu.appearance.mode", "light");
       localStorage.setItem("xuanyu_theme", "paper");
       localStorage.setItem("xuanyu_paper_tone", "snow");
       root.dataset.theme = "paper";
+      root.dataset.horosaAppearance = "light";
       root.dataset.xuanyuTone = "snow";
     } else {
+      localStorage.setItem("xuanyu.appearance.mode", "light");
       localStorage.setItem("xuanyu_theme", "paper");
       localStorage.setItem("xuanyu_paper_tone", "warm");
       root.dataset.theme = "paper";
+      root.dataset.horosaAppearance = "light";
       root.dataset.xuanyuTone = "warm";
     }
     return { theme: root.dataset.theme, tone: root.dataset.xuanyuTone };
@@ -227,7 +233,12 @@ async function run() {
 
     // 1. Lidian SegmentedControl sliding indicator (Ink + Snow)
     for (const theme of ["ink", "snow"]) {
-      await cdp.send("Page.navigate", { url: `${args.base}/#lidian` });
+      await cdp.send("Page.navigate", { url: `${args.base}/lidian` });
+      await waitForSelector(cdp, '[data-slot="segmented-control"] button');
+      await cdp.evalJson(`(() => {
+        const btn = Array.from(document.querySelectorAll('button')).find((b) => (b.textContent || "").includes("节气物候") || (b.textContent || "").trim() === "节气");
+        if (btn) btn.click();
+      })()`);
       await waitForSelector(cdp, '.xy-lidian-season-bar[data-slot="segmented-control"]');
       await applyTheme(cdp, theme);
       await sleep(300);
@@ -269,7 +280,7 @@ async function run() {
 
     // 2. DianJi SearchField pinch-off clear button + >=8px gap (Snow + Ink)
     for (const theme of ["snow", "ink"]) {
-      await cdp.send("Page.navigate", { url: `${args.base}/#dianji` });
+      await cdp.send("Page.navigate", { url: `${args.base}/dianji` });
       await waitForSelector(cdp, '[data-slot="search-field"] input[type="search"]');
       await applyTheme(cdp, theme);
       await sleep(300);
@@ -324,8 +335,8 @@ async function run() {
       console.log(`[${ok ? "PASS" : "FAIL"}] search-pinch-${theme} (gap=${filledCheck.gap}px, omniGap=${filledCheck.omniGap}px, cleared=${clearCheck.cleared}) -> ${pngFilled}`);
     }
 
-    // 3. LingQi workbench studio button spacing (>= 8px) + motion-spring buttons + zero 127deg foil + Snow #1D1D1F CTA
-    await cdp.send("Page.navigate", { url: `${args.base}/#chart/result/cnyibu/lingqi` });
+    // 3. LingQi workbench studio button spacing (>= 8px) + motion-spring buttons + zero 127deg foil + iOS 27 light palette
+    await cdp.send("Page.navigate", { url: `${args.base}/chart/result/cnyibu/lingqi` });
     await waitForSelector(cdp, '.xy-studio-bar-actions');
     await applyTheme(cdp, "snow");
     await sleep(350);
@@ -338,7 +349,7 @@ async function run() {
       const snowCta = getComputedStyle(document.documentElement).getPropertyValue('--xy-control-primary').trim().toUpperCase();
       const foilVisible = Array.from(document.querySelectorAll('.xy-holographic-foil')).some((el) => getComputedStyle(el).display !== 'none');
       return {
-        ok: springBtns > 0 && barGap >= 7.5 && !foilVisible && snowBg === '#EFEFF4' && snowCta === '#1D1D1F',
+        ok: springBtns > 0 && barGap >= 7.5 && !foilVisible && snowBg === '#ECECF0' && snowCta === '#B85332',
         springBtns,
         barGap,
         foilVisible,

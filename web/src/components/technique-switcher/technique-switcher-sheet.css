@@ -117,17 +117,9 @@
 
 /* ---------- 6. Hover Rules (Strict Pointer-Fine Guard) ---------- */
 @media (hover: hover) and (pointer: fine) {
-  .xy-ts-card:hover:not([data-active]) {
+  .xy-ts-card:not(.xy-ios-glass-card):hover:not([data-active]) {
     border-color: var(--xy-border-strong);
     background: var(--xy-surface-raised);
-    box-shadow: var(--xy-shadow-floating);
-    transform: translateY(-2px);
-  }
-}
-
-@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: reduce) {
-  .xy-ts-card:hover:not([data-active]) {
-    transform: none;
   }
 }
 

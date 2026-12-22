@@ -87,6 +87,7 @@ fn unsupported() -> (u16, Value) {
 /// the same string ownership rules as xuanyu_calculate_json.
 #[no_mangle]
 pub unsafe extern "C" fn xuanyu_browser_request_json(pointer: *const c_char) -> *const c_char {
+    xuanyu_ephe::data_pack::retain_abi_symbols();
     let (status, body) = catch_unwind(AssertUnwindSafe(|| {
         if !pointer.is_null() {
             // SAFETY: the host keeps the NUL-terminated buffer alive for this call.

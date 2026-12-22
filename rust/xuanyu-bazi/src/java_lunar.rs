@@ -652,25 +652,27 @@ fn lookup_date(date: &str, zone: &str, allow_reform_gap: bool) -> Result<Value, 
     } else {
         format!("{}（北京时间）", entry.moment.time)
     };
-    // v3.16.1 NongliHelper.getJieqiInEffect: last solar term (Jie or Zhongqi)
-    // strictly before local 00:00:00 (`date_jd`), falling back to previous year.
+    // v3.17.0 NongliHelper.getJieqiSpan: merge 3 adjacent years [prev, year, next]
+    // (skipping year 0) sorted by jd so Julian-era late-Dec Xiaohan (AD 999..1581)
+    // and remote-BC January Dongzhi (< ~1450 BC) are always found for both
+    // `jieqi` (on-day term) and `jieqiAtDayStart`.
     // Load `prev_table` BEFORE acquiring `EphemerisSession` (global non-reentrant mutex).
-    fn last_before(terms: &[Term], date_jd: f64) -> Option<&Term> {
-        terms
-            .iter()
-            .filter(|t| t.moment.jd < date_jd)
-            .max_by(|a, b| a.moment.jd.total_cmp(&b.moment.jd))
+    let prev_table = year_table(previous_year(year)).ok();
+    let mut span_terms: Vec<&Term> = Vec::with_capacity(72);
+    if let Some(ref prev) = prev_table {
+        span_terms.extend(prev.terms.iter());
     }
-    let prev_table = if last_before(&current.terms, date_jd).is_none() {
-        year_table(previous_year(year)).ok()
-    } else {
-        None
-    };
-    let day_start_term = last_before(&current.terms, date_jd)
-        .or_else(|| prev_table.as_ref().and_then(|t| last_before(&t.terms, date_jd)));
+    span_terms.extend(current.terms.iter());
+    span_terms.extend(next.terms.iter());
+    span_terms.sort_by(|a, b| a.moment.jd.total_cmp(&b.moment.jd));
+    let day_start_term = span_terms
+        .iter()
+        .copied()
+        .filter(|t| t.moment.jd < date_jd)
+        .max_by(|a, b| a.moment.jd.total_cmp(&b.moment.jd));
     // Jieqi display follows the birth zone, while lunar month numbering stays Beijing based.
     let session = EphemerisSession::new(None)?;
-    let on_term = current.terms.iter().find(|term| {
+    let on_term = span_terms.iter().copied().find(|term| {
         moment(&session, term.moment.jd + 0.5 / 86400.0, zone_hours).date == canonical
     });
     let (jieqi, jieqi_time, jieqi_jdn) = match on_term {

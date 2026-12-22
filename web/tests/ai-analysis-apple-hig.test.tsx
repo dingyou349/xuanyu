@@ -74,8 +74,8 @@ describe("AI 工作台界面与挂载交互", () => {
   it("shows service cards, prefills/submits prompts, and opens subject, technique, and model setup", async () => {
     render(<AIPanel currentChart={dummyChart as any} />);
     expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent(/.+/);
-    const serviceGrid = screen.getByRole("group", { name: "六大多维命理服务入口" });
-    expect(within(serviceGrid).getAllByRole("button")).toHaveLength(6);
+    const serviceGrid = screen.getByRole("group", { name: "快捷问策入口" });
+    expect(within(serviceGrid).getAllByRole("button")).toHaveLength(5);
 
     fireEvent.click(screen.getByRole("button", { name: "切换或编辑命主档案" }));
     expect(await screen.findByText(/当前命主档案/)).toBeVisible();
@@ -86,7 +86,7 @@ describe("AI 工作台界面与挂载交互", () => {
     await closeAiTechniqueDetails();
 
     await openAiSettingsDialog();
-    expect(screen.getByRole("dialog", { name: /模型接入与灵枢设置/ })).toBeVisible();
+    expect(screen.getByRole("dialog", { name: /^设置$/ })).toBeVisible();
     expect(streamChatCompletion).not.toHaveBeenCalled();
   });
 
@@ -115,6 +115,7 @@ describe("AI 工作台界面与挂载交互", () => {
     requests.mockResolvedValueOnce('["问策有哪些基本功能？","有哪些排盘技法？","如何挂载案例？"]');
     const view = render(<AIPanel currentChart={dummyChart as any} />);
     expect(requests).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole("button", { name: "更多" }));
     fireEvent.click(screen.getByRole("button", { name: "启用 AI 例题" }));
     await waitFor(() => expect(requests).toHaveBeenCalledTimes(1));
     const first = requests.mock.calls[0][0];
@@ -147,39 +148,39 @@ describe("AI 工作台界面与挂载交互", () => {
     expect(within(dialog).getByRole("checkbox", { name: "星盘" })).toBeChecked();
     expect(within(dialog).getByRole("checkbox", { name: "八字" })).toBeChecked();
     expect(within(dialog).getByRole("checkbox", { name: "紫微斗数" })).toBeChecked();
+    expect(within(dialog).getByRole("checkbox", { name: "七政四余" })).toBeChecked();
     expect(within(dialog).getByRole("checkbox", { name: "印度占星" })).toBeChecked();
-    expect(within(dialog).getByText(/默认四相合参/)).toBeTruthy();
+    const corePreset = within(dialog).getByRole("button", { name: "五维全参" });
+    expect(corePreset).toBeTruthy();
 
     fireEvent.click(within(dialog).getAllByRole("button", { name: /移除技法 星盘/ })[0]);
     expect(within(dialog).getByRole("checkbox", { name: "星盘" })).not.toBeChecked();
-    expect(within(dialog).getByRole("button", { name: "选择技法详情与扩展选项" })).toHaveTextContent("已勾选 3 门");
+    expect(dialog.textContent).toContain("当前已选（4）");
 
-    fireEvent.click(within(dialog).getByText(/默认四相合参/));
+    fireEvent.click(corePreset);
     expect(within(dialog).getByRole("checkbox", { name: "星盘" })).toBeChecked();
-    expect(within(dialog).getByRole("button", { name: "选择技法详情与扩展选项" })).toHaveTextContent("已勾选 4 门");
+    expect(dialog.textContent).toContain("当前已选（5）");
   });
 
-  it("provides technique selection via multi-select dropdown checklist", async () => {
+  it("provides technique selection via expanded flat card grid checklist", async () => {
     render(<AIPanel currentChart={dummyChart as any} />);
     const dialog = await openAiTechniqueDetails(false);
 
     const dropdownTrigger = within(dialog).getByLabelText("选择技法详情与扩展选项");
-    expect(dropdownTrigger.getAttribute("aria-expanded")).toBe("false");
-    expect(dropdownTrigger.textContent).toContain("全部技法详情（含扩展）");
-    expect(dropdownTrigger.textContent).toContain("已勾选 4 门");
-
-    fireEvent.click(dropdownTrigger);
     expect(dropdownTrigger.getAttribute("aria-expanded")).toBe("true");
     expect(within(dialog).getByRole("group", { name: "技法详情与扩展选项" })).toBeVisible();
+    expect(dialog.textContent).toContain("当前已选（5）");
 
     const sihuaCheckbox = within(dialog).getByRole("checkbox", { name: "紫微斗数（生年四化与流年运化）" });
     expect(sihuaCheckbox).not.toBeChecked();
     fireEvent.click(sihuaCheckbox);
     expect(sihuaCheckbox).toBeChecked();
-    expect(dropdownTrigger.textContent).toContain("已勾选 5 门");
+    expect(dialog.textContent).toContain("当前已选（6）");
 
-    fireEvent.click(within(dialog).getByText("收起下拉列表 ✕"));
+    fireEvent.click(dropdownTrigger);
     expect(dropdownTrigger.getAttribute("aria-expanded")).toBe("false");
+    fireEvent.click(dropdownTrigger);
+    expect(dropdownTrigger.getAttribute("aria-expanded")).toBe("true");
   });
 
   it("renders composer with mode switch and send button", () => {

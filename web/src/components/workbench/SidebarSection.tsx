@@ -81,7 +81,7 @@ export function SidebarSection({
         <ChevronRight
           aria-hidden="true"
           className={cn(
-            "w-3.5 h-3.5 text-xy-text-muted transition-[rotate,color] duration-(--xy-fast) ease-(--xy-ease) shrink-0",
+            "w-3.5 h-3.5 text-xy-text-muted transition-[rotate,color] duration-(--xy-ios-smooth-dur,400ms) ease-(--xy-ios-ease-smooth) motion-reduce:transition-none shrink-0",
             isExpanded && "rotate-90 text-xy-text",
           )}
         />
@@ -100,7 +100,7 @@ export function SidebarSection({
       open={isExpanded}
       onOpenChange={changeOpen}
       className={cn(
-        "xy-side-section xy-workbench-section flex flex-col shrink-0 min-h-max border-0 border-t border-xy-hairline first:border-t-0 rounded-none overflow-hidden mb-0",
+        "xy-side-section xy-workbench-section flex flex-col shrink-0 min-h-max border border-xy-hairline rounded-[14px] overflow-hidden mb-0",
         className,
       )}
       {...rest}

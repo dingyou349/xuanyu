@@ -383,34 +383,44 @@ export const QiZhengSettingsSidebar: React.FC<QiZhengSettingsSidebarProps> = ({
         }
       >
         <div className="qizheng-modal-body grid gap-4">
-          <div role="group" aria-label="相位容许度" style={{ marginBottom: 14 }}>
-            <div style={{ fontWeight: 600, fontSize: 13, marginBottom: 6 }}>相位容许度（度，清空恢复默认）</div>
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(120px, 1fr))', gap: 8 }}>
+          <div role="group" aria-label="相位容许度" className="xy-ios-section">
+            <div className="xy-ios-group-header">
+              <span>相位容许度</span>
+              <span className="xy-ios-micro-badge">度 · 清空恢复默认</span>
+            </div>
+            <div className="qizheng-orb-grid">
               {MOIRA_ASPECT_DEFS.map((aspect) => (
-                <label key={aspect.key} style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-                  <span>{aspect.key}</span>
-                  <ShadcnInput unstyled type="number" aria-label={`${aspect.key}相位容许度`} min="0" max="30" step="0.5"
-                    value={display.aspectOrbs?.[aspect.key] ?? aspect.orb}
-                    onChange={(event) => {
-                      const next: Record<string, number | string> = { ...(display.aspectOrbs || {}) as Record<string, number | string> };
-                      const value = event.currentTarget.value;
-                      if (value === '') delete next[aspect.key];
-                      else if (Number.isFinite(Number(value))) next[aspect.key] = Math.max(0, Math.min(30, Number(value)));
-                      onDisplayChange({ aspectOrbs: next });
-                    }} />
+                <label key={aspect.key} className="qizheng-orb-tile">
+                  <span className="qizheng-orb-tile-name">{aspect.key}</span>
+                  <span className="qizheng-orb-tile-control">
+                    <ShadcnInput className="w-[68px] text-right tabular-nums" type="number" aria-label={`${aspect.key}相位容许度`} min="0" max="30" step="0.5"
+                      value={display.aspectOrbs?.[aspect.key] ?? aspect.orb}
+                      onChange={(event) => {
+                        const next: Record<string, number | string> = { ...(display.aspectOrbs || {}) as Record<string, number | string> };
+                        const value = event.currentTarget.value;
+                        if (value === '') delete next[aspect.key];
+                        else if (Number.isFinite(Number(value))) next[aspect.key] = Math.max(0, Math.min(30, Number(value)));
+                        onDisplayChange({ aspectOrbs: next });
+                      }} />
+                    <span className="text-xs text-xy-text-muted" aria-hidden="true">°</span>
+                  </span>
                 </label>
               ))}
             </div>
           </div>
-          <div className="grid gap-2 border-t border-xy-border pt-3">
-            <strong className="text-[13px] text-xy-text">年曜十神称谓</strong>
-            <RadioGroup aria-label="年曜十神称谓" value={display.tenGodSeq === 'alt' ? 'alt' : 'org'}
-              onValueChange={(value) => onDisplayChange({ tenGodSeq: value })} className="grid-cols-2">
-              <RadioGroupItem variant="segment" value="org" nativeButton render={<button type="button" />}
-                title={TEN_GOD_ORG.join('、')} className="min-h-8 rounded-md border border-xy-border px-2 text-xs max-md:min-h-(--xy-touch) data-checked:border-xy-accent data-checked:bg-xy-accent-soft">原十神序</RadioGroupItem>
-              <RadioGroupItem variant="segment" value="alt" nativeButton render={<button type="button" />}
-                title={TEN_GOD_ALT.join('、')} className="min-h-8 rounded-md border border-xy-border px-2 text-xs max-md:min-h-(--xy-touch) data-checked:border-xy-accent data-checked:bg-xy-accent-soft">子平称谓</RadioGroupItem>
-            </RadioGroup>
+          <div className="xy-ios-section">
+            <div className="xy-ios-group-header">
+              <span>年曜十神称谓</span>
+            </div>
+            <div className="xy-ios-group p-2.5">
+              <RadioGroup aria-label="年曜十神称谓" value={display.tenGodSeq === 'alt' ? 'alt' : 'org'}
+                onValueChange={(value) => onDisplayChange({ tenGodSeq: value })} className="grid-cols-2">
+                <RadioGroupItem variant="segment" value="org" nativeButton render={<button type="button" />}
+                  title={TEN_GOD_ORG.join('、')} className="min-h-8 rounded-lg border border-xy-border px-2 text-xs max-md:min-h-(--xy-touch) data-checked:border-xy-accent data-checked:bg-xy-accent-soft">原十神序</RadioGroupItem>
+                <RadioGroupItem variant="segment" value="alt" nativeButton render={<button type="button" />}
+                  title={TEN_GOD_ALT.join('、')} className="min-h-8 rounded-lg border border-xy-border px-2 text-xs max-md:min-h-(--xy-touch) data-checked:border-xy-accent data-checked:bg-xy-accent-soft">子平称谓</RadioGroupItem>
+              </RadioGroup>
+            </div>
           </div>
           <GodFilterGroup label="本命神煞" defaults={MOIRA_BIRTH_GOD_ORDER} branches={birthGods} hidden={display.hiddenGodsBirth}
             tone="gold" onChange={(hidden) => onDisplayChange({ hiddenGodsBirth: hidden })} />

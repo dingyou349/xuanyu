@@ -7,7 +7,7 @@ import {
 } from "./appWorkspaceCaseLoaders";
 import { canonicalSourceValue, sourceSignature } from "../ai/sourceIdentity";
 import { newLocalId } from "../archive/types";
-import { routeHash, type Route } from "../routes/appRoute";
+import { routeToRouterPath, withAppBasepath, type Route } from "../routes/appRoute";
 import { saveWorkbenchView, type WorkbenchView } from "../routes/workbenchSession";
 import type { Chart, Kind, ResultProvenance } from "../types";
 
@@ -128,7 +128,7 @@ export function useAppWorkspaceUpdaters({
     const { localId: _archiveId, ...currentRoute } = route.current;
     const next = { ...currentRoute, viewId: id };
     route.current = next;
-    history.replaceState({ ...history.state, xuanyu: next }, "", routeHash(next));
+    history.replaceState({ ...history.state, xuanyu: next }, "", withAppBasepath(routeToRouterPath(next)));
   }
 
   function persistSanshiWorkspace(

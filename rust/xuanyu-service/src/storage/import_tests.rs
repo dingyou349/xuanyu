@@ -322,3 +322,174 @@ fn legacy_backup_rejects_a_projection_that_cannot_fit_in_a_native_backup() {
         "{error}"
     );
 }
+
+#[tokio::test]
+async fn http_boundary_blocks_dns_rebinding_untrusted_origin_and_plain_text_csrf_import() {
+    use axum::body::Body;
+    use axum::http::{header as axum_header, Request as AxumRequest, StatusCode as AxumStatus};
+    use tower::ServiceExt;
+
+    let storage = Storage::open_memory().await.unwrap();
+    let listen_addr: std::net::SocketAddr = "127.0.0.1:8090".parse().unwrap();
+    let app = crate::app_with_http_boundary(crate::app_with_storage(storage.clone()), listen_addr);
+
+    // 1. DNS rebinding Host header -> 403 HOST_FORBIDDEN (R-H1)
+    let rebind_res = app
+        .clone()
+        .oneshot(
+            AxumRequest::builder()
+                .method("GET")
+                .uri("/api/v1/backups/export")
+                .header(axum_header::HOST, "rebind.attacker.example:8090")
+                .body(Body::empty())
+                .unwrap(),
+        )
+        .await
+        .unwrap();
+    assert_eq!(rebind_res.status(), AxumStatus::FORBIDDEN);
+
+    // 2. Untrusted Origin header on loopback Host -> 403 ORIGIN_FORBIDDEN (R-H1)
+    let origin_res = app
+        .clone()
+        .oneshot(
+            AxumRequest::builder()
+                .method("GET")
+                .uri("/api/v1/archives")
+                .header(axum_header::HOST, "127.0.0.1:8090")
+                .header(axum_header::ORIGIN, "https://evil.example")
+                .body(Body::empty())
+                .unwrap(),
+        )
+        .await
+        .unwrap();
+    assert_eq!(origin_res.status(), AxumStatus::FORBIDDEN);
+
+    // 3. Cross-site Sec-Fetch-Site without trusted Origin -> 403 CROSS_SITE_FORBIDDEN (R-H1)
+    let fetch_site_res = app
+        .clone()
+        .oneshot(
+            AxumRequest::builder()
+                .method("GET")
+                .uri("/api/v1/backups/export")
+                .header(axum_header::HOST, "127.0.0.1:8090")
+                .header("sec-fetch-site", "cross-site")
+                .body(Body::empty())
+                .unwrap(),
+        )
+        .await
+        .unwrap();
+    assert_eq!(fetch_site_res.status(), AxumStatus::FORBIDDEN);
+
+    // 4. Simple-request CSRF POST with Content-Type: text/plain -> 415 UNSUPPORTED_MEDIA_TYPE (R-H2)
+    let valid_backup = json!({
+        "format": "xuanyu-archive",
+        "version": 2,
+        "exportedAt": "2026-10-21T04:00:00.000Z",
+        "records": []
+    })
+    .to_string();
+    let csrf_res = app
+        .clone()
+        .oneshot(
+            AxumRequest::builder()
+                .method("POST")
+                .uri("/api/v1/backups/import")
+                .header(axum_header::HOST, "127.0.0.1:8090")
+                .header(axum_header::CONTENT_TYPE, "text/plain")
+                .body(Body::from(valid_backup.clone()))
+                .unwrap(),
+        )
+        .await
+        .unwrap();
+    assert_eq!(csrf_res.status(), AxumStatus::UNSUPPORTED_MEDIA_TYPE);
+
+    // 5. Legitimate loopback Host + trusted Origin + application/json -> 200 OK
+    let ok_res = app
+        .oneshot(
+            AxumRequest::builder()
+                .method("POST")
+                .uri("/api/v1/backups/import")
+                .header(axum_header::HOST, "127.0.0.1:8090")
+                .header(axum_header::ORIGIN, "http://127.0.0.1:5173")
+                .header(axum_header::CONTENT_TYPE, "application/json")
+                .body(Body::from(valid_backup))
+                .unwrap(),
+        )
+        .await
+        .unwrap();
+    assert_eq!(ok_res.status(), AxumStatus::OK);
+    assert!(storage.all_records().await.unwrap().is_empty());
+}
+
+#[tokio::test]
+async fn p1_storage_caps_tags_profiles_and_sanitizes_db_errors() {
+    use axum::body::{to_bytes, Body};
+    use axum::http::{header as axum_header, Request as AxumRequest, StatusCode as AxumStatus};
+    use tower::ServiceExt;
+
+    let storage = Storage::open_memory().await.unwrap();
+    let app = crate::app_with_storage(storage.clone());
+
+    // 1. Over 20 tag filters -> 400 INVALID_INPUT (never hits SQLITE_MAX_VARIABLE_NUMBER or leaks sqlx error)
+    let many_tags = (1..=25).map(|i| format!("t{i}")).collect::<Vec<_>>().join(",");
+    let tag_res = app
+        .clone()
+        .oneshot(
+            AxumRequest::builder()
+                .method("GET")
+                .uri(format!("/api/v1/archives?tags={many_tags}"))
+                .body(Body::empty())
+                .unwrap(),
+        )
+        .await
+        .unwrap();
+    assert_eq!(tag_res.status(), AxumStatus::BAD_REQUEST);
+    let tag_body = to_bytes(tag_res.into_body(), 4096).await.unwrap();
+    let tag_text = String::from_utf8_lossy(&tag_body);
+    assert!(tag_text.contains("INVALID_INPUT"));
+    assert!(!tag_text.to_ascii_lowercase().contains("sqlx"));
+
+    // 2. Over 500 profiles -> 400 INVALID_INPUT
+    let too_many_profiles: Vec<Value> = (0..501)
+        .map(|i| {
+            json!({
+                "id": format!("p-{i}"),
+                "name": format!("测试{i}"),
+                "gender": "male",
+                "date": "1990-01-01",
+                "time": "12:00",
+                "zone": "+08:00",
+                "latitude": 30.25,
+                "longitude": 120.16,
+                "createdAt": 1,
+                "updatedAt": 1
+            })
+        })
+        .collect();
+    let prof_res = app
+        .clone()
+        .oneshot(
+            AxumRequest::builder()
+                .method("PUT")
+                .uri("/api/v1/profiles")
+                .header(axum_header::CONTENT_TYPE, "application/json")
+                .body(Body::from(json!({ "profiles": too_many_profiles }).to_string()))
+                .unwrap(),
+        )
+        .await
+        .unwrap();
+    assert_eq!(prof_res.status(), AxumStatus::BAD_REQUEST);
+    let prof_body = to_bytes(prof_res.into_body(), 4096).await.unwrap();
+    assert!(String::from_utf8_lossy(&prof_body).contains("INVALID_INPUT"));
+
+    // 3. StoreError::Db must be redacted in HTTP JSON responses
+    let db_resp = crate::storage_api::storage_error(crate::storage::StoreError::Db(
+        sqlx::Error::Protocol("SQLITE_ERROR: secret table archives_internal constraint failed".into()),
+    ));
+    assert_eq!(db_resp.status(), AxumStatus::INTERNAL_SERVER_ERROR);
+    let db_body = to_bytes(db_resp.into_body(), 4096).await.unwrap();
+    let db_text = String::from_utf8_lossy(&db_body);
+    assert!(db_text.contains("DB_ERROR"));
+    assert!(!db_text.contains("SQLITE_ERROR"));
+    assert!(!db_text.contains("archives_internal"));
+}

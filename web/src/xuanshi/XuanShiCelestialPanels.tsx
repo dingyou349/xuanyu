@@ -1,7 +1,7 @@
 import { ResultFeedback } from "@/components/ui/feedback";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
-import React, { type CSSProperties } from "react";
+import React from "react";
 import { formatCount } from "./dataService";
 import { gregYearShort } from "./xuanshiDate";
 import { FieldSelect } from "../components/shared/FieldSelect";
@@ -9,6 +9,7 @@ import { XuanShiPagination } from "./XuanShiPagination";
 import { CelestialDecadeChart, CelestialHeatmap, type CelestialSummary } from "./XuanShiCelestialCharts";
 import { CelestialEntry, type CelestialRecord } from "./XuanShiCelestialDetail";
 import type { CelestialFilterPatch } from "./XuanShiCelestialList";
+import { CanvasDecadeHistogram } from "./charts/CanvasDecadeHistogram";
 
 const MICRO_PAGE_SIZE = 50;
 
@@ -63,45 +64,36 @@ export function CelestialYearsPanel({
       <header className="xuanshi-cel-panel-head">
         <div>
           <h2 className="xuanshi-cel-heading">十年密度</h2>
-          <p className="xuanshi-cel-note">选择十年期，打开逐年微年表。</p>
+          <p className="xuanshi-cel-note">对数比例展示历代分布；点选十年期可打开逐年微年表。</p>
         </div>
-        <FieldSelect
-          ariaLabel="选择微年表十年期"
-          density="compact"
-          value={microDecade === null ? "" : String(microDecade)}
-          onChange={(next) => onSelectDecade(next === "" ? null : Number(next))}
-          options={[
-            { value: "", label: "选择十年期" },
-            ...decades.map(([year, count]) => ({
-              value: String(year),
-              label: `${gregYearShort(year)} 年代 · ${formatCount(count)} 条`,
-            })),
-          ]}
-        />
+        <div className="w-[208px] max-w-full shrink-0">
+          <FieldSelect
+            ariaLabel="选择微年表十年期"
+            density="compact"
+            value={microDecade === null ? "" : String(microDecade)}
+            onChange={(next) => onSelectDecade(next === "" ? null : Number(next))}
+            options={[
+              { value: "", label: "选择十年期" },
+              ...decades.map(([year, count]) => ({
+                value: String(year),
+                label: `${gregYearShort(year)} 年代 · ${formatCount(count)} 条`,
+              })),
+            ]}
+          />
+        </div>
       </header>
-      <div ref={decadeRailRef} className="xuanshi-cel-decade-rail" role="region" aria-label="十年密度柱，可横向滚动" tabIndex={0}>
-        {decades.map(([year, count], index) => {
-          const label = `${gregYearShort(year)} 年代 · ${formatCount(count)} 条`;
-          return (
-            <Button
-              key={year}
-              type="button"
-              variant="ghost"
-              size="field"
-              className="xuanshi-cel-decade"
-              title={label}
-              aria-label={label}
-              aria-pressed={microDecade === year}
-              style={{ "--xs-decade-height": `${(count / max) * 100}%` } as CSSProperties}
-              onClick={() => onSelectDecade(year)}
-            >
-              <span aria-hidden="true"><i /></span>
-              <span aria-hidden="true">
-                {index === 0 || year % 200 === 0 || microDecade === year ? gregYearShort(year) : ""}
-              </span>
-            </Button>
-          );
-        })}
+      <div ref={decadeRailRef}>
+        <CanvasDecadeHistogram
+          items={decades}
+          maxCount={max}
+          selectedDecade={microDecade}
+          height={120}
+          barStep={20}
+          barWidth={10}
+          tickStep={200}
+          ariaLabel="十年密度柱，可横向滚动"
+          onSelectDecade={(year) => onSelectDecade(year)}
+        />
       </div>
     </Card>
   );
@@ -185,13 +177,15 @@ export function CelestialSourcesPanel({
         items?.length ? (
           <Card as="section" className="xuanshi-cel-panel" key={field}>
             <h2 className="xuanshi-cel-heading">{label}</h2>
-            <ul className="xuanshi-cel-sources">
+            <ul className="xuanshi-cel-sources xuanshi-thin-scroll">
               {items.map(([name, count]) => (
                 <li key={name}>
                   <Button
                     type="button"
                     variant="ghost"
                     size="field"
+                    motionPreset="press"
+                    className="flex h-auto w-full items-center justify-between gap-3 rounded-xl px-2.5 py-2 text-start hover:border-transparent"
                     aria-pressed={current === name}
                     onClick={() => onFilter({ [field]: current === name ? "" : name })}
                   >

@@ -18,7 +18,7 @@ import type { AiExportFormat } from "../platform/aiExport";
 import { OPEN_SHARE_EXPORT_EVENT, type ShareExportTab } from "../components/shareExportEvent";
 import { commercialFeaturesEnabled } from "../cloudCapabilities";
 import { applyCosmeticDomAttributes, getCosmeticSnapshot, refreshCosmeticCatalog } from "../cosmetics/cosmeticStore";
-import { TryOnFloatingBanner } from "../cosmetics/TryOnFloatingBanner";
+import { AppUnifiedSettingsHost } from "../settings/AppUnifiedSettingsHost";
 import { scheduleIdleTask } from "../platform/idleSchedule";
 
 function OverlayLoadingFallback({ label }: { label: string }) {
@@ -29,9 +29,9 @@ function OverlayLoadingFallback({ label }: { label: string }) {
       aria-label={`正在加载${label}`}
       className="pointer-events-none fixed inset-0 z-(--xy-z-modal) flex items-center justify-center"
     >
-      <div className="inline-flex items-center gap-2 rounded-full border border-xy-border-strong bg-xy-surface-raised px-3.5 py-2 text-xs font-medium text-xy-text-secondary shadow-(--xy-shadow-floating)">
-        <span className="xy-spinner" aria-hidden="true" />
-        <span>正在加载{label}…</span>
+      <div className="xy-ios-glass-pill inline-flex items-center gap-2.5 rounded-full px-4 py-2 text-xs font-medium text-xy-text shadow-(--xy-shadow-floating)">
+        <span className="size-2 animate-pulse rounded-full bg-xy-accent" aria-hidden="true" />
+        <span>正在打开{label}…</span>
       </div>
     </div>
   );
@@ -368,8 +368,9 @@ export function AppOverlays(props: AppOverlaysProps) {
           const quickAskSig = quickAskChart ? sourceSignature(quickAskChart) : undefined;
           const effectiveTerm = readEffectiveSolarTerm();
           const contextKind = quickAskChart ? "chart" : activeProfile ? "profile" : "term";
+          const chartLabelName = quickAskChart?.name?.trim() || activeProfile?.name || "当前命盘";
           const contextLabel = quickAskChart
-            ? `${topBarKindLabel} · ${quickAskChart.name || activeProfile?.name || "当前命盘"}`
+            ? (chartLabelName === topBarKindLabel ? topBarKindLabel : `${topBarKindLabel} · ${chartLabelName}`)
             : activeProfile
               ? `${activeProfile.name} · ${effectiveTerm.current.name}`
               : `${effectiveTerm.current.name} · ${effectiveTerm.current.month}`;
@@ -426,19 +427,7 @@ export function AppOverlays(props: AppOverlaysProps) {
           <KeyboardShortcutsModal open={shortcutsOpen} onClose={() => setShortcutsOpen(false)} />
         </Suspense>
       )}
-      {commercialFeaturesEnabled() ? (
-        <TryOnFloatingBanner
-          onOpenStore={() => {
-            try {
-              window.sessionStorage.setItem("xuanyu.membership.initialTab", "cosmetics");
-            } catch {
-              /* ignore */
-            }
-            window.dispatchEvent(new CustomEvent("xuanyu:membership-tab", { detail: "cosmetics" }));
-            onNavigate("member");
-          }}
-        />
-      ) : null}
+      <AppUnifiedSettingsHost session={session} appVersion={appVersion} onSelectAppearance={onSelectAppearance} onLogin={() => onOpenAuth("login")} onNavigate={(next) => onNavigate(next as Route["page"])} onNotice={onNotice} />
     </>
   );
 }

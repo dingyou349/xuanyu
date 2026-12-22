@@ -1,13 +1,21 @@
 import { useCallback, useMemo, useState, type FormEvent } from "react";
+import { birthProfileSchema } from "../../components/shared/form/schemas";
+import { validateWithSchema } from "../../components/shared/form/xuanyuForm";
 import { computeProfileAstroPreview } from "../../profile/profileAstroPreview";
 import { saveProfile, setActiveProfileId, type UserProfile } from "../../profile/profileManager";
 import { parseSmartProfileText } from "../../profile/profileSmartParse";
 import {
-  getLunarLeapDays, getLunarMonthDays, getLunarMonthsInYear,
-  lunarToSolar, solarToLunar,
+  getLunarLeapDays,
+  getLunarMonthDays,
+  getLunarMonthsInYear,
+  lunarToSolar,
+  solarToLunar,
 } from "../../utils/lunarSolarUtils";
 import {
-  DEFAULT_CITY, DEFAULT_SAMPLE_DATE, findOnboardingCities, pad2,
+  DEFAULT_CITY,
+  DEFAULT_SAMPLE_DATE,
+  findOnboardingCities,
+  pad2,
   type CityCandidate,
 } from "./onboardingCityHelper";
 
@@ -72,13 +80,17 @@ export function useOnboardingBirthForm(onSaved: () => void) {
     [lunarYear, lunarMonth, lunarIsLeap],
   );
   const citySuggestions = useMemo(() => findOnboardingCities(formCityName, formDate), [formCityName, formDate]);
-  const livePreview = useMemo(() => computeProfileAstroPreview({
-    date: formDate,
-    time: formTime.length === 5 ? `${formTime}:00` : formTime,
-    longitude: formLng,
-    zone: formZone,
-    isDst: formIsDst,
-  }), [formDate, formTime, formLng, formZone, formIsDst]);
+  const livePreview = useMemo(
+    () =>
+      computeProfileAstroPreview({
+        date: formDate,
+        time: formTime.length === 5 ? `${formTime}:00` : formTime,
+        longitude: formLng,
+        zone: formZone,
+        isDst: formIsDst,
+      }),
+    [formDate, formTime, formLng, formZone, formIsDst],
+  );
 
   const handleSmartParse = () => {
     const parsed = parseSmartProfileText(smartText);
@@ -88,12 +100,18 @@ export function useOnboardingBirthForm(onSaved: () => void) {
     }
     if (parsed.name) setFormName(parsed.name);
     if (parsed.gender) setFormGender(parsed.gender);
-    if (parsed.date) { setCalendarMode("solar"); setFormDate(parsed.date); syncLunarFromSolar(parsed.date); }
+    if (parsed.date) {
+      setCalendarMode("solar");
+      setFormDate(parsed.date);
+      syncLunarFromSolar(parsed.date);
+    }
     if (parsed.time) setFormTime(parsed.time.slice(0, 5));
     if (parsed.cityName && parsed.longitude !== undefined && parsed.latitude !== undefined) {
       const nextCity: CityCandidate = {
-        title: parsed.cityName, subtitle: "智能识别",
-        lng: Number(parsed.longitude.toFixed(4)), lat: Number(parsed.latitude.toFixed(4)),
+        title: parsed.cityName,
+        subtitle: "智能识别",
+        lng: Number(parsed.longitude.toFixed(4)),
+        lat: Number(parsed.latitude.toFixed(4)),
         zone: parsed.zone || "+08:00",
       };
       setFormCityName(nextCity.title);
@@ -124,44 +142,92 @@ export function useOnboardingBirthForm(onSaved: () => void) {
     event.preventDefault();
     if (saving) return;
     const cleanDate = formDate.trim();
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(cleanDate)) {
-      setFormError("请填写公历出生日期（如 1990-01-01）");
-      return;
-    }
     const cleanTime = formTime.trim();
-    if (!/^\d{2}:\d{2}(?::\d{2})?$/.test(cleanTime)) {
-      setFormError("请填写出生时刻（如 14:30）");
+    const resolvedCity =
+      confirmedCity ?? (formCityName.trim() ? (findOnboardingCities(formCityName, cleanDate)[0] ?? null) : null);
+    if (!resolvedCity) {
+      setCitySuggestionsOpen(true);
+      setFormError("请从下方候选列表中点选出生地点，以准确校准经纬度与时区");
       return;
     }
-    const resolvedCity = confirmedCity ?? (formCityName.trim() ? findOnboardingCities(formCityName, cleanDate)[0] ?? null : null);
-    if (!resolvedCity) { setCitySuggestionsOpen(true); setFormError("请从下方候选列表中点选出生地点，以准确校准经纬度与时区"); return; }
-    const normalizedTime = cleanTime.length === 5 ? `${cleanTime}:00` : cleanTime;
+    const check = validateWithSchema(birthProfileSchema, {
+      date: cleanDate,
+      time: cleanTime,
+      zone: resolvedCity.zone,
+      longitude: resolvedCity.lng,
+      latitude: resolvedCity.lat,
+    });
+    if (!check.ok) {
+      setFormError(check.firstMessage);
+      return;
+    }
+    const normalizedTime = check.output.time.length === 5 ? `${check.output.time}:00` : check.output.time;
     const now = Date.now();
     const id = `profile-${globalThis.crypto?.randomUUID?.() ?? `${now}-${Math.random().toString(36).slice(2, 7)}`}`;
     const newProfile: UserProfile = {
-      id, name: formName.trim() || "我的命盘", gender: formGender, category: "自己",
-      date: cleanDate, time: normalizedTime, zone: resolvedCity.zone,
-      longitude: resolvedCity.lng, latitude: resolvedCity.lat, cityName: resolvedCity.title,
-      isDst: formIsDst, isSample: false, createdAt: now, updatedAt: now,
+      id,
+      name: formName.trim() || "我的命盘",
+      gender: formGender,
+      category: "自己",
+      date: check.output.date,
+      time: normalizedTime,
+      zone: check.output.zone,
+      longitude: check.output.longitude,
+      latitude: check.output.latitude,
+      cityName: resolvedCity.title,
+      isDst: formIsDst,
+      isSample: false,
+      createdAt: now,
+      updatedAt: now,
     };
 
-    setSaving(true); setFormError("");
-    try { await saveProfile(newProfile, null); setActiveProfileId(newProfile.id); onSaved(); }
-    catch (error) { setFormError(error instanceof Error ? error.message : "档案保存失败，请重试"); }
-    finally { setSaving(false); }
+    setSaving(true);
+    setFormError("");
+    try {
+      await saveProfile(newProfile, null);
+      setActiveProfileId(newProfile.id);
+      onSaved();
+    } catch (error) {
+      setFormError(error instanceof Error ? error.message : "档案保存失败，请重试");
+    } finally {
+      setSaving(false);
+    }
   };
 
   return {
-    smartText, setSmartText, smartHint,
-    formName, setFormName,
-    calendarMode, formDate, setFormDate,
-    lunarYear, lunarMonth, lunarDay, lunarIsLeap, lunarMonths, lunarMaxDays,
-    formTime, setFormTime,
-    formGender, setFormGender,
-    formCityName, confirmedCity, citySuggestionsOpen, setCitySuggestionsOpen, citySuggestions,
-    livePreview, formError, saving,
-    clearFormError, applyLunarDate, handleSwitchCalendar,
-    handleSmartParse, handleCityInputChange, handleConfirmCity, handleSaveProfile,
+    smartText,
+    setSmartText,
+    smartHint,
+    formName,
+    setFormName,
+    calendarMode,
+    formDate,
+    setFormDate,
+    lunarYear,
+    lunarMonth,
+    lunarDay,
+    lunarIsLeap,
+    lunarMonths,
+    lunarMaxDays,
+    formTime,
+    setFormTime,
+    formGender,
+    setFormGender,
+    formCityName,
+    confirmedCity,
+    citySuggestionsOpen,
+    setCitySuggestionsOpen,
+    citySuggestions,
+    livePreview,
+    formError,
+    saving,
+    clearFormError,
+    applyLunarDate,
+    handleSwitchCalendar,
+    handleSmartParse,
+    handleCityInputChange,
+    handleConfirmCity,
+    handleSaveProfile,
   };
 }
 

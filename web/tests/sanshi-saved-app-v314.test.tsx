@@ -21,7 +21,7 @@ it.runIf(Boolean(base))('keeps a complete same-parameter result across an actual
   const viewId = 'sanshi-complete-refresh';
   saveWorkbenchView(viewId, { chart, provenance: { origin: 'anonymous' } });
   const route = { page: 'chart', step: 'result', menu: 'sanshi', viewId };
-  history.replaceState({ xuanyu: route }, '', '/#chart/result/sanshi');
+  history.replaceState({ xuanyu: route }, '', "/chart/result/sanshi");
   const first = render(<App />);
   await waitFor(() => expect(snapshots.loadTechniqueSnapshot('sanshiunited')?.meta?.sanshiWorkspace).toBeTruthy(), { timeout: 45_000 });
   fireEvent.change(screen.getByLabelText('三式占问'), { target: { value: '刷新必须保留完整三盘' } });
@@ -54,7 +54,7 @@ it.runIf(Boolean(base))('opens AI with the edited inputs while a replacement is 
       gender: 'female', question: '待计算不得用旧正文', options: { timeAlg: 1, taiyiTimeBasis: 'trueSolar', sex: 0 } }, result: {} } as any;
   const viewId = 'sanshi-pending-ai';
   expect(saveWorkbenchView(viewId, { chart, provenance: { origin: 'anonymous' } })).toBe(true);
-  history.replaceState({ xuanyu: { page: 'chart', step: 'result', menu: 'sanshi', viewId } }, '', '/#chart/result/sanshi');
+  history.replaceState({ xuanyu: { page: 'chart', step: 'result', menu: 'sanshi', viewId } }, '', "/chart/result/sanshi");
   const first = render(<App />);
   await waitFor(() => expect(readSanshiWorkspace(loadWorkbenchView(viewId, getSession()?.user.id, getSessionGeneration())?.chart)).toBeTruthy(), { timeout: 45_000 });
   first.unmount(); snapshots.__resetTechniqueSnapshots();

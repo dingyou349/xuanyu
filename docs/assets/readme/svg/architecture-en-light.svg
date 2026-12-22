@@ -1,0 +1,77 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="430" viewBox="0 0 1200 430" fill="none" role="img" aria-labelledby="arch-en-l-t arch-en-l-d">
+  <title id="arch-en-l-t">Xuanyu Local-First Cross-Platform Architecture</title>
+  <desc id="arch-en-l-d">One unified 24-crate Rust core powering Web, Windows, Android, and local AI MCP clients</desc>
+  <rect x="0.5" y="0.5" width="1199" height="429" rx="20" fill="#FAF8F4" stroke="#E3DCD1" />
+  <!-- Header -->
+  <rect x="28" y="22" width="5" height="36" rx="2.5" fill="#B85332" />
+  <text x="44" y="42" fill="#18171A" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei UI', 'Segoe UI', sans-serif" font-size="22" font-weight="700">Xuanyu Local-First Cross-Platform Architecture</text>
+  <text x="44" y="63" fill="#6D6872" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei UI', 'Segoe UI', sans-serif" font-size="14.5" font-weight="500">One unified 24-crate Rust core powering Web, Windows, Android, and local AI MCP clients</text>
+  <!-- Layer 1 -->
+  
+    <rect x="28" y="94" width="274" height="82" rx="14" fill="#FFFFFF" stroke="#E3DCD1" />
+    <text x="44" y="124" fill="#18171A" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei UI', 'Segoe UI', sans-serif" font-size="19.5" font-weight="700">Web / PWA</text>
+    <text x="44" y="147" fill="#45424A" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei UI', 'Segoe UI', sans-serif" font-size="14" font-weight="500">React 19 · Vite 8 · WASM</text>
+    <text x="44" y="167" fill="#B85332" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="12.5" font-weight="600">web/</text>
+    <line x1="165" y1="176" x2="165" y2="192" stroke="#B85332" stroke-width="1.6" stroke-opacity="0.65" />
+    <rect x="318" y="94" width="274" height="82" rx="14" fill="#FFFFFF" stroke="#E3DCD1" />
+    <text x="334" y="124" fill="#18171A" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei UI', 'Segoe UI', sans-serif" font-size="19.5" font-weight="700">Windows Desktop</text>
+    <text x="334" y="147" fill="#45424A" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei UI', 'Segoe UI', sans-serif" font-size="14" font-weight="500">Tauri 2 · Offline · Bundled MCP</text>
+    <text x="334" y="167" fill="#B85332" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="12.5" font-weight="600">web/src-tauri/</text>
+    <line x1="455" y1="176" x2="455" y2="192" stroke="#B85332" stroke-width="1.6" stroke-opacity="0.65" />
+    <rect x="608" y="94" width="274" height="82" rx="14" fill="#FFFFFF" stroke="#E3DCD1" />
+    <text x="624" y="124" fill="#18171A" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei UI', 'Segoe UI', sans-serif" font-size="19.5" font-weight="700">Android Client</text>
+    <text x="624" y="147" fill="#45424A" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei UI', 'Segoe UI', sans-serif" font-size="14" font-weight="500">Pure Offline APK · Foldable</text>
+    <text x="624" y="167" fill="#B85332" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="12.5" font-weight="600">apps/android/</text>
+    <line x1="745" y1="176" x2="745" y2="192" stroke="#B85332" stroke-width="1.6" stroke-opacity="0.65" />
+    <rect x="898" y="94" width="274" height="82" rx="14" fill="#FFFFFF" stroke="#E3DCD1" />
+    <text x="914" y="124" fill="#18171A" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei UI', 'Segoe UI', sans-serif" font-size="19.5" font-weight="700">Standalone MCP</text>
+    <text x="914" y="147" fill="#45424A" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei UI', 'Segoe UI', sans-serif" font-size="14" font-weight="500">Stdio · 19 Tools for AI</text>
+    <text x="914" y="167" fill="#B85332" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="12.5" font-weight="600">rust/xuanyu-mcp/</text>
+    <line x1="1035" y1="176" x2="1035" y2="192" stroke="#B85332" stroke-width="1.6" stroke-opacity="0.65" />
+  <!-- Horizontal bus connecting all 4 clients to Layer 2 -->
+  <line x1="165" y1="192" x2="1035" y2="192" stroke="#B85332" stroke-width="1.6" stroke-opacity="0.6" />
+  <line x1="338" y1="192" x2="338" y2="207" stroke="#B85332" stroke-width="1.8" />
+  <polygon points="333,203 343,203 338,210" fill="#B85332" />
+  <line x1="788" y1="192" x2="788" y2="207" stroke="#DFB8A8" stroke-width="1.6" />
+  <line x1="1048" y1="192" x2="1048" y2="207" stroke="#DFB8A8" stroke-width="1.6" />
+  <!-- Layer 2: Unified Core + Updater + BYOK -->
+  <rect x="28" y="210" width="620" height="98" rx="16" fill="#FBF1EC" stroke="#B85332" stroke-width="1.8" />
+  <text x="48" y="242" fill="#B85332" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei UI', 'Segoe UI', sans-serif" font-size="19" font-weight="700">Unified 24-Crate Rust Core (Native + WASM)</text>
+  <text x="48" y="268" fill="#18171A" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei UI', 'Segoe UI', sans-serif" font-size="14.5" font-weight="500">Swiss Ephemeris · 29 Systems &amp; 66 Views · Second-Accurate Solar Terms</text>
+  <text x="48" y="292" fill="#6D6872" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="13" font-weight="600">rust/xuanyu-{core,ephe,astrology,ziwei,bazi,qimen,liuren,dianji,xuanshi,mcp}</text>
+
+  <rect x="664" y="210" width="246" height="98" rx="16" fill="#F3EFE8" stroke="#E3DCD1" />
+  <text x="682" y="242" fill="#18171A" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei UI', 'Segoe UI', sans-serif" font-size="18" font-weight="700">Signed Delta Updater</text>
+  <text x="682" y="267" fill="#45424A" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei UI', 'Segoe UI', sans-serif" font-size="13.5" font-weight="500">Minisign Ed25519 Verify</text>
+  <text x="682" y="292" fill="#B85332" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="12.5" font-weight="600">Zstd --patch-from (MB)</text>
+
+  <rect x="926" y="210" width="246" height="98" rx="16" fill="#F3EFE8" stroke="#E3DCD1" />
+  <text x="944" y="242" fill="#18171A" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei UI', 'Segoe UI', sans-serif" font-size="18" font-weight="700">BYOK Model Gateway</text>
+  <text x="944" y="267" fill="#45424A" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei UI', 'Segoe UI', sans-serif" font-size="13.5" font-weight="500">OpenAI · Anthropic · Gemini</text>
+  <text x="944" y="292" fill="#266B56" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="12.5" font-weight="600">DeepSeek · Ollama · Local</text>
+  <!-- Horizontal bus Layer 2 -> Layer 3 -->
+  <line x1="338" y1="308" x2="338" y2="322" stroke="#B85332" stroke-width="1.6" stroke-opacity="0.7" />
+  <line x1="165" y1="322" x2="1035" y2="322" stroke="#DFB8A8" stroke-width="1.6" />
+  <!-- Layer 3: Local Data -->
+  
+    <line x1="165" y1="322" x2="165" y2="334" stroke="#DFB8A8" stroke-width="1.6" />
+    <rect x="28" y="334" width="274" height="74" rx="14" fill="#FFFFFF" stroke="#E3DCD1" />
+    <text x="44" y="362" fill="#18171A" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="16.5" font-weight="700">editorial.sqlite</text>
+    <text x="44" y="383" fill="#6D6872" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei UI', 'Segoe UI', sans-serif" font-size="13.5" font-weight="500">186 Classics · History Corpus</text>
+    <text x="44" y="401" fill="#B85332" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="12" font-weight="700">63.7 MB RO</text>
+    <line x1="455" y1="322" x2="455" y2="334" stroke="#DFB8A8" stroke-width="1.6" />
+    <rect x="318" y="334" width="274" height="74" rx="14" fill="#FFFFFF" stroke="#E3DCD1" />
+    <text x="334" y="362" fill="#18171A" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="16.5" font-weight="700">public_data.sqlite</text>
+    <text x="334" y="383" fill="#6D6872" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei UI', 'Segoe UI', sans-serif" font-size="13.5" font-weight="500">Calendar · 27k Sky Records</text>
+    <text x="334" y="401" fill="#B85332" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="12" font-weight="700">34.3 MB RO</text>
+    <line x1="745" y1="322" x2="745" y2="334" stroke="#DFB8A8" stroke-width="1.6" />
+    <rect x="608" y="334" width="274" height="74" rx="14" fill="#FFFFFF" stroke="#E3DCD1" />
+    <text x="624" y="362" fill="#18171A" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="16.5" font-weight="700">astrodata-aa.sqlite</text>
+    <text x="624" y="383" fill="#6D6872" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei UI', 'Segoe UI', sans-serif" font-size="13.5" font-weight="500">59,199 Astro-Databank Cases</text>
+    <text x="624" y="401" fill="#B85332" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="12" font-weight="700">47.9 MB RO</text>
+    <line x1="1035" y1="322" x2="1035" y2="334" stroke="#DFB8A8" stroke-width="1.6" />
+    <rect x="898" y="334" width="274" height="74" rx="14" fill="#EDF6F2" stroke="#266B56" />
+    <text x="914" y="362" fill="#18171A" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei UI', 'Segoe UI', sans-serif" font-size="16.5" font-weight="700">Private User Store</text>
+    <text x="914" y="383" fill="#6D6872" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei UI', 'Segoe UI', sans-serif" font-size="13.5" font-weight="500">SQLite / IndexedDB · Zero Cloud</text>
+    <text x="914" y="401" fill="#266B56" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="12" font-weight="700">100% Local</text>
+</svg>

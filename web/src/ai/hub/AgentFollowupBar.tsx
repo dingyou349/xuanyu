@@ -18,15 +18,14 @@ export function AgentFollowupBar({ followups, disabled = false, onSelectFollowup
         {followups.slice(0, 3).map((question) => (
           <Button
             key={question}
+            unstyled
             type="button"
-            variant="outline"
-            size="xs"
             disabled={disabled}
-            className="h-auto min-h-8 max-w-full rounded-full px-3 py-1.5 text-left whitespace-normal"
+            className={styles.followupChipBtn}
             onClick={() => onSelectFollowup(question)}
           >
             <span>{question}</span>
-            <ArrowUpRight className="size-3 shrink-0 text-xy-accent" aria-hidden="true" />
+            <ArrowUpRight className="size-3.5 shrink-0 text-xy-accent" aria-hidden="true" />
           </Button>
         ))}
       </div>

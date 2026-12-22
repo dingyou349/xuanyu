@@ -11,6 +11,7 @@ export function desktopCargoEnvironment(webRoot, env = process.env) {
     ...env,
     CARGO_TARGET_DIR: targetDirectory,
     CARGO_BUILD_BUILD_DIR: targetDirectory,
+    XUANYU_TAURI_DESKTOP_BUILD: env.XUANYU_TAURI_DESKTOP_BUILD ?? '1',
   };
 }
 

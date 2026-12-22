@@ -1,10 +1,6 @@
-import { Button as ShadcnButton } from "@/components/ui/button";
 import {
-  ChevronLeft,
-  ChevronRight,
   Clock,
   NotebookPen,
-  RotateCcw,
   Sparkles,
 } from "lucide-react";
 import React from "react";
@@ -14,16 +10,14 @@ import {
   StudioCommandBar,
   StudioModeSwitch,
   StudioReadingDeck,
-  StudioSegmentedControl,
   StudioToggleChip,
   TechniqueQuickFunctions,
 } from "../../components/workbench";
 import { ChartNotePanel } from "../../components/workbench/ChartNotePanel";
-import type { ScrubberUnit } from "./ChronometerScrubber";
 import { TermTooltip } from "../../components/shared/TermTooltip";
 import { AstroInfoDeck } from "./AstroInfoDeck";
 import type { AstroSettings } from "./AstroSettingsSidebar";
-import { AstroMobileDataDeck } from "./AstroMobileDataDeck";
+import { AstroMobileDataDeck, type DeckTabId } from "./AstroMobileDataDeck";
 import { AstroOriginalRelationsPanel } from "./AstroOriginalRelationsPanel";
 import { AstroOriginalSurroundPanel } from "./AstroOriginalSurroundPanel";
 import { AstroPlainDeck, type AstroPlainTab } from "./AstroPlainDeck";
@@ -33,7 +27,6 @@ import type { RelativeOrbSettings } from "../../platform/relative/relativeOrbSes
 import type { UserProfile } from "../../profile/profileManager";
 import {
   MOBILE_PRO_TABS,
-  MOBILE_UNIT_OPTIONS,
   type MobileAstroView,
   type MobileProTab,
 } from "./astroStudioHelpers";
@@ -167,70 +160,6 @@ export function AstroStudioCommandBar({
   );
 }
 
-export function AstroStudioMobileChronometer({
-  scrubberLabel,
-  scrubberSubLabel,
-  isMomentModified,
-  scrubberUnit,
-  onUnitChange,
-  onStep,
-  onReset,
-}: {
-  scrubberLabel: string;
-  scrubberSubLabel?: string;
-  isMomentModified: boolean;
-  scrubberUnit: ScrubberUnit;
-  onUnitChange: (unit: ScrubberUnit) => void;
-  onStep: (delta: number, unit: ScrubberUnit) => void;
-  onReset: () => void;
-}) {
-  return (
-    <section className="astro-mobile-chronometer" aria-label="移动端快捷校时步进">
-      <div className="astro-mobile-chrono-top">
-        <div className="astro-mobile-chrono-time">
-          <strong className="xy-telemetry-num">{scrubberLabel}</strong>
-          {scrubberSubLabel && <small>{scrubberSubLabel}</small>}
-        </div>
-        {isMomentModified && (
-          <ShadcnButton type="button" size="xs" variant="ghost" className="astro-mobile-chrono-reset" onClick={onReset}>
-            <RotateCcw size={13} aria-hidden="true" />
-            <span>重置</span>
-          </ShadcnButton>
-        )}
-      </div>
-      <div className="astro-mobile-chrono-controls">
-        <ShadcnButton
-          type="button"
-          size="sm"
-          variant="outline"
-          className="astro-mobile-chrono-step"
-          aria-label="后退一个步长"
-          onClick={() => onStep(-1, scrubberUnit)}
-        >
-          <ChevronLeft size={16} aria-hidden="true" />
-        </ShadcnButton>
-        <StudioSegmentedControl<ScrubberUnit>
-          ariaLabel="时间步长单位"
-          value={scrubberUnit}
-          onValueChange={onUnitChange}
-          options={MOBILE_UNIT_OPTIONS}
-          className="astro-mobile-chrono-units"
-        />
-        <ShadcnButton
-          type="button"
-          size="sm"
-          variant="outline"
-          className="astro-mobile-chrono-step"
-          aria-label="前进一个步长"
-          onClick={() => onStep(1, scrubberUnit)}
-        >
-          <ChevronRight size={16} aria-hidden="true" />
-        </ShadcnButton>
-      </div>
-    </section>
-  );
-}
-
 export function AstroStudioDeckArea({
   chart,
   astroSettings,
@@ -328,6 +257,12 @@ export function AstroStudioDeckArea({
   }
 
   if (phone) {
+    const isDataDeckTab =
+      mobileProSection === "planets" ||
+      mobileProSection === "aspects" ||
+      mobileProSection === "houses" ||
+      mobileProSection === "elements" ||
+      mobileProSection === "classical";
     return (
       <div className="astro-mobile-editorial-body">
         <StudioReadingDeck<MobileProTab>
@@ -335,11 +270,14 @@ export function AstroStudioDeckArea({
           activeTab={mobileProSection}
           onTabChange={(next) => onSelectMobileView(next)}
           tabsAriaLabel="专业研盘分类"
+          className="astro-mobile-pro-flat-deck"
         >
-          {mobileProSection === "data_focus" && (
+          {isDataDeckTab && (
             <AstroMobileDataDeck
               chartData={chart}
               settings={astroSettings}
+              controlledTab={mobileProSection as DeckTabId}
+              hideInternalTabs
               activeAspectPair={effectiveAspectPair}
               onSelectAspectPair={(pair) => {
                 onSelectAspectPair(pair);

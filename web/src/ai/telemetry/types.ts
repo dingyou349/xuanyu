@@ -6,7 +6,9 @@ export interface UpstreamModelMetadata {
   contextLength?: number;
   maxOutputTokens?: number;
   supportsReasoning?: boolean;
+  supportsOff?: boolean;
   reasoningEfforts?: ThinkingLevel[];
+  capabilitySource?: string;
   supportsVision?: boolean;
   supportsTools?: boolean;
   isFree?: boolean;
@@ -86,6 +88,8 @@ export const RESPONSE_HEADERS_PLAN_NAME = "实时额度";
 export const LEGACY_RESPONSE_HEADERS_PLAN_NAME = "实时响应头窗口";
 
 export const UPSTREAM_META_STORAGE_KEY = "xuanyu.ai.upstream.meta.v1";
+export const SERVER_CATALOG_META_PROVIDER_ID = "server";
+export const PUBLIC_REGISTRY_META_PROVIDER_ID = "__public_registry__";
 export const PROVIDER_QUOTA_STORAGE_KEY = "xuanyu.ai.provider.quota.v1";
 export const LOCAL_USAGE_STORAGE_KEY = "xuanyu.ai.provider.local_usage.v1";
 export const LOCAL_RATELIMIT_STORAGE_KEY = "xuanyu.ai.provider.ratelimit.v1";

@@ -110,7 +110,22 @@ export interface LoadOptions {
   signal?: AbortSignal;
   progress?: (progress: BrowserAssetProgress) => void;
   onAsset?: (asset: BrowserAsset, bytes: Bytes) => void;
+  /**
+   * Optional zero-copy delivery for trusted cached assets (such as `.wasm` for
+   * `WebAssembly.compileStreaming`). Return `true` to take ownership and skip
+   * reading the response body into a JS ArrayBuffer.
+   */
+  onAssetResponse?: (asset: BrowserAsset, response: Response) => boolean | void;
+  /**
+   * Optional callback invoked when a cold `.wasm` download completes streaming
+   * compilation in parallel with SHA-256 verification.
+   */
+  onCompiledWasm?: (asset: BrowserAsset, module: WebAssembly.Module) => void;
+  /** Asset URLs that must undergo full SHA-256 + WASM validation (e.g. after a compile failure). */
+  forceVerifyUrls?: ReadonlySet<string>;
   skipUrls?: ReadonlySet<string>;
+  /** True when assets are pre-packaged inside an installed client (e.g. Android APK). Skips CacheStorage duplication. */
+  bundledAssets?: boolean;
   onPersistWarning?: (message: string) => void;
 }
 
@@ -224,6 +239,22 @@ export function hasValidHeaderMetadata(response: Response, asset: BrowserAsset):
   return true;
 }
 
+/**
+ * Returns true only for entries written by our own `persist()` into the
+ * dedicated shared engine cache after full SHA-256 + WASM validation.
+ * Unstamped or legacy entries still undergo full byte verification.
+ */
+export function isTrustedCachedAsset(
+  cached: { response: Response; shared: boolean },
+  asset: BrowserAsset,
+): boolean {
+  if (!cached.shared) return false;
+  if (cached.response.headers.get(HEADER_SHA256) !== asset.sha256) return false;
+  const rawLength = cached.response.headers.get("Content-Length");
+  if (rawLength === null || Number(rawLength) !== asset.size) return false;
+  return true;
+}
+
 export async function requestPersistentEngineStorage(): Promise<boolean> {
   try {
     const storage = typeof navigator !== "undefined" ? navigator.storage : undefined;
@@ -250,8 +281,16 @@ function requestPersistentStorageOnce(): void {
 export async function persist(scope: CacheScope, key: string, asset: BrowserAsset, bytes: Bytes): Promise<boolean> {
   if (!scope.assetCache) return false;
   try {
+    const isWasm = asset.url.endsWith(".wasm") || (
+      bytes.byteLength >= 4 &&
+      bytes[0] === 0x00 &&
+      bytes[1] === 0x61 &&
+      bytes[2] === 0x73 &&
+      bytes[3] === 0x6d
+    );
     await scope.assetCache.put(key, new Response(bytes, {
       headers: {
+        "Content-Type": isWasm ? "application/wasm" : "application/octet-stream",
         "Content-Length": String(bytes.byteLength),
         [HEADER_SHA256]: asset.sha256,
         [HEADER_CACHED_AT]: String(Date.now()),
@@ -270,40 +309,9 @@ export async function networkBytes(
   onBytes: (bytes: number) => void,
   signal?: AbortSignal,
 ): Promise<Bytes> {
-  // Older app shells owned these URLs. The fixed query bypasses that worker
-  // so it can't buffer the response before the progress bar sees any bytes.
-  const url = new URL(key);
-  url.searchParams.set("asset", "1");
-  const response = await fetch(url.href, { credentials: "omit", redirect: "error", referrerPolicy: "no-referrer", signal });
-  if (!response.ok) throw new Error("计算资源下载失败，请检查网络后重试。");
-  const reader = response.body?.getReader();
-  if (!reader) {
-    const bytes = new Uint8Array(await response.arrayBuffer());
-    onBytes(bytes.byteLength);
-    return bytes;
-  }
-  const bytes = new Uint8Array(asset.size);
-  let received = 0;
-  let finished = false;
-  try {
-    while (true) {
-      ensureActive(signal);
-      const next = await reader.read();
-      if (next.done) {
-        finished = true;
-        break;
-      }
-      if (received + next.value.byteLength > bytes.byteLength) throw new Error("计算资源大小校验失败。");
-      bytes.set(next.value, received);
-      received += next.value.byteLength;
-      onBytes(received);
-    }
-  } finally {
-    if (!finished) await reader.cancel().catch(() => undefined);
-    reader.releaseLock();
-  }
-  if (received !== bytes.byteLength) throw new Error("计算资源下载不完整，请继续下载。");
-  return bytes;
+  const { downloadAssetStream } = await import("./browserCalculationNetwork");
+  const result = await downloadAssetStream(key, asset, onBytes, signal, false);
+  return result.bytes;
 }
 
 export async function legacyBundleBytes(

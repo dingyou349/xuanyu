@@ -13,7 +13,7 @@ vi.mock('../src/platform/tauriBridge', async importOriginal => ({
 beforeEach(() => {
   sessionStorage.clear();
   localStorage.clear();
-  history.replaceState(null, '', '/#chart/direction');
+  history.replaceState(null, '', "/chart/direction");
   vi.stubGlobal('fetch', vi.fn(async () => Response.json([])));
 });
 afterEach(() => vi.unstubAllGlobals());

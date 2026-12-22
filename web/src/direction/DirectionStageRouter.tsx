@@ -6,6 +6,7 @@ import type { ProfectionSession } from "./AstroProfectionOriginalPanel";
 import type { TimedPredictiveSession } from "./timedPredictiveSession";
 import type { EphemerisViewState } from "./AstroEphemerisOriginalPanel";
 import type { ReturnPanelSession } from "./AstroSolarLunarReturnOriginalPanel";
+import { DirectionNowOverviewPanel } from "./DirectionNowOverviewPanel";
 import {
   AstroPrimaryDirectionTable,
   AstroGivenYearOriginalPanel,
@@ -52,6 +53,8 @@ export interface DirectionStageRouterProps {
   givenYearSessionRef: MutableRefObject<GivenYearSession | undefined>;
   profectionSessionRef: MutableRefObject<ProfectionSession | undefined>;
   solarArcSessionRef: MutableRefObject<TimedPredictiveSession | undefined>;
+  onSelectTechnique?: (tab: string) => void;
+  onOpenTechniqueDrawer?: () => void;
 }
 
 export function DirectionStageRouter({
@@ -67,8 +70,19 @@ export function DirectionStageRouter({
   givenYearSessionRef,
   profectionSessionRef,
   solarArcSessionRef,
+  onSelectTechnique,
+  onOpenTechniqueDrawer,
 }: DirectionStageRouterProps) {
   switch (currentTab) {
+    case "overview":
+      return (
+        <DirectionNowOverviewPanel
+          chart={effectiveChart}
+          queryParams={queryParams}
+          onSelectTechnique={onSelectTechnique}
+          onOpenTechniqueDrawer={onOpenTechniqueDrawer}
+        />
+      );
     case "primarydirect":
       return <AstroPrimaryDirectionTable chartParams={queryParams} chart={effectiveChart} />;
     case "jaynesprog":

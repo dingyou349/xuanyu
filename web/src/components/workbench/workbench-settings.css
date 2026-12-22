@@ -32,16 +32,6 @@
   cursor: pointer;
   touch-action: manipulation;
 }
-[data-workbench-settings] .xuanyu-section-header-btn .section-head-title::before {
-  content: "";
-  display: inline-block;
-  width: 10px;
-  height: 2px;
-  margin-inline-end: 7px;
-  border-radius: var(--xy-radius-full);
-  background: var(--xy-seal);
-  vertical-align: middle;
-}
 [data-workbench-settings] .xuanyu-section-header-btn .collapse-arrow {
   color: var(--xy-text-muted);
   transition: transform 180ms var(--xy-ease-spring, ease);

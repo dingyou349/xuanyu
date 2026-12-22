@@ -34,35 +34,53 @@
     overflow: hidden;
   }
 
-  .tarot-studio-shell .xy-studio-body {
-    flex: 1 1 0;
-    height: 100%;
-    max-height: 100%;
-    align-items: stretch;
-    overflow: hidden;
-  }
+  @container xy-studio (min-width: 920px) {
+    .tarot-studio-shell .xy-studio-body {
+      flex: 1 1 0;
+      height: 100%;
+      max-height: 100%;
+      align-items: stretch;
+      overflow: hidden;
+    }
 
-  .tarot-studio-shell .xy-studio-stage-col,
-  .tarot-studio-shell .tarot-stage-column {
-    height: 100%;
-    max-height: 100%;
-    min-height: 0;
-    overflow: hidden;
-  }
+    .tarot-studio-shell .xy-studio-stage-col,
+    .tarot-studio-shell .tarot-stage-column {
+      height: 100%;
+      max-height: 100%;
+      min-height: 0;
+      overflow: hidden;
+    }
 
-  .tarot-studio-shell .xy-studio-deck-col,
-  .tarot-studio-shell .xy-studio-pinned-col {
-    position: static;
-    height: 100%;
-    max-height: 100%;
-    min-height: 0;
-    overflow-y: auto;
-  }
+    .tarot-studio-shell .xy-studio-deck-col,
+    .tarot-studio-shell .xy-studio-pinned-col {
+      position: static;
+      height: 100%;
+      max-height: 100%;
+      min-height: 0;
+      overflow-y: auto;
+    }
 
+    .tarot-studio-shell .tarot-deck-column {
+      height: 100%;
+      max-height: 100%;
+      min-height: 0;
+    }
+  }
+}
+
+@container xy-studio (max-width: 919px) {
+  .tarot-studio-shell .tarot-stage-column,
   .tarot-studio-shell .tarot-deck-column {
-    height: 100%;
-    max-height: 100%;
+    flex: 0 0 auto;
+    height: auto;
     min-height: 0;
+    max-height: none;
+    overflow: visible;
+  }
+
+  .tarot-studio-shell .tarot-fitted-stage > .tarot-fit-canvas {
+    flex: none;
+    min-height: clamp(320px, 52dvh, 520px);
   }
 }
 
@@ -141,10 +159,16 @@
 }
 
 @media (max-width: 767px) {
+  .tarot-studio-command-bar {
+    flex-wrap: nowrap;
+    gap: 6px;
+  }
+
   .tarot-studio-command-bar .xy-studio-bar-left {
-    flex: 1 1 100%;
-    width: 100%;
+    flex: 1 1 auto;
+    width: auto;
     min-width: 0;
+    gap: 6px;
     overflow: hidden;
   }
 
@@ -157,23 +181,16 @@
   }
 
   .tarot-studio-command-bar .xy-studio-bar-right {
-    gap: 6px;
-  }
-
-  .tarot-studio-command-bar .xy-studio-quick-slot {
-    overflow: visible;
-    flex: 1 1 auto;
-  }
-
-  .tarot-studio-command-bar .xy-studio-quick-slot button {
-    padding-inline: 7px;
-    font-size: 11.5px;
+    flex: 0 0 auto;
+    width: auto;
+    gap: 5px;
   }
 
   .tarot-studio-command-bar .tarot-ritual-launch-btn {
     min-height: 30px;
     height: 30px;
-    padding: 0 9px;
+    padding: 0 10px;
+    border-radius: var(--xy-radius-full);
     font-size: 11.5px;
     flex-shrink: 0;
   }
@@ -181,7 +198,7 @@
   .tarot-mobile-stage .tarot-cards-stage.tarot-altar-surface {
     min-height: 340px;
     padding: 10px;
-    border-radius: var(--xy-radius-lg);
+    border-radius: 20px;
     background:
       radial-gradient(ellipse 74% 62% at 50% 42%, var(--tarot-altar-center) 0%, var(--tarot-altar-bg) 58%, var(--tarot-altar-edge) 100%);
     color: var(--tarot-altar-text);
@@ -190,8 +207,11 @@
 
   .tarot-mobile-stage .tarot-fitted-stage > .tarot-fit-canvas,
   .tarot-mobile-stage .tarot-fitted-stage[data-small] > .tarot-fit-canvas {
-    height: clamp(360px, calc(100svh - 216px - env(safe-area-inset-bottom)), 560px);
+    flex: 1 1 auto;
+    height: auto;
+    min-height: 260px;
     max-height: none;
+    padding: 14px 6px;
   }
 
   .tarot-mobile-stage .tarot-cards-stage.tarot-altar-surface :is(.tarot-stage-spread-title, .card-name-cn) {

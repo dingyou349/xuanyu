@@ -1,0 +1,260 @@
+@layer components {
+  .xy-wx-page {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    width: 100%;
+    max-width: 100%;
+  }
+
+  .xy-wx-page > * {
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  /* 常用与最近：紧凑单行横向条 */
+  .xy-wx-quick-bar {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  .xy-wx-quick-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .xy-wx-quick-label {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--xy-text-secondary);
+    letter-spacing: 0.03em;
+    white-space: nowrap;
+  }
+
+  .xy-wx-quick-hint {
+    font-size: 11.5px;
+    color: var(--xy-text-muted);
+    white-space: nowrap;
+  }
+
+  .xy-wx-quick-grid {
+    display: flex;
+    flex-wrap: nowrap;
+    align-items: center;
+    gap: 8px;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+    padding-bottom: 1px;
+  }
+
+  @supports not (scrollbar-width: none) {
+    .xy-wx-quick-grid::-webkit-scrollbar {
+      display: none;
+    }
+  }
+
+  .xy-wx-quick-chip {
+    display: inline-flex;
+    flex: 0 0 auto;
+    align-items: center;
+    min-height: 36px;
+    border: 1px solid var(--xy-hairline);
+    border-radius: var(--xy-radius-full);
+    background: var(--xy-surface);
+    transition: border-color 140ms var(--xy-ease), background-color 140ms var(--xy-ease);
+  }
+
+  .xy-wx-quick-chip.is-pinned {
+    border-color: color-mix(in srgb, var(--xy-accent) 40%, var(--xy-hairline));
+    background: color-mix(in srgb, var(--xy-accent-soft) 55%, var(--xy-surface));
+  }
+
+  .xy-wx-quick-launch {
+    position: relative;
+    appearance: none;
+    border: 0;
+    background: transparent;
+    min-width: 0;
+    min-height: 36px;
+    padding: 0 4px 0 11px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 6px;
+    color: var(--xy-text);
+    font: inherit;
+    font-size: 13px;
+    font-weight: 500;
+    white-space: nowrap;
+    cursor: pointer;
+    border-radius: var(--xy-radius-full) 0 0 var(--xy-radius-full);
+  }
+
+  .xy-wx-quick-icon {
+    color: var(--xy-accent);
+    display: inline-flex;
+    align-items: center;
+    flex-shrink: 0;
+  }
+
+  .xy-wx-quick-name {
+    white-space: nowrap;
+  }
+
+  .xy-wx-quick-pin {
+    position: relative;
+    appearance: none;
+    border: 0;
+    background: transparent;
+    padding: 0;
+    width: 30px;
+    min-height: 36px;
+    margin-inline-end: 2px;
+    border-radius: var(--xy-radius-full);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--xy-text-muted);
+    opacity: 0.72;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: color 140ms var(--xy-ease), opacity 140ms var(--xy-ease), background-color 140ms var(--xy-ease);
+  }
+
+  .xy-wx-quick-pin svg,
+  .xy-wx-card-pin-btn svg {
+    flex: none;
+  }
+
+  .xy-wx-quick-pin.is-pinned {
+    color: var(--xy-accent);
+    opacity: 1;
+  }
+
+  .xy-wx-quick-launch:focus-visible,
+  .xy-wx-quick-pin:focus-visible,
+  .xy-wx-card-pin-btn:focus-visible {
+    outline: 2px solid var(--xy-focus);
+    outline-offset: 2px;
+  }
+
+  /* 技法卡内星标置顶按钮 */
+  .xy-wx-card-pin-btn {
+    position: relative;
+    appearance: none;
+    border: 0;
+    background: transparent;
+    padding: 0;
+    width: 28px;
+    height: 28px;
+    border-radius: var(--xy-radius-full);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--xy-text-muted);
+    opacity: 0.56;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: color 140ms var(--xy-ease), background-color 140ms var(--xy-ease), opacity 140ms var(--xy-ease);
+  }
+
+  .xy-wx-card-pin-btn.is-pinned {
+    color: var(--xy-accent);
+    opacity: 1;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .xy-wx-quick-chip:hover {
+      border-color: color-mix(in srgb, var(--xy-accent) 42%, var(--xy-hairline));
+      background: var(--xy-surface-raised);
+    }
+
+    .xy-wx-quick-pin:hover,
+    .xy-wx-card-pin-btn:hover {
+      color: var(--xy-accent);
+      background: var(--xy-accent-soft);
+      opacity: 1;
+    }
+
+    .mobile-technique-card:hover .xy-wx-card-pin-btn {
+      opacity: 0.9;
+    }
+  }
+
+  @media (min-width: 768px) {
+    .xy-wx-quick-bar {
+      flex-direction: row;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .xy-wx-quick-head {
+      flex-shrink: 0;
+    }
+
+    .xy-wx-quick-hint {
+      display: none;
+    }
+
+    .xy-wx-quick-grid {
+      flex-wrap: wrap;
+      overflow-x: visible;
+    }
+  }
+
+  @media (max-width: 767px) {
+    .xy-wx-profile-identity,
+    .xy-wx-profile-copy {
+      flex: 1 1 0;
+      min-width: 0;
+      max-width: 100%;
+    }
+
+    .xy-wx-quick-grid {
+      margin-inline: calc(var(--xy-gutter, 16px) * -1);
+      padding: 3px var(--xy-gutter, 16px);
+      scroll-padding-inline: var(--xy-gutter, 16px);
+    }
+
+    .xy-wx-quick-chip {
+      min-height: 38px;
+    }
+
+    .xy-wx-quick-launch::after,
+    .xy-wx-quick-pin::after,
+    .xy-wx-card-pin-btn::after {
+      content: "";
+      position: absolute;
+      inset-block: 50%;
+      inset-inline: 50%;
+      min-width: var(--xy-touch, 44px);
+      min-height: var(--xy-touch, 44px);
+      transform: translate(-50%, -50%);
+    }
+
+    .xy-wx-quick-launch::after {
+      inset-inline: 0;
+      min-width: 100%;
+      transform: translateY(-50%);
+    }
+
+    .xy-wx-card-pin-btn {
+      width: 28px;
+      height: 28px;
+      opacity: 0.65;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .xy-wx-quick-chip,
+    .xy-wx-quick-pin,
+    .xy-wx-card-pin-btn {
+      transition: none;
+    }
+  }
+}

@@ -3,10 +3,11 @@ import { INFO_CARD } from "@/components/shared/surfaces";
 import { SectionHeader } from "@/components/shared/SectionHeader";
 import { KeyValueRow } from "@/components/shared/KeyValueRow";
 import { Button } from "@/components/ui/button";
-import type { ReactNode } from "react";
+import type { KeyboardEvent, ReactNode } from "react";
 import { CheckboxField, TextInput, FieldSelect } from "../../components/shared";
 import { TabsTrigger } from "../../components/ui/tabs";
 import "../../styles/modules/zeri/zeri-studio.css";
+import "../../styles/modules/zeri/zeri-ios27.css";
 
 /** 择日面板共用语义令牌与基础控件原子。 */
 
@@ -129,9 +130,10 @@ export function ZeriButton({ text, onClick, disabled, active, primary, danger, w
 }
 
 /** 移动端文本输入原子（找局工作台时间/地点/方案名用）。 */
-export function ZeriInput({ value, onChange, width, placeholder, type, ariaLabel }: {
+export function ZeriInput({ value, onChange, onKeyDown, width, placeholder, type, ariaLabel }: {
   value: string;
   onChange: (next: string) => void;
+  onKeyDown?: (event: KeyboardEvent<HTMLInputElement>) => void;
   width?: number | string;
   placeholder?: string;
   type?: string;
@@ -139,7 +141,7 @@ export function ZeriInput({ value, onChange, width, placeholder, type, ariaLabel
 }) {
   return (
     <div className="zeri-input-box" style={{ width: width ?? 120 }}>
-      <TextInput size="small" className="zeri-input" type={type || "text"} value={value} placeholder={placeholder} aria-label={ariaLabel} onChange={(e) => onChange(e.target.value)} />
+      <TextInput size="small" className="zeri-input" type={type || "text"} value={value} placeholder={placeholder} aria-label={ariaLabel} onChange={(e) => onChange(e.target.value)} onKeyDown={onKeyDown} />
     </div>
   );
 }

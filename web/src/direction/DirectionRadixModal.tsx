@@ -6,6 +6,8 @@ import { RESPONSIVE_QUERIES } from "@/design/breakpoints";
 import { useMediaQuery } from "@/hooks/useMediaQuery";
 import { Dialog, DialogOverlay, DialogPopup, DialogPortal, DialogTitle } from "../components/ui/dialog";
 import { FieldSelect } from "../components/shared";
+import { directionRadixSchema } from "../components/shared/form/schemas";
+import { focusFirstInvalidField, validateWithSchema } from "../components/shared/form/xuanyuForm";
 import { CityPickerModal, type SelectedLocation } from "../components/CityPickerModal";
 import { PdMobileSheet } from "./components/PdMobileSheet";
 import {
@@ -13,6 +15,7 @@ import {
   ASTRO_SIDEREAL_AYANAMSA_OPTIONS,
 } from "../renderers/astroSettings/astroOriginalSettingsOptions";
 import { directionCoordinateDegrees } from "./directionRadixParams";
+import "../styles/modules/astro/astro-overlays-ios27.css";
 
 export interface DirectionRadixModalProps {
   open: boolean;
@@ -84,9 +87,52 @@ export function DirectionRadixModal({
   onSave,
 }: DirectionRadixModalProps) {
   const [cityPickerOpen, setCityPickerOpen] = useState(false);
+  const [validationErrors, setValidationErrors] = useState<Record<string, string>>({});
+  const [validationMessage, setValidationMessage] = useState("");
   const phone = useMediaQuery(RESPONSIVE_QUERIES.workbenchPhone, false, { widthFallback: true });
 
   if (!open) return null;
+
+  const clearValidation = (field?: string) => {
+    setValidationMessage("");
+    if (!field) {
+      setValidationErrors({});
+      return;
+    }
+    setValidationErrors((prev) => {
+      if (!prev[field]) return prev;
+      const next = { ...prev };
+      delete next[field];
+      return next;
+    });
+  };
+
+  const handleValidatedSave = () => {
+    const check = validateWithSchema(directionRadixSchema, {
+      date: radixDate,
+      time: radixTime,
+      zone: radixZone,
+      lon: radixLon,
+      lat: radixLat,
+      zodiacal: radixZodiacal,
+      ayanamsa: radixAyanamsa,
+      ayanT0: radixAyanT0,
+      ayanDeg: radixAyanDeg,
+    });
+    if (!check.ok) {
+      setValidationErrors(check.fieldErrors);
+      setValidationMessage(check.firstMessage);
+      focusFirstInvalidField(
+        radixDialogRef.current,
+        check.firstField ? [check.firstField] : ["date", "time", "zone", "lon", "lat"],
+      );
+      return;
+    }
+    clearValidation();
+    onSave();
+  };
+
+  const displayedError = validationMessage || errorText;
 
   const initialLat = directionCoordinateDegrees(radixLat, true) ?? undefined;
   const initialLon = directionCoordinateDegrees(radixLon, false) ?? undefined;
@@ -104,6 +150,7 @@ export function DirectionRadixModal({
     if (Number.isFinite(loc.longitude)) setRadixLon(String(Number(loc.longitude.toFixed(6))));
     if (Number.isFinite(loc.latitude)) setRadixLat(String(Number(loc.latitude.toFixed(6))));
     if (loc.zone) setRadixZone(loc.zone);
+    clearValidation();
     setCityPickerOpen(false);
   };
 
@@ -125,12 +172,15 @@ export function DirectionRadixModal({
                     </ShadcnButton>
                   </div>
                   <ShadcnInput
+                    name="date"
                     aria-label="星运出生日期"
+                    aria-invalid={Boolean(validationErrors.date) || undefined}
                     type={manualRadixDate ? "text" : "date"}
                     placeholder={manualRadixDate ? "YYYY-MM-DD，公元前加负号" : undefined}
                     value={radixDate}
                     onChange={(e) => {
                       const date = e.target.value;
+                      clearValidation("date");
                       setRadixDate(date);
                       if (!manualRadixDate && date && !radixNativeDateSupported(date)) {
                         setManualRadixDate(true);
@@ -146,10 +196,15 @@ export function DirectionRadixModal({
                 <div className="orb-input-group direction-radix-field">
                   <span>出生时间</span>
                   <ShadcnInput
+                    name="time"
                     type="time"
                     step="1"
+                    aria-invalid={Boolean(validationErrors.time) || undefined}
                     value={radixTime}
-                    onChange={(e) => setRadixTime(e.target.value)}
+                    onChange={(e) => {
+                      clearValidation("time");
+                      setRadixTime(e.target.value);
+                    }}
                     className="pd-text-input"
                   />
                 </div>
@@ -177,9 +232,14 @@ export function DirectionRadixModal({
                 <div className="orb-input-group direction-radix-field">
                   <span>时区偏移 (UTC)</span>
                   <ShadcnInput
+                    name="zone"
                     type="text"
+                    aria-invalid={Boolean(validationErrors.zone) || undefined}
                     value={radixZone}
-                    onChange={(e) => setRadixZone(e.target.value)}
+                    onChange={(e) => {
+                      clearValidation("zone");
+                      setRadixZone(e.target.value);
+                    }}
                     className="pd-text-input"
                   />
                 </div>
@@ -188,17 +248,27 @@ export function DirectionRadixModal({
                   <span>经度 / 纬度</span>
                   <div className="radix-coordinate-pair">
                     <ShadcnInput
+                      name="lon"
                       type="text"
+                      aria-invalid={Boolean(validationErrors.lon) || undefined}
                       placeholder="经度：116.4 或 116e24"
                       value={radixLon}
-                      onChange={(e) => setRadixLon(e.target.value)}
+                      onChange={(e) => {
+                        clearValidation("lon");
+                        setRadixLon(e.target.value);
+                      }}
                       className="pd-number-input"
                     />
                     <ShadcnInput
+                      name="lat"
                       type="text"
+                      aria-invalid={Boolean(validationErrors.lat) || undefined}
                       placeholder="纬度：39.9 或 39n54"
                       value={radixLat}
-                      onChange={(e) => setRadixLat(e.target.value)}
+                      onChange={(e) => {
+                        clearValidation("lat");
+                        setRadixLat(e.target.value);
+                      }}
                       className="pd-number-input"
                     />
                   </div>
@@ -277,9 +347,9 @@ export function DirectionRadixModal({
                   </div>
                 )}
               </div>
-              {errorText && (
+              {displayedError && (
                 <p role="alert" className="direction-form-error direction-radix-error">
-                  {errorText}
+                  {displayedError}
                 </p>
               )}
               <div className="modal-footer">
@@ -297,7 +367,7 @@ export function DirectionRadixModal({
                   size="sm"
                   type="button"
                   className="pd-calc-btn dirty border-[color-mix(in_srgb,var(--xy-accent)_48%,transparent)] bg-[var(--xy-accent-soft)] text-[var(--xy-accent)] font-semibold hover:border-[var(--xy-accent)] hover:bg-[color-mix(in_srgb,var(--xy-accent)_22%,var(--xy-surface))]"
-                  onClick={onSave}
+                  onClick={handleValidatedSave}
                   disabled={rebuildingRadix}
                 >
                   {rebuildingRadix ? "正在重新排盘…" : "重排并保存基准盘"}
@@ -346,7 +416,7 @@ export function DirectionRadixModal({
                     variant="ghost"
                     size="icon-sm"
                     type="button"
-                    className="close-btn"
+                    className="close-btn size-8 rounded-full border border-xy-border/65 bg-xy-text/[0.08] text-xy-text-secondary hover:bg-xy-text/[0.14] hover:text-xy-text"
                     aria-label="关闭本命基准编辑器"
                     disabled={rebuildingRadix}
                     onClick={onClose}

@@ -45,7 +45,7 @@ afterEach(() => { __resetTechniqueSnapshots(); vi.restoreAllMocks(); vi.unstubAl
 
 function open(value: any) {
   saveWorkbenchView("case-view", {chart:value, provenance:{origin:"anonymous"}});
-  history.replaceState({xuanyu:{page:"chart", step:"result", viewId:"case-view", menu:"guazhan"}}, "", "/#chart/result/guazhan");
+  history.replaceState({xuanyu:{page:"chart", step:"result", viewId:"case-view", menu:"guazhan"}}, "", "/chart/result/guazhan");
   render(<App />);
 }
 

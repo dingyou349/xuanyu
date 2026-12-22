@@ -26,7 +26,7 @@ function formatThinkingText(level?: ThinkingLevel, label?: string): string {
     case "xhigh":
       return "极高";
     case "max":
-      return "最大";
+      return "最高";
     default:
       return "自动";
   }

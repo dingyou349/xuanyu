@@ -1,10 +1,11 @@
-import { useEffect, useId, useRef, useState, type CSSProperties } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { ResultFeedback } from "@/components/ui/feedback";
 import { fetchDecadeOmens, formatCount, type DecadeOmensData } from "./dataService";
 import { gregYearShort } from "./xuanshiDate";
+import { CanvasDynastyHeatmap } from "./charts/CanvasDynastyHeatmap";
 import echarts, { type EChartsType } from "./echartsCore";
 
 export interface CelestialSummary {
@@ -44,41 +45,61 @@ export function CelestialHeatmap({ summary, dynasty, omen, onFilter }: {
       <p id={hintId} className="xuanshi-cel-note">
         合计包含全部天象类。点选表格可筛选记录。<span className="xuanshi-cel-heat-scroll-hint">横向滑动查看更多。</span>
       </p>
-      <Table aria-label={title} aria-describedby={hintId} density="compact" stickyHeader stickyFirstColumn
-        className="xuanshi-cel-heat-table" containerProps={{ className: "xuanshi-cel-heat-scroll" }}>
+      <CanvasDynastyHeatmap
+        rows={rows}
+        columns={columns}
+        maxCell={max}
+        selectedDynasty={dynasty}
+        selectedOmen={omen}
+        onFilter={onFilter}
+      />
+      {/* 屏幕阅读器与键盘无障碍统一语义表代理（视觉隐藏，零绘制与合成层开销） */}
+      <Table
+        aria-label={title}
+        aria-describedby={hintId}
+        containerProps={{ className: "sr-only" }}
+      >
         <TableHeader>
           <TableRow>
             <TableHead scope="col">朝代</TableHead>
-            {columns.map(name => (
+            {columns.map((name) => (
               <TableHead key={name} scope="col">
-                <Button type="button" variant="ghost" size="field" aria-pressed={omen === name}
-                  onClick={() => onFilter({ dynasty: "", omen: name })}>{name}</Button>
+                <button type="button" aria-pressed={omen === name} onClick={() => onFilter({ dynasty: "", omen: name })}>
+                  {name}
+                </button>
               </TableHead>
             ))}
             <TableHead scope="col">合计</TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>
-          {rows.map(row => (
+          {rows.map((row) => (
             <TableRow key={row.macro}>
               <TableHead scope="row">
-                <Button type="button" variant="ghost" size="field" aria-pressed={dynasty === row.macro}
-                  onClick={() => onFilter({ dynasty: row.macro, omen: "" })}>{row.macro}</Button>
+                <button type="button" aria-pressed={dynasty === row.macro} onClick={() => onFilter({ dynasty: row.macro, omen: "" })}>
+                  {row.macro}
+                </button>
               </TableHead>
-              {row.cells.map(cell => {
-                const label = [row.macro, cell.omen, formatCount(cell.n) + " 条"].join(" · ");
-                const strength = Math.sqrt(cell.n / Math.max(max, 1)) * 33 + (cell.n > 0 ? 5 : 0);
+              {row.cells.map((cell) => {
+                const label = [row.macro, cell.omen, `${formatCount(cell.n)} 条`].join(" · ");
                 return (
-                  <TableCell key={cell.omen} data-heat-count={cell.n} style={{ "--xs-heat": strength + "%" } as CSSProperties}>
+                  <TableCell key={cell.omen}>
                     {cell.n > 0 ? (
-                      <Button type="button" variant="ghost" size="field" title={label} aria-label={label}
+                      <button
+                        type="button"
+                        aria-label={label}
                         aria-pressed={dynasty === row.macro && omen === cell.omen}
-                        onClick={() => onFilter({ dynasty: row.macro, omen: cell.omen })}>{formatCount(cell.n)}</Button>
-                    ) : <span aria-label={label}>—</span>}
+                        onClick={() => onFilter({ dynasty: row.macro, omen: cell.omen })}
+                      >
+                        {formatCount(cell.n)}
+                      </button>
+                    ) : (
+                      <span aria-label={label}>—</span>
+                    )}
                   </TableCell>
                 );
               })}
-              <TableCell className="xuanshi-cel-heat-total">{formatCount(row.total)}</TableCell>
+              <TableCell>{formatCount(row.total)}</TableCell>
             </TableRow>
           ))}
         </TableBody>

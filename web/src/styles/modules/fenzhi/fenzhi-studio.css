@@ -50,103 +50,95 @@
     padding-bottom: 4px;
   }
 
-  .fenzhi-studio-root .fenzhi-studio-shell.fenzhi-workbench > .fenzhi-studio-body {
-    flex: 1 1 0;
-    height: 100%;
-    max-height: 100%;
-    min-height: 0;
-    grid-template-rows: minmax(0, 1fr);
-    align-items: stretch;
-    overflow: hidden;
-  }
+  @container xy-studio (min-width: 920px) {
+    .fenzhi-studio-root .fenzhi-studio-shell.fenzhi-workbench > .fenzhi-studio-body {
+      flex: 1 1 0;
+      height: 100%;
+      max-height: 100%;
+      min-height: 0;
+      grid-template-rows: minmax(0, 1fr);
+      align-items: stretch;
+      overflow: hidden;
+    }
 
-  .fenzhi-studio-root .fenzhi-studio-shell.fenzhi-workbench .fenzhi-studio-stage-col {
-    height: 100%;
-    max-height: 100%;
-    min-height: 0;
-    overflow-y: auto;
-    overflow-x: hidden;
-    overscroll-behavior: contain;
-  }
+    .fenzhi-studio-root .fenzhi-studio-shell.fenzhi-workbench .fenzhi-studio-stage-col {
+      height: 100%;
+      max-height: 100%;
+      min-height: 0;
+      overflow-y: auto;
+      overflow-x: hidden;
+      overscroll-behavior: contain;
+    }
 
-  .fenzhi-studio-root .fenzhi-studio-shell.fenzhi-workbench .fenzhi-studio-stage-col:has(.fenzhi-wheel-card, .fenzhi-suzhan-stage, .fenzhi-space-stage) {
-    overflow: hidden;
-    display: flex;
-    flex-direction: column;
-  }
+    .fenzhi-studio-root .fenzhi-studio-shell.fenzhi-workbench .fenzhi-studio-stage-col:has(.fenzhi-wheel-card, .fenzhi-suzhan-stage, .fenzhi-space-stage) {
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
 
-  .fenzhi-studio-root .fenzhi-studio-shell.fenzhi-workbench .fenzhi-studio-deck-col {
-    position: static;
-    top: auto;
-    height: 100%;
-    max-height: 100%;
-    min-height: 0;
-    overflow-y: auto;
-    overflow-x: hidden;
-    overscroll-behavior: contain;
-  }
+    .fenzhi-studio-root .fenzhi-studio-shell.fenzhi-workbench .fenzhi-studio-deck-col {
+      position: static;
+      top: auto;
+      height: 100%;
+      max-height: 100%;
+      min-height: 0;
+      overflow-y: auto;
+      overflow-x: hidden;
+      overscroll-behavior: contain;
+    }
 
-  .fenzhi-stage-layout:has(.fenzhi-wheel-card),
-  .fenzhi-stage-layout.fenzhi-suzhan-stage,
-  .fenzhi-stage-layout.fenzhi-space-stage {
-    flex: 1 1 0;
-    height: 100%;
-    min-height: 0;
-    overflow: hidden;
-  }
+    .fenzhi-stage-layout:has(.fenzhi-wheel-card),
+    .fenzhi-stage-layout.fenzhi-suzhan-stage,
+    .fenzhi-stage-layout.fenzhi-space-stage {
+      flex: 1 1 0;
+      height: 100%;
+      min-height: 0;
+      overflow: hidden;
+    }
 
-  .fenzhi-stage-layout:has(.fenzhi-wheel-card) > .fenzhi-stage-header,
-  .fenzhi-stage-layout.fenzhi-suzhan-stage > .fenzhi-stage-header {
-    flex-shrink: 0;
-  }
+    .fenzhi-stage-layout:has(.fenzhi-wheel-card) > .fenzhi-stage-header,
+    .fenzhi-stage-layout.fenzhi-suzhan-stage > .fenzhi-stage-header {
+      flex-shrink: 0;
+    }
 
-  .fenzhi-chart-stage:has(> .fenzhi-wheel-card),
-  .fenzhi-stage-layout.fenzhi-suzhan-stage > .fenzhi-chart-stage {
-    flex: 1 1 0;
-    min-height: 0;
-    overflow: hidden;
-  }
+    .fenzhi-chart-stage:has(> .fenzhi-wheel-card),
+    .fenzhi-stage-layout.fenzhi-suzhan-stage > .fenzhi-chart-stage {
+      flex: 1 1 0;
+      min-height: 0;
+      overflow: hidden;
+    }
 
-  .fenzhi-wheel-card {
-    flex: 1 1 0;
-    min-height: 0;
-    display: flex;
-    flex-direction: column;
-  }
+    .fenzhi-wheel-card {
+      flex: 1 1 0;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+    }
 
-  .fenzhi-wheel-card .reference-single-wheel {
-    flex: 1 1 0;
-    height: 100%;
-    max-height: 100%;
-    max-width: 100%;
-    min-height: 0;
-    display: flex;
-    flex-direction: column;
-  }
+    .fenzhi-wheel-card .reference-single-wheel {
+      flex: 1 1 0;
+      height: 100%;
+      max-height: 100%;
+      max-width: 100%;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+    }
 
-  .fenzhi-wheel-card .pc-astro-wheel-container {
-    flex: 1 1 0;
-    height: 100%;
-    max-height: 100%;
-    min-height: 0;
-    padding: 6px 10px 8px;
-    gap: 4px;
-  }
+    .fenzhi-wheel-card .pc-astro-wheel-container {
+      flex: 1 1 0;
+      height: 100%;
+      max-height: 100%;
+      min-height: 0;
+      padding: 6px 10px 8px;
+      gap: 4px;
+    }
 
-  .fenzhi-wheel-card .wheel-svg-viewport {
-    flex: 1 1 0;
-    min-height: 0;
-    width: 100%;
-    height: 100%;
-    max-width: none;
-    max-height: none;
-    aspect-ratio: auto;
-    container-type: size;
-  }
-
-  .fenzhi-wheel-card .wheel-svg-viewport :is(.pc-astro-svg, .astro-wheel-pan-zoom) {
-    inline-size: min(100cqw, 100cqh, var(--xy-wheel-max-size, 760px));
-    block-size: min(100cqw, 100cqh, var(--xy-wheel-max-size, 760px));
+    .fenzhi-wheel-card .wheel-svg-viewport { flex: 1 1 0; min-height: 0; width: 100%; height: 100%; max-width: none; max-height: none; aspect-ratio: auto; container-type: size; }
+    .fenzhi-wheel-card .wheel-svg-viewport :is(.pc-astro-svg, .astro-wheel-pan-zoom) {
+      inline-size: min(100cqw, 100cqh, var(--xy-wheel-max-size, 760px));
+      block-size: min(100cqw, 100cqh, var(--xy-wheel-max-size, 760px));
+    }
   }
 }
 

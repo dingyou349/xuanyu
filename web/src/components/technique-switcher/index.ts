@@ -1,6 +1,8 @@
 export {
   TechniqueGalleryCard,
+  iconToneForMenu,
   type TechniqueGalleryCardProps,
+  type TechniqueIconTone,
 } from "./TechniqueGalleryCard";
 export {
   TechniqueQuickStrip,

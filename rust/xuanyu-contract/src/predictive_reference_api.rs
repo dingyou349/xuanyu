@@ -179,9 +179,9 @@ pub fn calculate(method: &str, params: &Value) -> Result<Value, String> {
     let sidereal = chart_parameters::is_sidereal(&Value::Object(input.clone()));
     let flags = xuanyu_ephe::SWIEPH | xuanyu_ephe::SPEED |
         if sidereal { xuanyu_ephe::SIDEREAL } else { 0 };
-    // Both the source's newly-created arc day chart and the profection return
-    // search use the default sidereal mode after the natal chart is complete.
-    let session = xuanyu_ephe::EphemerisSession::new(None)?;
+    // v3.17.0: both profection and solar/planetary arc preserve the natal sidereal mode.
+    let session = crate::astro_predictive::ephemeris_session(&input)
+        .map_err(|error| format!("{error:?}"))?;
     let sun_lon = if method == "profection" { Some(natal.object_lon("Sun").ok_or("missing natal Sun")?) } else { None };
     let (arc_number, natal_arc_lon) = if method != "profection" {
         (Some(swiss_body(arc_source).map_err(|error| format!("{error:?}"))?),

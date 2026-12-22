@@ -1,0 +1,162 @@
+/* ==========================================================================
+   iOS 27 · QiMen DunJia Studio Refinement (qimen-ios27.css)
+   - 同心圆角洛书九宫方阵（外盘托 22px / 内宫格 15px / 间距 7px），保留值符/值使/空亡/主客语义色；
+   - 四柱局头、用神聚焦胶囊轨、主客速断条与时间步进台统一 iOS 27 精工层次；
+   - 九宫 22ms 交错浮现与宫格按压轻沉微物理（严格遵守降动效协议）。
+   ========================================================================== */
+@layer components {
+  /* 1. 洛书九宫同心托盘与宫格卡片 */
+  .qimen-jianchu-frame {
+    padding: 7px;
+    border-radius: 22px;
+    border: 1px solid var(--xy-hairline);
+    background: var(--xy-surface-sunken);
+  }
+
+  .qimen-matrix {
+    gap: 7px;
+  }
+
+  .qimen-cell {
+    border-radius: 15px;
+    border: 1px solid var(--xy-hairline);
+    background: var(--xy-surface-raised);
+    box-shadow: 0 1px 2px color-mix(in srgb, var(--xy-text) 4%, transparent);
+    transition:
+      border-color 180ms ease,
+      background-color 180ms ease,
+      box-shadow 200ms ease,
+      opacity 180ms ease,
+      transform 150ms var(--xy-ios-ease-snappy);
+  }
+
+  :root[data-theme="ink"] .qimen-cell {
+    box-shadow: inset 0 0.5px 0 color-mix(in srgb, var(--xy-text) 10%, transparent);
+  }
+
+  .qimen-cell.is-selected {
+    border-color: color-mix(in srgb, var(--xy-accent) 68%, var(--xy-hairline));
+    background: color-mix(in srgb, var(--xy-accent) 9%, var(--xy-surface-raised));
+    box-shadow:
+      0 0 0 1px color-mix(in srgb, var(--xy-accent) 45%, transparent),
+      0 6px 18px color-mix(in srgb, var(--xy-accent) 10%, transparent);
+  }
+
+  .qimen-cell.is-focus-self {
+    border-color: color-mix(in srgb, var(--qimen-self-ring) 74%, var(--xy-hairline));
+    background: color-mix(in srgb, var(--qimen-self-ring) 10%, var(--xy-surface-raised));
+    box-shadow: 0 0 0 1.5px color-mix(in srgb, var(--qimen-self-ring) 55%, transparent);
+  }
+
+  .qimen-cell.is-focus-target {
+    border-color: color-mix(in srgb, var(--qimen-target-ring) 74%, var(--xy-hairline));
+    background: color-mix(in srgb, var(--qimen-target-ring) 10%, var(--xy-surface-raised));
+    box-shadow: 0 0 0 1.5px color-mix(in srgb, var(--qimen-target-ring) 55%, transparent);
+  }
+
+  .qimen-center-hub {
+    border-radius: 15px;
+    border-color: var(--xy-hairline);
+    background: color-mix(in srgb, var(--xy-surface-raised) 86%, var(--xy-surface-sunken));
+  }
+
+  .qimen-compass-stage {
+    border-radius: 22px;
+    border: 1px solid var(--xy-hairline);
+  }
+
+  /* 2. 局头四柱、用神聚焦胶囊与速断横幅 */
+  .qimen-pillar {
+    padding: 3px 8px;
+    border-radius: 10px;
+    border-color: var(--xy-hairline);
+    background: var(--xy-surface-raised);
+  }
+
+  .qimen-ju-seal {
+    padding: 2px 10px;
+    border-radius: var(--xy-radius-full, 999px);
+  }
+
+  .qimen-topic-rail,
+  .qimen-relation-banner,
+  .qimen-number-bar,
+  .qimen-time-stepper {
+    border-radius: 16px;
+    border-color: var(--xy-hairline);
+    background: var(--xy-surface-raised);
+  }
+
+  .qimen-studio .qimen-paipan-quick-trigger {
+    border-radius: var(--xy-radius-full, 999px);
+    border-color: var(--xy-hairline);
+    padding: 0 10px 0 11px;
+  }
+
+  .qimen-relation-tag {
+    border-radius: var(--xy-radius-full, 999px);
+    padding: 2px 9px;
+  }
+
+  .qimen-pro-deck {
+    border-radius: 18px;
+  }
+
+  /* 3. 桌面悬停微浮与九宫交错入场（严格遵守减弱动态效果） */
+  @media (hover: hover) and (pointer: fine) {
+    .qimen-cell:hover:not(.is-selected):not(.is-focus-self):not(.is-focus-target) {
+      border-color: var(--xy-border-strong);
+      background: color-mix(in srgb, var(--xy-accent) 4%, var(--xy-surface-raised));
+    }
+
+    .qimen-topic-pill:hover:not([aria-checked="true"]):not([data-checked]) {
+      background: var(--xy-surface-sunken);
+      color: var(--xy-text);
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    @keyframes xy-qimen-palace-in {
+      from {
+        opacity: 0;
+        scale: 0.96;
+        translate: 0 5px;
+      }
+
+      to {
+        opacity: 1;
+        scale: 1;
+        translate: 0 0;
+      }
+    }
+
+    .qimen-matrix > .qimen-cell {
+      animation: xy-qimen-palace-in 320ms var(--xy-ios-ease-smooth) backwards;
+    }
+
+    .qimen-matrix > .qimen-cell:nth-child(2) { animation-delay: 22ms; }
+    .qimen-matrix > .qimen-cell:nth-child(3) { animation-delay: 44ms; }
+    .qimen-matrix > .qimen-cell:nth-child(4) { animation-delay: 66ms; }
+    .qimen-matrix > .qimen-cell:nth-child(5) { animation-delay: 88ms; }
+    .qimen-matrix > .qimen-cell:nth-child(6) { animation-delay: 110ms; }
+    .qimen-matrix > .qimen-cell:nth-child(7) { animation-delay: 132ms; }
+    .qimen-matrix > .qimen-cell:nth-child(8) { animation-delay: 154ms; }
+    .qimen-matrix > .qimen-cell:nth-child(9) { animation-delay: 176ms; }
+
+    .qimen-cell:active {
+      transform: scale(0.975);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .qimen-matrix > .qimen-cell,
+    .qimen-cell {
+      animation: none;
+      transition: background-color 140ms ease, border-color 140ms ease, opacity 140ms ease;
+    }
+
+    .qimen-cell:active {
+      transform: none;
+    }
+  }
+}

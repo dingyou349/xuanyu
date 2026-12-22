@@ -1,6 +1,10 @@
 import { Input as ShadcnInput } from "@/components/ui/input";
 import { Button as ShadcnButton } from "@/components/ui/button";
+import { MotionCollapse } from "@/components/motion/MotionPrimitives";
+import { Search, SlidersHorizontal, X } from "lucide-react";
 import React, { useState, useEffect, useCallback, useRef } from "react";
+import XuanShiFacetSearch, { type FacetSelection } from "./XuanShiFacetSearch";
+import { XuanShiListSkeleton } from "./XuanShiSkeleton";
 import {
   fetchEvents,
   fetchCelestial,
@@ -71,6 +75,7 @@ const XuanShiSearch: React.FC<XuanShiSearchProps> = ({
   const [searchErrors, setSearchErrors] = useState<string[]>([]);
   const [refErrors, setRefErrors] = useState<string[]>([]);
   const [retryVersion, setRetryVersion] = useState(0);
+  const [drawerOpen, setDrawerOpen] = useState(false);
   const requestSeq = useRef(0);
   const persistRef = useRef(onPersist);
   persistRef.current = onPersist;
@@ -234,29 +239,31 @@ const XuanShiSearch: React.FC<XuanShiSearchProps> = ({
     if (sel.evidence) pills.push({ dim: "evidence", val: sel.evidence, label: `证据 · ${sel.evidence}` });
     if (!pills.length) return null;
     return (
-      <div style={{ display: "flex", flexWrap: "wrap", gap: 7, alignItems: "center", margin: "10px 0 4px" }}>
-        <span className="xuanshi-stat-sub" style={{ marginRight: 2 }}>已选</span>
+      <div className="mt-2.5 mb-1 flex flex-wrap items-center gap-1.5">
+        <span className="xuanshi-stat-sub mr-0.5">已选</span>
         {pills.map((p) => (
           <ShadcnButton
-            unstyled
+            variant="default"
+            size="xs"
+            motionPreset="press"
             type="button"
             data-xuanshi-action
             key={p.dim + p.val}
-            className="xuanshi-chip is-vermilion xy-solid-primary"
-            style={{ cursor: "pointer" }}
+            className="xuanshi-chip is-vermilion h-7 rounded-full px-2.5 text-xs"
             onClick={() => removeFacet(p.dim, p.val)}
             title="移除"
             aria-label={`移除 ${p.label}`}
           >
-            {p.label} <span style={{ opacity: 0.7, marginLeft: 2 }}>×</span>
+            {p.label} <span className="ml-0.5 opacity-75">×</span>
           </ShadcnButton>
         ))}
         <ShadcnButton
-          unstyled
+          variant="ghost"
+          size="xs"
+          motionPreset="press"
           type="button"
           data-xuanshi-action
-          className="xuanshi-link"
-          style={{ fontSize: 12, cursor: "pointer" }}
+          className="xuanshi-link h-7 rounded-full px-2 text-xs hover:border-transparent hover:bg-xy-accent-soft"
           onClick={clearAll}
         >
           清空所有
@@ -267,48 +274,104 @@ const XuanShiSearch: React.FC<XuanShiSearchProps> = ({
 
   const evGroup = groups && groups.find((g) => g.key === "events");
   const totalItems = groups ? groups.reduce((n, g) => n + g.items.length, 0) : 0;
+  const activeFacetCount =
+    (tradition ? 1 : 0) + sel.dynasty.length + sel.technique.length + sel.history.length + (sel.evidence ? 1 : 0);
+
+  const applyDrawerSelection = (next: FacetSelection) => {
+    invalidateSearch();
+    setTradition(next.tradition || "");
+    setQ(next.q || "");
+    setKeywordInput(next.q || "");
+    setSel({
+      dynasty: next.dynasty || [],
+      technique: next.technique || [],
+      history: next.history || [],
+      evidence: next.evidence || "",
+    });
+    setDrawerOpen(false);
+  };
 
   return (
-    <div>
+    <div className="xuanshi-search-page">
       <div className="xuanshi-crumbs">
-        <ShadcnButton unstyled type="button" data-xuanshi-action className="xuanshi-crumb" onClick={() => onHome?.()} style={{ cursor: "pointer" }}>
+        <ShadcnButton variant="ghost" size="compact" motionPreset="press" type="button" data-xuanshi-action className="xuanshi-crumb h-auto p-0" onClick={() => onHome?.()}>
           首页
         </ShadcnButton>
         <span className="xuanshi-crumb-sep">/</span>
         <span>检索结果</span>
       </div>
-      <h2 className="xuanshi-display is-h2" style={{ marginTop: 6 }}>
+      <h2 className="xuanshi-display is-h2 xuanshi-search-heading">
         事件 / 天象 / 人物 / 词条 全库检索
       </h2>
-      <div style={{ margin: "14px 0", display: "flex", gap: 8, maxWidth: 560 }}>
-        <ShadcnInput
-          unstyled
-          type="text"
-          className="input"
-          style={{ flex: 1 }}
-          placeholder="再叠加关键词:人名 / 朝代 / 术法 / 天象 / 原文"
-          aria-label="检索结果关键词"
-          value={keywordInput}
-          onChange={(e) => setKeywordInput(e.target.value)}
-          onKeyDown={(e) => {
-            if (e.nativeEvent.isComposing || e.keyCode === 229) return;
-            if (e.key === "Enter") submitSearch();
-          }}
-        />
-        <ShadcnButton unstyled type="button" className="xuanshi-btn is-primary" onClick={submitSearch}>
+
+      <div className="xuanshi-search-toolbar">
+        <div className="xuanshi-ov-search-field">
+          <Search className="xuanshi-ov-search-ico" aria-hidden="true" />
+          <ShadcnInput
+            type="text"
+            className="xuanshi-ov-search-input h-9 flex-1 border-0 bg-transparent px-0 shadow-none focus-visible:ring-0"
+            placeholder="再叠加关键词:人名 / 朝代 / 术法 / 天象 / 原文"
+            aria-label="检索结果关键词"
+            value={keywordInput}
+            onChange={(e) => setKeywordInput(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.nativeEvent.isComposing || e.keyCode === 229) return;
+              if (e.key === "Enter") submitSearch();
+            }}
+          />
+          {keywordInput ? (
+            <ShadcnButton
+              variant="ghost"
+              size="icon-xs"
+              type="button"
+              className="xuanshi-facet-subfilter-clear size-6"
+              aria-label="清除关键词"
+              onClick={() => setKeywordInput("")}
+            >
+              <X className="size-3.5" aria-hidden="true" />
+            </ShadcnButton>
+          ) : null}
+        </div>
+        <ShadcnButton variant="default" size="sm" type="button" className="xuanshi-ov-search-submit" onClick={submitSearch}>
           搜索
         </ShadcnButton>
+        <ShadcnButton
+          variant="outline"
+          size="sm"
+          type="button"
+          className={`xuanshi-ov-filter-toggle${drawerOpen ? " is-open" : ""}`}
+          aria-expanded={drawerOpen}
+          onClick={() => setDrawerOpen((v) => !v)}
+        >
+          <SlidersHorizontal className="size-3.5" aria-hidden="true" />
+          <span>多维筛选{activeFacetCount > 0 ? ` (${activeFacetCount})` : ""}</span>
+        </ShadcnButton>
       </div>
+
+      <MotionCollapse open={drawerOpen}>
+        <div className="xuanshi-search-facet-panel">
+          <XuanShiFacetSearch
+            tradition={tradition || "正史"}
+            q={keywordInput}
+            sel={sel}
+            compactHeader
+            defaultOpenGroups={["dynasty"]}
+            onSearch={applyDrawerSelection}
+          />
+        </div>
+      </MotionCollapse>
 
       {renderPills()}
 
       {!loading && isActive() && (searchErrors.length > 0 || (q.trim() && refErrors.length > 0)) && (
-        <div role="status" className="xuanshi-hint" style={{ marginTop: 12 }}>
+        <div role="status" className="xuanshi-hint xuanshi-search-warn">
           {[...searchErrors, ...(q.trim() ? refErrors : [])].join("、")}加载失败，以下仅显示已加载来源。
           <ShadcnButton
-            unstyled
+            variant="outline"
+            size="xs"
+            motionPreset="press"
             type="button"
-            className="xuanshi-btn"
+            className="ml-2 rounded-full"
             onClick={() => {
               invalidateSearch();
               setRetryVersion((v) => v + 1);
@@ -320,20 +383,18 @@ const XuanShiSearch: React.FC<XuanShiSearchProps> = ({
       )}
 
       {loading ? (
-        <div className="xuanshi-center" style={{ padding: "48px 0" }}>
-          <span style={{ color: "var(--ink-muted)", fontSize: 14 }}>检索中…</span>
-        </div>
+        <XuanShiListSkeleton rows={5} label="检索中…" />
       ) : err ? (
-        <div className="xuanshi-center" style={{ padding: "48px 0" }}>
-          <span style={{ color: "var(--vermilion)", fontSize: 14 }}>检索暂未完成，请稍后重试</span>
+        <div className="xuanshi-ov-error">
+          <span className="xuanshi-ov-error-text">检索暂未完成，请稍后重试</span>
         </div>
       ) : !groups ? (
-        <div className="xuanshi-hint" style={{ marginTop: 20 }}>
-          从首页「检索」勾选 传统 / 朝代 / 术数 / 史书 / 证据，或在此输入关键词 —— 跨「玄学事件 / 天象 / 人物列传 / 故事 / 词条」全库检索。
+        <div className="xuanshi-hint xuanshi-search-empty-guide">
+          从上方「多维筛选」勾选 传统 / 朝代 / 术数 / 史书 / 证据，或直接输入关键词 —— 跨「玄学事件 / 天象 / 人物列传 / 故事 / 词条」全库检索。
         </div>
       ) : !totalItems ? (
-        <div className="xuanshi-center" style={{ padding: "48px 0" }}>
-          <span style={{ color: "var(--ink-muted)", fontSize: 14 }}>
+        <div className="xuanshi-ov-error">
+          <span className="xuanshi-ov-empty-text">
             {searchErrors.length || (q.trim() && refErrors.length)
               ? "已加载的来源暂无匹配；请重试失败的来源。"
               : "无匹配，试试放宽条件或换关键词"}
@@ -344,6 +405,7 @@ const XuanShiSearch: React.FC<XuanShiSearchProps> = ({
           groups={groups}
           evGroup={evGroup ?? undefined}
           searchErrors={searchErrors}
+          query={q.trim()}
           onOpenEvent={onOpenEvent}
           onOpenFigure={onOpenFigure}
           onOpenRef={onOpenRef}

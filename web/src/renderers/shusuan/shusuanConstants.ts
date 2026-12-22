@@ -14,6 +14,8 @@ export interface ShuSuanBoardProps {
   /** Active school/sub-tab routed from the top workbench tab bar (hides duplicate school bar). */
   variant?: string;
   hideSchoolBar?: boolean;
+  /** Hide redundant mobile school combobox when outer result header already switches schools. */
+  hideMobileSchoolBar?: boolean;
   resultViewIdentity?: number;
   onRecalculate?: (patch: Record<string, unknown>) => void;
   calculating?: boolean;

@@ -191,19 +191,24 @@ export function renderDianjiRichText({
     }
   }
 
+  const segments = parseInterlinearNotes(converted);
+  const plainLen = segments.reduce((sum, seg) => sum + seg.text.length, 0);
+
   let entMap: Array<{ key: string; hit: DianjiEntityHit } | null> | null = null;
   if (entities) {
-    entMap = new Array<{ key: string; hit: DianjiEntityHit } | null>(converted.length).fill(null);
+    // Entity hits are matched on inlineSourceText (NOTE_OPEN/NOTE_CLOSE stripped),
+    // so index entMap in plain-text coordinates to prevent 2*N drift after interlinear notes.
+    entMap = new Array<{ key: string; hit: DianjiEntityHit } | null>(plainLen).fill(null);
     for (const hit of entities) {
-      const a = Math.max(0, Math.min(converted.length, hit.start));
-      const b = Math.max(a, Math.min(converted.length, hit.end));
+      const a = Math.max(0, Math.min(plainLen, hit.start));
+      const b = Math.max(a, Math.min(plainLen, hit.end));
       const entry = { key: `${paraIdx}:${hit.start}`, hit };
       for (let i = a; i < b; i += 1) entMap[i] = entry;
     }
   }
 
-  const segments = parseInterlinearNotes(converted);
   let cursor = 0;
+  let plainCursor = 0;
 
   return segments.map((seg, si) => {
     if (seg.isNote) {
@@ -211,7 +216,9 @@ export function renderDianjiRichText({
       if (openAt >= 0) cursor = openAt + NOTE_OPEN.length;
     }
     const segStart = cursor;
+    const segPlainStart = plainCursor;
     cursor += seg.text.length;
+    plainCursor += seg.text.length;
     if (seg.isNote && converted[cursor] === NOTE_CLOSE) cursor += NOTE_CLOSE.length;
 
     if (seg.isNote) {
@@ -263,10 +270,10 @@ export function renderDianjiRichText({
     }> = [];
     let runStart = 0;
     let curHl = hlMap?.[segStart] ?? null;
-    let curEnt = entMap?.[segStart] ?? null;
+    let curEnt = entMap?.[segPlainStart] ?? null;
     for (let i = 1; i <= seg.text.length; i += 1) {
       const nextHl = i < seg.text.length ? (hlMap?.[segStart + i] ?? null) : undefined;
-      const nextEnt = i < seg.text.length ? (entMap?.[segStart + i] ?? null) : undefined;
+      const nextEnt = i < seg.text.length ? (entMap?.[segPlainStart + i] ?? null) : undefined;
       if (
         i === seg.text.length ||
         nextHl?.noteId !== curHl?.noteId ||

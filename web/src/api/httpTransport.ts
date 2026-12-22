@@ -1,7 +1,11 @@
 import type { Session } from "../types";
 import { utf8Bytes } from "../archive/types";
 import { CLOUD_ARCHIVE_REQUEST_LIMIT_BYTES, isCloudArchiveWrite } from "../../../shared/api/cloud-archive.mjs";
-import { apiFetch } from "../platform/apiTransport";
+import {
+  apiFetch,
+  trySendBrowserJsonRequest,
+  type BrowserJsonRequestOptions,
+} from "../platform/apiTransport";
 import { ApiError, PublicTransportError, type PublicTransportFailure } from "./errors";
 
 export type AccountCredentials = "omit" | "include";
@@ -15,10 +19,15 @@ export async function rawApiRequest(
   origin: string,
   accountRequest = false,
   accountCredentials: AccountCredentials = "omit",
+  extraHeaders?: Record<string, string>,
+  browserCalcOptions?: BrowserJsonRequestOptions,
 ): Promise<{ response: Response; data: unknown }> {
   if (signal?.aborted) throw new PublicTransportError("请求已取消", "cancelled");
   const controller = new AbortController();
-  const timeout = setTimeout(() => controller.abort(), 45000);
+  const isFastAiProbe =
+    method.toUpperCase() === "GET" &&
+    (path === "/ai/mode" || path.startsWith("/ai/models") || path.startsWith("/ai/status"));
+  const timeout = setTimeout(() => controller.abort(), isFastAiProbe ? 12000 : 45000);
   const cancel = () => controller.abort();
   signal?.addEventListener("abort", cancel, { once: true });
   let onAbort!: () => void;
@@ -41,20 +50,32 @@ export async function rawApiRequest(
         ) {
           throw new ApiError("档案内容超出单次上传限制", 413, "BODY_TOO_LARGE");
         }
-        const response = await apiFetch(
-          path,
-          {
-            signal: controller.signal,
-            method,
-            ...(accountRequest ? ({ cache: "no-store", credentials: accountCredentials } as const) : {}),
-            headers: {
-              ...(body === undefined ? {} : { "Content-Type": "application/json" }),
-              ...(session ? { Authorization: `Bearer ${session.accessToken}` } : {}),
-            },
-            ...(body === undefined ? {} : { body: bodyJson }),
+        const requestInit: RequestInit = {
+          signal: controller.signal,
+          method,
+          ...(accountRequest ? ({ cache: "no-store", credentials: accountCredentials } as const) : {}),
+          headers: {
+            ...(body === undefined ? {} : { "Content-Type": "application/json" }),
+            ...(session?.accessToken ? { Authorization: `Bearer ${session.accessToken}` } : {}),
+            ...(extraHeaders ?? {}),
           },
-          origin,
-        );
+          ...(body === undefined ? {} : { body: bodyJson }),
+        };
+        const directBrowserJson = !accountRequest
+          ? trySendBrowserJsonRequest(path, requestInit, origin, browserCalcOptions)
+          : null;
+        if (directBrowserJson) {
+          const reply = await directBrowserJson;
+          receivedHttp = true;
+          const headers = new Headers({ "Content-Type": "application/json" });
+          const response = {
+            ok: reply.status >= 200 && reply.status < 300,
+            status: reply.status,
+            headers,
+          } as Response;
+          return { response, data: reply.data };
+        }
+        const response = await apiFetch(path, requestInit, origin);
         receivedHttp = true;
         let data: unknown;
         if (response.status !== 204) {

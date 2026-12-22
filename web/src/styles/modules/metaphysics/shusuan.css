@@ -96,11 +96,6 @@
     color 160ms var(--xy-ease-spring, ease);
 }
 
-@keyframes shusuanPanelReveal {
-  from { opacity: 0; transform: translateY(3px); }
-  to { opacity: 1; transform: translateY(0); }
-}
-
 .xuanyu-kinastro-grid > .xy-workbench-stage {
   display: flex;
   flex-direction: column;
@@ -109,19 +104,34 @@
   overflow: hidden;
 }
 .xuanyu-kinastro-grid .shusuan-school-panel:not([hidden]) {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: 0;
+}
+.shusuan-stage-motion-shell {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: 0;
+}
+.shusuan-stage-motion-grid {
   display: grid;
   flex: 1 1 0;
   grid-template-columns: minmax(0, 1fr) clamp(310px, 27vw, 376px);
   gap: var(--xy-workbench-gap, 12px);
   min-width: 0;
   min-height: 0;
-  animation: shusuanPanelReveal 180ms var(--xy-ease-spring, ease-out) both;
 }
-.xuanyu-kinastro-grid .shusuan-school-panel:not([hidden]):not(:has(> .shusuan-inspector-container)) {
+.shusuan-stage-motion-grid[data-has-inspector="false"],
+.shusuan-stage-motion-grid:not(:has(> .shusuan-inspector-container)) {
   grid-template-columns: minmax(0, 1fr);
 }
 .shusuan-school-panel[hidden] { display: none; }
-.shusuan-school-panel > .xuanyu-kinastro-board:only-child { grid-column: 1 / -1; }
+.shusuan-stage-motion-grid > .xuanyu-kinastro-board:only-child { grid-column: 1 / -1; }
 html body .xuanyu-kinastro-grid.xy-workbench {
   display: grid;
   grid-template-columns: var(--xy-workbench-settings, 260px) minmax(0, 1fr);
@@ -131,31 +141,38 @@ html body .xuanyu-kinastro-grid.xy-workbench {
 @media (min-width: 1024px) {
   .xuanyu-kinastro-grid[data-workbench-height="fill"] > .shusuan-options-shell,
   .xuanyu-kinastro-grid[data-workbench-height="fill"] > .xy-workbench-stage,
-  .xuanyu-kinastro-grid[data-workbench-height="fill"] .shusuan-school-panel:not([hidden]) {
+  .xuanyu-kinastro-grid[data-workbench-height="fill"] .shusuan-school-panel:not([hidden]),
+  .xuanyu-kinastro-grid[data-workbench-height="fill"] .shusuan-stage-motion-shell,
+  .xuanyu-kinastro-grid[data-workbench-height="fill"] .shusuan-stage-motion-grid {
     height: 100%;
     max-height: 100%;
     min-height: 0;
     overflow: hidden;
   }
-  .xuanyu-kinastro-grid[data-workbench-height="fill"] .shusuan-school-panel:not([hidden]) > .xuanyu-kinastro-board,
-  .xuanyu-kinastro-grid[data-workbench-height="fill"] .shusuan-school-panel:not([hidden]) > .shusuan-inspector-container {
+  .xuanyu-kinastro-grid[data-workbench-height="fill"] .shusuan-stage-motion-grid > .xuanyu-kinastro-board,
+  .xuanyu-kinastro-grid[data-workbench-height="fill"] .shusuan-stage-motion-grid > .shusuan-inspector-container {
     height: 100%;
     max-height: 100%;
     min-height: 0;
     overflow-y: auto;
     overscroll-behavior: contain;
+    scrollbar-gutter: stable;
   }
 }
 @media (max-width: 1023px) {
   html body .xuanyu-kinastro-grid.xy-workbench,
-  .xuanyu-kinastro-grid .shusuan-school-panel:not([hidden]) {
+  .xuanyu-kinastro-grid .shusuan-school-panel:not([hidden]),
+  .shusuan-stage-motion-shell,
+  .shusuan-stage-motion-grid {
     display: flex;
     flex-direction: column;
+    flex: 0 0 auto;
+    height: auto;
     overflow: visible;
   }
-  .xuanyu-kinastro-grid > .xy-workbench-stage { overflow: visible; }
+  .xuanyu-kinastro-grid > .xy-workbench-stage { flex: 0 0 auto; overflow: visible; }
   .xuanyu-kinastro-grid > [data-technique-rail-slot="top"] { order: -2; }
-  .xuanyu-kinastro-board { order: -1; }
+  .xuanyu-kinastro-board { order: -1; overflow-y: visible; }
   .shusuan-inspector-container { order: 1; }
   .shusuan-options-shell { order: 2; }
 }
@@ -428,9 +445,6 @@ html body .xuanyu-kinastro-grid.xy-workbench {
   .shusuan-school-bar [role="tab"],
   .shusuan-zhengchuan-subbtn {
     transition: none;
-  }
-  .xuanyu-kinastro-grid .shusuan-school-panel:not([hidden]) {
-    animation: none;
   }
 }
 }

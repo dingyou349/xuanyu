@@ -1,12 +1,11 @@
 import React, { useMemo, useState } from "react";
-import { Search, Sparkles, X } from "lucide-react";
+import { Check, Search, Sparkles, X } from "lucide-react";
 import { Button as ShadcnButton } from "@/components/ui/button";
 import { Input as ShadcnInput } from "@/components/ui/input";
 import { TabNavigation } from "@/components/ui/tab-navigation";
 import { OverlayDialog } from "../../components/ui/adaptive-dialog";
 import {
   STARQUE_DECK_GROUPS,
-  STARQUE_SPREADS,
   availableSpreads,
   sourceSpreadCount,
   type SourceDeck,
@@ -14,7 +13,7 @@ import {
 } from "./starqueNativeContract";
 import { sourceCardArtUrl, sourceDeckArtNote, sourceDeckArtTierMeta } from "./starqueCardArt";
 import { getDeckCards } from "./engine/deckRegistry.js";
-import { TarotVectorCardFace } from "./TarotVectorCardFace";
+import { TarotCardArtImage } from "./TarotCardArtImage";
 import { getDeckLineageBadges } from "./tarotRitualLineages";
 import type { TarotCardRecord } from "./tarotTypes";
 
@@ -46,10 +45,8 @@ function DeckSampleThumbnail({ deckId }: { deckId: string }) {
 
   return (
     <span className="tarot-deck-thumb" aria-hidden="true">
-      {artUrl ? (
-        <img src={artUrl} alt="" loading="lazy" decoding="async" draggable={false} />
-      ) : sample ? (
-        <TarotVectorCardFace card={sample} deckId={deckId} compact />
+      {sample ? (
+        <TarotCardArtImage card={sample} deckId={deckId} artUrl={artUrl} compact />
       ) : null}
     </span>
   );
@@ -99,9 +96,9 @@ function SpreadMiniGeometry({ id, spread }: { id: string; spread: SourceSpread }
     return (
       <svg viewBox="0 0 40 40" className="tarot-spread-mini-svg" aria-hidden="true">
         {[7, 15, 23, 31].map((x) => (
-          <rect key={x} x={x - 2.5} y="10" width="5" height="9" rx="1" fill="#d9bd88" fillOpacity="0.82" />
+          <rect key={x} x={x - 2.5} y="10" width="5" height="9" rx="1" fill="currentColor" fillOpacity="0.86" />
         ))}
-        <rect x="13" y="24" width="14" height="6" rx="1.5" fill="#d9bd88" fillOpacity="0.45" />
+        <rect x="13" y="24" width="14" height="6" rx="1.5" fill="currentColor" fillOpacity="0.45" />
       </svg>
     );
   }
@@ -153,7 +150,7 @@ function SpreadMiniGeometry({ id, spread }: { id: string; spread: SourceSpread }
             width={w}
             height={h}
             rx="1"
-            fill="#d9bd88"
+            fill="currentColor"
             fillOpacity={p.crossed ? "0.95" : "0.78"}
             transform={p.crossed ? `rotate(90 ${cx} ${cy})` : undefined}
           />
@@ -236,7 +233,14 @@ export function TarotDeckSpreadPicker({
         <div>
           <h3 className="tarot-picker-title">塔罗牌阵与经典牌系库</h3>
         </div>
-        <ShadcnButton type="button" variant="ghost" size="icon-sm" onClick={onClose} aria-label="关闭牌阵选择器">
+        <ShadcnButton
+          type="button"
+          variant="ghost"
+          size="icon-sm"
+          className="xy-ios-close-orb size-8 rounded-full border border-xy-border/65 bg-xy-text/[0.08] text-xy-text-secondary hover:bg-xy-text/[0.14] hover:text-xy-text"
+          onClick={onClose}
+          aria-label="关闭牌阵选择器"
+        >
           <X size={16} aria-hidden="true" />
         </ShadcnButton>
       </header>
@@ -255,30 +259,40 @@ export function TarotDeckSpreadPicker({
               { value: "decks", label: "选择牌系（14）" },
             ]}
           />
-          <div className="relative min-w-[200px] flex-1 max-w-[300px]">
-            <Search size={14} className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-xy-text-muted" aria-hidden="true" />
+          <div className="tarot-picker-search-wrap relative min-w-[200px] flex-1 max-w-[300px]">
+            <Search size={14} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-xy-text-muted" aria-hidden="true" />
             <ShadcnInput
               aria-label="搜索牌阵或牌系"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder={tab === "spreads" ? "按名称、场景或张数搜索…" : "搜索 14 套古典牌系…"}
-              className="pl-8 h-8 text-xs"
+              className="tarot-picker-search-input pl-8 pr-7 h-8 text-xs rounded-full"
             />
+            {query ? (
+              <button
+                type="button"
+                className="tarot-picker-search-clear"
+                aria-label="清空搜索"
+                onClick={() => setQuery("")}
+              >
+                <X size={12} aria-hidden="true" />
+              </button>
+            ) : null}
           </div>
         </div>
 
         {tab === "spreads" ? (
           <div className="tarot-picker-cats" role="group" aria-label="按问事场景筛选">
             {INTENT_CATEGORIES.map((cat) => (
-              <ShadcnButton
+              <button
                 key={cat.id}
                 type="button"
-                size="xs"
-                variant={category === cat.id ? "default" : "outline"}
+                className={`tarot-picker-cat-chip${category === cat.id ? " is-active" : ""}`}
+                aria-pressed={category === cat.id}
                 onClick={() => setCategory(cat.id)}
               >
                 {cat.label}
-              </ShadcnButton>
+              </button>
             ))}
           </div>
         ) : null}
@@ -313,7 +327,14 @@ export function TarotDeckSpreadPicker({
                         <span className="tarot-picker-tile-copy">
                           <span className="tarot-picker-tile-head">
                             <span className="tarot-picker-tile-name">{item.label}</span>
-                            <span className="tarot-picker-trigger-badge">{countText}</span>
+                            <span className="tarot-picker-tile-badges">
+                              <span className="tarot-picker-trigger-badge">{countText}</span>
+                              {selected ? (
+                                <span className="tarot-picker-selected-check" aria-hidden="true">
+                                  <Check size={11} />
+                                </span>
+                              ) : null}
+                            </span>
                           </span>
                           {previewPos ? (
                             <span className="tarot-picker-tile-desc">{previewPos}</span>
@@ -351,7 +372,14 @@ export function TarotDeckSpreadPicker({
                       <span className="tarot-picker-tile-copy">
                         <span className="tarot-picker-tile-head">
                           <span className="tarot-picker-tile-name">{item.title}</span>
-                          <span className="tarot-picker-trigger-badge">{item.count} 张</span>
+                          <span className="tarot-picker-tile-badges">
+                            <span className="tarot-picker-trigger-badge">{item.count} 张</span>
+                            {selected ? (
+                              <span className="tarot-picker-selected-check" aria-hidden="true">
+                                <Check size={11} />
+                              </span>
+                            ) : null}
+                          </span>
                         </span>
                         <span className="tarot-picker-tile-desc">
                           <span className={`tarot-art-tier-pill is-${tierMeta.tier}`}>

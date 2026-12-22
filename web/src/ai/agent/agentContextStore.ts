@@ -3,6 +3,14 @@ import { planAgentTurn } from "./intentRouter";
 import type { ChartCalculatorFn } from "./dimensionCalculators";
 import { mergePrecomputeOrchestration } from "./overviewCatalog";
 import { loadAgentTechniquePolicy, saveAgentTechniquePolicy } from "./overviewPreferences";
+import {
+  createStreamDeltaCoalescer,
+  createTurnId,
+  mergeReusableChartsIntoOrchestration,
+  profileIdentityKey,
+  stripPartnerFromOrchestration,
+  warmAgentTurnModulesIdle,
+} from "./streamCoalescer";
 import type {
   AgentContextSnapshot,
   AgentConversationTurn,
@@ -29,24 +37,6 @@ export interface AgentContextStore {
   }) => Promise<OrchestrationResult | null>;
   patchOrchestration: (updater: (current: OrchestrationResult | null) => OrchestrationResult | null) => void;
   submitTurn: (options: SubmitAgentTurnOptions) => Promise<AgentConversationTurn | null>;
-}
-
-function profileIdentityKey(profile: UserProfile | null | undefined): string {
-  if (!profile) return "";
-  return [
-    profile.id,
-    profile.name,
-    profile.gender,
-    profile.date,
-    profile.time,
-    profile.zone,
-    profile.latitude,
-    profile.longitude,
-  ].join("|");
-}
-
-function createTurnId(): string {
-  return `turn-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
 }
 
 export function createAgentContextStore(initial?: {
@@ -137,25 +127,9 @@ export function createAgentContextStore(initial?: {
     cancelPrecompute();
     const notice = profile ? `已选定合盘对象「${profile.name || "未命名档案"}」` : "已取消合盘对象";
     abortInFlight(notice);
-    // Preserve already-computed self charts on the right stage; only drop stale synastry/partner facts.
-    const nextOrchestration = state.orchestration
-      ? {
-          ...state.orchestration,
-          groundedFacts: state.orchestration.groundedFacts.filter(
-            (f) => f.key !== "relative" && f.kind !== "synastry",
-          ),
-          projection: {
-            ...state.orchestration.projection,
-            partnerChart: null,
-            secondaryCharts: Object.fromEntries(
-              Object.entries(state.orchestration.projection.secondaryCharts).filter(([k]) => k !== "synastry"),
-            ),
-          },
-        }
-      : null;
     updateState({
       partnerProfile: profile,
-      orchestration: nextOrchestration,
+      orchestration: stripPartnerFromOrchestration(state.orchestration),
       switchNotification: notice,
       subjectEpoch: state.subjectEpoch + 1,
     });
@@ -215,6 +189,7 @@ export function createAgentContextStore(initial?: {
       epoch !== state.subjectEpoch;
 
     const query = options?.query?.trim() || "帮我全面看看性格天赋、事业和感情";
+    warmAgentTurnModulesIdle();
     try {
       const plan = await planAgentTurn(
         {
@@ -302,6 +277,22 @@ export function createAgentContextStore(initial?: {
     });
 
     const isStale = () => epoch !== state.subjectEpoch || controller.signal.aborted;
+    const currentSelfKey = profileIdentityKey(selfProfile);
+    const reusableSelfCharts =
+      state.orchestration?.subjectSignature &&
+      currentSelfKey &&
+      state.orchestration.subjectSignature === currentSelfKey
+        ? state.orchestration.projection.secondaryCharts
+        : undefined;
+
+    const coalescer = createStreamDeltaCoalescer((nextMd, nextReasoning) => {
+      if (isStale()) return;
+      updateTurn(turnId, (t) => ({
+        ...t,
+        ...(nextMd !== null ? { markdown: nextMd } : {}),
+        ...(nextReasoning ? { reasoning: (t.reasoning ?? "") + nextReasoning } : {}),
+      }));
+    });
 
     try {
       const plan = await planAgentTurn(
@@ -315,7 +306,8 @@ export function createAgentContextStore(initial?: {
         },
         {
           signal: controller.signal,
-          preferRemote: options.preferRemotePlan ?? options.mode === "server",
+          // Deterministic local classifier is 1:1 aligned with backend planner.go (0ms vs blocking network RTT).
+          preferRemote: options.preferRemotePlan ?? false,
         },
       );
       if (isStale()) return null;
@@ -329,30 +321,34 @@ export function createAgentContextStore(initial?: {
         plan,
         selfProfile,
         partnerProfile,
+        existingCharts: reusableSelfCharts,
         calculateChart: options.calculateChart,
         signal: controller.signal,
       });
       if (isStale()) return null;
 
-      state = { ...state, orchestration };
+      const enrichedOrchestration = mergeReusableChartsIntoOrchestration(orchestration, reusableSelfCharts);
+
+      state = { ...state, orchestration: enrichedOrchestration };
       updateTurn(turnId, (t) => ({
         ...t,
         status: "streaming",
-        orchestration,
-        subjectSignature: orchestration.subjectSignature,
+        orchestration: enrichedOrchestration,
+        subjectSignature: enrichedOrchestration.subjectSignature,
       }));
-      options.onProjection?.(orchestration);
+      options.onProjection?.(enrichedOrchestration);
 
       const { runAgentTurn } = await import("./agentStreamClient");
       if (isStale()) return null;
       const outcome = await runAgentTurn({
         query,
         history,
-        orchestration,
+        orchestration: enrichedOrchestration,
         selfProfile,
         partnerProfile,
         mode: options.mode,
         serverModel: options.serverModel,
+        allowTrialModel: options.allowTrialModel,
         trial: options.trial,
         customConfig: options.customConfig,
         temperature: options.temperature,
@@ -364,23 +360,19 @@ export function createAgentContextStore(initial?: {
         signal: controller.signal,
         callbacks: {
           onChunk: (_delta, fullVisibleMarkdown, reasoningDelta) => {
-            if (isStale()) return;
-            updateTurn(turnId, (t) => ({
-              ...t,
-              markdown: fullVisibleMarkdown,
-              ...(reasoningDelta ? { reasoning: (t.reasoning ?? "") + reasoningDelta } : {}),
-            }));
+            if (!isStale()) coalescer.push(fullVisibleMarkdown, reasoningDelta);
           },
           onSynthesis: (cards, fallbackUsed) => {
-            if (isStale()) return;
-            updateTurn(turnId, (t) => ({ ...t, synthesisCards: cards, fallbackUsed }));
+            coalescer.flush();
+            if (!isStale()) updateTurn(turnId, (t) => ({ ...t, synthesisCards: cards, fallbackUsed }));
           },
           onFollowups: (items) => {
-            if (isStale()) return;
-            updateTurn(turnId, (t) => ({ ...t, followups: items }));
+            coalescer.flush();
+            if (!isStale()) updateTurn(turnId, (t) => ({ ...t, followups: items }));
           },
         },
       });
+      coalescer.flush();
 
       if (epoch !== state.subjectEpoch) return null;
 
@@ -404,6 +396,7 @@ export function createAgentContextStore(initial?: {
       updateState({ busy: false });
       return state.turns.find((t) => t.id === turnId) ?? null;
     } catch (error) {
+      coalescer.cancel();
       if (epoch !== state.subjectEpoch) return null;
       const aborted = controller.signal.aborted || (error instanceof Error && error.name === "AbortError");
       const message = aborted

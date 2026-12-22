@@ -15,14 +15,16 @@ interface Props {
 
 const MOBILE_MEDIA = "(max-width: 767px)";
 
-function extractHash(appHash: string): string {
-  const index = appHash.indexOf("#");
-  return index >= 0 ? appHash.slice(index) : "#home";
+function extractAppPath(appUrl: string): string {
+  const hashIndex = appUrl.indexOf("#");
+  const raw = (hashIndex >= 0 ? appUrl.slice(hashIndex + 1) : appUrl).split("?")[0] ?? "";
+  const stripped = raw.replace(/^\/app(?:\/|$)/, "/").replace(/^\/+/, "").replace(/\/+$/, "");
+  return stripped || "home";
 }
 
-function buildEmbedUrl(tone: "ink" | "paper" | "snow", hash: string): string {
-  const normalizedHash = hash.startsWith("#") ? hash : `#${hash}`;
-  return `/app/?theme=${tone}&preview=1${normalizedHash}`;
+function buildEmbedUrl(tone: "ink" | "paper" | "snow", appPath: string): string {
+  const normalizedPath = extractAppPath(appPath);
+  return `/app/${normalizedPath}?theme=${tone}&preview=1`;
 }
 
 function isNarrowViewport(): boolean {
@@ -53,7 +55,7 @@ export function WorkbenchShowcase({
   const [isExpanded, setIsExpanded] = useState(false);
   const [unavailable, setUnavailable] = useState(false);
   const [iframeSrc, setIframeSrc] = useState<string | null>(null);
-  const [liveHash, setLiveHash] = useState<string>(() => extractHash(initialSlide?.appHash ?? "/app/#home"));
+  const [liveHash, setLiveHash] = useState<string>(() => extractAppPath(initialSlide?.appHash ?? "/app/home"));
 
   const iframeRef = useRef<HTMLIFrameElement | null>(null);
   const windowRef = useRef<HTMLDivElement | null>(null);
@@ -69,8 +71,8 @@ export function WorkbenchShowcase({
   liveHashRef.current = liveHash;
 
   const active = slides.find((slide) => slide.id === activeId) ?? slides[0];
-  const displayHash = isLive ? liveHash : extractHash(active?.appHash ?? "/app/#home");
-  const openHref = `/app/?theme=${mode}${displayHash}`;
+  const displayPath = isLive ? liveHash : extractAppPath(active?.appHash ?? "/app/home");
+  const openHref = `/app/${displayPath}?theme=${mode}`;
 
   const clearIframeListeners = useCallback(() => {
     iframeCleanupRef.current?.();
@@ -132,13 +134,13 @@ export function WorkbenchShowcase({
     (targetSlide?: ShowcaseSlide) => {
       const slide = targetSlide ?? active;
       if (!slide) return;
-      const hash = extractHash(slide.appHash);
+      const nextPath = extractAppPath(slide.appHash);
       setActiveId(slide.id);
-      setLiveHash(hash);
+      setLiveHash(nextPath);
       setUnavailable(false);
       setIsLive(true);
       setIsLoading(true);
-      setIframeSrc(buildEmbedUrl(previewToneRef.current, hash));
+      setIframeSrc(buildEmbedUrl(previewToneRef.current, nextPath));
       if (isNarrowViewport()) {
         setIsExpanded(true);
       }
@@ -148,16 +150,17 @@ export function WorkbenchShowcase({
 
   const handleSelectTab = useCallback(
     (slide: ShowcaseSlide) => {
-      const nextHash = extractHash(slide.appHash);
+      const nextPath = extractAppPath(slide.appHash);
       setActiveId(slide.id);
-      setLiveHash(nextHash);
+      setLiveHash(nextPath);
       if (!isLive) return;
       const frame = iframeRef.current;
       if (frame) {
         try {
           const win = frame.contentWindow;
           if (win && win.location.pathname.startsWith("/app")) {
-            win.location.hash = nextHash;
+            win.history.pushState(null, "", `/app/${nextPath}${win.location.search}`);
+            win.dispatchEvent(new PopStateEvent("popstate"));
             return;
           }
         } catch {
@@ -165,7 +168,7 @@ export function WorkbenchShowcase({
         }
       }
       setIsLoading(true);
-      setIframeSrc(buildEmbedUrl(previewToneRef.current, nextHash));
+      setIframeSrc(buildEmbedUrl(previewToneRef.current, nextPath));
     },
     [isLive],
   );
@@ -282,10 +285,10 @@ export function WorkbenchShowcase({
         return;
       }
       if (win) {
-        const onHashChange = () => {
-          const currentHash = win.location.hash || "#home";
-          setLiveHash(currentHash);
-          const matched = slides.find((item) => extractHash(item.appHash) === currentHash);
+        const onRouteChange = () => {
+          const currentPath = extractAppPath(win.location.pathname);
+          setLiveHash(currentPath);
+          const matched = slides.find((item) => extractAppPath(item.appHash) === currentPath);
           if (matched) setActiveId(matched.id);
         };
         const onFrameKeyDown = (event: KeyboardEvent) => {
@@ -294,11 +297,11 @@ export function WorkbenchShowcase({
             exitExpanded();
           }
         };
-        win.addEventListener("hashchange", onHashChange);
+        win.addEventListener("popstate", onRouteChange);
         win.addEventListener("keydown", onFrameKeyDown);
         iframeCleanupRef.current = () => {
           try {
-            win.removeEventListener("hashchange", onHashChange);
+            win.removeEventListener("popstate", onRouteChange);
             win.removeEventListener("keydown", onFrameKeyDown);
           } catch {
             // Frame already navigated or detached
@@ -376,7 +379,7 @@ export function WorkbenchShowcase({
                   <i />
                 </span>
               )}
-              <span className="xy-showcase__url">xuanyu.app/app/{displayHash}</span>
+              <span className="xy-showcase__url">xuanyu.app/app/{displayPath}</span>
             </div>
 
             {isExpanded ? (

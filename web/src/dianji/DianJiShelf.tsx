@@ -1,36 +1,44 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
-import { LayoutGrid, List, Search } from "lucide-react";
+import { BookOpenCheck, LayoutGrid, Library, List, Search, Star } from "lucide-react";
+import { MotionContentSwap, MotionSharedPill } from "../components/motion/MotionPrimitives";
 import { Button } from "../components/ui/button";
-import { Dialog, DialogContent } from "../components/ui/dialog";
 import { SegmentedControl } from "../components/ui/segmented-control";
-import { fetchDianjiBook } from "./dianjiClient";
-import { exportDianjiOfflineFile, type DianjiExportFormat } from "./dianjiExport";
+import { RESPONSIVE_QUERIES } from "../design/breakpoints";
+import { useMediaQuery } from "../hooks/useMediaQuery";
 import type { DianjiOfflineStatus } from "./dianjiOffline";
-import type { DianjiListMode, DianjiRecentEntry, DianjiUiState } from "./dianjiState";
 import {
-  charCountText,
-  filterBooks,
-  pickCuratedClassics,
-} from "./dianjiText";
+  listDianjiFavorites,
+  listDianjiMarks,
+  listDianjiNotes,
+  subscribeDianjiFavorites,
+  subscribeDianjiNotes,
+  toggleDianjiFavorite,
+  type DianjiListMode,
+  type DianjiRecentEntry,
+  type DianjiUiState,
+} from "./dianjiState";
+import { charCountText, filterBooks, pickCuratedClassics } from "./dianjiText";
 import type {
-  DianjiBookDetail,
   DianjiBookSummary,
   DianjiCatalogResponse,
   DianjiShelfSort,
   DianjiShelfSortDir,
 } from "./dianjiTypes";
-import { DianjiBookReliability } from "./shelf/DianjiBookReliability";
 import { DianjiFullTextHint } from "./shelf/DianjiFullTextHint";
-import { DianjiShelfFilters } from "./shelf/DianjiShelfFilters";
-import {
-  DianjiShelfCategorySidebar,
-  DianjiShelfShowcase,
-  DianjiShelfSpineGrid,
-} from "./shelf/DianjiShelfSections";
+import { DianjiShelfSpineGrid } from "./shelf/DianjiShelfBookCard";
+import { DianjiShelfCategoryBar } from "./shelf/DianjiShelfCategoryBar";
+import { DianjiShelfDetailDialog } from "./shelf/DianjiShelfDetailDialog";
+import { DianjiShelfFilters, type DianjiShelfScope } from "./shelf/DianjiShelfFilters";
+import { DianjiShelfMobileSheet } from "./shelf/DianjiShelfMobileSheet";
+import { DianjiShelfShowcase } from "./shelf/DianjiShelfSections";
 import { DianjiShelfTable, type DianjiShelfGroup } from "./shelf/DianjiShelfTable";
-import { PROVIDER_LABELS, matchesTitleQuery, sortShelfBooks } from "./shelf/shelfModel";
+import { buildShelfTableGroups, matchesTitleQuery, sortShelfBooks } from "./shelf/shelfModel";
+import "./shelf/dianji-cover-tokens.css";
 import "./shelf/dianji-shelf-filters.css";
 import "./shelf/dianji-shelf-detail.css";
+import "./shelf/dianji-shelf-controls.css";
+import "./shelf/dianji-shelf-bookshelf.css";
+import "./shelf/dianji-shelf-bookshelf-adaptive.css";
 
 export interface DianJiShelfProps {
   catalog: DianjiCatalogResponse;
@@ -48,6 +56,13 @@ export interface DianJiShelfProps {
 const SHELF_PAGE_SIZE = 24;
 const identityText = (s: string) => s;
 
+function computeNotesCountByBook(): Map<string, number> {
+  const counts = new Map<string, number>();
+  for (const n of listDianjiNotes()) counts.set(n.book, (counts.get(n.book) || 0) + 1);
+  for (const m of listDianjiMarks()) counts.set(m.book, (counts.get(m.book) || 0) + 1);
+  return counts;
+}
+
 export function DianJiShelf({
   catalog,
   state,
@@ -60,18 +75,20 @@ export function DianJiShelf({
   onPatchState,
   onOpenBook,
 }: DianJiShelfProps) {
+  const isPhone = useMediaQuery(RESPONSIVE_QUERIES.workbenchPhone, false, { widthFallback: true });
   const [catsExpanded, setCatsExpanded] = useState(false);
+  const [shelfScope, setShelfScope] = useState<DianjiShelfScope>("all");
+  const [favoriteIds, setFavoriteIds] = useState<string[]>(() => listDianjiFavorites());
+  const [notesCountByBook, setNotesCountByBook] = useState<Map<string, number>>(() => computeNotesCountByBook());
   const [visibleCount, setVisibleCount] = useState(SHELF_PAGE_SIZE);
   const loadMoreSentinelRef = useRef<HTMLDivElement | null>(null);
-  const [drawerBook, setDrawerBook] = useState<DianjiBookDetail | null>(null);
-  const [drawerLoading, setDrawerLoading] = useState(false);
-  const [exportBusy, setExportBusy] = useState<string>("");
-  const [exportNotice, setExportNotice] = useState<string>("");
+  const [detailTarget, setDetailTarget] = useState<DianjiBookSummary | null>(null);
 
-  const cachedBookIdSet = useMemo(
-    () => new Set(offlineStatus?.cachedBookIds ?? []),
-    [offlineStatus?.cachedBookIds],
-  );
+  useEffect(() => subscribeDianjiFavorites(() => setFavoriteIds(listDianjiFavorites())), []);
+  useEffect(() => subscribeDianjiNotes(() => setNotesCountByBook(computeNotesCountByBook())), []);
+
+  const favoriteSet = useMemo(() => new Set(favoriteIds), [favoriteIds]);
+  const cachedBookIdSet = useMemo(() => new Set(offlineStatus?.cachedBookIds ?? []), [offlineStatus?.cachedBookIds]);
 
   const bookMap = useMemo(() => {
     const map = new Map<string, DianjiBookSummary>();
@@ -79,84 +96,65 @@ export function DianJiShelf({
     return map;
   }, [catalog.books]);
 
+  const recentByBook = useMemo(() => {
+    const map = new Map<string, DianjiRecentEntry>();
+    for (const r of recent) {
+      if (!map.has(r.book)) map.set(r.book, r);
+    }
+    return map;
+  }, [recent]);
+
+  const recentTsByBook = useMemo(() => {
+    const map = new Map<string, number>();
+    for (const r of recent) map.set(r.book, r.ts || 1);
+    return map;
+  }, [recent]);
+
+  const readingCount = useMemo(() => catalog.books.filter((b) => recentByBook.has(b.id)).length, [catalog.books, recentByBook]);
+  const favoritesCount = useMemo(() => catalog.books.filter((b) => favoriteSet.has(b.id)).length, [catalog.books, favoriteSet]);
   const curated = useMemo(() => pickCuratedClassics(catalog.books), [catalog.books]);
   const trimmedQuery = shelfQuery.trim();
   const sortKey: DianjiShelfSort = state.shelfSort || "cat";
   const sortDir: DianjiShelfSortDir = state.shelfSortDir === "desc" ? "desc" : "asc";
 
+  const scopedBooks = useMemo(() => {
+    if (shelfScope === "favorites") return catalog.books.filter((b) => favoriteSet.has(b.id));
+    if (shelfScope === "reading") return catalog.books.filter((b) => recentByBook.has(b.id));
+    return catalog.books;
+  }, [catalog.books, shelfScope, favoriteSet, recentByBook]);
   const inCategoryBooks = useMemo(
-    () => (state.category ? catalog.books.filter((b) => b.category === state.category) : catalog.books),
-    [catalog.books, state.category],
+    () => (state.category ? scopedBooks.filter((b) => b.category === state.category) : scopedBooks),
+    [scopedBooks, state.category],
   );
-
   const queryPool = useMemo(
     () => (trimmedQuery ? inCategoryBooks.filter((b) => matchesTitleQuery(b, trimmedQuery)) : inCategoryBooks),
     [inCategoryBooks, trimmedQuery],
   );
-
   const filt = useMemo(
-    () => ({
-      completeness: state.filterCompleteness || "",
-      era: state.filterEra || "",
-      provider: state.filterProvider || "",
-    }),
+    () => ({ completeness: state.filterCompleteness || "", era: state.filterEra || "", provider: state.filterProvider || "" }),
     [state.filterCompleteness, state.filterEra, state.filterProvider],
   );
-
   const filteredBooks = useMemo(() => filterBooks(queryPool, filt), [queryPool, filt]);
-
   const sortedBooks = useMemo(
-    () => sortShelfBooks(filteredBooks, sortKey, sortDir),
-    [filteredBooks, sortKey, sortDir],
+    () => sortShelfBooks(filteredBooks, sortKey, sortDir, recentTsByBook),
+    [filteredBooks, sortKey, sortDir, recentTsByBook],
   );
-
   const extraFilterCount = [filt.era, filt.completeness, filt.provider].filter(Boolean).length;
-  const hasFilters = Boolean(state.category || extraFilterCount > 0 || trimmedQuery);
+  const hasFilters = Boolean(shelfScope !== "all" || state.category || extraFilterCount > 0 || trimmedQuery);
 
   useEffect(() => {
     setVisibleCount(SHELF_PAGE_SIZE);
-  }, [
-    state.category,
-    state.filterCompleteness,
-    state.filterEra,
-    state.filterProvider,
-    trimmedQuery,
-    state.listMode,
-    sortKey,
-    sortDir,
-  ]);
+  }, [shelfScope, state.category, state.filterCompleteness, state.filterEra, state.filterProvider, trimmedQuery, state.listMode, sortKey, sortDir]);
 
-  const visibleBooks = useMemo(
-    () => sortedBooks.slice(0, visibleCount),
-    [sortedBooks, visibleCount],
-  );
+  const visibleBooks = useMemo(() => sortedBooks.slice(0, visibleCount), [sortedBooks, visibleCount]);
   const hasMoreBooks = visibleBooks.length < sortedBooks.length;
   const remainingBooks = Math.max(0, sortedBooks.length - visibleBooks.length);
 
-  const tableGrouped = sortKey === "cat" && !state.category;
-  const tableGroups = useMemo<DianjiShelfGroup[]>(() => {
-    if (!tableGrouped) return [];
-    const baseCats = sortDir === "desc" ? catalog.categories.slice().reverse() : catalog.categories;
-    const byCat = new Map<string, DianjiBookSummary[]>();
-    for (const b of visibleBooks) {
-      const list = byCat.get(b.category);
-      if (list) list.push(b);
-      else byCat.set(b.category, [b]);
-    }
-    const ordered: DianjiShelfGroup[] = [];
-    const seen = new Set<string>();
-    for (const c of baseCats) {
-      const items = byCat.get(c.name);
-      if (items?.length) {
-        ordered.push({ name: c.name, books: items });
-        seen.add(c.name);
-      }
-    }
-    for (const [name, items] of byCat.entries()) {
-      if (!seen.has(name) && items.length) ordered.push({ name, books: items });
-    }
-    return ordered;
-  }, [tableGrouped, sortDir, catalog.categories, visibleBooks]);
+  const tableGrouped = sortKey === "cat" && !state.category && shelfScope === "all";
+  const tableGroups = useMemo<DianjiShelfGroup[]>(
+    () => (tableGrouped ? buildShelfTableGroups(visibleBooks, catalog.categories, sortDir) : []),
+    [tableGrouped, visibleBooks, catalog.categories, sortDir],
+  );
 
   useEffect(() => {
     if (!hasMoreBooks) return undefined;
@@ -174,210 +172,224 @@ export function DianJiShelf({
     return () => observer.disconnect();
   }, [hasMoreBooks, sortedBooks.length]);
 
+  const handleToggleFavorite = (bookId: string) => setFavoriteIds(toggleDianjiFavorite(bookId));
   const resetAllFilters = () => {
+    setShelfScope("all");
     onClearShelfQuery?.();
-    onPatchState({
-      category: "",
-      filterCompleteness: "",
-      filterEra: "",
-      filterProvider: "",
-    });
+    onPatchState({ category: "", filterCompleteness: "", filterEra: "", filterProvider: "" });
   };
-
   const clearShelfFiltersOnly = () => {
+    setShelfScope("all");
     onClearShelfQuery?.();
-    onPatchState({
-      filterCompleteness: "",
-      filterEra: "",
-      filterProvider: "",
-    });
+    onPatchState({ filterCompleteness: "", filterEra: "", filterProvider: "" });
   };
-
   const handleSort = (nextKey: DianjiShelfSort) => {
     if (nextKey === sortKey) {
       onPatchState({ shelfSortDir: sortDir === "desc" ? "asc" : "desc" });
     } else {
       onPatchState({
         shelfSort: nextKey,
-        shelfSortDir: nextKey === "chars" || nextKey === "vol" ? "desc" : "asc",
+        shelfSortDir: nextKey === "chars" || nextKey === "vol" || nextKey === "recent" ? "desc" : "asc",
       });
     }
   };
+  const handleSelectSort = (nextKey: DianjiShelfSort, nextDir: DianjiShelfSortDir) =>
+    onPatchState({ shelfSort: nextKey, shelfSortDir: nextDir });
 
-  const openBookDrawer = async (book: DianjiBookSummary) => {
-    setDrawerLoading(true);
-    setExportNotice("");
-    setDrawerBook({
-      ...book,
-      caveats: Array.isArray(book.caveats) ? book.caveats : [],
-      source: book.source ?? {
-        provider: book.provider ?? null,
-        name: PROVIDER_LABELS[book.provider || ""] || book.provider || "玄语典籍库",
-        url: null,
-        license: null,
-        licenseUrl: "",
-        retrieved: null,
-      },
-      chapters: [],
-    });
-    try {
-      const detail = await fetchDianjiBook(book.id);
-      setDrawerBook({
-        ...detail,
-        caveats: Array.isArray(detail.caveats) ? detail.caveats : [],
-      });
-    } catch {
-      // Keep summary data visible if chapter list fails.
-    } finally {
-      setDrawerLoading(false);
-    }
-  };
-
-  const handleExportDrawerBook = async (format: DianjiExportFormat) => {
-    if (!drawerBook || drawerBook.layout === "scan" || exportBusy) return;
-    setExportNotice("");
-    setExportBusy("准备打包…");
-    try {
-      const detail = drawerBook.chapters.length > 0 ? drawerBook : await fetchDianjiBook(drawerBook.id);
-      const res = await exportDianjiOfflineFile({
-        book: detail,
-        scope: "book",
-        format,
-        layer: state.layer,
-        onProgress: (done, total) => setExportBusy(`正在整理 ${done}/${total} 卷…`),
-      });
-      setExportNotice(
-        `已导出《${displayText(detail.title)}》共 ${res.chapterCount} 卷（${res.filename}），已附完整来源与许可牌记。`,
-      );
-    } catch {
-      setExportNotice("导出失败：请确认网络或本机离线书库可用后重试。");
-    } finally {
-      setExportBusy("");
-    }
-  };
-
-  const totalChars = useMemo(
-    () => filteredBooks.reduce((sum, b) => sum + (b.charCount || 0), 0),
-    [filteredBooks],
-  );
-  const scanCount = useMemo(
-    () => filteredBooks.filter((b) => b.layout === "scan").length,
-    [filteredBooks],
-  );
+  const totalChars = useMemo(() => filteredBooks.reduce((sum, b) => sum + (b.charCount || 0), 0), [filteredBooks]);
+  const scanCount = useMemo(() => filteredBooks.filter((b) => b.layout === "scan").length, [filteredBooks]);
   const drawerRecent = useMemo(
-    () => (drawerBook ? recent.find((r) => r.book === drawerBook.id) ?? null : null),
-    [drawerBook, recent],
+    () => (detailTarget ? recent.find((r) => r.book === detailTarget.id) ?? null : null),
+    [detailTarget, recent],
   );
+
+  const scopeHeading =
+    shelfScope === "favorites"
+      ? state.category
+        ? `我的藏书 · ${state.category}`
+        : "我的藏书"
+      : shelfScope === "reading"
+        ? state.category
+          ? `在读典籍 · ${state.category}`
+          : "在读典籍"
+        : state.category || "全部典籍";
+
+  const scopeTabs: ReadonlyArray<{ id: DianjiShelfScope; label: string; count: number; icon: React.ReactNode }> = [
+    { id: "all", label: "全部", count: catalog.books.length, icon: <Library className="size-3" /> },
+    { id: "reading", label: "在读", count: readingCount, icon: <BookOpenCheck className="size-3" /> },
+    { id: "favorites", label: "我的藏书", count: favoritesCount, icon: <Star className="size-3" /> },
+  ];
 
   return (
     <div className="xy-dianji-shelf" data-testid="dianji-shelf">
       {!hasFilters && (
-        <DianjiShelfShowcase recent={recent} curated={curated} bookMap={bookMap} displayText={displayText} onOpenBook={onOpenBook} />
+        <DianjiShelfShowcase
+          recent={recent}
+          curated={curated}
+          bookMap={bookMap}
+          favoriteSet={favoriteSet}
+          displayText={displayText}
+          onToggleFavorite={handleToggleFavorite}
+          onOpenBook={onOpenBook}
+        />
       )}
 
-      <div className="xy-dianji-shelf-layout">
-        <DianjiShelfCategorySidebar
-          categories={catalog.categories}
-          totalBooks={catalog.books.length}
-          activeCategory={state.category}
-          catsExpanded={catsExpanded}
-          onToggleExpanded={() => setCatsExpanded((v) => !v)}
-          onSelectCategory={(category) => onPatchState({ category })}
-        />
-
+      <div className="xy-dianji-shelf-layout xy-dj-shelf-single-col">
         <section className="xy-dianji-shelf-main" aria-label="典籍书目">
-          <div className="xy-dianji-shelf-toolbar">
-            <div className="xy-dianji-shelf-scope">
-              <h2 className="xy-dianji-scope-title">{state.category || "全部典籍"}</h2>
-              <span className="xy-telemetry-num text-xs text-xy-text-muted">
-                {filteredBooks.length} / {catalog.books.length} 种 · {charCountText(totalChars)}
-                {scanCount > 0 ? ` · 影印 ${scanCount} 种` : ""}
-              </span>
-            </div>
-
-            <div className="xy-dianji-shelf-controls">
-              <SegmentedControl<DianjiListMode>
-                ariaLabel="书架视图模式"
-                value={state.listMode}
-                onValueChange={(listMode) => onPatchState({ listMode })}
-                options={[
-                  {
-                    value: "spines",
-                    label: (
-                      <span className="inline-flex items-center gap-1">
-                        <LayoutGrid className="size-3" />
-                        书函
-                      </span>
-                    ),
-                  },
-                  {
-                    value: "table",
-                    label: (
-                      <span className="inline-flex items-center gap-1">
-                        <List className="size-3" />
-                        书目表
-                      </span>
-                    ),
-                  },
-                ]}
-              />
-            </div>
-          </div>
-
-          <DianjiShelfFilters
-            pool={queryPool}
-            inCategoryCount={inCategoryBooks.length}
-            matchedCount={filteredBooks.length}
-            filt={filt}
-            query={trimmedQuery}
-            onPatchState={onPatchState}
-            onClearQuery={onClearShelfQuery}
-            onClearAll={clearShelfFiltersOnly}
-          />
-
-          {filteredBooks.length === 0 ? (
-            <div className="xy-dianji-empty-shelf">
-              <p className="text-sm font-medium text-xy-text">没有符合当前条件的典籍</p>
-              <p className="mt-1 text-xs text-xy-text-muted">
-                {trimmedQuery
-                  ? `书目中未找到「${trimmedQuery}」，你可以直接到全库正文中检索此词。`
-                  : "请尝试放宽时代、完残或门类筛选条件。"}
-              </p>
-              <div className="mt-3 flex flex-wrap items-center justify-center gap-2">
-                {trimmedQuery && onTriggerFullSearch && (
-                  <Button size="sm" onClick={() => onTriggerFullSearch(trimmedQuery)}>
-                    <Search className="size-3.5" /> 在全库正文中检索「{trimmedQuery}」
-                  </Button>
-                )}
-                <Button size="sm" variant="outline" onClick={resetAllFilters}>
-                  清空筛选
-                </Button>
-              </div>
-            </div>
-          ) : state.listMode === "spines" ? (
-            <DianjiShelfSpineGrid
-              books={visibleBooks}
-              trimmedQuery={trimmedQuery}
-              offlineStatus={offlineStatus}
-              cachedBookIdSet={cachedBookIdSet}
-              displayText={displayText}
-              onOpenBook={onOpenBook}
-              onOpenDetail={(b) => void openBookDrawer(b)}
+          {isPhone ? (
+            <DianjiShelfMobileSheet
+              categories={catalog.categories}
+              totalBooks={catalog.books.length}
+              readingCount={readingCount}
+              favoritesCount={favoritesCount}
+              shelfScope={shelfScope}
+              pool={queryPool}
+              matchedCount={filteredBooks.length}
+              activeCategory={state.category}
+              listMode={state.listMode}
+              sortKey={sortKey}
+              filt={filt}
+              onChangeScope={setShelfScope}
+              onSelectSort={handleSelectSort}
+              onPatchState={onPatchState}
+              onResetAll={resetAllFilters}
             />
           ) : (
-            <DianjiShelfTable
-              books={visibleBooks}
-              groups={tableGroups}
-              grouped={tableGrouped}
-              sortKey={sortKey}
-              sortDir={sortDir}
-              query={trimmedQuery}
-              displayText={displayText}
-              onSort={handleSort}
-              onOpenBook={onOpenBook}
-              onOpenDetail={(b) => void openBookDrawer(b)}
-            />
+            <div className="xy-dj-shelf-control-deck">
+              <div className="xy-dianji-shelf-toolbar">
+                <div className="xy-dianji-shelf-scope">
+                  <h2 className="xy-dianji-scope-title">{scopeHeading}</h2>
+                  <span className="xy-telemetry-num text-xs text-xy-text-muted">
+                    {filteredBooks.length} / {catalog.books.length} 种 · {charCountText(totalChars)}
+                    {scanCount > 0 ? ` · 影印 ${scanCount} 种` : ""}
+                  </span>
+                </div>
+
+                <div className="xy-dianji-shelf-controls">
+                  <div className="xy-dj-scope-pills" role="group" aria-label="书房藏书范围">
+                    {scopeTabs.map((tab) => {
+                      const active = shelfScope === tab.id;
+                      return (
+                        <button
+                          key={tab.id}
+                          type="button"
+                          className={`xy-dj-scope-pill relative isolate${active ? " is-active" : ""}`}
+                          aria-pressed={active}
+                          onClick={() => setShelfScope(tab.id)}
+                        >
+                          {active && (
+                            <MotionSharedPill
+                              layoutId="dianji-shelf-scope-pill"
+                              layoutDependency={shelfScope}
+                              className="xy-dj-scope-pill-bg"
+                            />
+                          )}
+                          {tab.icon}
+                          <span>{tab.label}</span>
+                          <span className="xy-dj-scope-pill-num xy-telemetry-num">{tab.count}</span>
+                        </button>
+                      );
+                    })}
+                  </div>
+
+                  <SegmentedControl<DianjiListMode>
+                    ariaLabel="书架视图模式"
+                    value={state.listMode}
+                    onValueChange={(listMode) => onPatchState({ listMode })}
+                    options={[
+                      { value: "spines", label: <span className="inline-flex items-center gap-1"><LayoutGrid className="size-3" />书函</span> },
+                      { value: "table", label: <span className="inline-flex items-center gap-1"><List className="size-3" />书目表</span> },
+                    ]}
+                  />
+                </div>
+              </div>
+
+              <DianjiShelfCategoryBar
+                categories={catalog.categories}
+                totalBooks={catalog.books.length}
+                activeCategory={state.category}
+                expanded={catsExpanded}
+                onToggleExpanded={() => setCatsExpanded((v) => !v)}
+                onSelectCategory={(category) => onPatchState({ category })}
+              />
+
+              <DianjiShelfFilters
+                pool={queryPool}
+                inCategoryCount={inCategoryBooks.length}
+                matchedCount={filteredBooks.length}
+                filt={filt}
+                query={trimmedQuery}
+                sortKey={sortKey}
+                sortDir={sortDir}
+                shelfScope={shelfScope}
+                onSelectSort={handleSelectSort}
+                onPatchState={onPatchState}
+                onResetScope={() => setShelfScope("all")}
+                onClearQuery={onClearShelfQuery}
+                onClearAll={clearShelfFiltersOnly}
+              />
+            </div>
           )}
+
+          <MotionContentSwap contentKey={`${state.listMode}:${shelfScope}:${state.category || "all"}`}>
+            {filteredBooks.length === 0 ? (
+              <div className="xy-dianji-empty-shelf">
+                <p className="text-sm font-medium text-xy-text">
+                  {shelfScope === "favorites" && favoritesCount === 0
+                    ? "你的藏书架还是空的"
+                    : shelfScope === "reading" && readingCount === 0
+                      ? "还没有正在研读的典籍"
+                      : "没有符合当前条件的典籍"}
+                </p>
+                <p className="mt-1 text-xs text-xy-text-muted">
+                  {shelfScope === "favorites" && favoritesCount === 0
+                    ? "点任意书封右上角的星标，即可把常读经典收入「我的藏书」。"
+                    : shelfScope === "reading" && readingCount === 0
+                      ? "任选一部典籍开卷研读，系统会自动记住你读到的卷目与段落。"
+                      : trimmedQuery
+                        ? `书目中未找到「${trimmedQuery}」，你可以直接到全库正文中检索此词。`
+                        : "请尝试放宽时代、完残或门类筛选条件。"}
+                </p>
+                <div className="mt-3 flex flex-wrap items-center justify-center gap-2">
+                  {trimmedQuery && onTriggerFullSearch && (
+                    <Button size="sm" onClick={() => onTriggerFullSearch(trimmedQuery)}>
+                      <Search className="size-3.5" /> 在全库正文中检索「{trimmedQuery}」
+                    </Button>
+                  )}
+                  <Button size="sm" variant="outline" onClick={resetAllFilters}>
+                    {shelfScope !== "all" ? "返回全部典籍" : "清空筛选"}
+                  </Button>
+                </div>
+              </div>
+            ) : state.listMode === "spines" ? (
+              <DianjiShelfSpineGrid
+                books={visibleBooks}
+                trimmedQuery={trimmedQuery}
+                offlineStatus={offlineStatus}
+                cachedBookIdSet={cachedBookIdSet}
+                favoriteSet={favoriteSet}
+                recentByBook={recentByBook}
+                notesCountByBook={notesCountByBook}
+                displayText={displayText}
+                onToggleFavorite={handleToggleFavorite}
+                onOpenBook={onOpenBook}
+                onOpenDetail={(b) => setDetailTarget(b)}
+              />
+            ) : (
+              <DianjiShelfTable
+                books={visibleBooks}
+                groups={tableGroups}
+                grouped={tableGrouped}
+                sortKey={sortKey}
+                sortDir={sortDir}
+                query={trimmedQuery}
+                displayText={displayText}
+                onSort={handleSort}
+                onOpenBook={onOpenBook}
+                onOpenDetail={(b) => setDetailTarget(b)}
+              />
+            )}
+          </MotionContentSwap>
 
           {hasMoreBooks && sortedBooks.length > 0 && (
             <div className="xy-dianji-shelf-pagination" ref={loadMoreSentinelRef}>
@@ -396,38 +408,27 @@ export function DianJiShelf({
           )}
 
           {trimmedQuery && onTriggerFullSearch && (
-            <DianjiFullTextHint query={trimmedQuery} titleHits={queryPool.length > 0} category={state.category} displayText={displayText} onSearchAll={onTriggerFullSearch} />
+            <DianjiFullTextHint
+              query={trimmedQuery}
+              titleHits={queryPool.length > 0}
+              category={state.category}
+              displayText={displayText}
+              onSearchAll={onTriggerFullSearch}
+            />
           )}
         </section>
       </div>
 
-      <Dialog
-        open={Boolean(drawerBook)}
-        onOpenChange={(open) => {
-          if (!open) setDrawerBook(null);
-        }}
-      >
-        <DialogContent showCloseButton={false} className="sm:max-w-2xl p-0">
-          {drawerBook && (
-            <DianjiBookReliability
-              book={drawerBook}
-              loading={drawerLoading}
-              recentEntry={drawerRecent}
-              offlineStatus={offlineStatus}
-              isCached={cachedBookIdSet.has(drawerBook.id)}
-              exportBusy={exportBusy}
-              exportNotice={exportNotice}
-              displayText={displayText}
-              onExport={(fmt) => void handleExportDrawerBook(fmt)}
-              onOpenChapter={(bid, ch) => {
-                setDrawerBook(null);
-                onOpenBook(bid, ch);
-              }}
-              onClose={() => setDrawerBook(null)}
-            />
-          )}
-        </DialogContent>
-      </Dialog>
+      <DianjiShelfDetailDialog
+        bookSummary={detailTarget}
+        recentEntry={drawerRecent}
+        offlineStatus={offlineStatus}
+        isCached={Boolean(detailTarget && cachedBookIdSet.has(detailTarget.id))}
+        layer={state.layer}
+        displayText={displayText}
+        onOpenChapter={(bid, ch) => onOpenBook(bid, ch)}
+        onClose={() => setDetailTarget(null)}
+      />
     </div>
   );
 }

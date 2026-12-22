@@ -1,0 +1,130 @@
+/* ==========================================================================
+   iOS 27 · ZeRi Studio Refinement (zeri-ios27.css)
+   - 统一择日工作台圆角层级（18px 主卡片与结果容器、14px 子卡与横幅、胶囊徽章）；
+   - 柔化说明分组竖线，收敛浅色柔和抬升与深色顶沿高光；
+   - 结果行与条件卡轻盈弹簧反馈，遵守减弱动态效果协议。
+   ========================================================================== */
+@layer components {
+  .zeri-section,
+  .zeri-results-box {
+    border-radius: 18px;
+    border-color: var(--xy-hairline);
+  }
+
+  .zeri-pending-card,
+  .zeri-scan-progress,
+  .zeri-cb-card,
+  .zeri-cb-params,
+  .zeri-status-banner,
+  .zeri-india-table-wrap {
+    border-radius: 14px;
+    border-color: var(--xy-hairline);
+  }
+
+  .zeri-status-banner {
+    padding: 8px 12px;
+  }
+
+  .zeri-results-head {
+    padding: 9px 12px;
+    border-bottom-color: var(--xy-hairline);
+  }
+
+  .zeri-result-row {
+    padding: 10px 12px;
+  }
+
+  .zeri-scan-option-chip,
+  .zeri-cb-type-badge {
+    border-radius: var(--xy-radius-full, 999px);
+    padding: 2px 9px;
+  }
+
+  /* 柔化七政 / 印占择日解释分组左侧分隔，去生硬粗竖条 */
+  .zeri-explain-group {
+    border-left: 1px solid var(--xy-hairline);
+    padding-left: calc(min(var(--zeri-explain-depth, 0), 4) * 12px + 8px);
+  }
+
+  .zeri-explain-group.is-root {
+    padding-left: 0;
+    border-left: 0;
+  }
+
+  :root[data-theme="paper"] .zeri-section,
+  :root[data-theme="paper"] .zeri-results-box,
+  :root[data-theme="paper"] .zeri-pending-card {
+    box-shadow: 0 1px 3px color-mix(in srgb, var(--xy-text) 4%, transparent);
+  }
+
+  :root[data-theme="ink"] .zeri-section,
+  :root[data-theme="ink"] .zeri-results-box,
+  :root[data-theme="ink"] .zeri-pending-card {
+    box-shadow: inset 0 0.5px 0 color-mix(in srgb, var(--xy-text) 10%, transparent);
+  }
+
+  .zeri-cb-card,
+  .zeri-result-item,
+  .zeri-cell-btn {
+    transition:
+      background-color 160ms var(--xy-ios-ease-snappy),
+      border-color 160ms var(--xy-ios-ease-snappy),
+      color 160ms var(--xy-ios-ease-snappy),
+      transform 180ms var(--xy-ios-ease-snappy);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .zeri-cb-card:hover {
+      border-color: var(--xy-hairline-strong, var(--xy-border-strong));
+      background: var(--xy-surface-raised);
+    }
+
+    .zeri-result-item:hover {
+      background: color-mix(in srgb, var(--xy-accent) 4%, var(--xy-surface));
+    }
+  }
+
+  @media (max-width: 767px) {
+    .zeri-result-item {
+      border-radius: 16px;
+      border-color: var(--xy-hairline);
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    @keyframes xy-zeri-row-in {
+      from {
+        opacity: 0;
+        translate: 0 6px;
+      }
+
+      to {
+        opacity: 1;
+        translate: 0 0;
+      }
+    }
+
+    .zeri-result-item {
+      animation: xy-zeri-row-in 260ms var(--xy-ios-ease-smooth) backwards;
+    }
+
+    .zeri-result-item:nth-child(2) { animation-delay: 24ms; }
+    .zeri-result-item:nth-child(3) { animation-delay: 48ms; }
+    .zeri-result-item:nth-child(4) { animation-delay: 72ms; }
+    .zeri-result-item:nth-child(n + 5) { animation-delay: 96ms; }
+
+    .zeri-cb-card:active,
+    .zeri-cell-btn:active {
+      transform: scale(0.985);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .zeri-result-item,
+    .zeri-cb-card,
+    .zeri-cell-btn {
+      animation: none;
+      transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease;
+    }
+  }
+}

@@ -43,7 +43,7 @@
   justify-content: space-between;
   width: 100%;
   height: 100%;
-  padding: 6% 7%;
+  padding: 8% 7.5%;
   border-radius: 4px;
   background:
     radial-gradient(circle at 50% 44%, var(--tarot-foil-gold-soft) 0%, transparent 62%),
@@ -166,8 +166,12 @@
   flex-direction: column;
   align-items: center;
   gap: 1px;
-  padding-top: 3px;
+  padding: 3px 4px 0;
   border-top: 1px solid var(--tarot-altar-inner-line);
+}
+
+.tarot-vector-face.is-reversed-face .tarot-vector-face-foot {
+  padding-inline: 22px;
 }
 
 .tarot-vector-face-en {
@@ -175,9 +179,9 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  font-size: clamp(7.5px, calc(var(--tarot-card-width, 96px) / 13), 9.5px);
+  font-size: clamp(6.8px, calc(var(--tarot-card-width, 96px) / 15), 8.8px);
   color: var(--tarot-vector-muted);
-  letter-spacing: 0.04em;
+  letter-spacing: 0.02em;
   text-transform: uppercase;
 }
 

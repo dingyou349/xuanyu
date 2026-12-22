@@ -9,23 +9,39 @@ use tokio::sync::OnceCell;
 
 pub struct NativeStorage {
     path: PathBuf,
-    api: OnceCell<PortlessLocalApi>,
+    inner: OnceCell<(PortlessLocalApi, Storage)>,
 }
 
 impl NativeStorage {
     pub fn new(path: PathBuf) -> Self {
-        Self { path, api: OnceCell::new() }
+        Self { path, inner: OnceCell::new() }
     }
 
-    async fn api(&self) -> Result<&PortlessLocalApi, String> {
-        self.api.get_or_try_init(|| async {
+    pub(crate) fn data_dir(&self) -> PathBuf {
+        self.path
+            .parent()
+            .map(PathBuf::from)
+            .unwrap_or_else(|| PathBuf::from("."))
+    }
+
+    async fn open_inner(&self) -> Result<&(PortlessLocalApi, Storage), String> {
+        self.inner.get_or_try_init(|| async {
             let storage = Storage::open_at(self.path.clone()).await
                 .map_err(|error| format!("无法打开本机数据库：{error}"))?;
             if !storage.integrity_ok().await {
                 return Err("本机数据库完整性检查失败".to_string());
             }
-            Ok(PortlessLocalApi::new(storage))
+            let api = PortlessLocalApi::new(storage.clone());
+            Ok((api, storage))
         }).await
+    }
+
+    async fn api(&self) -> Result<&PortlessLocalApi, String> {
+        Ok(&self.open_inner().await?.0)
+    }
+
+    pub(crate) async fn storage(&self) -> Result<Storage, String> {
+        Ok(self.open_inner().await?.1.clone())
     }
 }
 

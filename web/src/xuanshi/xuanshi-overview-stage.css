@@ -1,0 +1,416 @@
+@layer components {
+  /* ==========================================================================
+     中国玄学史 · 总览 iOS 26/27（2/4）：今日策展封面舞台与三千年朝代史脉带
+     ========================================================================== */
+
+  /* ── 3. 今日策展主舞台（App Store Today 深邃封面 + 高对比实底侧卡） ── */
+  .xuanshi-ov-bento {
+    display: grid;
+    grid-template-columns: minmax(0, 1.42fr) minmax(0, 1fr);
+    gap: 16px;
+    align-items: stretch;
+    width: 100%;
+    min-width: 0;
+  }
+  .xuanshi-ov-cover-card {
+    --xuanshi-cover-cta-ink: var(--xy-bg);
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 18px;
+    min-width: 0;
+    max-width: 100%;
+    min-height: 272px;
+    padding: 22px 24px 18px;
+    border-radius: 26px;
+    color: var(--xy-accent-contrast);
+    border: 0.5px solid color-mix(in srgb, var(--xy-accent-contrast) 16%, transparent);
+    background:
+      radial-gradient(95% 80% at 100% 0%, color-mix(in srgb, var(--xy-gold) 18%, transparent), transparent 62%),
+      radial-gradient(85% 90% at 0% 100%, color-mix(in srgb, var(--xy-accent) 26%, transparent), transparent 64%),
+      linear-gradient(
+        142deg,
+        color-mix(in srgb, var(--xy-accent-deep) 74%, var(--xy-surface)) 0%,
+        color-mix(in srgb, var(--xy-surface-raised) 44%, var(--xy-bg)) 58%,
+        color-mix(in srgb, var(--xy-accent-fill) 28%, var(--xy-surface)) 100%
+      );
+    box-shadow:
+      0 20px 44px rgb(0 0 0 / 0.34),
+      inset 0 1px 0 rgb(255 255 255 / 0.22);
+  }
+  :root[data-theme="paper"] .xuanshi-ov-cover-card {
+    --xuanshi-cover-cta-ink: var(--xy-accent-deep);
+    border-color: color-mix(in srgb, var(--xy-accent-contrast) 22%, transparent);
+    background:
+      radial-gradient(92% 76% at 100% 0%, rgb(255 255 255 / 0.16), transparent 60%),
+      radial-gradient(80% 80% at 0% 100%, color-mix(in srgb, var(--xy-gold) 20%, transparent), transparent 62%),
+      linear-gradient(
+        140deg,
+        var(--xy-hero-surface) 0%,
+        color-mix(in srgb, var(--xy-hero-surface-end) 76%, var(--xy-hero-surface)) 62%,
+        color-mix(in srgb, var(--xy-accent-fill) 78%, var(--xy-hero-surface)) 100%
+      );
+    box-shadow:
+      0 18px 40px color-mix(in srgb, var(--xy-hero-surface) 24%, transparent),
+      0 3px 10px rgb(0 0 0 / 0.08),
+      inset 0 1px 0 rgb(255 255 255 / 0.3);
+  }
+  .xuanshi-ov-cover-art {
+    position: absolute;
+    inset-block-start: -10px;
+    inset-inline-end: -14px;
+    width: min(340px, 68%);
+    height: auto;
+    color: var(--xy-accent-contrast);
+    opacity: 0.78;
+    pointer-events: none;
+    z-index: 0;
+  }
+  .xuanshi-ov-cover-top,
+  .xuanshi-ov-cover-swap,
+  .xuanshi-ov-cover-dock {
+    position: relative;
+    z-index: 1;
+    min-width: 0;
+    max-width: 100%;
+  }
+  .xuanshi-ov-cover-top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px 10px;
+  }
+  .xuanshi-ov-cover-kicker {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+    flex: 1 1 auto;
+  }
+  .xuanshi-ov-cover-badge {
+    display: inline-flex;
+    align-items: center;
+    flex: none;
+    white-space: nowrap;
+    padding: 3px 10px;
+    border-radius: 999px;
+    background: rgb(255 255 255 / 0.16);
+    border: 0.5px solid rgb(255 255 255 / 0.24);
+    color: var(--xy-accent-contrast);
+    font-size: 11.5px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+  }
+  .xuanshi-ov-cover-meta {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 12px;
+    font-weight: 500;
+    color: rgb(255 255 255 / 0.78);
+  }
+  .xuanshi-ov-cover-pager {
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 2px 3px 2px 9px;
+    border-radius: 999px;
+    background: rgb(0 0 0 / 0.22);
+    border: 0.5px solid rgb(255 255 255 / 0.16);
+  }
+  .xuanshi-ov-cover-index {
+    font-family: var(--xy-font-mono);
+    font-size: 11px;
+    color: rgb(255 255 255 / 0.76);
+    font-variant-numeric: tabular-nums;
+    margin-inline-end: 2px;
+  }
+  .xuanshi-ov-cover-nav {
+    color: rgb(255 255 255 / 0.88);
+    background: rgb(255 255 255 / 0.08);
+  }
+  .xuanshi-ov-cover-body {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    min-width: 0;
+    max-width: min(34rem, 100%);
+    color: var(--xy-accent-contrast);
+  }
+  .xuanshi-ov-cover-title {
+    display: block;
+    font-family: var(--xy-font-display);
+    font-size: clamp(22px, 2.35vw, 29px);
+    font-weight: 700;
+    line-height: 1.24;
+    letter-spacing: -0.022em;
+    color: var(--xy-accent-contrast);
+  }
+  .xuanshi-ov-cover-blurb {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    font-size: 13.5px;
+    line-height: 1.65;
+    color: rgb(255 255 255 / 0.82);
+  }
+  .xuanshi-ov-cover-dock {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px 12px;
+    padding: 8px 8px 8px 14px;
+    border-radius: 16px;
+    border: 0.5px solid rgb(255 255 255 / 0.22);
+    background: rgb(16 16 20 / 0.28);
+    box-shadow: inset 0 0.5px 0 rgb(255 255 255 / 0.28);
+  }
+  @supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
+    .xuanshi-ov-cover-dock,
+    .xuanshi-ov-cover-pager,
+    .xuanshi-ov-cover-badge {
+      -webkit-backdrop-filter: blur(16px) saturate(1.6);
+      backdrop-filter: blur(16px) saturate(1.6);
+    }
+  }
+  .xuanshi-ov-cover-dock-meta {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+    font-size: 12px;
+    color: rgb(255 255 255 / 0.8);
+    font-variant-numeric: tabular-nums;
+  }
+  .xuanshi-ov-cover-dock-sep {
+    width: 3px;
+    height: 3px;
+    border-radius: 999px;
+    background: rgb(255 255 255 / 0.48);
+  }
+  .xuanshi-ov-cover-cta {
+    background: rgb(255 255 255 / 0.94);
+    color: var(--xy-accent-deep);
+    font-size: 12.5px;
+    font-weight: 600;
+    box-shadow: 0 2px 8px rgb(0 0 0 / 0.16);
+  }
+  :root[data-theme="ink"] .xuanshi-ov-cover-cta {
+    background: rgb(255 255 255 / 0.92);
+    color: var(--xy-bg);
+  }
+
+  /* 右侧实底高对比策展侧卡 */
+  .xuanshi-ov-bento-side {
+    display: grid;
+    grid-template-rows: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+  }
+  .xuanshi-ov-side-card {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: space-between;
+    width: 100%;
+    gap: 10px;
+    padding: 18px 20px;
+    border-radius: 22px;
+    text-align: left;
+    font: inherit;
+    color: var(--xy-text);
+    cursor: pointer;
+    appearance: none;
+    background-color: var(--xy-surface);
+    border: 0.5px solid var(--xy-hairline);
+    box-shadow: 0 1px 2px rgb(0 0 0 / 0.04), inset 0 0.5px 0 var(--xy-specular-top);
+  }
+  :root[data-theme="paper"] .xuanshi-ov-side-card {
+    background-color: var(--xy-surface-raised);
+    box-shadow: 0 4px 16px rgb(15 18 24 / 0.045), 0 1px 2px rgb(15 18 24 / 0.03);
+  }
+  .xuanshi-ov-mini-head {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .xuanshi-ov-mini-orb {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 26px;
+    height: 26px;
+    border-radius: 9px;
+    background: color-mix(in srgb, var(--xy-accent) 14%, transparent);
+    color: var(--xy-accent);
+  }
+  .xuanshi-ov-mini-orb.is-gold {
+    background: color-mix(in srgb, var(--xy-gold) 18%, transparent);
+    color: var(--xy-gold);
+  }
+  .xuanshi-ov-mini-seal {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 26px;
+    height: 26px;
+    flex: none;
+    font-size: 12.5px;
+    line-height: 1;
+    border-radius: 8px;
+  }
+  .xuanshi-ov-mini-kicker {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--xy-text-secondary);
+  }
+  .xuanshi-ov-mini-tag {
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: var(--xy-surface-sunken);
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--xy-text-muted);
+  }
+  .xuanshi-ov-mini-arrow {
+    width: 15px;
+    height: 15px;
+    margin-inline-start: auto;
+    color: var(--xy-text-muted);
+    opacity: 0.72;
+    transition: transform 180ms var(--xy-ease-spring), opacity 160ms ease;
+  }
+  .xuanshi-ov-mini-body {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
+  }
+  .xuanshi-ov-mini-title {
+    font-family: var(--xy-font-display);
+    font-size: 16.5px;
+    font-weight: 600;
+    letter-spacing: -0.015em;
+    color: var(--xy-text);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .xuanshi-ov-mini-desc {
+    font-size: 12.5px;
+    line-height: 1.5;
+    color: var(--xy-text-secondary);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  /* ── 4. 三千年史脉 · 交互式朝代脉冲带 ── */
+  .xuanshi-ov-pulse {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    padding: 18px 20px 14px;
+    border-radius: 24px;
+    background: var(--xy-surface);
+    border: 0.5px solid var(--xy-hairline);
+    box-shadow: inset 0 0.5px 0 var(--xy-specular-top);
+  }
+  :root[data-theme="paper"] .xuanshi-ov-pulse {
+    background: var(--xy-surface-raised);
+    box-shadow: 0 4px 16px rgb(15 18 24 / 0.04), 0 1px 2px rgb(15 18 24 / 0.025);
+  }
+  .xuanshi-ov-pulse-head {
+    display: flex;
+    flex-wrap: nowrap;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 8px 14px;
+  }
+  .xuanshi-ov-pulse-title-group {
+    min-width: 0;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 3px 10px;
+  }
+  .xuanshi-ov-pulse-title {
+    margin: 0;
+    font-family: var(--xy-font-display);
+    font-size: 16px;
+    font-weight: 650;
+    letter-spacing: -0.015em;
+    color: var(--xy-text);
+  }
+  .xuanshi-ov-pulse-sub {
+    font-size: 12px;
+    color: var(--xy-text-muted);
+  }
+  .xuanshi-ov-pulse-rail {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    gap: 4px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .xuanshi-ov-pulse-item {
+    display: flex;
+    min-width: 0;
+  }
+  .xuanshi-ov-pulse-col {
+    min-width: 0;
+    background: transparent;
+    transition: background-color 160ms ease;
+  }
+  .xuanshi-ov-pulse-num {
+    font-family: var(--xy-font-mono);
+    font-size: 10.5px;
+    color: var(--xy-text-muted);
+    font-variant-numeric: tabular-nums;
+    transition: color 160ms ease;
+  }
+  .xuanshi-ov-pulse-track {
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    width: 100%;
+    height: 44px;
+  }
+  .xuanshi-ov-pulse-bar {
+    width: 7px;
+    border-radius: 999px;
+    background: linear-gradient(
+      to top,
+      color-mix(in srgb, var(--xy-accent) 26%, transparent),
+      color-mix(in srgb, var(--xy-accent) 76%, var(--xy-text))
+    );
+    transition: transform 200ms var(--xy-ease-spring), background-color 160ms ease, opacity 160ms ease;
+    opacity: 0.78;
+  }
+  .xuanshi-ov-pulse-name {
+    font-size: 11.5px;
+    font-weight: 500;
+    color: var(--xy-text-secondary);
+    white-space: nowrap;
+    transition: color 160ms ease;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .xuanshi-ov-mini-arrow,
+    .xuanshi-ov-pulse-col,
+    .xuanshi-ov-pulse-bar,
+    .xuanshi-ov-pulse-num,
+    .xuanshi-ov-pulse-name {
+      transition: none;
+      transform: none;
+    }
+  }
+}

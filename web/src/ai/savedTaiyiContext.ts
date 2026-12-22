@@ -1,4 +1,11 @@
-import { TAIYI_ACCUM_OPTIONS, TAIYI_STYLE_OPTIONS } from '../platform/taiyi/compute';
+import {
+  TAIYI_ACCUM_OPTIONS,
+  TAIYI_DAY_CONST_OPTIONS,
+  TAIYI_STYLE_OPTIONS,
+  TAIYI_YEAR_BOUND_OPTIONS,
+  resolveTaiyiDayConst,
+  resolveTaiyiYearBound,
+} from '../platform/taiyi/compute';
 import { buildTaiyiDisplaySnapshot } from '../platform/taiyi/displaySnapshot';
 import { canonicalSourceValue } from './sourceIdentity';
 
@@ -82,9 +89,14 @@ export function buildSavedTaiyiContext(chart: unknown): Outcome {
           const sec = asRec(section);
           return sec.title === '博弈' && Array.isArray(sec.rows) && sec.rows.length;
         }) ? '开启' : '开启（本次未算博弈）';
+    const yearBound = resolveTaiyiYearBound(options.yearBound);
+    const dayConst = resolveTaiyiDayConst(options.dayConst);
+    const yearBoundLabel = (TAIYI_YEAR_BOUND_OPTIONS as readonly { value: string; label: string }[]).find((item) => item.value === yearBound)?.label ?? '';
+    const dayConstLabel = (TAIYI_DAY_CONST_OPTIONS as readonly { value: string; label: string }[]).find((item) => item.value === dayConst)?.label ?? '';
     const content = buildTaiyiDisplaySnapshot({ ...pan, options: { styleLabel: style, accumLabel: method, methodLabel: method,
       sexLabel: pan.zhao || '', timeBasisLabel: options.timeBasis === 'trueSolar' ? '真太阳时' : '直接时间',
-      daySwitchLabel: source === 'backend' ? (options.after23NewDay ? '23点算第二天' : '24点算第二天') : '本地兜底', gameTheoryLabel: game } });
+      daySwitchLabel: source === 'backend' ? (options.after23NewDay ? '23点算第二天' : '24点算第二天') : '本地兜底',
+      jiStyle: Number(options.style), yearBound, dayConst, yearBoundLabel, dayConstLabel, gameTheoryLabel: game } });
     if (!content?.trim() || /\bundefined\b|\bNaN\b/.test(content)) return missing('太乙事盘无法生成完整快照');
     return { status: 'ready', content };
   } catch { return missing('太乙事盘的保存盘面或口径无效'); }

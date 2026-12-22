@@ -21,6 +21,7 @@ export function useGlobalScriptMode(): ScriptMode {
 const SCRIPT_OPTIONS: readonly SegmentedOption<ScriptMode>[] = [
   { value: "hans", label: "简体" },
   { value: "hant", label: "繁體" },
+  { value: "en", label: "English" },
 ];
 
 export interface LidianScriptToggleProps {
@@ -41,7 +42,7 @@ export function LidianScriptToggle({ className = "" }: LidianScriptToggleProps) 
     try {
       const result = await setScriptMode(next);
       if (result.mode === next) {
-        saveDianjiState({ scriptDisplay: next });
+        saveDianjiState({ scriptDisplay: next === "hant" ? "hant" : "hans" });
       }
     } finally {
       setBusy(false);
@@ -55,7 +56,7 @@ export function LidianScriptToggle({ className = "" }: LidianScriptToggleProps) 
     >
       <span className="xy-lidian-script-label">字形</span>
       <SegmentedControl<ScriptMode>
-        ariaLabel="历典简繁字形切换"
+        ariaLabel="界面语言切换"
         size="xs"
         value={mode}
         onValueChange={(next) => void handleChange(next)}

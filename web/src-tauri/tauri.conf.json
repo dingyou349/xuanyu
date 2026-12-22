@@ -1,6 +1,6 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
-  "productName": "Xuanyu",
+  "productName": "玄语",
   "version": "0.3.0",
   "identifier": "app.xuanyu.client",
   "build": {
@@ -16,9 +16,9 @@
       {
         "label": "main",
         "create": false,
-        "title": "玄语 · 观星识己 (Mobile)",
-        "width": 420,
-        "height": 890,
+        "title": "玄语",
+        "width": 1280,
+        "height": 860,
         "minWidth": 360,
         "minHeight": 600,
         "resizable": true,
@@ -26,22 +26,33 @@
       }
     ],
     "security": {
-      "csp": null
+      "csp": "default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-ZUZwSOj0eS5yFsh+XkAYtxpegRyhAJ9BMRMSso7TzDc=' 'sha256-jcM+uvy9VC2gRa9DFEQ7kCVzjj+CeP86ZuaWobUdDLA=' https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://avatars.githubusercontent.com https://*.googleusercontent.com https://cdn.discordapp.com https://q.qlogo.cn https://qzapp.qlogo.cn https://thirdqq.qlogo.cn https://linux.do https://*.linux.do; font-src 'self' data:; media-src 'self' blob: data:; worker-src 'self' blob:; frame-src 'self' blob: https://challenges.cloudflare.com; connect-src 'self' https: http://127.0.0.1:* http://localhost:*; object-src 'none'; base-uri 'self'; frame-ancestors 'none'; form-action 'self' https://*.alipay.com https://*.alipaydev.com https://ai6666.com https://pay.ai6666.com"
     }
   },
   "bundle": {
     "active": true,
+    "publisher": "玄语",
+    "shortDescription": "玄语",
     "resources": {
       "resources/ephe/": "ephe/",
       "resources/ephemeris-provenance.json": "ephemeris-provenance.json",
       "../../rust/xuanyu-core/resources/xuanshi/": "xuanshi/",
       "../../rust/xuanyu-core/resources/dianji/": "dianji/",
+      "../public/astrodata/astrodata-aa.sqlite.gz": "astrodata/astrodata-aa.sqlite.gz",
+      "../../target/release/xuanyu-mcp.exe": "bin/xuanyu-mcp.exe",
       "../../rust/xuanyu-core/src/xuanshi/opencc/LICENSE.txt": "licenses/OpenCC-APACHE-2.0.txt",
       "../../rust/xuanyu-core/src/xuanshi/opencc/README.md": "licenses/OpenCC-SOURCE.md",
       "../public/data/planetarium/bsc5-LICENSE.txt": "licenses/BSC5-MIT.txt",
       "../../OPEN_SOURCE_NOTICES.md": "licenses/OPEN_SOURCE_NOTICES.md"
     },
-    "targets": "all",
+    "targets": ["nsis"],
+    "windows": {
+      "nsis": {
+        "compression": "lzma",
+        "installMode": "currentUser",
+        "languages": ["SimpChinese", "English"]
+      }
+    },
     "icon": [
       "icons/32x32.png",
       "icons/128x128.png",

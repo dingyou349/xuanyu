@@ -6,6 +6,8 @@ import { TAIYI_FORM_FIELDS } from "./formSettings";
 // supplies its own settings; changing one school axis saves that axis alone.
 export const TAIYI_PAGE_SETTINGS = definePageSettings("horosa.taiyi.settings.v1", {
   ...TAIYI_FORM_FIELDS,
+  yearBound: { def: "pillar", oneOf: ["pillar", "lunar"] },
+  dayConst: { def: "sync", oneOf: ["sync", "literal"] },
   timeBasis: { def: "direct", oneOf: ["direct", "trueSolar"] },
   gameTheory: { def: 0, oneOf: [0, 1] },
   showBoardMark: { def: false },

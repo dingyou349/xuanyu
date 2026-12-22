@@ -1,0 +1,205 @@
+/* ==========================================================================
+   iOS 27 · Batch 1B Astro, Direction & Relative Modal Interior Polish
+   --------------------------------------------------------------------------
+   深度精修星盘设置、相位容许度、自定义界表、本命基准编辑、星运技法抽屉、
+   移动端星曜判读抽屉与合盘星盘查找弹窗的内层 Inset Grouped 视觉与层级。
+   ========================================================================== */
+@layer components {
+  /* ==================== 1. 相位容许度（AstroOrbSettings） ==================== */
+  .astro-orb-scale-card {
+    padding: 12px 14px;
+  }
+
+  .astro-orb-tile-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 190px), 1fr));
+    gap: 8px;
+  }
+
+  .astro-orb-tile {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 8px 12px;
+    border-radius: 14px;
+    border: 1px solid color-mix(in srgb, var(--xy-border) 72%, transparent);
+    background-color: color-mix(in srgb, var(--xy-surface) 84%, transparent);
+    font-size: 13px;
+    color: var(--xy-text);
+  }
+
+  :root[data-theme="paper"] .astro-orb-tile {
+    background-color: color-mix(in srgb, var(--xy-surface-raised) 92%, transparent);
+  }
+
+  .astro-orb-tile-name {
+    font-weight: 500;
+    white-space: nowrap;
+  }
+
+  .astro-orb-tile-control {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .astro-orb-tile-input {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .astro-orb-tile-unit {
+    font-size: 12px;
+    color: var(--xy-text-muted);
+  }
+
+  /* ==================== 2. 星盘设置 & 相位设置抽屉内层卡片 ==================== */
+  .astro-chart-settings-content > section,
+  .astro-chart-settings-content .relative-classical-group {
+    border-radius: 16px;
+    border-color: color-mix(in srgb, var(--xy-border) 72%, transparent);
+    background-color: color-mix(in srgb, var(--xy-surface) 84%, transparent);
+    padding: 14px;
+  }
+
+  :root[data-theme="paper"] :is(
+    .astro-chart-settings-content > section,
+    .astro-chart-settings-content .relative-classical-group
+  ) {
+    background-color: color-mix(in srgb, var(--xy-surface-raised) 92%, transparent);
+    box-shadow: 0 1px 2px rgb(0 0 0 / 0.03);
+  }
+
+  .astro-aspect-display-switch {
+    border-radius: 16px;
+    border-color: color-mix(in srgb, var(--xy-border) 72%, transparent);
+    background-color: color-mix(in srgb, var(--xy-surface) 84%, transparent);
+  }
+
+  .astro-chart-aspect-choice {
+    border-radius: 14px;
+    border-color: color-mix(in srgb, var(--xy-border) 72%, transparent);
+    background-color: color-mix(in srgb, var(--xy-surface) 82%, transparent);
+  }
+
+  .relative-terms-scroll {
+    border-radius: 14px;
+    border: 1px solid color-mix(in srgb, var(--xy-border) 72%, transparent);
+    background-color: color-mix(in srgb, var(--xy-surface) 84%, transparent);
+    overflow: auto;
+  }
+
+  /* ==================== 3. 星运本命基准编辑弹窗（DirectionRadixModal） ==================== */
+  .radix-modal-dialog .direction-radix-form-grid {
+    display: grid;
+    gap: 10px;
+    padding: 14px 18px 16px;
+  }
+
+  .radix-modal-dialog .direction-radix-field {
+    padding: 11px 13px;
+    border-radius: 14px;
+    border: 1px solid color-mix(in srgb, var(--xy-border) 70%, transparent);
+    background-color: color-mix(in srgb, var(--xy-surface) 84%, transparent);
+  }
+
+  :root[data-theme="paper"] .radix-modal-dialog .direction-radix-field {
+    background-color: color-mix(in srgb, var(--xy-surface-raised) 92%, transparent);
+  }
+
+  .radix-modal-dialog .direction-radix-city-chip {
+    display: inline-flex;
+    align-items: center;
+    padding: 3px 9px;
+    border-radius: 999px;
+    font-size: 11.5px;
+    font-weight: 500;
+    color: var(--xy-accent);
+    background-color: var(--xy-accent-soft);
+  }
+
+  .radix-modal-dialog .direction-radix-error {
+    margin: 0 18px 12px;
+    padding: 9px 12px;
+    border-radius: 12px;
+    border: 1px solid color-mix(in srgb, var(--xy-danger) 36%, transparent);
+    background-color: color-mix(in srgb, var(--xy-danger) 10%, transparent);
+  }
+
+  /* ==================== 4. 星运全部技法抽屉（DirectionTechniqueSheet） ==================== */
+  .direction-techniques-drawer .direction-drawer-search {
+    padding: 12px 16px 10px;
+    border-bottom: 1px solid color-mix(in srgb, var(--xy-border) 60%, transparent);
+  }
+
+  .direction-techniques-drawer .direction-drawer-filter-pill {
+    border-radius: 999px;
+    transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease;
+  }
+
+  .direction-techniques-drawer .direction-drawer-overview-card,
+  .direction-techniques-drawer .tech-grid-card-wrap {
+    border-radius: 16px;
+  }
+
+  .direction-techniques-drawer .tech-grid-card {
+    border-radius: 16px;
+    border-color: color-mix(in srgb, var(--xy-border) 72%, transparent);
+    background-color: color-mix(in srgb, var(--xy-surface) 84%, transparent);
+  }
+
+  /* ==================== 5. 移动端星曜判读底抽屉（AstroMobilePlanetModal） ==================== */
+  .astro-mobile-planet-drawer .astro-mobile-planet-head {
+    padding: 12px 16px 10px;
+    border-bottom: 1px solid color-mix(in srgb, var(--xy-border) 62%, transparent);
+  }
+
+  .astro-mobile-planet-drawer .astro-mobile-planet-summary,
+  .astro-mobile-planet-drawer .astro-mobile-planet-aspects-block {
+    border-radius: 16px;
+    border: 1px solid color-mix(in srgb, var(--xy-border) 70%, transparent);
+    background-color: color-mix(in srgb, var(--xy-surface) 84%, transparent);
+    padding: 12px 14px;
+  }
+
+  :root[data-theme="paper"] :is(
+    .astro-mobile-planet-drawer .astro-mobile-planet-summary,
+    .astro-mobile-planet-drawer .astro-mobile-planet-aspects-block
+  ) {
+    background-color: color-mix(in srgb, var(--xy-surface-raised) 92%, transparent);
+  }
+
+  .astro-mobile-planet-drawer .astro-mobile-planet-aspect-btn {
+    border-radius: 12px;
+    transition: background-color 140ms ease;
+  }
+
+  /* ==================== 6. 合盘星盘查找弹窗（RelativePairFields） ==================== */
+  .xy-dialog [aria-label="选择命盘"] > label {
+    border-radius: 14px;
+    border-color: color-mix(in srgb, var(--xy-border) 72%, transparent);
+    background-color: color-mix(in srgb, var(--xy-surface) 84%, transparent);
+    transition: background-color 140ms ease, border-color 140ms ease;
+  }
+
+  :root[data-theme="paper"] .xy-dialog [aria-label="选择命盘"] > label {
+    background-color: color-mix(in srgb, var(--xy-surface-raised) 92%, transparent);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .astro-chart-aspect-choice:active,
+    .direction-techniques-drawer .tech-grid-card:active,
+    .astro-mobile-planet-drawer .astro-mobile-planet-aspect-btn:active {
+      scale: 0.985;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .direction-techniques-drawer .direction-drawer-filter-pill,
+    .astro-mobile-planet-drawer .astro-mobile-planet-aspect-btn,
+    .xy-dialog [aria-label="选择命盘"] > label {
+      transition: none;
+    }
+  }
+}

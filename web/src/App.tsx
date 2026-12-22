@@ -1,8 +1,12 @@
 import { version as appVersion } from "../package.json";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { Matches, useRouter } from "@tanstack/react-router";
+import { useCallback, useEffect, useRef } from "react";
+import { dispatchAppNotice } from "./stores/useAppChromeStore";
+import { AppNoticeLeaf } from "./stores/AppNoticeLeaf";
 import { AgentObservatoryCoordinatorProvider } from "./ai/hub/coordinatorContext";
 import { AppAccountButton, AiReturnTraceBanner, AppMobileTopBar, DirectionRecoveryAlert } from "./app/AppMobileChrome";
 import { AppOverlays } from "./app/AppOverlays";
+import { AppRouterHost } from "./app/AppRouterHost";
 import { AppSecondaryPages } from "./app/AppSecondaryPages";
 import { AppWorkbenchStage } from "./app/AppWorkbenchStage";
 import { computeAppShellViewFlags, identityForProfile, resolveMobilePageLabel, resolveRouteMotion } from "./app/appRouteHelpers";
@@ -32,25 +36,24 @@ import type { QuantifiedView } from "./design/techniqueMenu";
 import { resolveThemeId } from "./design/theme";
 import { useDesktopLayout } from "./hooks/useDesktopLayout";
 import { useTechniqueCalculation } from "./hooks/useTechniqueCalculation";
-import { isPushStackRoute, type RouteMode } from "./routes/appRoute";
+import { isPlanetariumRoute, isPushStackRoute, type RouteMode } from "./routes/appRoute";
+import { AppRouteOutletProvider } from "./routes/appRouteOutletContext";
+import type { AppRouter } from "./routes/router";
 import { loadMostRecentWorkbenchView, type WorkbenchView } from "./routes/workbenchSession";
 import { AppShell } from "./shell/AppShell";
 import type { Kind } from "./types";
 
 const NOOP = () => {};
 
-export default function App() {
-  return (
-    <AppToastProvider>
-      <AppContent />
-    </AppToastProvider>
-  );
+export default function App({ router }: { router?: AppRouter } = {}) {
+  return <AppRouterHost router={router}><AppToastProvider><AppContent /></AppToastProvider></AppRouterHost>;
 }
 
 function AppContent() {
+  const tanstackRouter = useRouter();
   const { theme, setTheme, paperTone, setPaperTone } = useAppTheme();
   const { sidebarCollapsed, toggleSidebar, customShortcuts, toggleCustomShortcut } = useAppShellPreferences();
-  const [notice, setNotice] = useState("");
+  const setNotice = dispatchAppNotice;
   const ui = useAppModalState({ theme, setTheme, setPaperTone, setNotice });
   const core = useAppCoreState();
   const { page, step, chart, pcChart, provenance, session, generation, activeProfile, profileIdentity } = core;
@@ -62,7 +65,7 @@ function AppContent() {
     onFormInterrupt: () => onFormInterruptRef.current(),
   });
   const { kind, setKind, menuId, setMenuId, subtabId, setSubtabId, activeMenu, activeSubtab } = sel;
-  const pushStack = isPushStackRoute({ page, step });
+  const pushStack = isPushStackRoute({ page, step, subtab: core.lidianSubtab });
   const mode: RouteMode = menuId === "direction" ? "direction" : "natal";
 
   const dir = useAppDirectionState({
@@ -125,7 +128,7 @@ function AppContent() {
   const canSaveRef = useRef(false);
 
   const router = useAppResultRouter({
-    page, step, kind, subtabId, lidianSubtab: core.lidianSubtab, activeMenu, activeSubtab,
+    tanstackRouter, page, step, kind, subtabId, lidianSubtab: core.lidianSubtab, activeMenu, activeSubtab,
     hasCalendarResult: sel.hasCalendarResult, chart, pcChart, saveChart: core.saveChart, session, generation,
     profileIdentity, directionContext: dir.directionContext, directionCurrentChart: dir.directionCurrentChart,
     get canSaveCurrent() { return canSaveRef.current; },
@@ -136,7 +139,7 @@ function AppContent() {
     resetLiveEdits: updaters.resetLiveEdits, resolveSyncChartForSave: updaters.resolveSyncChartForSave,
     resolveChartForSave: updaters.resolveChartForSave, setResultViewIdentity: core.setResultViewIdentity,
     setPcChart: core.setPcChart, setChart: core.setChart, setChartProfileKey: core.setChartProfileKey,
-    setProvenance: core.setProvenance, setKind, setMenuId, setSubtabId, setLidianSubtab: core.setLidianSubtab,
+    setProvenance: core.setProvenance, setKind, setMenuId, setSubtabId, setLidianSubtab: core.setLidianSubtab, setXuanshiSubtab: core.setXuanshiSubtab,
     setPage: core.setPage, setStep: core.setStep, setPageMotionMode: core.setPageMotionMode,
     setFormError: (v) => setFormErrorRef.current(v), setAiUsesDirectionSource: core.setAiUsesDirectionSource,
     setReuseAiChart: core.setReuseAiChart, setAiSourceLaunchId: core.setAiSourceLaunchId,
@@ -205,8 +208,8 @@ function AppContent() {
   });
 
   const { applyProfileToForm } = useAppRouteRestore({
-    kind, setKind, modules: core.modules, page, setPage: core.setPage, step, setStep: core.setStep, mode, setMenuId,
-    setSubtabId, setLidianSubtab: core.setLidianSubtab, chart, setPcChart: core.setPcChart,
+    tanstackRouter, kind, setKind, modules: core.modules, page, setPage: core.setPage, step, setStep: core.setStep, mode, setMenuId,
+    setSubtabId, setLidianSubtab: core.setLidianSubtab, setXuanshiSubtab: core.setXuanshiSubtab, chart, setPcChart: core.setPcChart,
     setActiveProfile: core.setActiveProfile, setFormSource: sel.setFormSource, setFormDraft: sel.setFormDraft,
     setFormError: calc.setFormError, setCalculating: calc.setCalculating, setAuth: ui.setAuth, setSaveChart: core.setSaveChart,
     setNotice, setPageMotionMode: core.setPageMotionMode, setReuseAiChart: core.setReuseAiChart,
@@ -222,7 +225,7 @@ function AppContent() {
 
   const isDesktopLayout = useDesktopLayout();
   const { copyAiExport, exportAi, shareUrl, aiReturnTrace, setAiReturnTrace } = useAppShareAndBridge({
-    page, step, kind, chart, aiExportChart, activeMenu, activeSubtab, activeProfile, isDesktopLayout,
+    page, lidianSubtab: core.lidianSubtab, step, kind, chart, aiExportChart, activeMenu, activeSubtab, activeProfile, isDesktopLayout,
     canExportCurrent, directionContext: dir.directionContext, directionTab: dir.directionTab,
     directionCurrentChart: dir.directionCurrentChart, directionProfileName: dir.directionProfile.name,
     route: core.route, routeEpoch: core.routeEpoch, astrodataHostRef: core.astrodataHostRef,
@@ -247,7 +250,7 @@ function AppContent() {
     provenance, kind, selectedModule: sel.selectedModule, activeSubtabId: activeSubtab?.id,
     variant: activeSubtab?.variant ?? (kind === "zeri" ? activeSubtab?.id : undefined),
     workspaceView: core.route.current.view, referenceDate: core.route.current.referenceDate,
-    onSave: router.save, onLoad: () => router.navigate("history"), onOpenAi: router.openAiForChart,
+    onSave: router.save, onLoad: () => router.navigate("/profile?tab=charts"), onOpenAi: router.openAiForChart,
     onSelectCalendarView: (view: string) => router.openPickerTarget("calendar", view),
     onSanshiOptionsChange: updaters.updateSanshiOptions, onSanshiWorkspaceChange: updaters.updateSanshiWorkspace,
     onSanshiSnapshotChange: updaters.updateSanshiSnapshot, onTaiyiWorkspaceChange: updaters.updateTaiyiWorkspace,
@@ -271,7 +274,7 @@ function AppContent() {
   });
 
   const desktopWorkbenchChrome = useAppWorkbenchChrome({
-    isDesktopLayout, page, menuId: mode === "direction" ? "direction" : activeMenu?.id, subtabId,
+    isDesktopLayout, page, kind, menuId: mode === "direction" ? "direction" : activeMenu?.id, subtabId,
     topBarKindLabel: sel.topBarKindLabel, chartName: step === "result" ? chart?.name : undefined,
     activeProfileName: activeProfile.name, activeCapabilities, hasActiveChart: Boolean(chart || pcChart || dir.directionContext),
     openTechniquePicker: ui.openTechniquePicker, openCommandPalette: ui.openCommandPalette,
@@ -280,7 +283,7 @@ function AppContent() {
     setCommandPaletteOpen: ui.setCommandPaletteOpen, setShowSmallTools: ui.setShowSmallTools,
     setShowAboutModal: ui.setShowAboutModal, setProfileEditorEntry: ui.setProfileEditorEntry,
     openProfileModal: ui.openProfileModal, openAiForChart: router.openAiForChart, save: router.save,
-    recalculateChart: calcActions.recalculateChart, route: core.route,
+    recalculateChart: calcActions.recalculateChart, autoStartTechnique: calcActions.autoStartTechnique, route: core.route,
   });
 
   return (
@@ -293,10 +296,10 @@ function AppContent() {
         theme={resolveThemeId(theme)} paperTone={paperTone} onSelectAppearance={ui.selectAppearance}
         onOpenCommandPalette={ui.openCommandPalette}
         activeTab={mode === "direction" && page === "chart" ? "technique" : undefined}
-        directionWorkspace={(mode === "direction" && page === "chart") || page === "planetarium"}
+        directionWorkspace={(mode === "direction" && page === "chart") || isPlanetariumRoute({ page, subtab: core.lidianSubtab })}
         account={<AppAccountButton session={session} onNavigateProfile={() => router.navigate("profile")} onNavigateMember={() => router.navigate("member")} onOpenAuth={router.openAuth} onSignOut={() => void ui.signOutFromTopBar()} />}
         showMobileBar={viewFlags.showMobileBar} hideBottomBar={pushStack} motionMode={core.pageMotionMode}
-        onEdgeBack={pushStack ? () => router.navigatePushStackBack(page === "chart" ? "techniques" : "lidian") : undefined}
+        onEdgeBack={pushStack ? () => router.navigatePushStackBack(page === "chart" ? "techniques" : page === "member" || page === "payment-return" ? "profile" : "lidian") : undefined}
         moreActions={{ isDark: ui.isDarkAppearance, onToggleTheme: ui.toggleAppearance, onOpenHelp: ui.openHelp, onOpenTools: ui.openSmallTools, onOpenAbout: ui.openAbout }}
         immersiveAsk={page === "ai"} onOpenPicker={ui.openTechniquePicker}
         onQuickAskAi={() => router.openQuickAsk(page === "chart" ? "workbench" : "tabbar")}
@@ -304,9 +307,9 @@ function AppContent() {
         header={
           !isDesktopLayout ? (
             <AppMobileTopBar
-              page={page} step={step} mode={mode} kind={kind} chart={chart} aiExportChart={aiExportChart}
+              page={page} lidianSubtab={core.lidianSubtab} step={step} mode={mode} kind={kind} chart={chart} aiExportChart={aiExportChart}
               activeCapabilities={activeCapabilities} pageCapabilities={pageCapabilities}
-              topBarKindLabel={sel.topBarKindLabel} mobilePageLabel={resolveMobilePageLabel(page, sel.topBarKindLabel)}
+              topBarKindLabel={sel.topBarKindLabel} mobilePageLabel={resolveMobilePageLabel(page, sel.topBarKindLabel, core.lidianSubtab)}
               pushStack={pushStack} isDesktopLayout={isDesktopLayout} isDarkAppearance={ui.isDarkAppearance}
               paperTone={paperTone} canExportCurrent={canExportCurrent} canSaveCurrent={canSaveCurrent}
               directionContext={dir.directionContext} directionCurrentChart={dir.directionCurrentChart}
@@ -330,7 +333,7 @@ function AppContent() {
           ) : undefined
         }
       >
-        <ToastNotice message={notice} onConsumed={() => setNotice("")} />
+        <AppNoticeLeaf />
         <ToastNotice message={core.catalogNotice} tone="warning" onConsumed={() => core.setCatalogNotice("")} />
         {page === "chart" && aiReturnTrace && !core.activeObservationTrace ? (
           <AiReturnTraceBanner
@@ -341,6 +344,7 @@ function AppContent() {
         ) : null}
 
         <AgentObservatoryCoordinatorProvider value={agentCoordinator}>
+          <AppRouteOutletProvider value={{ renderView: () => null }}><Matches /></AppRouteOutletProvider>
           <WorkbenchChromeProvider value={desktopWorkbenchChrome}>
             <AppWorkbenchStage
               page={page} step={step} mode={mode} kind={kind} setKind={setKind} setMenuId={setMenuId}
@@ -385,7 +389,7 @@ function AppContent() {
             directionRecoveryRequired={dir.directionRecoveryRequired} directionRecovery={directionRecovery}
             directionWorkspaceStatus={dir.directionWorkspaceStatus} directionRadixStatus={dir.directionRadix.status}
             showAiWorkspace={derivedAi.showAiWorkspace} aiWorkspace={derivedAi.aiWorkspace} aiCaseLaunch={core.aiCaseLaunch}
-            quickHandoff={ui.quickHandoff} lidianSubtab={core.lidianSubtab}
+            quickHandoff={ui.quickHandoff} lidianSubtab={core.lidianSubtab} xuanshiSubtab={core.xuanshiSubtab}
             astrodataHostRef={core.astrodataHostRef} astrodataEdgeRef={core.astrodataEdgeRef}
             openedHelp={ui.openedHelp} showHelp={ui.showHelp} setShowHelp={ui.setShowHelp}
             route={core.route} calculateEpoch={calc.calculateEpoch} setCalculating={calc.setCalculating}
@@ -409,10 +413,8 @@ function AppContent() {
         onToggleShortcut={toggleCustomShortcut} activeProfile={activeProfile} page={page}
         pickerMenuId={sel.pickerMenuId} pickerSubtabId={sel.pickerSubtabId} customShortcuts={customShortcuts}
         theme={theme} paperTone={paperTone}
-        onSelectTechnique={(nextKind, nextMenu, nextSubtab, nextView) => {
-          calcActions.autoStartTechnique(nextKind, nextMenu, nextSubtab, nextView ? { view: nextView } : undefined);
-        }}
-        onOpenPickerTarget={(nextMenu, nextSubtab, nextView) => router.openPickerTarget(nextMenu, nextSubtab, nextView)}
+        onSelectTechnique={(nextKind, nextMenu, nextSubtab, nextView) => calcActions.autoStartTechnique(nextKind, nextMenu, nextSubtab, nextView ? { view: nextView } : undefined)}
+        onOpenPickerTarget={router.openPickerTarget}
         onApplyProfile={applyProfileToForm} onNotice={setNotice} onNavigate={router.navigate}
         onSelectAppearance={ui.selectAppearance} onQuickCastQimen={calcActions.quickCastQimen}
         onOpenSmallTools={ui.openSmallTools} onNewChart={calcActions.startNewChart}
@@ -422,7 +424,7 @@ function AppContent() {
         saveChart={derivedAi.validSaveDraft ? core.saveChart : null} saveKey={core.saveKey} generation={generation}
         saveOperations={core.saveOperations.current} saveProvenance={core.pendingSave.current?.provenance ?? { origin: "anonymous" }}
         onOpenAuth={router.openAuth} onCloseModal={router.closeModal} auth={ui.auth}
-        onAuthenticated={router.completeAuthentication} onToggleAuthMode={(authMode) => ui.setAuth(authMode)}
+        onAuthenticated={router.completeAuthentication} onToggleAuthMode={ui.setAuth}
         profileEditorEntry={ui.profileEditorEntry} profileModalTrigger={ui.profileModalTrigger}
         onCloseProfileModal={() => { ui.setShowProfileModal(false); ui.setProfileEditorEntry(undefined); }}
         handledProfileEvent={core.handledProfileEvent}
@@ -437,11 +439,7 @@ function AppContent() {
         chartForAi={derivedAi.chartForAi} topBarKindLabel={sel.topBarKindLabel} session={session}
         shareUrl={shareUrl} activeKind={kind} onCopyExport={copyAiExport} onExportFormat={exportAi}
         onCloseQuickAsk={() => ui.setQuickAskOpen(false)}
-        onExpandQuickAsk={({ id, chatId, draft, hasSourceChart }) => {
-          ui.setQuickHandoff({ id, chatId, draft });
-          if (hasSourceChart) router.openAiForChart();
-          else router.push({ page: "ai", step: "input" });
-        }}
+        onExpandQuickAsk={({ id, chatId, draft, hasSourceChart }) => { ui.setQuickHandoff({ id, chatId, draft }); if (hasSourceChart) router.openAiForChart(); else router.push({ page: "ai", step: "input" }); }}
       />
     </div>
   );

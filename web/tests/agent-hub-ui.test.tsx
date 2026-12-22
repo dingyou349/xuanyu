@@ -208,17 +208,22 @@ describe("灵枢 Agent Hub 工作台全链路集成测试", () => {
 
     render(<AgentHubWorkspace visible embedded />);
 
-    const serviceGrid = screen.getByRole("group", { name: "六大多维命理服务入口" });
-    const cards = within(serviceGrid).getAllByRole("button");
-    expect(cards).toHaveLength(6);
-    expect(screen.getByText("全景命盘")).toBeInTheDocument();
-    expect(screen.getByText("流年运势")).toBeInTheDocument();
-    expect(screen.getByText("事业财运")).toBeInTheDocument();
-    expect(screen.getByText("感情合盘")).toBeInTheDocument();
-    expect(screen.getByText("即时起课")).toBeInTheDocument();
-    expect(screen.getByText("择吉日课")).toBeInTheDocument();
+    const serviceGrid = screen.getByRole("group", { name: "快捷问策入口" });
+    const pills = within(serviceGrid).getAllByRole("button");
+    expect(pills).toHaveLength(5);
+    expect(screen.getByRole("button", { name: "填写生辰" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "今日一签" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "看本命底色" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "今年流年" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "更多" })).toBeInTheDocument();
 
-    expect(screen.getByText(/示例 · 点此填写真实生辰/)).toBeInTheDocument();
+    // 按需展开填写生辰与今日一签，初始零卡片堆砌
+    fireEvent.click(screen.getByRole("button", { name: "填写生辰" }));
+    expect(screen.getByRole("button", { name: "收起填写生辰" })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "今日一签" }));
+    expect(screen.getByRole("button", { name: "收起今日一签" })).toBeInTheDocument();
+
+    expect(screen.getByRole("button", { name: "切换或编辑命主档案" })).toHaveTextContent(/示例/);
 
     fireEvent.click(screen.getByRole("button", { name: "选择合盘对象" }));
     fireEvent.click(await screen.findByRole("button", { name: /沈知行/ }));
@@ -264,7 +269,7 @@ describe("灵枢 Agent Hub 工作台全链路集成测试", () => {
 
     render(<ObservatoryHarness initialProfile={SELF_PROFILE} />);
 
-    fireEvent.click(screen.getByRole("button", { name: /全景命盘/ }));
+    fireEvent.click(screen.getByRole("button", { name: /看本命底色/ }));
 
     expect(await screen.findByText("跨体系合参结论")).toBeInTheDocument();
     expect(screen.getByText("丙火得印生助，判断力较稳")).toBeInTheDocument();

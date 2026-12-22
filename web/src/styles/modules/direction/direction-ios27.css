@@ -1,0 +1,142 @@
+/* ==========================================================================
+   iOS 27 · Direction & Transit Studio Refinement (direction-ios27.css)
+   - 清除三分性主星时期卡左侧 3px 硬竖条，改为同心 16px 语义半透圆角卡；
+   - 统一星运侧栏、工具弹窗、筛选卡与上下文胶囊的曲率、浅色抬升与深色高光；
+   - 提供时期卡轻盈浮现与按钮触觉弹簧，遵守减弱动态效果协议。
+   ========================================================================== */
+@layer components {
+  .direction-context-bar {
+    border-bottom: 1px solid var(--xy-hairline);
+  }
+
+  .desktop-direction-tabs-sidebar:not(.xy-ios-glass-panel) {
+    border-radius: 22px;
+    border-color: var(--xy-hairline);
+  }
+
+  .sidebar-tab-item {
+    border-radius: 10px;
+    transition:
+      background-color 160ms var(--xy-ios-ease-snappy),
+      border-color 160ms var(--xy-ios-ease-snappy),
+      color 160ms var(--xy-ios-ease-snappy),
+      transform 160ms var(--xy-ios-ease-snappy);
+  }
+
+  .mobile-direction-ribbon-bar {
+    border-radius: 18px;
+    border-color: var(--xy-hairline);
+  }
+
+  .all-techniques-btn,
+  .triplicity-system-options button,
+  .pd-dc-badge,
+  .pd-current-age-tag {
+    border-radius: var(--xy-radius-full, 999px);
+  }
+
+  .pd-column-filter-popup,
+  .pd-custom-terms-panel,
+  .pd-calc-error-banner,
+  .triplicity-house-significations,
+  .direction-tools-list button {
+    border-radius: 14px;
+    border-color: var(--xy-hairline);
+  }
+
+  /* 清除三分性主星时期卡 3px 左竖条，升级为 16px 柔和语义色圆角卡片 */
+  .triplicity-panel .triplicity-period {
+    border: 1px solid var(--xy-hairline);
+    border-radius: 16px;
+    padding: 12px 16px;
+    background: var(--xy-surface);
+    transition:
+      border-color 160ms var(--xy-ios-ease-snappy),
+      background-color 160ms var(--xy-ios-ease-snappy),
+      transform 180ms var(--xy-ios-ease-snappy);
+  }
+
+  .triplicity-panel .triplicity-period.angular {
+    border-color: color-mix(in srgb, var(--horosa-direction-level-1) 36%, var(--xy-hairline));
+    background: color-mix(in srgb, var(--horosa-direction-level-1) 6%, var(--xy-surface));
+  }
+
+  .triplicity-panel .triplicity-period.succedent {
+    border-color: color-mix(in srgb, var(--horosa-direction-level-3) 36%, var(--xy-hairline));
+    background: color-mix(in srgb, var(--horosa-direction-level-3) 6%, var(--xy-surface));
+  }
+
+  .triplicity-panel .triplicity-period.cadent {
+    border-color: color-mix(in srgb, var(--xy-danger) 34%, var(--xy-hairline));
+    background: color-mix(in srgb, var(--xy-danger) 6%, var(--xy-surface));
+  }
+
+  :root[data-theme="paper"] .desktop-direction-tabs-sidebar:not(.xy-ios-glass-panel),
+  :root[data-theme="paper"] .triplicity-period,
+  :root[data-theme="paper"] .mobile-direction-ribbon-bar,
+  :root[data-theme="paper"] .pd-column-filter-popup {
+    box-shadow: 0 1px 3px color-mix(in srgb, var(--xy-text) 4%, transparent);
+  }
+
+  :root[data-theme="ink"] .desktop-direction-tabs-sidebar:not(.xy-ios-glass-panel),
+  :root[data-theme="ink"] .triplicity-period,
+  :root[data-theme="ink"] .mobile-direction-ribbon-bar,
+  :root[data-theme="ink"] .pd-column-filter-popup {
+    box-shadow: inset 0 0.5px 0 color-mix(in srgb, var(--xy-text) 10%, transparent);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .triplicity-period:hover {
+      transform: translateY(-1px);
+    }
+
+    .direction-tools-list button:hover {
+      border-color: var(--xy-hairline-strong, var(--xy-border-strong));
+      background: var(--xy-surface-raised);
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    @keyframes xy-direction-card-in {
+      from {
+        opacity: 0;
+        translate: 0 6px;
+      }
+
+      to {
+        opacity: 1;
+        translate: 0 0;
+      }
+    }
+
+    .triplicity-period {
+      animation: xy-direction-card-in 260ms var(--xy-ios-ease-smooth) backwards;
+    }
+
+    .triplicity-period:nth-child(2) { animation-delay: 28ms; }
+    .triplicity-period:nth-child(3) { animation-delay: 56ms; }
+    .triplicity-period:nth-child(n + 4) { animation-delay: 84ms; }
+
+    .sidebar-tab-item:active,
+    .ribbon-tab-chip:active,
+    .action-pill-btn:active,
+    .direction-context-radix-pill:active,
+    .direction-context-ask-btn:active,
+    .all-techniques-btn:active {
+      transform: scale(0.98);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .triplicity-period,
+    .sidebar-tab-item,
+    .ribbon-tab-chip,
+    .action-pill-btn,
+    .direction-context-radix-pill,
+    .direction-context-ask-btn,
+    .all-techniques-btn {
+      animation: none;
+      transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease;
+    }
+  }
+}

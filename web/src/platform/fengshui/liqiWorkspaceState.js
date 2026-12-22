@@ -11,7 +11,7 @@ import { fuxing } from './fuxing.js';
 import { jingyin } from './jingyin.js';
 import { dagua } from './dagua.js';
 import { xingshi } from './xingshi.js';
-import { yearGods, dayCourse, zaoMing } from './zeri.js';
+import { yearGods, dayCourse, zaoMing, liChunYearOfDate } from './zeri.js';
 import { LUOPAN_TYPES, LUOPAN_TYPE_NOTE, LUOPAN_PARTS, TIANXING_JI, TIANXING_BAGUI, TIANXING_NOTE,
   TIANXING_BAGUI_USE, DIMU9_STARS, DIMU9_NOTE, HUANGQUAN_PAN_NOTE, JIEQI_NOTE, YIPAN_CONTENT,
   YAO384_NOTE, XIA_LUOPAN_NEI, XIA_LUOPAN_WAI, XIA_LUOPAN_NOTE, LUOPAN_USE_RULES, PAI_NEEDLE_USE } from './fengshuiLuopanData.js';
@@ -101,7 +101,7 @@ export function computeLiqi(school, state, { geo = null } = {}) {
 				laiLong: zr.laiLong || undefined, zhuMing: zr.zhuYear ? { year: +zr.zhuYear, isMale: zr.zhuMale } : undefined,
 				showDeep: zr.showDeep, yongShi: zr.yongShi, hourGanZhi: zr.hourGanZhi, yun: zr.yun,
 				zibaiA: zr.zibaiA, zibaiB: zr.zibaiB, chongFuStar: zr.chongFuStar, chongFuGong: zr.chongFuGong, dongCombo: zr.dongCombo }); }catch(e){ _zm = null; } }
-			const _yg = yearGods(zr.year);
+			const _yg = yearGods(_ok ? liChunYearOfDate(zr.year, _m, _d) : zr.year);
 			return { available: true, isZeri: true, yg: _yg, course: _course, zaoming: _zm, zuoShan: zr.zuoShan, zuoShanCheck: zuoShanYearCheck(zr.zuoShan, _yg) }; }
 		case 'liufa': return xuankongLiufa({ yun: lf.yun, zuoShan: lf.zuoShan, xiangShan: lf.xiangShan, year: lf.year });
 		case 'mingli': return mingli({ mingYear: ml.mingYear, isMale: ml.isMale, zhaiZuoGua: ml.zhaiZuoGua });

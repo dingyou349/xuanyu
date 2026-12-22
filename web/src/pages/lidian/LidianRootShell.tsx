@@ -1,52 +1,39 @@
-import { useEffect, useMemo, useState } from "react";
-import { Button } from "@/components/ui/button";
-import { LiquidTabIndicator } from "@/components/ui/liquid-tab-indicator";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { BookOpen, CalendarDays, Leaf, Sun } from "lucide-react";
+import { SegmentedControl, type SegmentedOption } from "@/components/ui/segmented-control";
 import { Skeleton } from "@/components/ui/skeleton";
-import { Icon, type IconName } from "../../design/icons";
+import { IosLargeTitleHeader } from "../../components/shared/IosLargeTitleHeader";
 import { useSolarTerm } from "../../design/useSolarTerm";
 import { ensureScriptConverter } from "../../dianji/dianjiScriptDisplay";
 import { getRealtimeCosmicSnapshot } from "../../MobileDashboardPortal";
+import { getShellScrollContainer, scrollShellTo, subscribeShellScroll } from "../../shell/shellScroll";
 import {
   getLidianArchiveStats,
   loadLidianCoreData,
   prepareUpcomingAuspiciousDays,
 } from "./lidianData";
+import { LidianArchiveShelfGrid, type LidianArchiveShelfItem } from "./LidianArchiveShelfGrid";
 import { LidianDailyAlmanacSection } from "./LidianDailyAlmanacSection";
-import { LidianSolarTermsCodex } from "./LidianSolarTermsCodex";
 import { LidianDailyCuration } from "./LidianDailyCuration";
+import { LidianMonthCalendarView } from "./LidianMonthCalendarView";
 import { LidianScriptToggle } from "./LidianScriptToggle";
 import { LidianSectionHead } from "./LidianSectionHead";
+import { LidianSolarTermsCodex } from "./LidianSolarTermsCodex";
 import { getPentadGloss } from "./pentadGlosses";
-import "./lidian-codex.css";
-
-/**
- * 历典：文化与星象内容的一级主场（东方天文历典馆）。
- *
- * 四板块结构：
- * 1. 当日实时日课通书台（支持切日、四柱、宜忌、神煞方位与十二时辰互动横带）
- * 2. 典藏六卷活数据书目（节气通书 / 玄学史略 / 名人星盘 / 浑天星象 / 典籍 / 验证）
- * 3. 二十四节气 × 七十二候全年实算典录（支持四季筛选与驻留品鉴）
- * 4. 历典今日一读（玄学史略离线精选）与近十四日吉日速递
- */
-
 import { normalizeLidianTab, type LidianTab } from "./lidianTabs";
+import "./lidian-codex.css";
+import "./lidian-mobile-views.css";
+
 export { normalizeLidianTab, type LidianTab };
 
-interface Entry {
-  tab: LidianTab;
-  shelf: string;
-  title: string;
-  description: string;
-  metric: string;
-  icon: IconName;
-}
+export type LidianViewId = "today" | "calendar" | "terms" | "curation";
 
-const ARCHIVE_SHELF_SECTIONS = [
-  { shelf: "典藏卷目", targetId: "xy-lidian-entries-section" },
-  { shelf: "今日通书", targetId: "xy-lidian-almanac" },
-  { shelf: "二十四节气", targetId: "xy-lidian-terms-heading" },
-  { shelf: "典籍与吉日", targetId: "xy-lidian-curation-heading" },
-] as const;
+const VIEW_ITEMS: ReadonlyArray<{ id: LidianViewId; label: string; icon: typeof Sun }> = [
+  { id: "today", label: "今日黄历", icon: Sun },
+  { id: "calendar", label: "月历择吉", icon: CalendarDays },
+  { id: "terms", label: "节气物候", icon: Leaf },
+  { id: "curation", label: "日读典藏", icon: BookOpen },
+];
 
 export interface LidianRootShellProps {
   /** 当前栏目，来自路由 subtab。 */
@@ -67,6 +54,17 @@ export interface LidianRootShellProps {
   onAskDay?: (date: string, summary: string) => void;
 }
 
+function parseYmdDate(ymd: string): Date | null {
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(ymd.trim());
+  if (!match) return null;
+  const parsed = new Date(Number(match[1]), Number(match[2]) - 1, Number(match[3]), 12, 0, 0);
+  return Number.isNaN(parsed.getTime()) ? null : parsed;
+}
+
+/**
+ * 历典：双端统一四栏视图（今日黄历 · 月历择吉 · 节气物候 · 日读典藏）。
+ * 消除旧长页重复模块，吸顶分栏切换，跨栏共享所选日期。
+ */
 export function LidianRootShell({
   onSelectTab,
   onOpenTongshu,
@@ -80,37 +78,36 @@ export function LidianRootShell({
   onAskDay,
 }: LidianRootShellProps) {
   const solarTerm = useSolarTerm();
-
+  const [activeView, setActiveView] = useState<LidianViewId>("today");
+  const [selectedDate, setSelectedDate] = useState<Date>(() => new Date());
   const [stats, setStats] = useState(() => getLidianArchiveStats());
   const [curationReady, setCurationReady] = useState(false);
-  const [activeSectionId, setActiveSectionId] = useState<string>(ARCHIVE_SHELF_SECTIONS[0].targetId);
+  const stickyRef = useRef<HTMLDivElement>(null);
   const cosmic = useMemo(() => getRealtimeCosmicSnapshot(), []);
 
+  // 同步监测吸顶状态（无 React state 渲染滞后，滚动到顶透明、贴顶瞬间切实底）
   useEffect(() => {
-    if (typeof window === "undefined" || typeof IntersectionObserver === "undefined") return;
-    const targets = ARCHIVE_SHELF_SECTIONS
-      .map((item) => document.getElementById(item.targetId))
-      .filter((el): el is HTMLElement => el !== null);
-    if (targets.length === 0) return;
+    const syncStuck = () => {
+      const el = stickyRef.current;
+      if (!el) return;
+      const container = getShellScrollContainer();
+      const baseTop = container ? container.getBoundingClientRect().top : 0;
+      const stickyTop = Number.parseFloat(getComputedStyle(el).top) || 0;
+      const scrollPos = container ? container.scrollTop : window.scrollY;
+      const next = el.getBoundingClientRect().top - baseTop <= stickyTop + 2 && scrollPos > 10;
+      if (next) el.dataset.stuck = "true";
+      else delete el.dataset.stuck;
+    };
+    const unsubscribe = subscribeShellScroll(syncStuck, { passive: true });
+    window.addEventListener("resize", syncStuck, { passive: true });
+    syncStuck();
+    return () => {
+      unsubscribe();
+      window.removeEventListener("resize", syncStuck);
+    };
+  }, []);
 
-    const visibleIds = new Set<string>();
-    const observer = new IntersectionObserver(
-      (entries) => {
-        for (const entry of entries) {
-          if (entry.isIntersecting) visibleIds.add(entry.target.id);
-          else visibleIds.delete(entry.target.id);
-        }
-        if (visibleIds.size === 0) return;
-        const firstVisible = ARCHIVE_SHELF_SECTIONS.find((item) => visibleIds.has(item.targetId));
-        if (firstVisible) setActiveSectionId(firstVisible.targetId);
-      },
-      { rootMargin: "-15% 0px -65% 0px", threshold: [0, 0.1, 0.5] },
-    );
-
-    targets.forEach((el) => observer.observe(el));
-    return () => observer.disconnect();
-  }, [curationReady]);
-
+  // 首帧后异步水合典藏语料与近十四日吉日缓存
   useEffect(() => {
     let cancelled = false;
     let rafId = 0;
@@ -149,44 +146,73 @@ export function LidianRootShell({
     };
   }, []);
 
-  const entries: readonly Entry[] = useMemo(
+  const switchView = useCallback((next: LidianViewId) => {
+    setActiveView(next);
+    const container = getShellScrollContainer();
+    const scrollPos = container ? container.scrollTop : window.scrollY;
+    if (scrollPos > 96) {
+      scrollShellTo({ top: 0, behavior: "auto" });
+    }
+  }, []);
+
+  const inspectDateInToday = useCallback((ymd: string) => {
+    const parsed = parseYmdDate(ymd);
+    if (parsed) setSelectedDate(parsed);
+    switchView("today");
+  }, [switchView]);
+
+  const viewOptions = useMemo<readonly SegmentedOption<LidianViewId>[]>(
+    () =>
+      VIEW_ITEMS.map(({ id, label, icon: ViewIcon }) => ({
+        value: id,
+        label: (
+          <span className="xy-lidian-view-tab-label">
+            <ViewIcon className="xy-lidian-view-tab-icon size-3.5" aria-hidden="true" />
+            <span>{label}</span>
+          </span>
+        ),
+      })),
+    [],
+  );
+
+  const archiveEntries: readonly LidianArchiveShelfItem[] = useMemo(
     () => [
       {
         tab: "dianji",
-        shelf: "古籍书库",
-        title: "术数典籍",
-        description: "186 种术数古籍全文检索、默认简体精读与底本对照",
-        metric: "186 种 · 662 万字 · 22 门类",
+        shelf: "古籍书房",
+        title: "典籍书房",
+        description: "186 部术数古籍全文检索、繁简原字切换与双层校勘精读",
+        metric: "186 种 · 662 万字",
         icon: "book",
       },
       {
         tab: "tongshu",
         shelf: "时令通书",
-        title: "节气通书",
-        description: "农历月历、老黄历与五派通书择日",
+        title: "节气通书工作台",
+        description: "完整农历月历、老黄历与五派通书择日",
         metric: `${solarTerm.current.name} · ${solarTerm.current.hexagram}卦当令`,
         icon: "calendar",
       },
       {
         tab: "xuanshi",
-        shelf: "史志源流",
-        title: "玄学史略",
-        description: "历代方士人物、正史天象志与地理图考",
+        shelf: "中华玄史",
+        title: "中国玄学史",
+        description: "历代天象大典、玄学万象、名家列传、玄学地图与朝代时间轴",
         metric: `${stats.xuanxueEvents.toLocaleString("zh-CN")} 史事 · ${stats.celestialEvents.toLocaleString("zh-CN")} 天象`,
         icon: "scrollTools",
       },
       {
         tab: "astrodata",
         shelf: "星盘典藏",
-        title: "名人星盘",
+        title: "名人星盘数据库",
         description: "中外名人离线出生资料库，支持一键排盘",
-        metric: `${stats.astrodataTotalCount.toLocaleString("zh-CN")} 份档案 · ${stats.sageCasesCount} 位先贤`,
+        metric: `${stats.astrodataTotalCount.toLocaleString("zh-CN")} 档案 · ${stats.sageCasesCount} 先贤`,
         icon: "natalWheel",
       },
       {
         tab: "planetarium",
         shelf: "三维天象",
-        title: "浑天星象",
+        title: "浑天星象馆",
         description: "实时三维星空穹顶、星官分野与天象模拟",
         metric: `${cosmic.phaseName} · 日${cosmic.sunSign} · 月${cosmic.moonSign}`,
         icon: "celestialSphere",
@@ -194,9 +220,9 @@ export function LidianRootShell({
       {
         tab: "verify",
         shelf: "统计验证",
-        title: "实证检验",
+        title: "实证检验台",
         description: "精确假设检验、分层森林图与事盘回访统计",
-        metric: "精确 Fisher/二项 · 事盘回访",
+        metric: "精确检验 · 事盘回访",
         icon: "chart",
       },
     ],
@@ -211,7 +237,7 @@ export function LidianRootShell({
     dianji: onOpenDianji,
     verify: onOpenVerify,
   };
-  const open = (tab: LidianTab) => {
+  const openHall = (tab: LidianTab) => {
     const opener = openers[tab];
     if (opener) opener();
     else onSelectTab(tab);
@@ -221,28 +247,29 @@ export function LidianRootShell({
 
   return (
     <div className="xy-page xy-lidian">
-      {/* 书馆卷首眉题：东方天文历典馆 + 当候白话物候、竖排朱砂题签与简繁切换 */}
+      <IosLargeTitleHeader title="历典" subtitle={`${solarTerm.current.name} · ${solarTerm.pentad.label}`} />
+      {/* 紧凑卷首眉题 */}
       <header className="xy-lidian-masthead">
         <div className="xy-lidian-masthead-top">
-          <div className="flex min-w-0 flex-1 flex-col gap-2">
-            <div className="flex flex-wrap items-center gap-2.5">
+          <div className="xy-lidian-masthead-main">
+            <div className="xy-lidian-masthead-eyebrow">
               <span className="xy-seal-badge">历典馆</span>
               <span className="xy-lidian-term-telemetry xy-telemetry-num">
                 <i className="xy-lidian-term-dot" aria-hidden="true" />
                 <span>
-                  {solarTerm.current.name} · {solarTerm.current.hexagram}卦当令 · {solarTerm.current.traditionalColor}
+                  {solarTerm.current.name} · {solarTerm.current.hexagram}卦 · {solarTerm.pentad.label}
                 </span>
               </span>
+              <LidianScriptToggle className="xy-lidian-script-mobile" />
             </div>
-            <h1 className="m-0 font-display text-[clamp(26px,3.2vw,36px)] font-medium leading-[1.18] tracking-[0.1em] text-xy-text">
-              东方天文历典馆
-            </h1>
+            <h1 className="xy-lidian-masthead-title">东方天文历典馆</h1>
             <p className="xy-lidian-masthead-lead">
-              阅历法通书、研百部典籍、考历代史志、观三维穹顶
+              观今日黄历与个人流日、翻农历月历择吉、赏二十四节气物候、读历代典藏
             </p>
           </div>
+
           <div className="xy-lidian-masthead-season">
-            <div className="flex min-w-0 flex-col items-start gap-1 text-left sm:items-end sm:text-right">
+            <div className="flex min-w-0 flex-col items-end gap-1 text-right">
               <span className="font-display text-[13.5px] font-semibold tracking-[0.06em] text-xy-accent">
                 {solarTerm.pentad.label} · {solarTerm.pentad.name}
               </span>
@@ -257,140 +284,91 @@ export function LidianRootShell({
             </span>
           </div>
         </div>
-
-        <div className="xy-lidian-masthead-bar">
-          <nav
-            className="xy-lidian-masthead-nav xy-has-tab-indicator"
-            aria-label="历典板块导航"
-          >
-            <LiquidTabIndicator />
-            {ARCHIVE_SHELF_SECTIONS.map((item) => {
-              const isActive = activeSectionId === item.targetId;
-              return (
-                <button
-                  key={item.targetId}
-                  type="button"
-                  aria-current={isActive ? "location" : undefined}
-                  className={`xy-lidian-masthead-link${isActive ? " is-active" : ""}`}
-                  onClick={() => {
-                    setActiveSectionId(item.targetId);
-                    const target = document.getElementById(item.targetId);
-                    if (!target) return;
-                    const reduced = typeof window !== "undefined" && window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
-                    target.scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "start" });
-                  }}
-                >
-                  <span className="font-display tracking-[0.04em]">{item.shelf}</span>
-                </button>
-              );
-            })}
-          </nav>
-
-          <LidianScriptToggle />
-        </div>
       </header>
 
-      {/* 板块 01：典藏六卷活数据书目（首屏直达六馆） */}
-      <section id="xy-lidian-entries-section" className="xy-lidian-codex-section xy-lidian-anchor-target" aria-labelledby="xy-lidian-entries">
-        <LidianSectionHead
-          id="xy-lidian-entries"
-          title="典藏卷目"
-          lead="六卷实算典藏，一键直达古籍、通书、史志与星象"
-          summary={`六卷典藏 · 186 部术数典籍 · ${stats.historiesCount} 部古史索引`}
+      {/* 吸顶 4 栏视图切换条 */}
+      <div ref={stickyRef} className="xy-lidian-sticky-bar">
+        <SegmentedControl<LidianViewId>
+          value={activeView}
+          options={viewOptions}
+          onValueChange={switchView}
+          ariaLabel="历典视图切换"
+          size="sm"
+          fullWidth
+          className="xy-lidian-view-tabs"
+          buttonClassName="xy-lidian-view-tab-btn max-md:h-[38px] max-md:min-h-[38px] max-md:px-1.5 max-[359px]:px-1 max-[359px]:text-[11px]"
         />
-        <div className="xy-lidian-grid">
-          {entries.map((entry, index) => (
-            <article
-              key={entry.tab}
-              data-slot="card"
-              className="xy-lidian-volume-card"
-              data-featured={index === 0 ? "true" : undefined}
-            >
-              <Button
-                unstyled
-                type="button"
-                className="xy-lidian-entry"
-                onClick={() => open(entry.tab)}
-              >
-                <span className="xy-lidian-volume-body">
-                  <span className="xy-lidian-volume-top">
-                    <span className="xy-lidian-volume-shelf">{entry.shelf}</span>
-                    <span className="xy-lidian-volume-icon" aria-hidden="true">
-                      <Icon name={entry.icon} size={18} />
-                    </span>
-                  </span>
-                  <span className="xy-lidian-entry-copy">
-                    <strong className="xy-lidian-volume-title">{entry.title}</strong>
-                    <span className="xy-lidian-volume-desc">{entry.description}</span>
-                  </span>
-                </span>
-                <span className="xy-lidian-volume-foot">
-                  <span className="xy-lidian-volume-metric xy-telemetry-num">{entry.metric}</span>
-                  <Icon name="arrowRight" size={14} className="xy-lidian-volume-arrow" />
-                </span>
-              </Button>
-            </article>
-          ))}
-        </div>
-      </section>
-
-      {/* 板块 02：当日实时日课通书台 */}
-      <div id="xy-lidian-almanac" className="xy-lidian-anchor-target">
-        <LidianDailyAlmanacSection
-          onOpenAlmanacDate={onOpenAlmanacDate}
-          onCastDate={onCastDate}
-          onAskDay={onAskDay}
-        />
+        <LidianScriptToggle className="xy-lidian-script-desktop" />
       </div>
 
-      {/* 板块 03：二十四节气 × 七十二候全年典录 */}
-      <LidianSolarTermsCodex onOpenAlmanacDate={onOpenAlmanacDate} />
-
-      {/* 板块 04：典籍今日一读与近十四日吉日速递（首屏后异步载入，避免阻塞首帧） */}
-      {curationReady ? (
-        <LidianDailyCuration
-          onOpenXuanshi={() => open("xuanshi")}
-          onOpenDianji={() => open("dianji")}
-          onOpenAlmanacDate={onOpenAlmanacDate}
-        />
-      ) : (
-        <section
-          className="xy-lidian-curation-section"
-          aria-labelledby="xy-lidian-curation-heading"
-          aria-busy="true"
-        >
-          <LidianSectionHead
-            id="xy-lidian-curation-heading"
-            title="典籍一读 · 近期吉日"
-            lead="每日摘读正史天象与术数源流，速览近十四日通书吉辰"
-            summary="离线典藏精选 · 十四日通书实算"
+      {/* 四栏独立工作区 */}
+      <div className="xy-lidian-stage" data-view={activeView}>
+        {activeView === "today" && (
+          <LidianDailyAlmanacSection
+            selectedDate={selectedDate}
+            solarTerm={solarTerm}
+            onSelectDate={setSelectedDate}
+            onOpenCalendarView={() => switchView("calendar")}
+            onOpenAlmanacDate={onOpenAlmanacDate}
+            onCastDate={onCastDate}
+            onAskDay={onAskDay}
           />
-          <div className="xy-lidian-curation-grid" aria-hidden="true">
-            <div className="xy-lidian-reading-card min-h-[400px]">
-              <div className="flex items-center justify-between gap-3 border-b border-xy-hairline pb-3">
-                <Skeleton tone="subtle" className="h-7 w-48 rounded-full" />
-                <Skeleton tone="subtle" className="h-7 w-16 rounded-full" />
+        )}
+
+        {activeView === "calendar" && (
+          <LidianMonthCalendarView
+            selectedDate={selectedDate}
+            onSelectDate={setSelectedDate}
+            onInspectSelectedInToday={() => switchView("today")}
+            onOpenAlmanacDate={onOpenAlmanacDate}
+            onAskDay={onAskDay}
+          />
+        )}
+
+        {activeView === "terms" && (
+          <LidianSolarTermsCodex
+            onInspectTermDate={inspectDateInToday}
+            onOpenAlmanacDate={onOpenAlmanacDate}
+          />
+        )}
+
+        {activeView === "curation" && (
+          curationReady ? (
+            <LidianDailyCuration
+              onOpenXuanshi={() => openHall("xuanshi")}
+              onOpenDianji={() => openHall("dianji")}
+              onOpenAlmanacDate={onOpenAlmanacDate}
+              rightSlot={<LidianArchiveShelfGrid entries={archiveEntries} onOpen={openHall} />}
+            />
+          ) : (
+            <section
+              className="xy-lidian-curation-section"
+              aria-labelledby="xy-lidian-curation-heading"
+              aria-busy="true"
+            >
+              <LidianSectionHead
+                id="xy-lidian-curation-heading"
+                title="日读典藏 · 六卷书目"
+                lead="每日摘读正史天象与术数源流，一键直达六大离线典藏馆"
+                summary="离线典藏精选 · 中外术数合流"
+              />
+              <div className="xy-lidian-curation-grid">
+                <div className="xy-lidian-reading-card min-h-[360px]" aria-hidden="true">
+                  <div className="flex items-center justify-between gap-3 border-b border-xy-hairline pb-3">
+                    <Skeleton tone="subtle" className="h-7 w-48 rounded-full" />
+                    <Skeleton tone="subtle" className="h-7 w-16 rounded-full" />
+                  </div>
+                  <Skeleton tone="strong" className="h-6 w-2/3 rounded-full" />
+                  <Skeleton className="h-24 w-full rounded-lg" />
+                  <Skeleton className="h-3.5 w-11/12 rounded-full" />
+                  <Skeleton className="h-3.5 w-4/5 rounded-full" />
+                </div>
+                <LidianArchiveShelfGrid entries={archiveEntries} onOpen={openHall} />
               </div>
-              <Skeleton tone="strong" className="h-6 w-2/3 rounded-full" />
-              <Skeleton className="h-24 w-full rounded-lg" />
-              <Skeleton className="h-3.5 w-11/12 rounded-full" />
-              <Skeleton className="h-3.5 w-4/5 rounded-full" />
-            </div>
-            <div className="xy-lidian-auspicious-card min-h-[400px]">
-              <div className="flex items-center justify-between gap-3">
-                <Skeleton tone="strong" className="h-5 w-36 rounded-full" />
-                <Skeleton tone="subtle" className="h-7 w-16 rounded-full" />
-              </div>
-              <Skeleton tone="subtle" className="h-8 w-full rounded-full" />
-              <div className="flex flex-col gap-2.5 border-t border-xy-hairline pt-2.5">
-                {[0, 1, 2, 3].map((row) => (
-                  <Skeleton key={row} className="h-11 w-full rounded-lg" />
-                ))}
-              </div>
-            </div>
-          </div>
-        </section>
-      )}
+            </section>
+          )
+        )}
+      </div>
     </div>
   );
 }

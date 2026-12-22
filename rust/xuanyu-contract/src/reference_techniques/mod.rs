@@ -20,8 +20,8 @@ mod chart_protocol;
 mod predictive_protocol;
 mod formula;
 
-// Revision emitted by the v3.15.0 Python helper and Java PdWire.
-pub const PD_SYNC_REV: &str = "pd_method_sync_v29";
+// Revision emitted by the v3.17.0 Python helper and Java PdWire.
+pub const PD_SYNC_REV: &str = "pd_method_sync_v30";
 
 fn java_final_error(code: i64, message: &str) -> String {
     format!("{JAVA_FINAL_EXCEPTION}{}", json!({"ResultCode":code,"Result":message}))

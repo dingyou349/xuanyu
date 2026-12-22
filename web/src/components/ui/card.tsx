@@ -1,16 +1,8 @@
 import * as React from "react"
-import { m, type HTMLMotionProps } from "motion/react"
 import { cn } from "@/design/cn"
-import { INTERACTIVE_CARD_HOVER, INTERACTIVE_CARD_TAP, PRESS_SPRING, toMotionSpring } from "@/design/motion"
 import { SectionHeader } from "@/components/shared/SectionHeader"
 import { DIVIDER_B, PANEL_SHELL, SURFACE_TONES } from "@/components/shared/surfaces"
 import type { SharedBaseProps, SharedSurfaceTone } from "@/components/shared/types"
-
-const MOTION_CARD_TAGS = {
-  div: m.div,
-  section: m.section,
-  article: m.article,
-} as const
 
 export type CardElevation = "base" | "raised" | "sunken"
 
@@ -39,41 +31,25 @@ function Card({
     tone === "sunken" || tone === "muted" ? "sunken" : elevation
 
   const cardClassName = unstyled ? className : cn(
-    "group/card flex flex-col gap-(--card-spacing) overflow-hidden rounded-(--xy-r-card,14px) border py-(--card-spacing) text-sm shadow-[var(--xy-shadow-instrument)] transition-[border-color,background-color,box-shadow] duration-[180ms] ease-(--xy-ease-press) motion-reduce:transition-none [--card-spacing:--spacing(4)] has-data-[slot=card-footer]:pb-0 has-[>img:first-child]:pt-0 data-[size=sm]:[--card-spacing:--spacing(3)] data-[size=sm]:has-data-[slot=card-footer]:pb-0 *:[img:first-child]:rounded-t-(--xy-r-card,14px) *:[img:last-child]:rounded-b-(--xy-r-card,14px)",
-    tone === "default" && effectiveElevation === "base" && "border-xy-hairline bg-xy-surface text-xy-text",
-    tone === "default" && effectiveElevation === "raised" && "border-xy-border bg-xy-surface-raised text-xy-text",
-    tone === "default" && effectiveElevation === "sunken" && "border-xy-hairline bg-xy-surface-sunken text-xy-text",
-    tone === "accent" && "border-xy-accent bg-xy-accent-soft text-xy-text",
-    tone === "muted" && "border-xy-hairline bg-xy-surface-sunken text-xy-text-secondary",
-    tone === "sunken" && "border-xy-hairline bg-xy-surface-sunken text-xy-text",
-    interactive && "hover:border-[color-mix(in_srgb,var(--xy-accent)_36%,var(--xy-border-strong))] hover:bg-xy-surface-raised hover:shadow-[var(--xy-shadow-floating)] cursor-pointer",
+    "group/card flex flex-col gap-(--card-spacing) overflow-hidden rounded-(--xy-r-card,14px) border py-(--card-spacing) text-sm [--card-spacing:--spacing(4)] has-data-[slot=card-footer]:pb-0 has-[>img:first-child]:pt-0 data-[size=sm]:[--card-spacing:--spacing(3)] data-[size=sm]:has-data-[slot=card-footer]:pb-0 *:[img:first-child]:rounded-t-(--xy-r-card,14px) *:[img:last-child]:rounded-b-(--xy-r-card,14px)",
+    !interactive && "shadow-[var(--xy-shadow-instrument)] transition-[border-color,background-color] duration-[180ms] ease-(--xy-ease-press) motion-reduce:transition-none",
+    !interactive && tone === "default" && effectiveElevation === "base" && "border-xy-hairline bg-xy-surface text-xy-text",
+    !interactive && tone === "default" && effectiveElevation === "raised" && "border-xy-border bg-xy-surface-raised text-xy-text",
+    !interactive && tone === "default" && effectiveElevation === "sunken" && "border-xy-hairline bg-xy-surface-sunken text-xy-text",
+    !interactive && tone === "accent" && "border-xy-accent bg-xy-accent-soft text-xy-text",
+    !interactive && tone === "muted" && "border-xy-hairline bg-xy-surface-sunken text-xy-text-secondary",
+    !interactive && tone === "sunken" && "border-xy-hairline bg-xy-surface-sunken text-xy-text",
+    interactive && "xy-ios-glass-card text-xy-text cursor-pointer",
+    interactive && tone === "accent" && "is-active",
     className
   )
-
-  if (interactive && !unstyled) {
-    const MotionTag = MOTION_CARD_TAGS[Tag] as React.ComponentType<HTMLMotionProps<"div">>
-    return (
-      <MotionTag
-        data-slot="card"
-        data-solid-glass={variant === "solid-glass" ? "card" : undefined}
-        data-size={size}
-        data-tone={tone !== "default" ? tone : undefined}
-        data-elevation={effectiveElevation !== "base" ? effectiveElevation : undefined}
-        data-frame={frame === "song" ? "song" : undefined}
-        data-motion-spring="press"
-        whileHover={INTERACTIVE_CARD_HOVER}
-        whileTap={INTERACTIVE_CARD_TAP}
-        transition={toMotionSpring(PRESS_SPRING)}
-        className={cardClassName}
-        {...(props as HTMLMotionProps<"div">)}
-      />
-    )
-  }
 
   return (
     <Tag
       data-slot="card"
       data-solid-glass={variant === "solid-glass" ? "card" : undefined}
+      data-interactive={interactive || undefined}
+      data-motion-spring={interactive && !unstyled ? "press" : undefined}
       data-size={size}
       data-tone={tone !== "default" ? tone : undefined}
       data-elevation={effectiveElevation !== "base" ? effectiveElevation : undefined}

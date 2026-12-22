@@ -1,6 +1,7 @@
 import type { Chart } from '../types';
 import { computeBazi } from '../platform/offline/offlineBazi';
 import { calcZiwei, deriveSanPan } from '../platform/zeri/ZiweiCalc.js';
+import { sanPanLifeMasterOf } from '../platform/zeri/ziweiOptions.js';
 import { getActiveSiHuaGan } from '../platform/zeri/ZWConst.js';
 import { buildDaxianItems, buildLiunianItems, houseName } from '../renderers/ziwei/ziweiLuck';
 import { buildBaziSnapshotTextGuarded, buildZiWeiFieldAlignedGuarded } from './original/eastern';
@@ -44,7 +45,9 @@ export async function prepareAnnualContext(chart: Chart, year: number, signal?: 
     const person = ziweiPerson(chart);
     const result = withZiweiScope(person, () => {
       const base = calcZiwei(person.birth, person.opts);
-      const selected = ['di','ren'].includes(person.sanPan) ? deriveSanPan(base, person.sanPan) : base;
+      const selected = ['di','ren'].includes(person.sanPan)
+        ? deriveSanPan(base, person.sanPan, sanPanLifeMasterOf({ sanPanLifeMaster: (person as unknown as Record<string, unknown>).sanPanLifeMaster, lifeMasterBy: person.opts?.lifeMasterBy }))
+        : base;
       // This engine returns the natal chart without echoing its input time.
       const ziwei = { ...selected, birth: `${person.birth.date} ${person.birth.time}`, gender: person.birth.gender === 0 ? 'female' : 'male' };
       if (!ziwei?.birth || !Array.isArray(ziwei.houses) || ziwei.houses.length !== 12) throw Error('未取得完整紫微命盘');

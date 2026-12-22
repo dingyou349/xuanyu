@@ -229,6 +229,17 @@ export const VedicSettingsProSections: React.FC<VedicSettingsProSectionsProps> =
                     { value: 'longitude', label: '黄经较小者胜' },
                   ]}
                 />
+                <FieldSelect
+                  label="右栏取盘"
+                  hint="切到分盘（D9 等）时，右栏各项跟显示盘或取本命 D1；看 D1 时三档相同"
+                  value={asString(fields.panelBasis) || 'display'}
+                  onChange={(value) => onFieldsChange({ panelBasis: String(value) })}
+                  options={[
+                    { value: 'display', label: '跟显示盘（默认）' },
+                    { value: 'time_d1', label: '出生时刻量取本命 D1' },
+                    { value: 'd1', label: '全取本命 D1' },
+                  ]}
+                />
                 <p className="vedic-settings-readonly-note">
                   自然大运算法当前固定采用 Varahamihira 经典年龄段（多口径切换暂未开放）。
                 </p>

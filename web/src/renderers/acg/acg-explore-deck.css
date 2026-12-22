@@ -1,0 +1,159 @@
+/* ==========================================================================
+   iOS 27 · Astrocartography Explore & Point Analysis Deck
+   (acg-explore-deck.css)
+   - 右侧实算走线推荐城市卡、实时落点强度条、当地迁移四轴与重置盘/灵枢联动。
+   ========================================================================== */
+@layer components {
+  .acg-explore-deck { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+
+  .acg-deck-hero,
+  .acg-point-card,
+  .acg-primer-fold {
+    padding: 14px 16px;
+    border-radius: 18px;
+    border: 1px solid var(--xy-hairline);
+    background: var(--xy-surface);
+  }
+
+  :root[data-theme="paper"] .acg-deck-hero,
+  :root[data-theme="paper"] .acg-point-card,
+  :root[data-theme="paper"] .acg-rec-card {
+    box-shadow: 0 1px 3px color-mix(in srgb, var(--xy-text) 4%, transparent);
+  }
+
+  :root[data-theme="ink"] .acg-deck-hero,
+  :root[data-theme="ink"] .acg-point-card,
+  :root[data-theme="ink"] .acg-rec-card {
+    box-shadow: inset 0 0.5px 0 color-mix(in srgb, var(--xy-text) 10%, transparent);
+  }
+
+  .acg-deck-eyebrow { font-size: 11.5px; font-weight: 600; color: var(--xy-accent); margin-bottom: 4px; }
+  .acg-deck-title { margin: 0; font-size: 17px; font-weight: 650; line-height: 1.3; color: var(--xy-text); }
+  .acg-deck-lead { margin: 5px 0 0; font-size: 12.5px; line-height: 1.55; color: var(--xy-text-secondary); }
+
+  .acg-deck-kpis { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 12px; }
+  .acg-deck-kpi { display: flex; flex-direction: column; gap: 2px; padding: 8px 10px; border-radius: 12px; border: 1px solid var(--xy-hairline); background: var(--xy-surface-sunken); }
+  .acg-deck-kpi span { font-size: 11px; color: var(--xy-text-muted); }
+  .acg-deck-kpi strong { font-size: 13.5px; font-weight: 650; font-variant-numeric: tabular-nums; color: var(--xy-text); }
+
+  .acg-point-card-head { display: flex; flex-direction: column; gap: 10px; margin-bottom: 10px; }
+  .acg-point-card-title { display: flex; align-items: center; gap: 6px; font-size: 14px; font-weight: 650; color: var(--xy-text); }
+  .acg-point-card-title svg { color: var(--xy-accent); flex-shrink: 0; }
+  .acg-point-card-title small { margin-left: auto; font-size: 11px; font-weight: 500; color: var(--xy-text-muted); }
+  .acg-point-actions { display: flex; flex-wrap: wrap; gap: 6px; }
+
+  .acg-point-loading,
+  .acg-point-empty,
+  .acg-rec-empty {
+    margin: 0;
+    padding: 10px 12px;
+    border-radius: 12px;
+    background: var(--xy-surface-sunken);
+    font-size: 12.5px;
+    line-height: 1.55;
+    color: var(--xy-text-secondary);
+  }
+
+  .acg-point-error {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 9px 11px;
+    border-radius: 12px;
+    border: 1px solid color-mix(in srgb, var(--xy-danger) 36%, var(--xy-hairline));
+    background: color-mix(in srgb, var(--xy-danger) 8%, var(--xy-surface));
+    color: var(--xy-danger);
+    font-size: 12px;
+  }
+
+  .acg-hit-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+  .acg-hit-item { padding: 10px 12px; border-radius: 14px; border: 1px solid var(--xy-hairline); background: var(--xy-surface-sunken); }
+  .acg-hit-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .acg-hit-top strong { font-size: 13px; color: var(--xy-text); }
+
+  .acg-hit-pill {
+    flex: 0 0 auto;
+    display: inline-flex;
+    align-items: center;
+    padding: 2px 8px;
+    border-radius: var(--xy-radius-full, 999px);
+    font-size: 11px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  .acg-hit-pill.is-peak { background: var(--xy-accent-soft); color: var(--xy-accent); border: 1px solid color-mix(in srgb, var(--xy-accent) 36%, transparent); }
+  .acg-hit-pill.is-strong { background: color-mix(in srgb, var(--xy-success) 12%, var(--xy-surface-sunken)); color: var(--xy-success); border: 1px solid color-mix(in srgb, var(--xy-success) 32%, transparent); }
+  .acg-hit-pill.is-active { background: var(--xy-surface-sunken); color: var(--xy-text-secondary); border: 1px solid var(--xy-hairline); }
+
+  .acg-hit-meter { height: 4px; margin: 7px 0; border-radius: var(--xy-radius-full, 999px); background: color-mix(in srgb, var(--xy-text) 8%, transparent); overflow: hidden; }
+  .acg-hit-meter-fill { display: block; height: 100%; border-radius: var(--xy-radius-full, 999px); }
+  .acg-hit-meter-fill.is-peak { background: var(--xy-accent); }
+  .acg-hit-meter-fill.is-strong { background: var(--xy-success); }
+  .acg-hit-meter-fill.is-active { background: var(--xy-text-muted); }
+  .acg-hit-desc { margin: 0; font-size: 12px; line-height: 1.55; color: var(--xy-text-secondary); }
+
+  .acg-reloc-angles { margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--xy-hairline); }
+  .acg-reloc-angles-title { font-size: 11.5px; font-weight: 600; color: var(--xy-text-muted); margin-bottom: 6px; }
+  .acg-reloc-angles-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+  .acg-reloc-angle-chip { display: flex; align-items: center; justify-content: space-between; padding: 6px 9px; border-radius: 10px; border: 1px solid var(--xy-hairline); background: var(--xy-surface-sunken); font-size: 12px; }
+  .acg-reloc-angle-chip span { color: var(--xy-text-muted); }
+  .acg-reloc-angle-chip strong { color: var(--xy-text); font-variant-numeric: tabular-nums; }
+
+  .acg-rec-section { display: flex; flex-direction: column; gap: 8px; }
+  .acg-rec-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+  .acg-rec-head h4 { margin: 0; font-size: 14px; font-weight: 650; color: var(--xy-text); }
+  .acg-rec-head p { margin: 2px 0 0; font-size: 11.5px; color: var(--xy-text-muted); }
+
+  .acg-scope-tabs { display: inline-flex; padding: 2px; border-radius: var(--xy-radius-full, 999px); border: 1px solid var(--xy-hairline); background: var(--xy-surface-sunken); flex-shrink: 0; }
+  .acg-scope-btn { height: 24px; padding: 0 9px; border: 0; border-radius: var(--xy-radius-full, 999px); background: transparent; color: var(--xy-text-secondary); font-size: 11.5px; font-weight: 500; cursor: pointer; }
+  .acg-scope-btn.is-active { background: var(--xy-surface-raised); color: var(--xy-text); font-weight: 600; }
+
+  .acg-rec-list { display: flex; flex-direction: column; gap: 8px; }
+
+  .acg-rec-card {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    width: 100%;
+    padding: 11px 13px;
+    border-radius: 14px;
+    border: 1px solid var(--xy-hairline);
+    background: var(--xy-surface);
+    color: var(--xy-text);
+    text-align: left;
+    cursor: pointer;
+    transition: border-color 160ms var(--xy-ios-ease-snappy), background-color 160ms var(--xy-ios-ease-snappy), transform 160ms var(--xy-ios-ease-snappy);
+  }
+
+  .acg-rec-card.is-selected { border-color: var(--xy-accent); background: color-mix(in srgb, var(--xy-accent) 7%, var(--xy-surface)); }
+  .acg-rec-card-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .acg-rec-city { display: inline-flex; align-items: baseline; gap: 6px; min-width: 0; }
+  .acg-rec-city strong { font-size: 14px; font-weight: 650; }
+  .acg-rec-city small { font-size: 11px; color: var(--xy-text-muted); }
+  .acg-rec-card-meta { display: flex; flex-wrap: wrap; gap: 4px 10px; font-size: 11.5px; color: var(--xy-text-muted); font-variant-numeric: tabular-nums; }
+  .acg-rec-card-meaning { margin: 0; font-size: 12px; line-height: 1.5; color: var(--xy-text-secondary); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+
+  .acg-primer-fold summary { display: flex; align-items: center; gap: 6px; font-size: 12.5px; font-weight: 600; color: var(--xy-text); cursor: pointer; list-style: none; }
+  .acg-primer-fold ul { margin: 8px 0 0; padding-left: 16px; display: flex; flex-direction: column; gap: 5px; font-size: 12px; line-height: 1.55; color: var(--xy-text-secondary); }
+  .acg-deck-footer { display: flex; flex-direction: column; gap: 6px; }
+  .acg-pro-switch-btn { color: var(--xy-text-secondary); font-size: 12px; }
+
+  @media (hover: hover) and (pointer: fine) {
+    .acg-rec-card:hover {
+      border-color: color-mix(in srgb, var(--xy-accent) 42%, var(--xy-hairline));
+      background: var(--xy-surface-raised);
+      transform: translateY(-1px);
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .acg-rec-card:active { transform: scale(0.985); }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .acg-rec-card { transition: background-color 140ms ease, border-color 140ms ease; }
+  }
+}

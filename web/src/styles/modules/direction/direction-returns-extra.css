@@ -64,8 +64,8 @@
   gap: 6px;
 }
 .return-timeline-mobile-year.is-current-year {
-  border-color: color-mix(in srgb, var(--xy-seal) 48%, transparent);
-  box-shadow: inset 3px 0 0 var(--xy-seal);
+  border-color: color-mix(in srgb, var(--xy-accent) 48%, transparent);
+  box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--xy-accent) 52%, transparent);
 }
 .return-timeline-mobile-year-head {
   display: flex;

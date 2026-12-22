@@ -1,7 +1,28 @@
+import { resolveAppBasePath } from "../../platform/appBaseUrl";
 import type { TarotCardRecord } from "./tarotTypes";
 
 /** Bundled artwork. Historical sources and per-card hashes live in tarot-art/historical-sources.json. */
 export type TarotArtTier = "historical" | "public_domain_skin" | "vector_art";
+
+/**
+ * Resolves a canonical relative tarot artwork key (e.g. `tarot-art/rws/ar00.webp`)
+ * against the SPA app root when running on nested Browser History routes like
+ * `/chart/result`, while preserving relative output at root `/` for unit contracts.
+ */
+export function resolveTarotArtSrc(relativePath: string | null | undefined): string | null {
+  if (!relativePath) return null;
+  if (/^(?:https?:|data:|blob:|\/)/i.test(relativePath)) return relativePath;
+  const clean = relativePath.replace(/^\/+/, "");
+  const base = resolveAppBasePath();
+  if (base !== "/") return `${base}${clean}`;
+  if (typeof window !== "undefined" && typeof window.location?.pathname === "string") {
+    const pathname = window.location.pathname;
+    if (pathname.indexOf("/", 1) !== -1) {
+      return `/${clean}`;
+    }
+  }
+  return clean;
+}
 
 const SUIT_CODES: Record<string, string> = {
   wands: "wa", cups: "cu", swords: "sw", pentacles: "pe",

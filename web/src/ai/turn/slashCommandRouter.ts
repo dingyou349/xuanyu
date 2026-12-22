@@ -1,3 +1,4 @@
+import { navigateAppPath } from "../../routes/router";
 import { getSessionGeneration } from "../../api";
 import { getStoredAiMode, getStoredCustomConfig, resolveDefaultAiMode } from "../../aiModelService";
 import { SUPPORTED_TECHNIQUES } from "../../aiTechniqueContext";
@@ -344,7 +345,7 @@ export async function dispatchSlashCommand(
       setError("未识别择日技法，输入 /择日 后选择参数");
       return "handled";
     }
-    location.hash = `chart/input/zeri/${tab || "tianxing"}`;
+    navigateAppPath(`/chart/input/zeri/${tab || "tianxing"}`);
     setQuestion("");
     return "handled";
   }

@@ -1,5 +1,4 @@
 import { RefreshCw } from "lucide-react";
-import { Table as SharedTable } from "@/components/ui/table";
 import { TechniqueSkeleton } from "../components/workbench/TechniqueSkeleton";
 import { LiquidTabIndicator } from "@/components/ui/liquid-tab-indicator";
 import { Input as ShadcnInput } from "@/components/ui/input";
@@ -7,6 +6,7 @@ import { Button as ShadcnButton } from "@/components/ui/button";
 import { RESPONSIVE_QUERIES } from "@/design/breakpoints";
 import { useMediaQuery } from "@/hooks/useMediaQuery";
 import { EphemerisMobileCards, type EphemerisMobileCardItem } from "./components/EphemerisMobileCards";
+import { EphemerisVirtualTable as Table, type EphemerisTableColumn as Column } from "./components/EphemerisVirtualTable";
 /** Desktop ephemeris: one source response for the four original views. */
 import {useCallback,useEffect,useRef,useState} from 'react';
 import {invokeUniversalBackendRpc} from '../platform/tauriBridge';
@@ -45,13 +45,6 @@ interface EphemerisData extends UnknownRecord {
 function loadTransits(){return readDirectionSettings().ephemerisTransits!==false;}
 function saveTransits(value:boolean){writeDirectionSettings({ephemerisTransits:value},false);}
 function addDays(date:string,days:number){const d=new Date(`${date}T00:00:00Z`);d.setUTCDate(d.getUTCDate()+days);return d.toISOString().slice(0,10);}
-type Column={title:React.ReactNode;get:(r:EphemerisRow)=>React.ReactNode};
-function Table({title,rows,columns,hideDesktopTitle=false}:{title:string;rows:EphemerisRow[];columns:Column[];hideDesktopTitle?:boolean}){
- return <section className="desktop-table-container direction-ephemeris-card"><h4 className={hideDesktopTitle?'direction-ephemeris-mobile-title':undefined}>{title}</h4>
-  <p className="direction-ephemeris-scroll-hint">左右滑动查看完整表格</p>
-  <SharedTable density="compact" containerProps={{"className":"direction-ephemeris-table-scroll","tabIndex":0,"role":"region","aria-label":`${title}表格`}} className="xuanyu-pd-pixel-table" aria-label={title}><thead><tr>{columns.map((c,i)=><th key={i}>{c.title}</th>)}</tr></thead>
-   <tbody>{rows.map((r,i)=><tr key={i}>{columns.map((c,j)=><td key={j}>{c.get(r)}</td>)}</tr>)}</tbody></SharedTable></section>;
-}
 const plain=(title:string,field:string):Column=>({title,get:r=>r[field]!=null?asString(r[field]):'-'});
 const symbol=(title:React.ReactNode,field:string):Column=>({title,get:r=>astroSymbol(asString(r[field]))});
 const degree=(title:string):Column=>({title,get:r=>ephemerisPosition(r)});

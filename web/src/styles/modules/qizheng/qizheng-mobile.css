@@ -166,6 +166,43 @@
   }
 }
 
+@container xy-studio (max-width: 919px) {
+  .qizheng-board-stage,
+  .qizheng-board-frame,
+  .qizheng-reading-deck,
+  .qizheng-plain-deck,
+  .qizheng-pro-panel,
+  .qizheng-deck-tabs,
+  .qizheng-deck-body-stack,
+  .qizheng-deck-body-base,
+  .qizheng-deck-scroll,
+  .qizheng-pro-panel .qizheng-tab-content {
+    flex: 0 0 auto;
+    height: auto;
+    min-height: 0;
+    max-height: none;
+    overflow: visible;
+  }
+
+  .qizheng-studio .qizheng-wheel-viewport {
+    flex: 0 0 auto;
+    aspect-ratio: 1 / 1;
+    width: min(100%, 520px);
+    height: auto;
+    min-height: 0;
+    margin: 0 auto;
+    overflow: hidden;
+  }
+
+  .qizheng-deck-body-stack {
+    grid-template-rows: auto;
+  }
+
+  .qizheng-deck-inspector-layer {
+    max-height: none;
+  }
+}
+
 @media (max-width: 767px) {
   /* 全三套主题（ink / paper / snow）统一的移动方幅盘面视口 */
   .qizheng-wheel-viewport {

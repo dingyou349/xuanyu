@@ -12,6 +12,7 @@ import { VerifyClaimList } from "./VerifyClaimList";
 import { ExcludeCasesDialog, ReviseLockedDialog, TrashBinDialog, VersionsHistoryDialog } from "./VerifyDialogs";
 import { VerifyPremiseEditor } from "./VerifyPremiseEditor";
 import { VerifyResults } from "./VerifyResults";
+import { VerifyStarterGallery } from "./VerifyStarterGallery";
 import { downloadVerifyJson } from "./verifyFileActions";
 import { VERIFY_PRESETS } from "./verifyPresets";
 import { exportVerifyBundle } from "./verifyStore";
@@ -113,6 +114,11 @@ export function VerifyWorkspace({ onBackToLidian, onOpenDianjiPage }: VerifyWork
                 </Button>
               </div>
             )}
+
+            <VerifyStarterGallery
+              busy={Boolean(ws.runningId)}
+              onQuickTry={ws.handleQuickTryPreset}
+            />
 
             <div className={styles.deskWrap} data-testid="verify-proof-desk">
               <div className={styles.mobilePaneNav} data-testid="verify-mobile-pane-switch">

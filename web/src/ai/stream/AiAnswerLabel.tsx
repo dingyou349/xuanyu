@@ -12,6 +12,8 @@ import type { TurnProvenanceRecord } from "../provenanceContracts";
 const STREAMING_NEEDLE_HTML =
   '<span class="xy-streaming-needle inline-block h-[1.05em] w-[2px] align-[-0.15em] ml-[3px] rounded-full bg-xy-accent animate-pulse motion-reduce:animate-none" aria-hidden="true"></span>';
 
+const STREAMING_EVIDENCE_TOKEN_RE = /\u0000XYEV(\d+)\u0000/g;
+
 export function sanitizeStreamingEvidence(raw: string): string {
   if (!raw) return "";
   const evidenceIndices = new Map<string, number>();
@@ -27,7 +29,7 @@ export function sanitizeStreamingEvidence(raw: string): string {
   text = text.replace(/【(?:本机)?依据:([^】\n]{1,80})】/g, (_, id: string) => {
     if (!evidenceIndices.has(id)) evidenceIndices.set(id, evidenceIndices.size + 1);
     const index = evidenceIndices.get(id)!;
-    return `<sup class="xy-streaming-evidence font-mono text-[10.5px] text-xy-text-muted opacity-80 ml-0.5">[依据 ${index}]</sup>`;
+    return `\u0000XYEV${index}\u0000`;
   });
   text = text.replace(/[\[【]\s*(E[1-9][0-9]?(?:\s*[,，、]\s*E?[1-9][0-9]?)*)\s*[\]】](?!\()/gi, (_, expr: string) => {
     const nums = expr
@@ -35,12 +37,19 @@ export function sanitizeStreamingEvidence(raw: string): string {
       .map((part) => part.trim().replace(/^e/i, ""))
       .filter((part) => /^[1-9][0-9]?$/.test(part));
     if (!nums.length) return _;
-    return nums
-      .map((num) => `<sup class="xy-streaming-evidence font-mono text-[10.5px] text-xy-text-muted opacity-80 ml-0.5">[依据 ${num}]</sup>`)
-      .join("");
+    return nums.map((num) => `\u0000XYEV${num}\u0000`).join("");
   });
 
   return text.replace(/\u0000E(\d+)\u0000/g, (_, idx) => keep[Number(idx)] ?? "");
+}
+
+export function hydrateStreamingEvidenceHtml(html: string): string {
+  if (!html) return "";
+  return html.replace(
+    STREAMING_EVIDENCE_TOKEN_RE,
+    (_, num: string) =>
+      `<sup class="xy-streaming-evidence font-mono text-[10.5px] text-xy-text-muted opacity-80 ml-0.5">[依据 ${num}]</sup>`,
+  );
 }
 
 export function appendStreamingNeedle(html: string): string {

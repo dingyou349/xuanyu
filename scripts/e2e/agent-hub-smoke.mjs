@@ -868,7 +868,7 @@ async function collectHomeProbe(session) {
     const hub = document.querySelector('section[aria-label="灵枢智能体中枢"]');
     const stage = document.querySelector('section[aria-label="实时盘面与观象舞台"]');
     const opening = document.querySelector('section[aria-label="灵枢智能体开场引导"]');
-    const cards = Array.from(document.querySelectorAll('[role="group"][aria-label="六大多维命理服务入口"] button'));
+    const cards = Array.from(document.querySelectorAll('[role="group"][aria-label="快捷问策入口"] button'));
     const textbox = document.querySelector('textarea[aria-label="输入研判问题"]');
     const sendBtn = document.querySelector('button[aria-label="发送消息"]');
     const subjectPill = document.querySelector('button[aria-label="切换或编辑命主档案"]');

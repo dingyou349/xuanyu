@@ -368,11 +368,26 @@ fn wuxing(four: &Value, params: &Value, fen: &Value, t: &Value) -> Result<Value,
         json!({"scores":scores,"total":round1(total),"dominant":label(t,ELEMENTS[sorted[0]]),"weakest":label(t,ELEMENTS[sorted[4]]),"dayMaster":{"element":label(t,day),"same":round1(same),"other":round1(total-same),"samePercent":round1(ratio*100.0),"verdict":verdict},"dimensions":dimensions(four,t),"weights":weights,"cangVersion":if fenye {"fenye"}else{"common"},"method":if fenye {"分野加权"}else{"通行示例"}}),
     )
 }
-fn geju(four: &Value, t: &Value) -> Value {
+fn geju(four: &Value, params: &Value, t: &Value) -> Value {
     let hidden = array(&four["month"]["stemInBranch"]);
     let benqi = &hidden[0];
     let day = text(&four["day"]["stem"]["cell"]);
     let month = text(&four["month"]["branch"]["cell"]);
+    let exposed: Vec<_> = ["year", "month", "time"]
+        .iter()
+        .map(|p| text(&four[*p]["stem"]["cell"]))
+        .collect();
+    if params["luRenGe"] == "benqi" {
+        // v3.17.0 禄刃定格=按月令本气比劫：本气比肩即建禄格、劫财即阳刃格（先决），其余直接走透干取格。
+        let benqi_rel = text(&benqi["relative"]);
+        if benqi_rel == "比" {
+            return json!({"name":"建禄格","tenGod":"比","gan":benqi["cell"],"via":"月令本气比肩"});
+        }
+        if benqi_rel == "劫" {
+            return json!({"name":"阳刃格","tenGod":"劫","gan":benqi["cell"],"via":"月令本气劫财"});
+        }
+        return geju_by_tou(hidden, benqi, &exposed, t);
+    }
     if !day.is_empty() && !month.is_empty() && month == text(&t["wuxing"]["LU_ZHI"][day]) {
         return json!({"name":"建禄格","tenGod":"比","gan":day,"via":"月令禄位"});
     }
@@ -387,10 +402,6 @@ fn geju(four: &Value, t: &Value) -> Value {
     if !blade.is_empty() {
         return json!({"name":"阳刃格","tenGod":"劫","gan":blade,"via":"月令刃位"});
     }
-    let exposed: Vec<_> = ["year", "month", "time"]
-        .iter()
-        .map(|p| text(&four[*p]["stem"]["cell"]))
-        .collect();
     let is_peer = |stem: &Value| matches!(text(&stem["relative"]), "比" | "劫");
     if is_peer(benqi) {
         if !matches!(month, "辰" | "戌" | "丑" | "未") {
@@ -404,6 +415,10 @@ fn geju(four: &Value, t: &Value) -> Value {
             return geju_from_stem(stem, "杂气暗藏", t);
         }
     }
+    geju_by_tou(hidden, benqi, &exposed, t)
+}
+
+fn geju_by_tou(hidden: &[Value], benqi: &Value, exposed: &[&str], t: &Value) -> Value {
     let exposed_base = exposed.contains(&text(&benqi["cell"]));
     let mut source = benqi;
     let mut via = if exposed_base {
@@ -1111,8 +1126,8 @@ fn zage(four: &Value, t: &Value) -> Value {
         json!(out)
     }
 }
-fn interpretation(four: &Value, stat: &Value, t: &Value) -> Value {
-    let ge = geju(four, t);
+fn interpretation(four: &Value, stat: &Value, params: &Value, t: &Value) -> Value {
+    let ge = geju(four, params, t);
     let fu = fuyi(four, stat, t);
     let th = tiaohou(four, t);
     let bing = bingyao(four, stat, t);
@@ -1146,7 +1161,7 @@ pub fn compute_bazi_interpretation(columns: &Value, params: &Value) -> Result<Va
     let t = tables()?;
     let fen = fenye(columns, params, t)?;
     let wx = wuxing(columns, params, &fen, t)?;
-    let ge = interpretation(columns, &wx, t);
+    let ge = interpretation(columns, &wx, params, t);
     Ok(json!({"wuxingStat":wx,"gejuYongShen":ge,"fenYe":fen}))
 }
 

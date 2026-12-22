@@ -9,7 +9,7 @@ use crate::tarot_shuffle_engine::source_tarot_shuffle;
 use crate::tarot_draw_engine::original_element_dignity;
 fn corpus()->&'static Value{
  static SRC:OnceLock<Value>=OnceLock::new();
- SRC.get_or_init(||serde_json::from_str(include_str!("tarot_core78_original.json")).unwrap())
+ SRC.get_or_init(||serde_json::from_str(xuanyu_ephe::pack_str!("tarot", "tarot_core78_original.json", "tarot_core78_original.json")).unwrap())
 }
 fn card(id:usize)->&'static Value{
  crate::tarot_meaning_engine::source_card(id).expect("original card pool id 0..78")

@@ -35,14 +35,25 @@ export function ProviderAdvancedSettings({
           <small className="help">数值越低回答越严谨，越高越有创意</small>
         </div>
         <label className="ai-provider-field">
-          单次回复长度上限 (Max Tokens)
+          单次回复长度上限（可选，留空跟随上游默认）
           <Input
             type="number"
             min={1}
-            max={200000}
-            value={config.maxTokens}
-            onChange={(event) => onChangeConfig({ maxTokens: parseInt(event.target.value, 10) || 4096 })}
+            placeholder="跟随上游默认（不限制）"
+            value={config.maxTokens > 0 ? config.maxTokens : ""}
+            onChange={(event) => {
+              const raw = event.target.value.trim();
+              if (!raw) {
+                onChangeConfig({ maxTokens: 0 });
+                return;
+              }
+              const parsed = parseInt(raw, 10);
+              if (Number.isInteger(parsed) && parsed >= 1) {
+                onChangeConfig({ maxTokens: parsed });
+              }
+            }}
           />
+          <small className="help">留空时直接由上游模型默认决定输出长度，本地不做截断</small>
         </label>
       </div>
       <label className="ai-provider-field">

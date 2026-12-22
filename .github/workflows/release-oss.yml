@@ -1,0 +1,213 @@
+name: Release OSS Clients (Windows + Android + Delta)
+
+on:
+  push:
+    tags:
+      - "v*.*.*"
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Release version (MAJOR.MINOR.PATCH, e.g. 0.4.0)"
+        required: true
+        type: string
+      previous_tag:
+        description: "Optional previous GitHub Release tag for delta patch generation (e.g. v0.3.0)"
+        required: false
+        default: ""
+        type: string
+
+permissions:
+  contents: write
+
+env:
+  VITE_XUANYU_EDITION: oss
+  VITE_CLOUD_ACCOUNT_ENABLED: "false"
+  VITE_COMMUNITY_ENABLED: "false"
+  VITE_COMMERCIAL_ENABLED: "false"
+  VITE_HOSTED_CLOUD_AI_ENABLED: "false"
+  VITE_CLOUD_ARCHIVES_ENABLED: "false"
+  VITE_CLOUD_CONVERSATION_SYNC_ENABLED: "false"
+  VITE_CLOUD_LEGACY_JOBS_ENABLED: "false"
+
+jobs:
+  resolve-version:
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.ver.outputs.version }}
+      tag: ${{ steps.ver.outputs.tag }}
+      previous_tag: ${{ steps.ver.outputs.previous_tag }}
+    steps:
+      - id: ver
+        shell: bash
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            VERSION="${{ inputs.version }}"
+            TAG="v${VERSION#v}"
+            PREV="${{ inputs.previous_tag }}"
+          else
+            TAG="${GITHUB_REF_NAME}"
+            VERSION="${TAG#v}"
+            PREV=""
+          fi
+          echo "version=${VERSION}" >> "$GITHUB_OUTPUT"
+          echo "tag=${TAG}" >> "$GITHUB_OUTPUT"
+          echo "previous_tag=${PREV}" >> "$GITHUB_OUTPUT"
+
+  build-windows:
+    needs: resolve-version
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install dependencies and fetch offline data assets
+        shell: pwsh
+        run: |
+          pnpm install --frozen-lockfile
+          node scripts/oss/fetch-offline-assets.mjs
+
+      - name: Build bundled xuanyu-mcp.exe
+        shell: pwsh
+        run: cargo build --release -p xuanyu-mcp --locked
+
+      - name: Build Windows NSIS installer with incremental update base hook
+        shell: pwsh
+        env:
+          XUANYU_WINDOWS_UPDATE_FEED: https://github.com/${{ github.repository }}/releases/latest/download/windows-x64-latest.json
+          XUANYU_WINDOWS_UPDATE_MIRRORS: ${{ vars.XUANYU_WINDOWS_UPDATE_MIRRORS }}
+          XUANYU_WINDOWS_UPDATE_PUBLIC_KEY: ${{ secrets.XUANYU_UPDATE_PUBLIC_KEY }}
+        run: |
+          $ver = "${{ needs.resolve-version.outputs.version }}"
+          $overlay = (@{ version = $ver } | ConvertTo-Json -Compress)
+          node web/scripts/tauri-desktop-build.mjs --ci --bundles nsis --config src-tauri/windows-update-bundle.json --config $overlay -- --locked
+
+      - name: Prepare signed Windows feed and differential patch
+        shell: pwsh
+        env:
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.XUANYU_UPDATE_PRIVATE_KEY_PASSWORD }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $ver = "${{ needs.resolve-version.outputs.version }}"
+          $prevTag = "${{ needs.resolve-version.outputs.previous_tag }}"
+          New-Item -ItemType Directory -Force -Path release-out/windows, release-prev | Out-Null
+          $keyPath = Join-Path $env:RUNNER_TEMP "xuanyu-update.key"
+          $pubPath = Join-Path $env:RUNNER_TEMP "xuanyu-update.key.pub"
+          [System.IO.File]::WriteAllText($keyPath, "${{ secrets.XUANYU_UPDATE_PRIVATE_KEY }}", (New-Object System.Text.UTF8Encoding($false)))
+          [System.IO.File]::WriteAllText($pubPath, "${{ secrets.XUANYU_UPDATE_PUBLIC_KEY }}", (New-Object System.Text.UTF8Encoding($false)))
+          $installer = "target/release/bundle/nsis/玄语_${ver}_x64-setup.exe"
+          Copy-Item $installer "release-out/windows/玄语_${ver}_x64-setup.exe"
+          $prevArgs = @()
+          if ($prevTag) {
+            $prevVer = $prevTag.TrimStart('v')
+            $prevName = "玄语_${prevVer}_x64-setup.exe"
+            gh release download $prevTag --pattern $prevName --dir release-prev
+            if (Test-Path "release-prev/$prevName") {
+              $prevArgs += @("--previous", $prevVer, "release-prev/$prevName")
+            }
+          }
+          python scripts/release/prepare-oss-update.py --platform windows --version $ver --installer $installer --output release-out/windows --private-key-file $keyPath --public-key-file $pubPath @prevArgs
+          Remove-Item $keyPath, $pubPath -Force -ErrorAction SilentlyContinue
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: release-windows
+          path: release-out/windows/*
+
+  build-android:
+    needs: resolve-version
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install zstd and project dependencies
+        run: |
+          sudo apt-get update && sudo apt-get install -y zstd
+          pnpm install --frozen-lockfile
+          node scripts/oss/fetch-offline-assets.mjs
+
+      - name: Build full-offline Android web bundle and APK
+        env:
+          XUANYU_ANDROID_UPDATE_FEED: https://github.com/${{ github.repository }}/releases/latest/download/android-latest.json
+          XUANYU_ANDROID_UPDATE_MIRRORS: ${{ vars.XUANYU_ANDROID_UPDATE_MIRRORS }}
+          XUANYU_ANDROID_UPDATE_PUBLIC_KEY: ${{ secrets.XUANYU_UPDATE_PUBLIC_KEY }}
+          XUANYU_ANDROID_STORE_PASSWORD: ${{ secrets.XUANYU_ANDROID_STORE_PASSWORD }}
+          XUANYU_ANDROID_KEY_ALIAS: ${{ secrets.XUANYU_ANDROID_KEY_ALIAS }}
+          XUANYU_ANDROID_KEY_PASSWORD: ${{ secrets.XUANYU_ANDROID_KEY_PASSWORD }}
+        run: |
+          VERSION="${{ needs.resolve-version.outputs.version }}"
+          if [ -n "${{ secrets.XUANYU_ANDROID_KEYSTORE_BASE64 }}" ]; then
+            echo "${{ secrets.XUANYU_ANDROID_KEYSTORE_BASE64 }}" | base64 -d > "$RUNNER_TEMP/xuanyu-android.jks"
+            export XUANYU_ANDROID_STORE_FILE="$RUNNER_TEMP/xuanyu-android.jks"
+          fi
+          XUANYU_CLIENT_OFFLINE_BUNDLE=1 XUANYU_OUT_DIR=dist-android pnpm --filter xuanyu-web build
+          python scripts/sync-web-assets.py --build web/dist-android --offline-bundle android
+          (cd apps/android && ./gradlew :app:assembleRelease -PxuanyuOfflineBundle=true -PxuanyuWebBuildDir=web/dist-android)
+
+      - name: Prepare signed Android feed and differential patch
+        env:
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.XUANYU_UPDATE_PRIVATE_KEY_PASSWORD }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          VERSION="${{ needs.resolve-version.outputs.version }}"
+          PREV_TAG="${{ needs.resolve-version.outputs.previous_tag }}"
+          mkdir -p release-out/android release-prev
+          printf '%s' "${{ secrets.XUANYU_UPDATE_PRIVATE_KEY }}" > "$RUNNER_TEMP/xuanyu-update.key"
+          printf '%s' "${{ secrets.XUANYU_UPDATE_PUBLIC_KEY }}" > "$RUNNER_TEMP/xuanyu-update.key.pub"
+          APK_SRC=$(ls apps/android/app/build/outputs/release/*.apk | head -n 1)
+          APK_OUT="release-out/android/玄语_${VERSION}_android.apk"
+          cp "$APK_SRC" "$APK_OUT"
+          PREV_ARGS=()
+          if [ -n "$PREV_TAG" ]; then
+            PREV_VER="${PREV_TAG#v}"
+            PREV_NAME="玄语_${PREV_VER}_android.apk"
+            gh release download "$PREV_TAG" --pattern "$PREV_NAME" --dir release-prev || true
+            if [ -f "release-prev/$PREV_NAME" ]; then
+              PREV_ARGS+=(--previous "$PREV_VER" "release-prev/$PREV_NAME")
+            fi
+          fi
+          python scripts/release/prepare-oss-update.py --platform android --version "$VERSION" --installer "$APK_OUT" --output release-out/android --private-key-file "$RUNNER_TEMP/xuanyu-update.key" --public-key-file "$RUNNER_TEMP/xuanyu-update.key.pub" "${PREV_ARGS[@]}"
+          rm -f "$RUNNER_TEMP/xuanyu-update.key" "$RUNNER_TEMP/xuanyu-update.key.pub" "$RUNNER_TEMP/xuanyu-android.jks"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: release-android
+          path: release-out/android/*
+
+  publish-release:
+    needs: [resolve-version, build-windows, build-android]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: release-bundle
+      - name: Generate SHA256SUMS and publish GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p final-assets
+          cp release-bundle/release-windows/* final-assets/
+          cp release-bundle/release-android/* final-assets/
+          (cd final-assets && sha256sum * > SHA256SUMS.txt)
+          TAG="${{ needs.resolve-version.outputs.tag }}"
+          gh release create "$TAG" final-assets/* --title "玄语 ${TAG}（完全开源离线版）" --generate-notes --latest

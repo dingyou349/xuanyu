@@ -22,7 +22,7 @@ const LEVEL_LABELS: Record<ThinkingLevel, string> = {
   medium: "中",
   high: "高",
   xhigh: "极高",
-  max: "最大",
+  max: "最高",
 };
 
 export function reasoningLevelLabel(level: ThinkingLevel): string {

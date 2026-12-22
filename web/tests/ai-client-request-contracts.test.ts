@@ -189,7 +189,9 @@ it("leaves other providers and model-default effort unchanged, including connect
   const base = { mode: "custom" as const, messages: [{ role: "user" as const, content: "question" }], onChunk: () => {} };
   await streamChatCompletion({ ...base, customConfig: getDefaultCustomConfig(), sampling: { temperature: null, topP: null, thinkingLevel: "high" } });
   const ordinary = JSON.parse(String(fetchMock.mock.calls[0][1]!.body));
-  expect(ordinary).toMatchObject({ temperature: 0.7, max_tokens: 4096 });
+  expect(ordinary).toMatchObject({ temperature: 0.7 });
+  expect(ordinary).not.toHaveProperty("max_tokens");
+  expect(ordinary).not.toHaveProperty("max_completion_tokens");
   expect(ordinary).not.toHaveProperty("reasoning_effort");
   const reasoning = { ...getDefaultCustomConfig(), providerPreset: "openai" as const, model: "o3" };
   expect((await testCustomApiConnection(reasoning)).ok).toBe(true);
@@ -288,7 +290,7 @@ it('Anthropic 原生接口转换对话并正确读取文本和思考增量', asy
   expect(request!.headers).toMatchObject({ 'x-api-key': 'test-secret-key', 'anthropic-version': '2023-06-01', 'anthropic-dangerous-direct-browser-access': 'true' });
   expect(request!.headers).not.toHaveProperty('Authorization');
   const body = JSON.parse(String(request!.body));
-  expect(body).toMatchObject({ model: 'claude-sonnet-test', system: '系统上下文', max_tokens: 4096, stream: true,
+  expect(body).toMatchObject({ model: 'claude-sonnet-test', system: '系统上下文', max_tokens: 16384, stream: true,
     messages: messages.slice(1), stop_sequences: ['END'], metadata: { user_id: 'example' } });
   for (const key of ['temperature', 'top_p', 'top_k', 'frequency_penalty', 'response_format']) expect(body).not.toHaveProperty(key);
   expect(onChunk).toHaveBeenCalledWith('', '思考');
@@ -314,7 +316,8 @@ it('Gemini 原生接口使用 systemInstruction、文本角色和生成参数', 
   const body = JSON.parse(String(request!.body));
   expect(body).toMatchObject({ systemInstruction: { parts: [{ text: '系统上下文' }] },
     contents: [{ role: 'user', parts: [{ text: '问题' }] }, { role: 'model', parts: [{ text: '上一轮回答' }] }, { role: 'user', parts: [{ text: '继续' }] }],
-    generationConfig: { candidateCount: 1, maxOutputTokens: 4096, temperature: 0.4, topP: 0.9, stopSequences: ['END'], responseMimeType: 'application/json' } });
+    generationConfig: { candidateCount: 1, temperature: 0.4, topP: 0.9, stopSequences: ['END'], responseMimeType: 'application/json' } });
+  expect(body.generationConfig).not.toHaveProperty('maxOutputTokens');
   expect(onChunk).toHaveBeenCalledWith('', '思路');
   expect(onChunk).toHaveBeenCalledWith('答', '');
   expect(onChunk).toHaveBeenCalledWith('案', '');
@@ -483,7 +486,6 @@ it('OpenAI Responses 兼容接口发送 /responses 请求、推理参数并正�
   expect(body).toMatchObject({
     model: 'o3-mini',
     instructions: '系统上下文',
-    max_output_tokens: 4096,
     stream: true,
     reasoning: { effort: 'high' },
     input: [
@@ -492,6 +494,7 @@ it('OpenAI Responses 兼容接口发送 /responses 请求、推理参数并正�
       { role: 'user', content: '继续' },
     ],
   });
+  expect(body).not.toHaveProperty('max_output_tokens');
   expect(body).not.toHaveProperty('temperature');
   expect(onChunk).toHaveBeenCalledWith('', '先推演');
   expect(onChunk).toHaveBeenCalledWith('结论：', '');
@@ -523,6 +526,61 @@ it('Gemini 多模型路由以本轮选择的模型和温度发送', async () => 
     routeOverride: { model: 'gemini-routed', temperature: 1.1 }, sampling: { temperature: 0.3, topP: null } });
   expect(fetchMock.mock.calls[0][0]).toContain('/models/gemini-routed:streamGenerateContent');
   expect(JSON.parse(String(fetchMock.mock.calls[0][1]!.body)).generationConfig.temperature).toBe(1.1);
+});
+
+it('Anthropic 原生协议留空时按模型兜底且支持超过 200k 的手动覆写，旧本机 4096 平滑迁移为跟随上游', async () => {
+  const fetchMock = vi.fn(async (_url: string, _init?: RequestInit) => new Response([
+    'event: content_block_delta\ndata: {"type":"content_block_delta","delta":{"type":"text_delta","text":"ok"}}\n\n',
+    'event: message_delta\ndata: {"type":"message_delta","delta":{"stop_reason":"end_turn"}}\n\n',
+    'event: message_stop\ndata: {"type":"message_stop"}\n\n',
+  ].join('')));
+  vi.stubGlobal('fetch', fetchMock);
+
+  await streamChatCompletion({
+    mode: 'custom',
+    customConfig: { ...config('anthropic'), model: 'claude-3-5-sonnet-20241022', maxTokens: 0 },
+    messages,
+    onChunk: () => {},
+  });
+  expect(JSON.parse(String(fetchMock.mock.calls[0][1]!.body)).max_tokens).toBe(8192);
+
+  await streamChatCompletion({
+    mode: 'custom',
+    customConfig: { ...config('anthropic'), model: 'claude-3-opus-20240229', maxTokens: 0 },
+    messages,
+    onChunk: () => {},
+  });
+  expect(JSON.parse(String(fetchMock.mock.calls[1][1]!.body)).max_tokens).toBe(4096);
+
+  await streamChatCompletion({
+    mode: 'custom',
+    customConfig: { ...config('anthropic'), model: 'claude-sonnet-4-5', maxTokens: 262144 },
+    messages,
+    onChunk: () => {},
+  });
+  expect(JSON.parse(String(fetchMock.mock.calls[2][1]!.body)).max_tokens).toBe(262144);
+
+  // Legacy localStorage entry (without maxTokensPolicy) migrates old 4096 default -> 0 (follow upstream)
+  localStorage.setItem(CUSTOM_PROFILES_STORAGE_KEY, JSON.stringify({
+    version: 2,
+    selection: { providerId: 'legacy-1', modelId: 'deepseek-chat' },
+    profiles: [{
+      id: 'legacy-1',
+      name: 'Legacy',
+      models: ['deepseek-chat'],
+      config: { ...getDefaultCustomConfig(), maxTokens: 4096 },
+    }],
+  }));
+  const migrated = loadCustomApiProfiles();
+  expect(migrated.valid).toBe(true);
+  expect(migrated.state.profiles[0]!.config.maxTokens).toBe(0);
+
+  // Explicit save of 4096 after migration is preserved verbatim
+  saveCustomApiProfiles({
+    ...migrated.state,
+    profiles: [{ ...migrated.state.profiles[0]!, config: { ...migrated.state.profiles[0]!.config, maxTokens: 4096 } }],
+  }, migrated.snapshot);
+  expect(loadCustomApiProfiles().state.profiles[0]!.config.maxTokens).toBe(4096);
 });
 
 it('接口错误不会把密钥带到界面提示', async () => {
@@ -840,11 +898,11 @@ const config = { ...getDefaultCustomConfig(), providerPreset: 'custom' as const,
 describe('上游模型列表', () => {
   it('读取 OpenAI 兼容接口、去重并使用当前接口的鉴权和额外请求头', async () => {
     const fetcher = vi.fn(async (_url: string, _init: RequestInit) => new Response(JSON.stringify({ data: [
-      { id: 'provider/alpha' }, { id: 'beta' }, { id: 'provider/alpha' }, { id: '' }, { id: 'bad model' },
+      { id: 'provider/alpha' }, { id: 'beta' }, { id: 'Apex Atlas' }, { id: 'provider/alpha' }, { id: '' }, { id: 'bad\tmodel' },
       { id: 'a'.repeat(161) }, { id: 'https://example.test' },
     ] }), { status: 200 }));
     const models = await listUpstreamModels({ ...config, extraHeadersJson: '{"x-tenant":"fixture"}' }, { fetcher });
-    expect(models).toEqual(['provider/alpha', 'beta']);
+    expect(models).toEqual(['provider/alpha', 'beta', 'Apex Atlas']);
     expect(fetcher).toHaveBeenCalledTimes(1);
     expect(fetcher.mock.calls[0][0]).toBe('https://models.example.test/v1/models');
     const request = fetcher.mock.calls[0][1] as RequestInit;

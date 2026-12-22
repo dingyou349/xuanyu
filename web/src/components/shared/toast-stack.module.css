@@ -1,0 +1,76 @@
+/* ==========================================================================
+   iOS 27 Dynamic Notification Toast Stack & Inertial Swipe Physics
+   - 多条通知收拢为纵深叠层，悬停/聚焦/轻点平滑展开为独立队列；
+   - 单条通过 --xy-toast-drag-y 与 --xy-toast-drag-opacity 正交叠加惯性上甩与下拉橡皮筋。
+   ========================================================================== */
+@layer components {
+  .stackRoot {
+    pointer-events: none;
+  }
+
+  .stackDeck {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+    pointer-events: none;
+  }
+
+  .stackItem {
+    position: relative;
+    z-index: 4;
+    transform: translate3d(0, var(--xy-toast-drag-y, 0px), 0) scale(1);
+    opacity: var(--xy-toast-drag-opacity, 1);
+    transform-origin: top center;
+    will-change: transform, opacity;
+  }
+
+  .stackItem[data-toast-swiping="true"] {
+    cursor: grabbing;
+    transition: none;
+  }
+
+  .stackDeck[data-toast-stacked="true"][data-toast-expanded="false"] .stackItem[data-stack-index="1"] {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    margin-inline: auto;
+    z-index: 3;
+    transform: translate3d(0, calc(9px + var(--xy-toast-drag-y, 0px)), 0) scale(0.95);
+    opacity: calc(0.86 * var(--xy-toast-drag-opacity, 1));
+    filter: brightness(0.96);
+  }
+
+  .stackDeck[data-toast-stacked="true"][data-toast-expanded="false"] .stackItem[data-stack-index="2"] {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    margin-inline: auto;
+    z-index: 2;
+    transform: translate3d(0, calc(17px + var(--xy-toast-drag-y, 0px)), 0) scale(0.9);
+    opacity: calc(0.68 * var(--xy-toast-drag-opacity, 1));
+    filter: brightness(0.9);
+  }
+
+  .stackDeck[data-toast-stacked="true"][data-toast-expanded="false"] .stackItem[data-stack-index="3"] {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    margin-inline: auto;
+    z-index: 1;
+    transform: translate3d(0, calc(22px + var(--xy-toast-drag-y, 0px)), 0) scale(0.85);
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .stackItem {
+      transition: none;
+    }
+  }
+}

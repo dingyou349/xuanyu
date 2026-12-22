@@ -1,0 +1,290 @@
+/* ==========================================================================
+   iOS 27 · ZiWei DouShu Studio Refinement (ziwei-ios27.css)
+   - 同心圆角十二宫方阵（外 20px / 内 12px / 间距 6px），保留四化/命宫/流年语义色；
+   - 清除运限卡、格局气泡、赋文卡、引文块与移动端命宫卡左侧 2–3px 硬竖条；
+   - 十二宫交错入场（18ms 步进）与三方四正连线柔和淡入。
+   ========================================================================== */
+@layer components {
+  .ziwei-square-matrix,
+  .ziwei-board-frame .ziwei-square-matrix {
+    border-radius: 22px;
+    padding: 7px;
+    gap: 6px;
+    background: var(--ziwei-board-tray);
+    border: 1px solid var(--xy-hairline);
+    box-shadow: none;
+  }
+
+  .ziwei-house-cell,
+  .ziwei-board-frame .ziwei-house-cell {
+    border-radius: 14px;
+    background: var(--ziwei-cell-bg);
+    border: 1px solid var(--ziwei-cell-border);
+    box-shadow: 0 1px 2px color-mix(in srgb, var(--xy-text) 4%, transparent);
+    transition:
+      background-color 180ms ease,
+      border-color 180ms ease,
+      box-shadow 200ms ease,
+      opacity 180ms ease,
+      scale 160ms var(--xy-ios-ease-snappy);
+  }
+
+  /* 三方四正与飞星四化连线置顶于中宫之上，pointer-events: none 不影响中宫按钮点击 */
+  .ziwei-lines-layer,
+  .ziwei-board-frame .ziwei-lines-layer {
+    z-index: 6;
+    pointer-events: none;
+  }
+
+  .ziwei-lines-layer svg,
+  .ziwei-board-frame .ziwei-lines-layer svg {
+    z-index: 6;
+    pointer-events: none;
+  }
+
+  .ziwei-sihua-flight-svg {
+    opacity: 0.96;
+  }
+
+  .ziwei-opposite-hua-svg {
+    opacity: 0.42;
+  }
+
+  /* 中宫去硬盒：透明轻量排版直接融于中性盘底，连线自然贯通 */
+  .ziwei-board-frame .ziwei-center-palace,
+  .ziwei-center-palace {
+    position: relative;
+    z-index: 2;
+    border-radius: 14px;
+    background: transparent;
+    border: none;
+    box-shadow: none;
+    padding: 28px 18px 14px;
+  }
+
+  .ziwei-center-visibility-btn {
+    position: absolute;
+    top: 6px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 4;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: 22px;
+    padding: 0 10px;
+    border-radius: var(--xy-radius-full);
+    border: 1px solid var(--xy-hairline);
+    background: color-mix(in srgb, var(--ziwei-cell-bg) 78%, transparent);
+    color: var(--xy-text-secondary);
+    font-size: 10.5px;
+    font-weight: 600;
+    line-height: 1;
+    cursor: pointer;
+    opacity: 0.78;
+    transition:
+      opacity 160ms ease,
+      background-color 160ms ease,
+      border-color 160ms ease,
+      color 160ms ease;
+  }
+
+  .ziwei-center-visibility-btn[aria-pressed="true"] {
+    opacity: 1;
+    border-color: color-mix(in srgb, var(--xy-accent) 42%, var(--xy-hairline));
+    color: var(--xy-accent);
+    background: color-mix(in srgb, var(--ziwei-cell-bg) 92%, transparent);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .ziwei-center-visibility-btn:hover {
+      opacity: 1;
+      border-color: color-mix(in srgb, var(--xy-accent) 45%, var(--xy-hairline));
+      color: var(--xy-accent);
+      background: var(--ziwei-cell-bg);
+    }
+  }
+
+  .ziwei-center-visibility-btn:focus-visible {
+    outline: 2px solid var(--xy-focus, var(--xy-accent));
+    outline-offset: 2px;
+    opacity: 1;
+  }
+
+  .ziwei-center-shield,
+  .ziwei-center-palace .center-card-content {
+    background: transparent;
+    border: 0;
+    box-shadow: none;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    padding: 2px 6px;
+    max-width: min(388px, 100%);
+    transition: opacity 200ms var(--xy-ios-ease-snappy);
+  }
+
+  .ziwei-center-shield[data-lines-focusing="true"] {
+    opacity: 0.28;
+  }
+
+  .ziwei-center-shield[data-center-hidden="true"] {
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .ziwei-center-shield :is(h5, span, strong, small) {
+    text-shadow:
+      0 0 6px var(--ziwei-center-halo, var(--ziwei-board-tray)),
+      0 0 12px var(--ziwei-center-halo, var(--ziwei-board-tray));
+  }
+
+  .ziwei-center-shield .center-header {
+    border-bottom-color: color-mix(in srgb, var(--xy-text) 8%, transparent);
+  }
+
+  .ziwei-center-shield .center-bazi-capsule {
+    background: color-mix(in srgb, var(--ziwei-cell-bg) 68%, transparent);
+    border: 1px solid color-mix(in srgb, var(--xy-text) 7%, transparent);
+    border-radius: 12px;
+  }
+
+  .ziwei-center-sihua-pill {
+    background: color-mix(in srgb, var(--ziwei-cell-bg) 72%, transparent);
+    border-color: color-mix(in srgb, var(--xy-text) 8%, transparent);
+    border-radius: 10px;
+  }
+
+  .ziwei-center-trine-strip,
+  .ziwei-center-shield .center-current-focus {
+    border-top-color: color-mix(in srgb, var(--xy-text) 8%, transparent);
+  }
+
+  @media (max-width: 1023px) {
+    .ziwei-square-matrix,
+    .ziwei-board-frame .ziwei-square-matrix {
+      border-radius: 16px;
+      padding: 4px;
+      gap: 4px;
+    }
+
+    .ziwei-house-cell,
+    .ziwei-board-frame .ziwei-house-cell {
+      border-radius: 10px;
+    }
+
+    .ziwei-board-frame .ziwei-center-palace,
+    .ziwei-center-palace {
+      padding: 24px 6px 6px;
+    }
+
+    .ziwei-center-visibility-btn {
+      top: 3px;
+      height: 20px;
+      padding: 0 8px;
+      font-size: 9.5px;
+    }
+  }
+
+  /* 清除右侧面板与移动端卡片的左侧硬竖条，保留分类语义色 */
+  :is(
+    .xuanyu-ziwei-luck-card,
+    .sanhe-box,
+    .pattern-bubble,
+    .xuanyu-ziwei-pattern-item,
+    .fu-card,
+    .ziwei-fu-card-v2,
+    .ziwei-mobile-card,
+    .ziwei-star-inspector-quote
+  ) {
+    border-radius: 12px;
+    border-left-width: 1px;
+  }
+
+  .xuanyu-ziwei-luck-card.cat-daxian { border-color: color-mix(in srgb, var(--xy-accent) 42%, var(--xy-border)); }
+  .xuanyu-ziwei-luck-card.cat-liunian { border-color: color-mix(in srgb, var(--xy-seal) 42%, var(--xy-border)); }
+  .xuanyu-ziwei-luck-card.cat-liuyue { border-color: color-mix(in srgb, var(--xy-success) 42%, var(--xy-border)); }
+  .xuanyu-ziwei-luck-card.cat-liuri { border-color: color-mix(in srgb, var(--xy-danger) 42%, var(--xy-border)); }
+  .xuanyu-ziwei-luck-card.cat-liushi { border-color: color-mix(in srgb, var(--xy-warning) 42%, var(--xy-border)); }
+
+  .sanhe-box.caibo { border-color: color-mix(in srgb, var(--xy-accent) 40%, var(--xy-border)); }
+  .sanhe-box.guanlu { border-color: color-mix(in srgb, var(--xy-success) 40%, var(--xy-border)); }
+
+  .pattern-bubble.good,
+  .xuanyu-ziwei-pattern-item.cat-fugui {
+    border-color: color-mix(in srgb, var(--xy-accent) 42%, var(--xy-border));
+    background: color-mix(in srgb, var(--xy-accent) 5%, var(--xy-surface-raised));
+  }
+
+  .pattern-bubble.broken,
+  .xuanyu-ziwei-pattern-item.cat-poge {
+    border-color: color-mix(in srgb, var(--xy-danger) 40%, var(--xy-border));
+    background: color-mix(in srgb, var(--xy-danger) 5%, var(--xy-surface-raised));
+  }
+
+  .xuanyu-ziwei-pattern-item.cat-wengui { border-color: color-mix(in srgb, var(--xy-success) 42%, var(--xy-border)); }
+  .xuanyu-ziwei-pattern-item.cat-wugui { border-color: color-mix(in srgb, var(--xy-seal) 42%, var(--xy-border)); }
+
+  .fu-card,
+  .ziwei-fu-card-v2 {
+    border-color: color-mix(in srgb, var(--xy-accent) 30%, var(--xy-border));
+    padding: 10px 12px;
+  }
+
+  .ziwei-star-inspector-quote {
+    border: 1px solid var(--xy-hairline);
+    padding: 8px 10px;
+  }
+
+  .ziwei-mobile-card.life-house {
+    border-color: color-mix(in srgb, var(--xy-accent) 54%, transparent);
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--xy-accent) 32%, transparent);
+  }
+
+  /* 十二宫交错入场与连线淡入 */
+  @media (prefers-reduced-motion: no-preference) {
+    @keyframes xy-ziwei-palace-in {
+      from { opacity: 0; scale: 0.96; }
+      to { opacity: 1; scale: 1; }
+    }
+
+    @keyframes xy-ziwei-lines-in {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    .ziwei-house-cell {
+      animation: xy-ziwei-palace-in 340ms var(--xy-ios-ease-smooth) backwards;
+    }
+
+    .ziwei-house-cell:nth-of-type(2) { animation-delay: 18ms; }
+    .ziwei-house-cell:nth-of-type(3) { animation-delay: 36ms; }
+    .ziwei-house-cell:nth-of-type(4) { animation-delay: 54ms; }
+    .ziwei-house-cell:nth-of-type(5) { animation-delay: 72ms; }
+    .ziwei-house-cell:nth-of-type(6) { animation-delay: 90ms; }
+    .ziwei-house-cell:nth-of-type(7) { animation-delay: 108ms; }
+    .ziwei-house-cell:nth-of-type(8) { animation-delay: 126ms; }
+    .ziwei-house-cell:nth-of-type(9) { animation-delay: 144ms; }
+    .ziwei-house-cell:nth-of-type(10) { animation-delay: 162ms; }
+    .ziwei-house-cell:nth-of-type(11) { animation-delay: 180ms; }
+    .ziwei-house-cell:nth-of-type(n + 12) { animation-delay: 198ms; }
+
+    .ziwei-trine-lines-svg,
+    .ziwei-aspect-lines-svg,
+    .ziwei-sihua-flight-svg {
+      animation: xy-ziwei-lines-in 240ms var(--xy-ios-ease-snappy) backwards;
+    }
+
+    :is(.ziwei-house-cell, .ziwei-mobile-card):active {
+      scale: 0.982;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .ziwei-house-cell,
+    .ziwei-board-frame .ziwei-house-cell,
+    .ziwei-center-shield,
+    .ziwei-center-visibility-btn {
+      transition: background-color 160ms ease, border-color 160ms ease;
+    }
+  }
+}

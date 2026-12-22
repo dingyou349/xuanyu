@@ -1,0 +1,467 @@
+@layer components {
+  .xy-journal-section {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    padding-bottom: 20px;
+    margin-bottom: 20px;
+    border-bottom: 1px solid var(--xy-hairline);
+  }
+
+  .xy-journal-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+
+  .xy-journal-title {
+    margin: 0;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-family: var(--xy-font-display);
+    font-size: 18px;
+    font-weight: 600;
+    color: var(--xy-text);
+  }
+
+  .xy-journal-sub {
+    margin: 4px 0 0;
+    font-size: 13px;
+    color: var(--xy-text-secondary);
+    line-height: 1.6;
+    max-width: 620px;
+  }
+
+  .xy-journal-stats {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .xy-journal-stat {
+    min-width: 82px;
+    padding: 8px 12px;
+    border: 1px solid var(--xy-hairline);
+    border-radius: var(--xy-radius-md);
+    background: var(--xy-surface-sunken);
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .xy-journal-stat-val {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--xy-text);
+  }
+
+  .xy-journal-stat-label {
+    font-size: 11.5px;
+    color: var(--xy-text-muted);
+  }
+
+  .xy-journal-block {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .xy-journal-block-title {
+    margin: 0;
+    font-size: 13.5px;
+    font-weight: 600;
+    color: var(--xy-text-secondary);
+  }
+
+  .xy-journal-mood-strip {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
+    gap: 8px;
+  }
+
+  .xy-journal-mood-card {
+    border: 1px solid var(--xy-hairline);
+    border-radius: var(--xy-radius-md);
+    background: var(--xy-surface-sunken);
+    padding: 10px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .xy-journal-mood-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 12px;
+    color: var(--xy-text-muted);
+  }
+
+  .xy-journal-mood-badge {
+    padding: 1px 7px;
+    border-radius: var(--xy-radius-full);
+    background: var(--xy-accent-soft);
+    color: var(--xy-accent);
+    font-size: 11.5px;
+    font-weight: 500;
+  }
+
+  .xy-journal-mood-theme {
+    font-size: 12.5px;
+    font-weight: 500;
+    color: var(--xy-text);
+  }
+
+  .xy-journal-mood-note {
+    margin: 2px 0 0;
+    font-size: 12px;
+    color: var(--xy-text-secondary);
+    line-height: 1.5;
+  }
+
+  .xy-journal-empty {
+    border: 1px dashed var(--xy-hairline);
+    border-radius: var(--xy-radius-md);
+    padding: 16px;
+    font-size: 13px;
+    color: var(--xy-text-muted);
+    line-height: 1.65;
+  }
+
+  .xy-journal-entry-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+    gap: 10px;
+  }
+
+  .xy-journal-entry-card {
+    border-radius: 16px;
+    padding: 12px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .xy-journal-entry-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .xy-journal-entry-source {
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--xy-accent);
+    margin-right: 8px;
+  }
+
+  .xy-journal-entry-date {
+    font-size: 11.5px;
+    color: var(--xy-text-muted);
+  }
+
+  .xy-journal-entry-title {
+    margin: 0;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--xy-text);
+    line-height: 1.4;
+  }
+
+  .xy-journal-entry-summary {
+    margin: 0;
+    font-size: 13px;
+    color: var(--xy-text-secondary);
+    line-height: 1.6;
+  }
+
+  .xy-journal-verdict-row {
+    margin-top: auto;
+    padding-top: 8px;
+    border-top: 1px solid var(--xy-hairline);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .xy-journal-verdict-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 12px;
+    color: var(--xy-text-muted);
+  }
+
+  .xy-journal-verdict-btns {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .xy-journal-verdict-pill {
+    appearance: none;
+    border: 1px solid var(--xy-hairline);
+    border-radius: var(--xy-radius-full);
+    background: transparent;
+    color: var(--xy-text-secondary);
+    font-size: 12px;
+    min-height: 28px;
+    padding: 0 10px;
+    cursor: pointer;
+    transition: border-color 140ms var(--xy-ease), background-color 140ms var(--xy-ease), color 140ms var(--xy-ease);
+  }
+
+  .xy-journal-verdict-pill.is-active {
+    border-color: var(--xy-accent);
+    background: var(--xy-accent-soft);
+    color: var(--xy-accent);
+    font-weight: 500;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .xy-journal-verdict-pill:hover {
+      border-color: var(--xy-border-strong);
+      color: var(--xy-text);
+    }
+  }
+
+  @media (max-width: 767px) {
+    .xy-journal-verdict-pill {
+      min-height: 44px;
+      padding: 0 14px;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .xy-journal-verdict-pill,
+    .xy-journal-hm-cell,
+    .xy-upcoming-birth-chip {
+      transition: none;
+    }
+  }
+
+  .xy-journal-heatmap-wrap {
+    border: 1px solid var(--xy-hairline);
+    border-radius: var(--xy-radius-md);
+    background: var(--xy-surface);
+    padding: 12px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .xy-journal-heatmap-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .xy-journal-heatmap-legend {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 11px;
+    color: var(--xy-text-muted);
+  }
+
+  .xy-journal-legend-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .xy-hm-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 2px;
+    display: inline-block;
+    background: var(--xy-surface-sunken);
+  }
+
+  .xy-hm-dot[data-tone="smooth"],
+  .xy-journal-hm-cell[data-tone="smooth"] {
+    background: color-mix(in srgb, var(--xy-success) 68%, var(--xy-surface));
+  }
+
+  .xy-hm-dot[data-tone="steady"],
+  .xy-journal-hm-cell[data-tone="steady"] {
+    background: color-mix(in srgb, var(--xy-accent) 55%, var(--xy-surface));
+  }
+
+  .xy-hm-dot[data-tone="bumpy"],
+  .xy-journal-hm-cell[data-tone="bumpy"] {
+    background: color-mix(in srgb, var(--xy-warning) 68%, var(--xy-surface));
+  }
+
+  .xy-hm-dot[data-tone="entry"],
+  .xy-journal-hm-cell[data-tone="entry"] {
+    background: color-mix(in srgb, var(--xy-accent) 28%, var(--xy-surface-sunken));
+  }
+
+  .xy-journal-heatmap-grid {
+    display: grid;
+    grid-template-columns: repeat(28, minmax(0, 1fr));
+    gap: 4px;
+    max-width: 680px;
+  }
+
+  .xy-journal-hm-cell {
+    aspect-ratio: 1 / 1;
+    min-height: 12px;
+    max-height: 20px;
+    border-radius: 3px;
+    border: 1px solid var(--xy-hairline);
+    background: var(--xy-surface-sunken);
+    cursor: pointer;
+    padding: 0;
+    transition: transform 120ms var(--xy-ease), border-color 120ms var(--xy-ease);
+  }
+
+  .xy-journal-hm-cell.is-selected {
+    border-color: var(--xy-text);
+    box-shadow: 0 0 0 1px var(--xy-text);
+  }
+
+  .xy-journal-hm-cell:focus-visible {
+    outline: 2px solid var(--xy-focus);
+    outline-offset: 1px;
+  }
+
+  .xy-upcoming-birth-strip {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 10px 12px;
+    margin-bottom: 10px;
+    border: 1px solid var(--xy-hairline);
+    border-radius: var(--xy-radius-md);
+    background: var(--xy-surface);
+  }
+
+  .xy-upcoming-birth-head {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--xy-text-secondary);
+  }
+
+  .xy-upcoming-birth-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .xy-upcoming-birth-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 6px 4px 10px;
+    border-radius: var(--xy-radius-full);
+    border: 1px solid var(--xy-hairline);
+    background: var(--xy-surface-sunken);
+    font-size: 12px;
+    transition: border-color 140ms var(--xy-ease);
+  }
+
+  .xy-upcoming-birth-main {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    border: 0;
+    background: transparent;
+    color: var(--xy-text);
+    cursor: pointer;
+    padding: 0;
+  }
+
+  .xy-upcoming-birth-days {
+    color: var(--xy-accent);
+    font-weight: 600;
+    font-size: 11px;
+  }
+
+  .xy-upcoming-birth-ask {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    height: 24px;
+    padding: 0 8px;
+    border-radius: var(--xy-radius-full);
+    border: 1px solid var(--xy-hairline-strong);
+    background: var(--xy-surface-raised);
+    color: var(--xy-accent);
+    font-size: 11px;
+    font-weight: 500;
+    cursor: pointer;
+  }
+
+  .xy-person-drawer-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: var(--xy-z-modal);
+    background: color-mix(in srgb, var(--xy-bg) 64%, transparent);
+    backdrop-filter: blur(6px);
+    display: flex;
+    justify-content: flex-end;
+  }
+
+  .xy-person-drawer {
+    width: min(100vw, 440px);
+    height: 100%;
+    overflow-y: auto;
+    border-left: 1px solid var(--xy-border-strong);
+    background: var(--xy-surface-raised);
+    box-shadow: var(--xy-shadow-floating);
+    padding: 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .xy-person-drawer-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--xy-hairline);
+  }
+
+  .xy-person-drawer-section {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding-top: 8px;
+    border-top: 1px solid var(--xy-hairline);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .xy-journal-hm-cell:hover {
+      border-color: var(--xy-accent);
+      transform: scale(1.08);
+    }
+    .xy-upcoming-birth-chip:hover {
+      border-color: var(--xy-border-strong);
+    }
+  }
+
+  @media (max-width: 767px) {
+    .xy-journal-heatmap-grid {
+      grid-template-columns: repeat(14, minmax(0, 1fr));
+    }
+  }
+}

@@ -30,6 +30,7 @@ import {
   type NumsItem,
 } from "./VerifyEvidenceChain";
 import { VerifyForestPlot } from "./VerifyForestPlot";
+import { VerifyPlainVerdictCard } from "./VerifyPlainVerdictCard";
 import type { Alternative, StatementResult } from "./verifyKernel";
 import { riskRatio, twoProportionSampleSize, zeroCountUpper95 } from "./verifyStats";
 
@@ -307,6 +308,7 @@ export function VerifyResults({
         </div>
       ) : (
         <>
+          <VerifyPlainVerdictCard run={run} />
           {!conclusive && partialMsg && (
             <div className="rounded-md border border-xy-warning/50 bg-xy-surface-sunken p-3 text-xs text-xy-warning">
               <strong>提醒：</strong>{partialMsg}

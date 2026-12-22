@@ -301,26 +301,36 @@ async fn election_scan_protocols_match_final_http_observations() {
         assert_eq!(source["cases"].as_array().unwrap().len(), count);
         cases.extend(source["cases"].as_array().unwrap().iter().cloned());
     }
-    let delta: Value = serde_json::from_str(include_str!(
-        "../../xuanyu-contract/test-data/technique-http-python-scans-v316-delta.json"
-    ))
-    .unwrap();
-    let delta_cases = delta["cases"].as_array().unwrap();
-    assert_eq!(delta["meta"]["caseCount"].as_u64(), Some(10));
-    assert_eq!(delta_cases.len(), 10);
-    let mut replaced = 0usize;
-    for patch in delta_cases {
-        let id = patch["id"].as_str().unwrap();
-        let row = cases
-            .iter_mut()
-            .find(|item| item["id"].as_str() == Some(id))
-            .unwrap_or_else(|| panic!("missing base scan fixture row for v3.16 delta: {id}"));
-        assert_eq!(row["endpoint"], patch["endpoint"], "{id}");
-        assert_eq!(row["requestText"], patch["requestText"], "{id}");
-        *row = patch.clone();
-        replaced += 1;
+    for (label, raw, expected_count) in [
+        (
+            "v3.16",
+            include_str!("../../xuanyu-contract/test-data/technique-http-python-scans-v316-delta.json"),
+            10usize,
+        ),
+        (
+            "v3.17",
+            include_str!("../../xuanyu-contract/test-data/technique-http-python-scans-v317-delta.json"),
+            2usize,
+        ),
+    ] {
+        let delta: Value = serde_json::from_str(raw).unwrap();
+        let delta_cases = delta["cases"].as_array().unwrap();
+        assert_eq!(delta["meta"]["caseCount"].as_u64(), Some(expected_count as u64), "{label}");
+        assert_eq!(delta_cases.len(), expected_count, "{label}");
+        let mut replaced = 0usize;
+        for patch in delta_cases {
+            let id = patch["id"].as_str().unwrap();
+            let row = cases
+                .iter_mut()
+                .find(|item| item["id"].as_str() == Some(id))
+                .unwrap_or_else(|| panic!("missing base scan fixture row for {label} delta: {id}"));
+            assert_eq!(row["endpoint"], patch["endpoint"], "{label} {id}");
+            assert_eq!(row["requestText"], patch["requestText"], "{label} {id}");
+            *row = patch.clone();
+            replaced += 1;
+        }
+        assert_eq!(replaced, expected_count, "{label}");
     }
-    assert_eq!(replaced, 10);
     let mut problems = Vec::new();
     let mut diagnostics = Vec::new();
     let mut qizheng_cases = 0;

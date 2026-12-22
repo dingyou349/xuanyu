@@ -75,8 +75,14 @@ function isSafeUrl(raw: string, tag: string, attr: string): boolean {
   if (SAFE_HTTP_OR_RELATIVE_RE.test(compact)) {
     return true;
   }
-  // Allow bare relative paths with no scheme prefix (no colon before first slash/query/hash).
-  if (!/^[a-z][a-z0-9+.-]*:/i.test(compact) && !compact.startsWith("//")) {
+  // Allow bare relative paths with no scheme prefix (no colon before first slash/query/hash)
+  // and reject protocol-relative or backslash-prefixed network-path references (`//`, `\\`, `/\`).
+  if (
+    !/^[a-z][a-z0-9+.-]*:/i.test(compact) &&
+    !compact.startsWith("//") &&
+    !compact.startsWith("\\") &&
+    !compact.startsWith("/\\")
+  ) {
     return true;
   }
   return false;
@@ -110,7 +116,8 @@ function sanitizeNodeTree(container: ParentNode, doc: Document, allowSvg: boolea
       continue;
     }
 
-    const isSvgTag = allowSvg && SVG_ALLOWED_TAGS.has(tag);
+    const isSvgNamespace = el.namespaceURI === "http://www.w3.org/2000/svg";
+    const isSvgTag = allowSvg && isSvgNamespace && SVG_ALLOWED_TAGS.has(tag);
     if (!HTML_ALLOWED_TAGS.has(tag) && !isSvgTag) {
       // Unwrap disallowed non-dangerous containers while sanitizing their descendants.
       sanitizeNodeTree(el, doc, allowSvg);
@@ -138,16 +145,22 @@ function sanitizeNodeTree(container: ParentNode, doc: Document, allowSvg: boolea
       el.setAttribute("type", "button");
     }
 
-    if (tag === "a" && el.getAttribute("target") === "_blank") {
-      const rel = new Set(
-        (el.getAttribute("rel") || "")
-          .split(/\s+/)
-          .map((token) => token.trim().toLowerCase())
-          .filter(Boolean),
-      );
-      rel.add("noopener");
-      rel.add("noreferrer");
-      el.setAttribute("rel", Array.from(rel).join(" "));
+    if (tag === "a" && el.hasAttribute("target")) {
+      const normalizedTarget = (el.getAttribute("target") || "").trim().toLowerCase();
+      if (normalizedTarget === "_blank") {
+        el.setAttribute("target", "_blank");
+        const rel = new Set(
+          (el.getAttribute("rel") || "")
+            .split(/\s+/)
+            .map((token) => token.trim().toLowerCase())
+            .filter(Boolean),
+        );
+        rel.add("noopener");
+        rel.add("noreferrer");
+        el.setAttribute("rel", Array.from(rel).join(" "));
+      } else {
+        el.removeAttribute("target");
+      }
     }
 
     sanitizeNodeTree(el, doc, allowSvg);

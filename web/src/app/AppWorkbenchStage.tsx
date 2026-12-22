@@ -21,7 +21,6 @@ import {
 } from "../routes/workbenchSession";
 import type { Kind } from "../types";
 import { AppResultPanelSlot } from "./AppResultPanelSlot";
-import { RetainedPage } from "./AppSecondaryPages";
 import {
   extractSingleAstroSettings,
   ObservationTraceBanner,
@@ -87,7 +86,7 @@ export function AppWorkbenchStage(props: AppWorkbenchStageProps) {
 
   return (
     <>
-      <RetainedPage active={page === "home"}>
+      {page === "home" && (
         <DualCoreObservatory
           activeProfile={activeProfile}
           theme={resolveThemeId(theme)}
@@ -196,7 +195,7 @@ export function AppWorkbenchStage(props: AppWorkbenchStageProps) {
           onOpenProfile={() => openProfileModal()}
           onNavigatePage={navigate}
         />
-      </RetainedPage>
+      )}
 
       {(page === "chart" || (page === "ai" && aiUsesDirectionSource)) && (
         <WorkspaceChunk label="排盘工作台" skeleton={{ kind }} loadingVariant="technique">

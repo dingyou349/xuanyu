@@ -275,8 +275,8 @@ export function WangJiBoard({ chart, result, onRecalculate, calculating = false 
           {classicView === "catalog" ? sectionList.map((item,i) => <ShadcnButton unstyled type="button" key={i} className="wangji-classic-link" onClick={() => { setSection(i); setClassicView("section"); }}>{text(item.title)}</ShadcnButton>) : <p className="wangji-classic-content">{text(sectionList[safeSection]?.content)}</p>}</SharedCard> : <p className="wangji-empty">暂无典籍数据</p>}
           {typeof result.fullText === "string" && result.fullText.trim() && <FullTextDisclosure value={result.fullText} />}</>}
         {tab === "history" && (history.length ? <ManticReadingSections format={text} sections={[{ title: `${text(result.historyYear)}年历史对照`, rows: history.flatMap((item,i) => [
-          { label: `记录${i+1}`, value: [item.dynasty,item.title,item.name,item.era].map(text).join(" ") },
-          { label: "范围", value: `${text(item.start_year)}起，${text(item.duration)}年` }]) }]} /> : <p className="wangji-empty">暂无历史年表</p>)}
+          { label: `记录${i+1}`, value: [item.dynasty,item.title,item.name,item.era].filter((x) => x && x !== "无").map(text).join(" ") || "无" },
+          { label: "范围", value: Number(item.duration) >= 9999 ? `${text(item.start_year)}年起` : `${text(item.start_year)}起，${text(item.duration)}年` }]) }]} /> : <p className="wangji-empty">暂无历史年表</p>)}
       </WorkbenchInfoTabs></aside>;
   return <CnyibuDualPersonaWrapper kind="wangji" title="皇极经世" chart={chart} result={hasResult ? result : undefined}>
   <ResultShell kind="wangji" rootClassName="wangji-shell xy-workbench-frame" ariaLabel="皇极经世结果" testId={!hasResult ? "wangji-degrade" : undefined}>

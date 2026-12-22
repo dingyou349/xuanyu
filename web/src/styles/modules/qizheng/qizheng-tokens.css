@@ -95,7 +95,7 @@
   --classic-elem-green: var(--xy-wuxing-wood);
 
   --qizheng-ring-stroke: var(--qizheng-chart-rule);
-  --qizheng-current-sector: rgba(213, 184, 134, 0.16);
+  --qizheng-current-sector: color-mix(in srgb, var(--xy-accent) 14%, transparent);
   --qizheng-accent: #deb979;
   --qizheng-text: #efe8dc;
   --qizheng-text-muted: #b7ae9f;
@@ -113,8 +113,8 @@
   --qizheng-aspect-semisquare: var(--xy-chart-aspect-45);
   --qizheng-aspect-semisextile: var(--xy-chart-aspect-30);
 
-  --qizheng-life-sector-fill: rgba(213, 184, 134, 0.15);
-  --qizheng-spotlight-fill: rgba(213, 184, 134, 0.16);
+  --qizheng-life-sector-fill: color-mix(in srgb, var(--xy-accent) 13%, transparent);
+  --qizheng-spotlight-fill: color-mix(in srgb, var(--xy-accent) 15%, transparent);
   --qizheng-spotlight-stroke: #deb979;
   --qizheng-badge-good-bg: rgba(107, 200, 155, 0.16);
   --qizheng-badge-good-ink: #7edab0;
@@ -141,113 +141,113 @@
   --qizheng-ring-fill-alt: var(--qizheng-chart-paper);
 }
 
-/* 1. 宣纸 [data-theme="paper"] */
+/* 1. 浅色纯净仪表盘 [data-theme="paper"] */
 :root[data-theme="paper"] .qizheng-studio,
 :root[data-theme="paper"] .qizheng-settings-drawer,
 :root[data-theme="paper"] .qizheng-tooltip,
 :root[data-theme="paper"] .xuanyu-guolao-moira-tooltip {
-  --moira-pale: rgba(181, 216, 199, 0.25);
-  --qizheng-stage-bg: #faf7f0;
-  --qizheng-stage-aura: color-mix(in srgb, #84591a 7%, transparent);
-  --qizheng-chart-paper: #faf7f0;
-  --qizheng-chart-scale: #f1eadc;
-  --qizheng-dial-inner: #fffdf8;
-  --qizheng-dial-mid: #faf6ec;
-  --qizheng-dial-outer: #f0e8d7;
-  --qizheng-dial-bezel-fill: rgba(132, 89, 26, 0.04);
-  --qizheng-dial-bezel-stroke: rgba(132, 89, 26, 0.24);
-  --qizheng-dial-rim-stroke: rgba(45, 38, 28, 0.44);
-  --qizheng-hub-highlight: #fffcf5;
-  --qizheng-chart-natal: color-mix(in srgb, var(--xy-accent) 7%, #faf7f0);
-  --qizheng-chart-center: #f4efe4;
-  --qizheng-chart-transit: color-mix(in srgb, #8c6220 11%, #faf7f0);
-  --qizheng-chart-current-period: color-mix(in srgb, #8c6220 22%, #faf7f0);
-  --qizheng-chart-transit-ink: #6f4912;
-  --qizheng-chart-rule: rgba(45, 38, 28, 0.24);
-  --qizheng-chart-rule-strong: rgba(45, 38, 28, 0.56);
+  --moira-pale: rgba(29, 29, 31, 0.14);
+  --qizheng-stage-bg: #ffffff;
+  --qizheng-stage-aura: color-mix(in srgb, var(--xy-accent) 4%, transparent);
+  --qizheng-chart-paper: #ffffff;
+  --qizheng-chart-scale: #f2f3f7;
+  --qizheng-dial-inner: #ffffff;
+  --qizheng-dial-mid: #fafbfd;
+  --qizheng-dial-outer: #f2f3f7;
+  --qizheng-dial-bezel-fill: rgba(29, 29, 31, 0.024);
+  --qizheng-dial-bezel-stroke: rgba(29, 29, 31, 0.22);
+  --qizheng-dial-rim-stroke: #1d1d1f;
+  --qizheng-hub-highlight: #ffffff;
+  --qizheng-chart-natal: #f7f9fc;
+  --qizheng-chart-center: #ffffff;
+  --qizheng-chart-transit: #f0f4fa;
+  --qizheng-chart-current-period: rgba(0, 122, 255, 0.14);
+  --qizheng-chart-transit-ink: #005ec4;
+  --qizheng-chart-rule: rgba(29, 29, 31, 0.30);
+  --qizheng-chart-rule-strong: rgba(29, 29, 31, 0.68);
 
-  --qizheng-role-en: #1f6e52;
-  --qizheng-role-en-soft: rgba(31, 110, 82, 0.12);
-  --qizheng-role-yong: #205b8e;
-  --qizheng-role-yong-soft: rgba(32, 91, 142, 0.12);
-  --qizheng-role-nan: #b43228;
-  --qizheng-role-nan-soft: rgba(180, 50, 40, 0.12);
-  --qizheng-role-chou: #8c5a18;
-  --qizheng-role-chou-soft: rgba(140, 90, 24, 0.13);
+  --qizheng-role-en: #15803d;
+  --qizheng-role-en-soft: rgba(21, 128, 61, 0.12);
+  --qizheng-role-yong: #005ec4;
+  --qizheng-role-yong-soft: rgba(0, 94, 196, 0.12);
+  --qizheng-role-nan: #dc2626;
+  --qizheng-role-nan-soft: rgba(220, 38, 38, 0.12);
+  --qizheng-role-chou: #b45309;
+  --qizheng-role-chou-soft: rgba(180, 83, 9, 0.13);
 
-  --moira-ink: #1a211f;
-  --moira-muted-text: #56605b;
-  --moira-muted-planet: #56605b;
-  --moira-green: #1f6b4e;
-  --moira-blue: #1e5688;
-  --moira-red: #b23228;
-  --moira-magenta: #7b3576;
-  --moira-gold: #84591a;
-  --moira-brown: #6f4c32;
-  --moira-now-mark: #1e5688;
-  --moira-dignity-strong: #84591a;
-  --moira-dignity-weak: #b23228;
-  --moira-god-good: #1f6b4e;
-  --moira-god-bad: #b23228;
-  --moira-god-neutral: #84591a;
-  --moira-vermillion: #b23228;
-  --moira-planet-sun: #b43228;
-  --moira-planet-moon: #235d6e;
-  --moira-planet-venus: #51566a;
-  --moira-planet-jupiter: #1f6b4e;
-  --moira-planet-mercury: #1e5688;
-  --moira-planet-mars: #b8372b;
-  --moira-planet-saturn: #84591a;
-  --moira-planet-ketu: #734c31;
-  --moira-planet-rahu: #93452f;
-  --moira-planet-purple: #7b3576;
-  --moira-planet-darkmoon: #3d5687;
-  --moira-planet-uranus: #5d4a8a;
-  --moira-planet-neptune: #1d646b;
-  --moira-planet-pluto: #863c5f;
-  --moira-planet-asc: #1a211f;
-  --moira-planet-mc: #1a211f;
-  --moira-ele-now: #1e5688;
-  --moira-ele-below: #b23228;
-  --moira-ele-mark: #6f4c32;
+  --moira-ink: #1d1d1f;
+  --moira-muted-text: #48484a;
+  --moira-muted-planet: #3a3a3c;
+  --moira-green: #15803d;
+  --moira-blue: #005ec4;
+  --moira-red: #dc2626;
+  --moira-magenta: #9333ea;
+  --moira-gold: #b45309;
+  --moira-brown: #854d0e;
+  --moira-now-mark: #0284c7;
+  --moira-dignity-strong: #b45309;
+  --moira-dignity-weak: #dc2626;
+  --moira-god-good: #15803d;
+  --moira-god-bad: #dc2626;
+  --moira-god-neutral: #6b4c14;
+  --moira-vermillion: #dc2626;
+  --moira-planet-sun: #dc2626;
+  --moira-planet-moon: #0369a1;
+  --moira-planet-venus: #374151;
+  --moira-planet-jupiter: #15803d;
+  --moira-planet-mercury: #005ec4;
+  --moira-planet-mars: #e11d48;
+  --moira-planet-saturn: #b45309;
+  --moira-planet-ketu: #78350f;
+  --moira-planet-rahu: #c2410c;
+  --moira-planet-purple: #9333ea;
+  --moira-planet-darkmoon: #4338ca;
+  --moira-planet-uranus: #6d28d9;
+  --moira-planet-neptune: #0e7490;
+  --moira-planet-pluto: #be185d;
+  --moira-planet-asc: #1d1d1f;
+  --moira-planet-mc: #1d1d1f;
+  --moira-ele-now: #005ec4;
+  --moira-ele-below: #dc2626;
+  --moira-ele-mark: #854d0e;
 
-  --classic-text: #1a211f;
-  --classic-text-muted: #56605b;
-  --classic-accent: #84591a;
-  --classic-elem-fire: #b23228;
-  --classic-elem-earth: #785232;
-  --classic-elem-wood: #1f6b4e;
-  --classic-elem-water: #1e5688;
-  --classic-elem-green: #1f6b4e;
+  --classic-text: #1d1d1f;
+  --classic-text-muted: #48484a;
+  --classic-accent: #005ec4;
+  --classic-elem-fire: #dc2626;
+  --classic-elem-earth: #b45309;
+  --classic-elem-wood: #15803d;
+  --classic-elem-water: #005ec4;
+  --classic-elem-green: #15803d;
 
   --qizheng-ring-stroke: var(--qizheng-chart-rule);
-  --qizheng-current-sector: color-mix(in srgb, var(--xy-accent) 11%, transparent);
+  --qizheng-current-sector: color-mix(in srgb, var(--xy-accent) 12%, transparent);
   --qizheng-accent: var(--xy-accent);
-  --qizheng-text: #1a211f;
-  --qizheng-text-muted: #56605b;
-  --qizheng-text-shensha: #b23228;
+  --qizheng-text: #1d1d1f;
+  --qizheng-text-muted: #48484a;
+  --qizheng-text-shensha: #dc2626;
   --qizheng-palace-text: var(--xy-accent);
   --qizheng-division-line: var(--qizheng-chart-rule);
-  --qizheng-tick-stroke: rgba(45, 38, 28, 0.36);
+  --qizheng-tick-stroke: rgba(29, 29, 31, 0.42);
   --qizheng-mansion-tint: 15%;
 
-  --qizheng-aspect-conjunction: #84591a;
-  --qizheng-aspect-opposition: #b23228;
-  --qizheng-aspect-square: #785232;
-  --qizheng-aspect-trine: #1f6b4e;
-  --qizheng-aspect-sextile: #1e5688;
+  --qizheng-aspect-conjunction: #b45309;
+  --qizheng-aspect-opposition: #dc2626;
+  --qizheng-aspect-square: #854d0e;
+  --qizheng-aspect-trine: #15803d;
+  --qizheng-aspect-sextile: #005ec4;
   --qizheng-aspect-semisquare: var(--xy-chart-aspect-45);
   --qizheng-aspect-semisextile: var(--xy-chart-aspect-30);
 
   --qizheng-life-sector-fill: color-mix(in srgb, var(--xy-accent) 11%, transparent);
   --qizheng-spotlight-fill: color-mix(in srgb, var(--xy-accent) 14%, transparent);
   --qizheng-spotlight-stroke: var(--xy-accent);
-  --qizheng-badge-good-bg: rgba(31, 107, 78, 0.13);
-  --qizheng-badge-good-ink: #17543c;
-  --qizheng-badge-bad-bg: rgba(178, 50, 40, 0.13);
-  --qizheng-badge-bad-ink: #96251d;
-  --qizheng-badge-gold-bg: rgba(132, 89, 26, 0.14);
-  --qizheng-badge-gold-ink: #6d4711;
+  --qizheng-badge-good-bg: rgba(21, 128, 61, 0.12);
+  --qizheng-badge-good-ink: #166534;
+  --qizheng-badge-bad-bg: rgba(220, 38, 38, 0.12);
+  --qizheng-badge-bad-ink: #b91c1c;
+  --qizheng-badge-gold-bg: rgba(180, 83, 9, 0.13);
+  --qizheng-badge-gold-ink: #92400e;
 }
 
 /* 2. 素白画廊 [data-theme="paper"][data-xuanyu-tone="snow"] */
@@ -359,75 +359,75 @@
   --qizheng-badge-gold-ink: #664711;
 }
 
-/* 3. 松墨暗房 [data-theme="ink"] — 对齐曜石黑盘底 var(--xy-bg) / var(--xy-chart-disc) */
+/* 3. 松墨暗房 [data-theme="ink"] — 高对比度纯黑/曜石盘面 */
 :root[data-theme="ink"] .qizheng-studio,
 :root[data-theme="ink"] .qizheng-settings-drawer,
 :root[data-theme="ink"] .qizheng-tooltip,
 :root[data-theme="ink"] .xuanyu-guolao-moira-tooltip {
-  --moira-pale: rgba(138, 176, 148, 0.16);
-  --qizheng-stage-bg: var(--xy-bg);
-  --qizheng-stage-aura: color-mix(in srgb, var(--xy-gold) 7%, transparent);
-  --qizheng-chart-paper: var(--xy-chart-disc);
-  --qizheng-chart-scale: var(--xy-surface);
-  --qizheng-dial-inner: color-mix(in srgb, var(--xy-surface-raised) 56%, var(--xy-chart-disc));
-  --qizheng-dial-mid: color-mix(in srgb, var(--xy-surface) 38%, var(--xy-chart-disc));
-  --qizheng-dial-outer: var(--xy-chart-disc);
-  --qizheng-dial-bezel-fill: color-mix(in srgb, var(--xy-gold) 4%, transparent);
-  --qizheng-dial-bezel-stroke: color-mix(in srgb, var(--xy-gold) 26%, var(--xy-border));
-  --qizheng-dial-rim-stroke: color-mix(in srgb, var(--xy-gold) 48%, var(--xy-border-strong));
-  --qizheng-hub-highlight: color-mix(in srgb, var(--xy-gold) 14%, var(--xy-surface-sunken));
-  --qizheng-chart-natal: color-mix(in srgb, var(--xy-accent) 9%, var(--xy-chart-disc));
-  --qizheng-chart-center: var(--xy-surface-sunken);
-  --qizheng-chart-transit: color-mix(in srgb, var(--xy-accent) 12%, var(--xy-chart-disc));
-  --qizheng-chart-current-period: color-mix(in srgb, var(--xy-accent) 24%, var(--xy-chart-disc));
-  --qizheng-chart-transit-ink: #e8cfa0;
-  --qizheng-chart-rule: rgba(234, 224, 206, 0.22);
-  --qizheng-chart-rule-strong: rgba(234, 224, 206, 0.48);
+  --moira-pale: rgba(255, 255, 255, 0.12);
+  --qizheng-stage-bg: #0b0b0d;
+  --qizheng-stage-aura: color-mix(in srgb, var(--xy-accent) 6%, transparent);
+  --qizheng-chart-paper: #0d0e12;
+  --qizheng-chart-scale: #16171d;
+  --qizheng-dial-inner: #14151b;
+  --qizheng-dial-mid: #101116;
+  --qizheng-dial-outer: #0c0d11;
+  --qizheng-dial-bezel-fill: rgba(255, 255, 255, 0.03);
+  --qizheng-dial-bezel-stroke: rgba(255, 255, 255, 0.20);
+  --qizheng-dial-rim-stroke: rgba(255, 255, 255, 0.48);
+  --qizheng-hub-highlight: #16171d;
+  --qizheng-chart-natal: #12141b;
+  --qizheng-chart-center: #101116;
+  --qizheng-chart-transit: #151924;
+  --qizheng-chart-current-period: rgba(10, 132, 255, 0.22);
+  --qizheng-chart-transit-ink: #64b5ff;
+  --qizheng-chart-rule: rgba(255, 255, 255, 0.24);
+  --qizheng-chart-rule-strong: rgba(255, 255, 255, 0.56);
 
-  --qizheng-role-en: #64cca2;
-  --qizheng-role-en-soft: rgba(100, 204, 162, 0.15);
-  --qizheng-role-yong: #7bb4ec;
-  --qizheng-role-yong-soft: rgba(123, 180, 236, 0.15);
-  --qizheng-role-nan: #ec7e72;
-  --qizheng-role-nan-soft: rgba(236, 126, 114, 0.15);
-  --qizheng-role-chou: #e2ba74;
-  --qizheng-role-chou-soft: rgba(226, 186, 116, 0.15);
+  --qizheng-role-en: #34d399;
+  --qizheng-role-en-soft: rgba(52, 211, 153, 0.16);
+  --qizheng-role-yong: #60a5fa;
+  --qizheng-role-yong-soft: rgba(96, 165, 250, 0.16);
+  --qizheng-role-nan: #ff6961;
+  --qizheng-role-nan-soft: rgba(255, 105, 97, 0.16);
+  --qizheng-role-chou: #fbbf24;
+  --qizheng-role-chou-soft: rgba(251, 191, 36, 0.16);
 
-  --moira-ink: #efe8dc;
-  --moira-muted-text: #b7ae9f;
-  --moira-muted-planet: #a9a091;
-  --moira-green: #6bc89b;
-  --moira-blue: #7ab3ea;
-  --moira-red: #e87a6e;
-  --moira-magenta: #d494de;
-  --moira-gold: #deb979;
-  --moira-brown: #c99a74;
-  --moira-now-mark: #7ab3ea;
-  --moira-dignity-strong: #e4c17d;
-  --moira-dignity-weak: #ec7e72;
-  --moira-ele-now: #7ab3ea;
-  --moira-ele-below: #ec7e72;
-  --moira-ele-mark: #d89b80;
-  --moira-god-good: #6bc89b;
-  --moira-god-bad: #ec7e72;
-  --moira-god-neutral: #deb979;
-  --moira-vermillion: #e87a6e;
-  --moira-planet-sun: #ef8375;
-  --moira-planet-moon: #7fd4be;
-  --moira-planet-venus: #e4d8c3;
-  --moira-planet-jupiter: #78cf95;
-  --moira-planet-mercury: #7ab8f0;
-  --moira-planet-mars: #ee7d70;
-  --moira-planet-saturn: #e3bf76;
-  --moira-planet-ketu: #d69c77;
-  --moira-planet-rahu: #e28d6b;
-  --moira-planet-purple: #d494de;
-  --moira-planet-darkmoon: #93b5e8;
-  --moira-planet-uranus: #b8a0e8;
-  --moira-planet-neptune: #6fd3c8;
-  --moira-planet-pluto: #e291b4;
-  --moira-planet-asc: #efe8dc;
-  --moira-planet-mc: #efe8dc;
+  --moira-ink: #f5f5f7;
+  --moira-muted-text: #c7c7cc;
+  --moira-muted-planet: #aeaeb2;
+  --moira-green: #34d399;
+  --moira-blue: #60a5fa;
+  --moira-red: #ff6961;
+  --moira-magenta: #c084fc;
+  --moira-gold: #f5c056;
+  --moira-brown: #e0a672;
+  --moira-now-mark: #38bdf8;
+  --moira-dignity-strong: #f5c056;
+  --moira-dignity-weak: #ff6961;
+  --moira-ele-now: #38bdf8;
+  --moira-ele-below: #ff6961;
+  --moira-ele-mark: #e0a672;
+  --moira-god-good: #34d399;
+  --moira-god-bad: #ff6961;
+  --moira-god-neutral: #f5c056;
+  --moira-vermillion: #ff6961;
+  --moira-planet-sun: #ff6b5b;
+  --moira-planet-moon: #38bdf8;
+  --moira-planet-venus: #e5e7eb;
+  --moira-planet-jupiter: #34d399;
+  --moira-planet-mercury: #60a5fa;
+  --moira-planet-mars: #fb7185;
+  --moira-planet-saturn: #f5c056;
+  --moira-planet-ketu: #e0a672;
+  --moira-planet-rahu: #fb923c;
+  --moira-planet-purple: #c084fc;
+  --moira-planet-darkmoon: #818cf8;
+  --moira-planet-uranus: #a78bfa;
+  --moira-planet-neptune: #2dd4bf;
+  --moira-planet-pluto: #f472b6;
+  --moira-planet-asc: #f5f5f7;
+  --moira-planet-mc: #f5f5f7;
 
   --classic-text: #efe8dc;
   --classic-text-muted: #b7ae9f;
@@ -439,7 +439,7 @@
   --classic-elem-green: #78cf95;
 
   --qizheng-ring-stroke: rgba(234, 224, 206, 0.24);
-  --qizheng-current-sector: rgba(213, 184, 134, 0.16);
+  --qizheng-current-sector: color-mix(in srgb, var(--xy-accent) 14%, transparent);
   --qizheng-accent: #deb979;
   --qizheng-text: #efe8dc;
   --qizheng-text-muted: #b7ae9f;
@@ -457,8 +457,8 @@
   --qizheng-aspect-semisquare: var(--xy-chart-aspect-45);
   --qizheng-aspect-semisextile: var(--xy-chart-aspect-30);
 
-  --qizheng-life-sector-fill: rgba(213, 184, 134, 0.15);
-  --qizheng-spotlight-fill: rgba(213, 184, 134, 0.16);
+  --qizheng-life-sector-fill: color-mix(in srgb, var(--xy-accent) 13%, transparent);
+  --qizheng-spotlight-fill: color-mix(in srgb, var(--xy-accent) 15%, transparent);
   --qizheng-spotlight-stroke: #deb979;
   --qizheng-badge-good-bg: rgba(107, 200, 155, 0.16);
   --qizheng-badge-good-ink: #7edab0;

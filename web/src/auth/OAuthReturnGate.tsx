@@ -67,7 +67,7 @@ export function OAuthReturnGate({ payload, onDone }: OAuthReturnGateProps) {
     message: "请稍候…",
   });
   const startedRef = useRef(false);
-  const returnHashRef = useRef("");
+  const returnPathRef = useRef("");
   const approveButtonRef = useRef<HTMLButtonElement>(null);
   const headingRef = useRef<HTMLHeadingElement>(null);
   const emailAuth = useEmailAuthStatus(false);
@@ -116,8 +116,8 @@ export function OAuthReturnGate({ payload, onDone }: OAuthReturnGateProps) {
 
     const pending = consumePendingSameTabOAuth(payload.attemptId);
     if (pending) {
-      returnHashRef.current = pending.returnHash;
-      clearOAuthReturnHash(pending.returnHash);
+      returnPathRef.current = pending.returnPath;
+      clearOAuthReturnHash(pending.returnPath);
     } else {
       clearOAuthReturnHash("");
     }
@@ -230,7 +230,7 @@ export function OAuthReturnGate({ payload, onDone }: OAuthReturnGateProps) {
   }
 
   function handleContinueToApp() {
-    clearOAuthReturnHash(returnHashRef.current);
+    clearOAuthReturnHash(returnPathRef.current);
     onDone();
   }
 

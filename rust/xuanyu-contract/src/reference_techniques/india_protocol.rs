@@ -52,7 +52,7 @@ fn java_params(params: &Value, rectify: bool) -> Result<Value, String> {
         let date = text(&out["date"]);
         if ad != 1 && !date.starts_with('-') { out.insert("date".into(), json!(format!("-{date}"))); }
     } else if text(&out["date"]).starts_with('-') { out.insert("ad".into(), json!(-1)); }
-    out.insert("_wireRev".into(), json!("pd_method_sync_v28"));
+    out.insert("_wireRev".into(), json!(super::PD_SYNC_REV));
     out.insert("_indiaOptionsRev".into(), json!("india_kernel_yoga_v1"));
     if let Some(value) = get("_jyotishRev") { out.insert("_jyotishRev".into(), json!(text(value))); }
     let house = java_parameters::integer(get("indiaHsys"), java_parameters::integer(get("hsys"), 0));
@@ -70,7 +70,7 @@ fn java_params(params: &Value, rectify: bool) -> Result<Value, String> {
     out.insert("chartnum".into(), json!(java_parameters::integer(get("chartnum"), 0)));
     for key in ["pdtype", "pdMethod", "pdTimeKey", "vargaSet", "transitDate", "dashaSystem", "dashaSeed",
                 "sthiraStart", "dashaYearLength", "vargaVariant", "karakaScheme", "yuddhaCriterion",
-                "dashaVariants", "varshaLat", "varshaLon", "annualChartType"] {
+                "dashaVariants", "varshaLat", "varshaLon", "annualChartType", "panelBasis"] {
         if let Some(value) = get(key) { out.insert(key.into(), value.clone()); }
     }
     if let Some(value) = get("tajakaYear") {

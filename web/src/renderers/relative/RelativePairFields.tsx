@@ -10,6 +10,7 @@ import { archiveRepository } from "../../archive/repository";
 import { pairSourceChart } from "../../ai/pairSourceChart";
 import { getStoredProfiles } from "../../profile/profileManager";
 import { relativePersonFrom, type RelativePeople } from "../../platform/relative/pairPeople";
+import "../../styles/modules/astro/astro-overlays-ios27.css";
 
 const slots = [0, 1] as const;
 type Slot = typeof slots[number];

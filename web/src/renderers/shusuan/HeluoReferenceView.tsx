@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { ShuSuanInspectorPane } from "./ShuSuanInspectorPane";
 import { ShuSuanReadingLinks } from "./ShuSuanReadingLinks";
 import { ShuSuanCorpusNote } from "./ShuSuanVerseCard";
+import { ShuSuanEditorialMasthead } from "./ShuSuanEditorialMasthead";
 import { copyPlainText, makeShuSuanBookmarkId, useShuSuanBookmarks } from "./shusuanBookmarks";
 import { askShuSuanVerse, computeNominalAge } from "./shusuanDisplayHelpers";
 import { useId, useState } from "react";
@@ -128,7 +129,7 @@ function GuaCard({ id, title, gua, summary }: { id: string; title: string; gua: 
               <div className="shusuan-verse-actions">
                 <button
                   type="button"
-                  className="shusuan-verse-action-btn"
+                  className="shusuan-verse-action-btn is-revealable"
                   data-active={copied ? "true" : undefined}
                   aria-label={`复制 ${title}`}
                   onClick={async () => {
@@ -139,12 +140,12 @@ function GuaCard({ id, title, gua, summary }: { id: string; title: string; gua: 
                     }
                   }}
                 >
-                  {copied ? <Check size={11} aria-hidden="true" /> : <Copy size={11} aria-hidden="true" />}
-                  <span>{copied ? "已复制" : "复制"}</span>
+                  {copied ? <Check size={12} aria-hidden="true" /> : <Copy size={12} aria-hidden="true" />}
+                  <span className={copied ? undefined : "shusuan-verse-btn-label"}>{copied ? "已复制" : "复制"}</span>
                 </button>
                 <button
                   type="button"
-                  className="shusuan-verse-action-btn"
+                  className="shusuan-verse-action-btn is-bookmark-quiet"
                   data-active={starred ? "true" : undefined}
                   aria-pressed={starred}
                   aria-label={starred ? `取消摘录 ${title}` : `摘录 ${title}`}
@@ -157,8 +158,7 @@ function GuaCard({ id, title, gua, summary }: { id: string; title: string; gua: 
                     })
                   }
                 >
-                  <Bookmark size={11} aria-hidden="true" />
-                  <span>{starred ? "已摘录" : "摘录"}</span>
+                  <Bookmark size={12} aria-hidden="true" fill={starred ? "currentColor" : "none"} />
                 </button>
                 <button
                   type="button"
@@ -173,7 +173,7 @@ function GuaCard({ id, title, gua, summary }: { id: string; title: string; gua: 
                     })
                   }
                 >
-                  <Sparkles size={12} aria-hidden="true" />
+                  <Sparkles size={11} aria-hidden="true" />
                   <span>译解</span>
                 </button>
               </div>
@@ -270,11 +270,45 @@ export function HeluoReferenceMain({ native, busy, error, showDays, birthDate, o
   const currentSegIndex = nominalAge != null
     ? all.findIndex((row) => nominalAge >= Number(row.ageStart) && nominalAge <= Number(row.ageEnd))
     : -1;
+  const fp = native.birth?.fourPillars;
   return <>
-    <header className="nanji-board-heading"><h2>河洛理数</h2><span>{show(reading.gender)}命</span></header>
+    <ShuSuanEditorialMasthead
+      title="河洛理数"
+      badge={`${show(reading.gender)}命`}
+      pillars={
+        fp?.year
+          ? [
+              { label: "年柱", value: show(fp.year) },
+              { label: "月柱", value: show(fp.month) },
+              { label: "日柱", value: show(fp.day) },
+              { label: "时柱", value: show(fp.hour) },
+            ]
+          : undefined
+      }
+    />
     <div className="heluo-heading">
+      <span className="heluo-twin-eyebrow">先后天本命对卦</span>
       <strong>{show(x.name)} ⇄ {show(h.name)}</strong>
-      <p className="shusuan-result-subtitle">天数 {show(reading.tian)}（{show(reading.tianGua)}）· 地数 {show(reading.di)}（{show(reading.diGua)}）· 元堂 {lineName(x.lines, x.yuan)}（{yuanRank(x.yuan)}）</p>
+      <dl className="shusuan-telemetry-strip heluo-twin-metrics">
+        <div className="shusuan-telemetry-item" data-accent="true">
+          <dt>天数</dt>
+          <dd className="xy-telemetry-num">{show(reading.tian)}（{show(reading.tianGua)}）</dd>
+        </div>
+        <div className="shusuan-telemetry-item">
+          <dt>地数</dt>
+          <dd className="xy-telemetry-num">{show(reading.di)}（{show(reading.diGua)}）</dd>
+        </div>
+        <div className="shusuan-telemetry-item">
+          <dt>元堂</dt>
+          <dd>{lineName(x.lines, x.yuan)} · {yuanRank(x.yuan)}</dd>
+        </div>
+        {wangX || wangH ? (
+          <div className="shusuan-telemetry-item">
+            <dt>卦气</dt>
+            <dd>先天{qiState(wangX)} / 后天{qiState(wangH)}</dd>
+          </div>
+        ) : null}
+      </dl>
     </div>
     <ShuSuanReadingLinks label="河洛盘面章节" items={[
       { id: sectionId + "-xian", label: "先天卦" }, { id: sectionId + "-hou", label: "后天卦" },

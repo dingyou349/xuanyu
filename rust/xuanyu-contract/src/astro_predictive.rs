@@ -695,9 +695,8 @@ pub(crate) fn arc_snapshot(
 
     let deltadays = (target_jd - natal.jd) / TROPICAL_YEAR;
     let jdday = natal.jd + deltadays;
-    // The reference creates a fresh day Chart without forwarding the natal
-    // sidereal mode, so Swiss uses its default Lahiri for the arc source.
-    let session = xuanyu_ephe::EphemerisSession::new(None).map_err(ContractError::Engine)?;
+    // v3.17.0: solararc.py forwards chart.sidereal_mode to the progressed dayChart.
+    let session = ephemeris_session(&args)?;
     let flags = xuanyu_ephe::SWIEPH | xuanyu_ephe::SPEED |
         if xuanyu_ephe::chart_parameters::is_sidereal(&Value::Object(args.clone())) {xuanyu_ephe::SIDEREAL} else {0};
     let body = swiss_body(arc_source)?;
@@ -1269,11 +1268,8 @@ fn build_return_chart(
     let sidereal=xuanyu_ephe::chart_parameters::is_sidereal(&Value::Object(args.clone()));
     let flags = xuanyu_ephe::SWIEPH | xuanyu_ephe::SPEED | if sidereal {xuanyu_ephe::SIDEREAL} else {0};
     let return_jd = {
-        // flatlib clears the natal chart's temporary sidereal context before
-        // dateSolarReturn/dateLunarReturn; sweObjectLon then defaults to Lahiri.
-        let mut search_args=args.clone();
-        if sidereal {search_args.insert("siderealAyanamsa".into(),json!("lahiri"));}
-        let session = ephemeris_session(&search_args)?;
+        // v3.17.0: dateSolarReturn / dateLunarReturn preserve natal chart's sidereal_mode.
+        let session = ephemeris_session(args)?;
         let precise=return_moment_jd(&session, seed_jd, natal_lon, body_id, flags)
             .map_err(ContractError::Engine)?;
         if is_solar && args.get("solarReturnVariant").and_then(Value::as_str)==Some("hellenistic") {
@@ -1523,18 +1519,25 @@ pub fn return_timeline(params: &Value) -> Result<Value, ContractError> {
     let start=args.get("startYear").and_then(Value::as_i64).filter(|x|*x!=0)
         .map(|x|xuanyu_ephe::civil_calendar::astro_year(x as i32)).unwrap_or(birth_year);
     let count=args.get("count").and_then(Value::as_i64).unwrap_or(10).clamp(1,40);
+    let sidereal = xuanyu_ephe::chart_parameters::is_sidereal(&Value::Object(args.clone()));
     let flags=xuanyu_ephe::SWIEPH | xuanyu_ephe::SPEED |
-        if xuanyu_ephe::chart_parameters::is_sidereal(&Value::Object(args.clone())) {xuanyu_ephe::SIDEREAL} else {0};
+        if sidereal {xuanyu_ephe::SIDEREAL} else {0};
+    let year_days = if sidereal { 365.25636 } else { 365.24219 };
     let mut rows=Vec::new();
     for year in start..start+count as i32 {
         let display=xuanyu_ephe::civil_calendar::display_year(year);
-        let mut seed=args.clone();
-        seed.insert("date".into(),json!(xuanyu_ephe::civil_calendar::format_display_date(display,1,1,'/')));
-        seed.insert("ad".into(),json!(if display<0 {-1} else {1}));
-        let seed_jd=xuanyu_ephe::chart_parameters::chart_time(&Value::Object(seed))
+        // v3.17.0: solar return uses solarReturnNearAnniversary; lunar return seeds at Jan 1 00:00:00.
+        let sr_raw_seed = natal.jd + (year - birth_year) as f64 * year_days - 10.0;
+        let (sr_day, sr_hours, _, _) = flatlib_local_parts(sr_raw_seed, zone_hours);
+        let solar_seed_jd = sr_day + sr_hours / 24.0 - zone_hours / 24.0 - 0.5;
+        let mut lunar_seed=args.clone();
+        lunar_seed.insert("date".into(),json!(xuanyu_ephe::civil_calendar::format_display_date(display,1,1,'/')));
+        lunar_seed.insert("time".into(),json!("00:00:00"));
+        lunar_seed.insert("ad".into(),json!(if display<0 {-1} else {1}));
+        let lunar_seed_jd=xuanyu_ephe::chart_parameters::chart_time(&Value::Object(lunar_seed))
             .map_err(|_|ContractError::InvalidInput)?.jd;
         let mut row=json!({"year":display});
-        for (body,lon,date_key,asc_key) in [(0,sun,"solarReturn","solarAsc"),(1,moon,"lunarReturn","lunarAsc")] {
+        for (body,lon,seed_jd,date_key,asc_key) in [(0,sun,solar_seed_jd,"solarReturn","solarAsc"),(1,moon,lunar_seed_jd,"lunarReturn","lunarAsc")] {
             let jd={let session=ephemeris_session(&args)?;
                 return_moment_jd(&session,seed_jd,lon,body,flags).map_err(ContractError::Engine)?};
             let (day,hours,_,_)=flatlib_local_parts(jd,zone_hours);

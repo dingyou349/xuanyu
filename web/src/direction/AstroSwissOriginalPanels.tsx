@@ -18,9 +18,11 @@ import {SwissEphemerisEvents} from "./AstroSwissEventTimelinePanel";
 import {SwissObservationsPanel} from "./AstroSwissObservationPanel";
 import {AstroOriginalCyclesAuditPanel} from "./AstroOriginalCyclesAuditPanel";
 import {AstroOriginalDerivedPanel} from "./AstroOriginalDerivedPanel";
-import {buildVerifiedAstroRadix} from "../renderers/astro/astroOriginalRadixParams";
+import {buildVerifiedAstroRadix,chartZoneCurrentCivil} from "../renderers/astro/astroOriginalRadixParams";
+import type {AstroCivilStep} from "../renderers/astroSettings/astroCivilStep";
 import {useProgressionSnapshot} from './useProgressionSnapshot';
-import {buildComparisonWheelSettings,loadVerifiedNativeChart,loadVerifiedProgressions,mobileDisplayProps,PROGRESSION_CN} from './directionPanelHelpers';
+import {buildComparisonWheelSettings,loadVerifiedNativeChart,loadVerifiedProgressions,mobileDisplayProps,PROGRESSION_CN,shiftDirectionCivilTime} from './directionPanelHelpers';
+import {DirectionMobileQuickTimeBar} from './DirectionMobileQuickTimeBar';
 import {ProgressionAspectControls} from './DirectionSharedControls';
 import {progressionSpeed} from './progressionPosition';
 import {ProgressionTimeControls} from './ProgressionSideControls';
@@ -158,6 +160,7 @@ export function SwissProgressionPanel(props:Props & {initialTarget?:SubmittedPre
  const [progress,setProgress]=useState<ProgressLoad<SwissProgressions>|null>(null);
  const [wheel,setWheel]=useState<ProgressLoad<DirectionChartLike>|null>(null);
  const [progressRetry,setProgressRetry]=useState(0);
+ const [quickStep,setQuickStep]=useState<AstroCivilStep>("1y");
  const previousProgressRetry=useRef(progressRetry);
  const [wheelRetry,setWheelRetry]=useState(0);
  const {params,hasBirth}=useMemo(()=>exactOnly(props),
@@ -294,6 +297,26 @@ export function SwissProgressionPanel(props:Props & {initialTarget?:SubmittedPre
      </tr>})}</tbody>
     </SharedTable>
    ;
+ const moveQuick=(dir:1|-1)=>{
+  if(targetMode==="age"){setAge(a=>Math.max(0,Math.min(140,a+dir)));return;}
+  try{const next=shiftDirectionCivilTime(targetDate,targetTime,quickStep,dir);setTargetDate(next.date);setTargetTime(next.time.slice(0,5));}catch{/* keep draft */}
+ };
+ const nowQuick=()=>{
+  const z=String(params.zone||"+08:00");
+  try{const next=chartZoneCurrentCivil(new Date(),z);setTargetMode("date");setTargetDate(next.date);setTargetTime(next.time.slice(0,5));}catch{/* keep draft */}
+ };
+ const mobileQuickBar = phone && (
+  <DirectionMobileQuickTimeBar
+   label="推运"
+   valueText={targetMode==="age"?`${age} 岁`:targetDate}
+   step={targetMode==="age"?"1y":quickStep}
+   stepOptions={targetMode==="age"?["1y"]:["1d","1mo","1y"]}
+   busy={busy}
+   onMove={moveQuick}
+   onNow={nowQuick}
+   onStepChange={targetMode==="age"?undefined:setQuickStep}
+  />
+ );
  return <ResultShell
   kind="secondary" as="section" rootClassName="technique-sub-panel direction-mobile-progression"
   ariaLabel="瑞士星历三种次限推运" description={phone ? undefined : description}
@@ -304,7 +327,7 @@ export function SwissProgressionPanel(props:Props & {initialTarget?:SubmittedPre
   <ResponsiveWorkbench title="推运" className="tropical-workbench" overlayClassName="direction-tropical-overlay"
    settings={<div className="tropical-mobile-settings"><p>设置目标时间、推运方法和相位。</p>{controls}
     {aspectOptions.error&&<p role="alert">{aspectOptions.error}</p>}</div>}
-   stage={<div className="tropical-mobile-stage"><h2>推运</h2>{status}{wheelView}{summary}</div>}
+   stage={<div className="tropical-mobile-stage"><h2>推运</h2>{status}{wheelView}{mobileQuickBar}{summary}</div>}
    details={<div className="tropical-mobile-results">{mobilePositions}
     {group?<><p>左右滑动查看完整表格</p>{table}</>:<p>结果尚未就绪。</p>}
     <ResultToolbar kind="secondary" chart={(props.exportChart ?? props.chart) as Chart | undefined} onRecalculate={ready ? retry : undefined} hideRecalculate={!ready}/></div>}

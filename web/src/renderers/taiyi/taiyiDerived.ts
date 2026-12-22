@@ -1,4 +1,11 @@
-import { TAIYI_ACCUM_OPTIONS, TAIYI_STYLE_OPTIONS } from "../../platform/taiyi/compute";
+import {
+  TAIYI_ACCUM_OPTIONS,
+  TAIYI_DAY_CONST_OPTIONS,
+  TAIYI_STYLE_OPTIONS,
+  TAIYI_YEAR_BOUND_OPTIONS,
+  resolveTaiyiDayConst,
+  resolveTaiyiYearBound,
+} from "../../platform/taiyi/compute";
 import { buildTaiyiDisplaySnapshot } from "../../platform/taiyi/displaySnapshot";
 import * as Duanfa from "../../platform/taiyi/taiyiDuanfa.js";
 import * as Shuli from "../../platform/taiyi/taiyiShuli.js";
@@ -54,6 +61,16 @@ export function resolveTaiyiStyleLabel(style: number): string {
 export function resolveTaiyiAccumLabel(tn: number): string {
   const list = TAIYI_ACCUM_OPTIONS as readonly TaiyiOptionItem[];
   return list.find((o) => Number(o.value) === Number(tn))?.label ?? "";
+}
+
+export function resolveTaiyiYearBoundLabel(value: unknown): string {
+  const v = resolveTaiyiYearBound(value);
+  return (TAIYI_YEAR_BOUND_OPTIONS as readonly TaiyiOptionItem[]).find((o) => o.value === v)?.label ?? "";
+}
+
+export function resolveTaiyiDayConstLabel(value: unknown): string {
+  const v = resolveTaiyiDayConst(value);
+  return (TAIYI_DAY_CONST_OPTIONS as readonly TaiyiOptionItem[]).find((o) => o.value === v)?.label ?? "";
 }
 
 export function buildTaiyiAiSnapshotLines(args: {
@@ -128,13 +145,17 @@ export function buildTaiyiFormattedSnapshot(args: {
   tn: number;
   timeBasis: "direct" | "trueSolar";
   after23: number;
+  yearBound?: "pillar" | "lunar";
+  dayConst?: "sync" | "literal";
   displaySource: "backend" | "local" | "none";
   gameLabel: string;
   includeRealtimeMeta?: boolean;
 }): string {
-  const { pan, dateStr, timeStr, style, tn, timeBasis, after23, displaySource, gameLabel, includeRealtimeMeta } = args;
+  const { pan, dateStr, timeStr, style, tn, timeBasis, after23, yearBound, dayConst, displaySource, gameLabel, includeRealtimeMeta } = args;
   const styleLabel = resolveTaiyiStyleLabel(style);
   const accumLabel = resolveTaiyiAccumLabel(tn);
+  const yb = resolveTaiyiYearBound(yearBound);
+  const dc = resolveTaiyiDayConst(dayConst);
   return (
     buildTaiyiDisplaySnapshot({
       ...pan,
@@ -153,6 +174,11 @@ export function buildTaiyiFormattedSnapshot(args: {
         sexLabel: pan.zhao || "",
         timeBasisLabel: timeBasis === "trueSolar" ? "真太阳时" : "直接时间",
         daySwitchLabel: displaySource === "backend" ? (after23 ? "23点算第二天" : "24点算第二天") : "本地兜底",
+        jiStyle: style,
+        yearBound: yb,
+        dayConst: dc,
+        yearBoundLabel: resolveTaiyiYearBoundLabel(yb),
+        dayConstLabel: resolveTaiyiDayConstLabel(dc),
         gameTheoryLabel: gameLabel,
       },
     }) || ""

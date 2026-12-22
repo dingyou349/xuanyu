@@ -211,13 +211,12 @@ fn day_start_jieqi(clock_date: &str, zone: &str) -> (Value, Value) {
             .max_by(|a, b| a.1.total_cmp(&b.1))
             .map(|(name, _, stamp)| (name.clone(), stamp.clone()))
     };
-    let current = load_year(year);
-    let found = last_before(&current)
-        .or_else(|| {
-            let prev_year = if year == 1 { -1 } else { year - 1 };
-            let prev = load_year(prev_year);
-            last_before(&prev)
-        })
+    let prev_year = if year == 1 { -1 } else { year - 1 };
+    let next_year = if year == -1 { 1 } else { year + 1 };
+    let mut span = load_year(prev_year);
+    span.extend(load_year(year));
+    span.extend(load_year(next_year));
+    let found = last_before(&span)
         .or_else(|| {
             // `traditional_solar_terms::compute_solar_terms` is restricted to 1800..=2399;
             // fall back to `java_lunar` for 1582 reform gap, 1582-10-15..1799, 1800-01 early Jan, and >=2400.
@@ -358,10 +357,12 @@ pub fn java_nongli(args: &Value, core: &Value) -> Result<Value, String> {
             prev_name = TERMS[(pos + 12) % 24].to_string();
         }
     }
-    // v3.16.0 NongliHelper.copyJieqiFields: 交节是天文瞬间，jiedelta / chef / jieord / jieqi /
-    // yearJieqi / monthGanZi 按出生的钟表时刻（绝对时刻）取。
-    let prev_jd = prev_jie.get("jd").and_then(Value::as_f64).unwrap_or(clock_jdn);
-    let delta_days = (clock_jdn - prev_jd).trunc() as i64;
+    // v3.17.0 NongliHelper.getNongLi: 缺省 jieqiFrame="apparent"（按换算后的视时比交节）；
+    // 仅显式 jieqiFrame="absolute" 时按钟表时刻（绝对时刻）比交节。
+    let jieqi_by_clock = args.get("jieqiFrame").and_then(Value::as_str) == Some("absolute");
+    let ref_jdn = if jieqi_by_clock { clock_jdn } else { jdn };
+    let prev_jd = prev_jie.get("jd").and_then(Value::as_f64).unwrap_or(ref_jdn);
+    let delta_days = (ref_jdn - prev_jd).trunc() as i64;
     let jiedelta = format!("{prev_name}后第{}天", delta_days + 1);
     let jieord = TERMS.iter().position(|t| *t == prev_name).map(|i| i as i64).unwrap_or(0);
     let clock_date_raw = clock_time.split(' ').next().unwrap_or_default();
@@ -372,7 +373,7 @@ pub fn java_nongli(args: &Value, core: &Value) -> Result<Value, String> {
     } else {
         clock_date_raw.to_string()
     };
-    let clock_lunar_diff = clock_date != lunar_date;
+    let clock_lunar_diff = jieqi_by_clock && clock_date != lunar_date;
     let clock_lunar_opt = if clock_lunar_diff && (source_calendar || historical) {
         let clock_historical = clock_bc || clock_date_raw.rsplit_once('-')
             .and_then(|(ym, d)| ym.rsplit_once('-').map(|(y, m)| (y, m, d)))
@@ -393,10 +394,11 @@ pub fn java_nongli(args: &Value, core: &Value) -> Result<Value, String> {
     } else {
         None
     };
-    let clock_lunar = clock_lunar_opt.as_ref().unwrap_or(&lunar);
+    let ref_date = if jieqi_by_clock { &clock_date } else { &lunar_date };
+    let ref_lunar = clock_lunar_opt.as_ref().unwrap_or(&lunar);
     if source_calendar {
-        let clk_month_num = clock_lunar.get("monthNum").and_then(Value::as_i64).unwrap_or(month_num);
-        let clk_year_gz = clock_lunar
+        let clk_month_num = ref_lunar.get("monthNum").and_then(Value::as_i64).unwrap_or(month_num);
+        let clk_year_gz = ref_lunar
             .get("yearGZByLunar")
             .and_then(Value::as_str)
             .filter(|s| !s.is_empty())
@@ -404,7 +406,7 @@ pub fn java_nongli(args: &Value, core: &Value) -> Result<Value, String> {
             .unwrap_or_else(|| year.clone());
         if (1..=12).contains(&clk_month_num) {
             if let Some(mut cycle) = jiazi_index(&clk_year_gz) {
-                // NongliHelper derives this label from the clock lunar month and term.
+                // NongliHelper derives this label from the reference lunar month and term.
                 let term_month = jieord / 2 + 1;
                 let mut month = clk_month_num;
                 if term_month != clk_month_num {
@@ -415,10 +417,11 @@ pub fn java_nongli(args: &Value, core: &Value) -> Result<Value, String> {
                         month -= 1;
                     }
                     if term_month == 12 {
+                        // v3.17.0: 过了小寒即丑月；冬月(11)里过了小寒节气年不变，但月柱须为丑月(12)。
                         if month != 11 {
-                            month = 12;
                             cycle = (cycle + 59) % 60;
                         }
+                        month = 12;
                     } else if term_month > clk_month_num {
                         month = term_month;
                     }
@@ -445,7 +448,9 @@ pub fn java_nongli(args: &Value, core: &Value) -> Result<Value, String> {
                 if let Some((g, days)) = obj.iter().next() {
                     gan = g.clone();
                     cnt += days.as_i64().unwrap_or(0);
-                    if delta_days <= cnt {
+                    // v3.17.0 NongliHelper.chefGan: delta_days 为 0 起，第 cnt 天（delta_days == cnt - 1）仍属本段，
+                    // delta_days == cnt 即进入下一段。
+                    if delta_days < cnt {
                         picked = true;
                         break;
                     }
@@ -461,8 +466,8 @@ pub fn java_nongli(args: &Value, core: &Value) -> Result<Value, String> {
         }
     }
     let chef = format!("{gan}{}用事", stem_element(&gan));
-    let date = lunar_date;
-    // v3.16.0: 当日是否交节按钟表日期 clock_date 判（NongliHelper.copyJieqiFields）。
+    let date = lunar_date.clone();
+    // v3.17.0: 当日交气与当日 0 点当令节气按交节比较口径的日期 ref_date 判。
     let (jieqi, jieqi_time, jieqi_jdn) = {
         let mut found: Option<(Value, Value, Value)> = None;
         for term in [get(&calendar, "prevJie"), get(&calendar, "nextJie")] {
@@ -479,7 +484,7 @@ pub fn java_nongli(args: &Value, core: &Value) -> Result<Value, String> {
                     format!("{y:04}-{mo:02}-{d:02} {h:02}:{mi:02}:{s:02}")
                 }
             };
-            if name.is_empty() || stamp.split(' ').next() != Some(clock_date.as_str()) {
+            if name.is_empty() || stamp.split(' ').next() != Some(ref_date.as_str()) {
                 continue;
             }
             let name = if northern_lichun != "立春" {
@@ -495,26 +500,32 @@ pub fn java_nongli(args: &Value, core: &Value) -> Result<Value, String> {
             break;
         }
         if found.is_none() {
-            let birth_year = clock_date.get(0..4).and_then(|y| y.parse::<i32>().ok()).unwrap_or(0);
+            let birth_year = ref_date
+                .rsplit_once('-')
+                .and_then(|(ym, _)| ym.rsplit_once('-'))
+                .and_then(|(y, _)| y.parse::<i32>().ok())
+                .unwrap_or(0);
             if birth_year != 0 {
-                let years = [birth_year - 1, birth_year, birth_year + 1];
+                let prev_y = if birth_year == 1 { -1 } else { birth_year - 1 };
+                let next_y = if birth_year == -1 { 1 } else { birth_year + 1 };
+                let years = [prev_y, birth_year, next_y];
                 if let Some((name, stamp, term_jd)) =
-                    crate::jieqi::term_on_date(&years, zone, &clock_date)
+                    crate::jieqi::term_on_date(&years, zone, ref_date)
                 {
                     found = Some((json!(name), json!(stamp), json!(term_jd)));
                 }
             }
         }
-        if historical { (get(clock_lunar, "jieqi"), get(clock_lunar, "jieqiTime"), get(clock_lunar, "jieqiJdn")) }
+        if historical { (get(ref_lunar, "jieqi"), get(ref_lunar, "jieqiTime"), get(ref_lunar, "jieqiJdn")) }
         else { found.unwrap_or((Value::Null, Value::Null, json!(0.0))) }
     };
     let (jieqi_at_day_start, jieqi_at_day_start_time) = if historical {
         (
-            get(clock_lunar, "jieqiAtDayStart"),
-            get(clock_lunar, "jieqiAtDayStartTime"),
+            get(ref_lunar, "jieqiAtDayStart"),
+            get(ref_lunar, "jieqiAtDayStartTime"),
         )
     } else {
-        day_start_jieqi(&clock_date, zone)
+        day_start_jieqi(ref_date, zone)
     };
     let ad = if original_bc { -1 } else { args.get("ad").and_then(Value::as_i64).unwrap_or(1) };
     // `moonTime/moonJdn`：旧 `NongliHelper.getNongli` 只在「出生日（真太阳时日期）== 该农历月朔日」
@@ -830,8 +841,8 @@ pub(crate) fn taisui_table() -> Value {
 }
 
 
-/// v3.16.0 `BaZiDirect.forwardDirect/backwardDirect` 的 `directTimeJdn`：
-/// `directTimeJdn = oldBirthJdn + (int)(jieSeconds*365.25/3)/3600.0/24.0`，
+/// v3.17.0 `BaZiDirect.forwardDirect/backwardDirect` 的 `directTimeJdn`：
+/// `directTimeJdn = jieRefJdn() + (int)(jieSeconds*365.25/3)/3600.0/24.0`，
 /// 随后 9 步大运循环里每步 `+= 10*365.2425`。
 pub(crate) fn direct_time_jdn(core: &Value, args: &Value) -> Value {
     let calendar = get(core, "calendar");
@@ -845,11 +856,17 @@ pub(crate) fn direct_time_jdn(core: &Value, args: &Value) -> Value {
         .and_then(Value::as_f64)
         .unwrap_or(0.0);
     let sec = (jie_seconds * 365.25 / 3.0) as i64;
-    let clock_time = calendar
-        .get("clockTime")
-        .and_then(Value::as_str)
-        .unwrap_or_default();
-    let mut jd = date_num(clock_time, zone) + sec as f64 / 3600.0 / 24.0;
+    let jieqi_by_clock = args.get("jieqiFrame").and_then(Value::as_str) == Some("absolute");
+    let ref_time = if jieqi_by_clock {
+        calendar.get("clockTime").and_then(Value::as_str).unwrap_or_default()
+    } else {
+        calendar
+            .get("basisTime")
+            .or_else(|| calendar.get("solarTime"))
+            .and_then(Value::as_str)
+            .unwrap_or_default()
+    };
+    let mut jd = date_num(ref_time, zone) + sec as f64 / 3600.0 / 24.0;
     for _ in 0..9 {
         jd += 10.0 * 365.2425;
     }

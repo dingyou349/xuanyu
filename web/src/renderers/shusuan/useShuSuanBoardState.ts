@@ -1,5 +1,5 @@
 import type React from "react";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { readShuSuanPageSettings, writeShuSuanPageSettings } from "./shusuanPageSettings";
 import {
   SCHOOL_NAV,
@@ -60,13 +60,29 @@ export function useShuSuanBoardState({
   }, [chart.kind, variant]);
 
   const [activeSchool, setActiveSchool] = useState<ShuSuanSchool>(defaultSchool);
+  const [pendingSchool, setPendingSchool] = useState<ShuSuanSchool | null>(null);
+  const [transitionDir, setTransitionDir] = useState<1 | -1>(1);
   const [activeTab, setActiveTab] = useState<ShuSuanInfoTab>("overview");
   const [refreshSchool, setRefreshSchool] = useState<ShuSuanSchool | null>(null);
+  const prevCalcRef = useRef(calculating);
 
   useEffect(() => {
-    setActiveSchool(defaultSchool);
+    setActiveSchool((prev) => {
+      if (prev !== defaultSchool) {
+        const prevIdx = SCHOOL_NAV.findIndex((s) => s.id === (prev === "zhengguan" ? "zhengchuan" : prev));
+        const nextIdx = SCHOOL_NAV.findIndex((s) => s.id === (defaultSchool === "zhengguan" ? "zhengchuan" : defaultSchool));
+        if (prevIdx >= 0 && nextIdx >= 0 && prevIdx !== nextIdx) setTransitionDir(nextIdx > prevIdx ? 1 : -1);
+      }
+      return defaultSchool;
+    });
+    setPendingSchool(null);
     setActiveTab(defaultSchool === "zhengchuan" ? "benming" : "overview");
   }, [defaultSchool]);
+
+  useEffect(() => {
+    if (prevCalcRef.current && !calculating) setPendingSchool(null);
+    prevCalcRef.current = calculating;
+  }, [calculating]);
 
   const [dateStr, setDateStr] = useState<string>(() => String(params.date || r.dateStr || ""));
   const [timeStr, setTimeStr] = useState<string>(() => String(params.time || r.timeStr || ""));
@@ -82,12 +98,34 @@ export function useShuSuanBoardState({
 
   const handleSelectSchool = useCallback(
     (sch: ShuSuanSchool) => {
+      const canonicalNext = sch === "zhengguan" ? "zhengchuan" : sch;
+      const canonicalPrev = activeSchool === "zhengguan" ? "zhengchuan" : activeSchool;
+      const prevIdx = SCHOOL_NAV.findIndex((s) => s.id === canonicalPrev);
+      const nextIdx = SCHOOL_NAV.findIndex((s) => s.id === canonicalNext);
+      if (prevIdx >= 0 && nextIdx >= 0 && prevIdx !== nextIdx) {
+        setTransitionDir(nextIdx > prevIdx ? 1 : -1);
+      }
+      const needsAsyncHostFetch =
+        Boolean(onRecalculate) &&
+        canonicalNext !== defaultSchool &&
+        canonicalNext !== "zhengchuan" &&
+        canonicalNext !== "heluo" &&
+        !r[canonicalNext];
+      setPendingSchool(needsAsyncHostFetch ? canonicalNext : null);
       setActiveSchool(sch);
       setActiveTab("overview");
       if (onSelectSchool) onSelectSchool(sch);
     },
-    [onSelectSchool],
+    [activeSchool, defaultSchool, onRecalculate, onSelectSchool, r],
   );
+
+  const isSwitchingSchool = Boolean(
+    pendingSchool &&
+      activeSchool === pendingSchool &&
+      defaultSchool !== activeSchool &&
+      (calculating || Boolean(onRecalculate)),
+  );
+  const renderedSchool: ShuSuanSchool = isSwitchingSchool ? defaultSchool : activeSchool;
 
   const sourceOptions = asRecord(params.options);
   const pagePreferences = readShuSuanPageSettings();
@@ -331,31 +369,37 @@ export function useShuSuanBoardState({
   );
 
   const handleSelectZhengchuanSchool = useCallback((school: string) => {
+    const subOrder = ["tieban", "shaozi", "dading", "liuqin", "xinyi"];
+    const prevIdx = subOrder.indexOf(zhengchuanSchool);
+    const nextIdx = subOrder.indexOf(school);
+    if (prevIdx >= 0 && nextIdx >= 0 && prevIdx !== nextIdx) {
+      setTransitionDir(nextIdx > prevIdx ? 1 : -1);
+    }
     writeShuSuanPageSettings({ zhengchuanSchool: school });
     invalidateTechniqueSnapshot("zhengchuan");
     setActiveTab(resolveZhengchuanDefaultTab(school));
     setZhengchuanSchool(school);
-  }, []);
+  }, [zhengchuanSchool]);
 
   const reportLiveSummary = useCallback((next: ShuSuanLivePlainSummary | null) => {
     setLiveSummary((prev) => (JSON.stringify(prev) === JSON.stringify(next) ? prev : next));
   }, []);
 
   const hasRealNativeResult = Boolean(
-    verifiedSchool || r[activeSchool]
-      || (activeSchool === "heluo" && Boolean(r.heluo || r.xianTianGua || (dateStr && timeStr && localCalendar.complete)))
-      || (activeSchool === "zhengchuan" && Boolean(dateStr && timeStr && localCalendar.complete)),
+    verifiedSchool || r[renderedSchool]
+      || (renderedSchool === "heluo" && Boolean(r.heluo || r.xianTianGua || (dateStr && timeStr && localCalendar.complete)))
+      || (renderedSchool === "zhengchuan" && Boolean(dateStr && timeStr && localCalendar.complete)),
   );
   const displayPillars = hasRealNativeResult
     ? nativeDisplayComplete ? nativeDisplayPillars : localCalendar.complete ? localCalendar.pillars : undefined
     : undefined;
   const shusuanPlainModel = useMemo(
     () => buildShuSuanPlainModel({
-      activeSchool, zhengchuanSchool, pillars: displayPillars, gender, dateStr, timeStr,
-      hasNativeData: hasRealNativeResult, unavailableReason: SCHOOL_UNAVAILABLE_REASON[activeSchool]?.note,
+      activeSchool: renderedSchool, zhengchuanSchool, pillars: displayPillars, gender, dateStr, timeStr,
+      hasNativeData: hasRealNativeResult, unavailableReason: SCHOOL_UNAVAILABLE_REASON[renderedSchool]?.note,
       result: r, liveSummary,
     }),
-    [activeSchool, zhengchuanSchool, displayPillars, hasRealNativeResult, gender, dateStr, timeStr, r, liveSummary],
+    [renderedSchool, zhengchuanSchool, displayPillars, hasRealNativeResult, gender, dateStr, timeStr, r, liveSummary],
   );
 
   const quickDockTabs = resolveQuickDockTabs({
@@ -363,7 +407,7 @@ export function useShuSuanBoardState({
   });
 
   return {
-    r, params, sourceOptions, activeSchool, activeTab, setActiveTab,
+    r, params, sourceOptions, activeSchool, renderedSchool, isSwitchingSchool, transitionDir, activeTab, setActiveTab,
     dateStr, setDateStr, timeStr, setTimeStr, zone, gender, setGender,
     handleSelectSchool, beijiSettings, setBeijiSettings, nanjiSettings, setNanjiSettings, nanjiError,
     chunziSettings, setChunziSettings, chunziError, ke, setKe, useKey, setUseKey,

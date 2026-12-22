@@ -10,7 +10,7 @@ use crate::tarot_meaning_engine::source_card;
 fn meta()->&'static Value{
  static M:OnceLock<Value>=OnceLock::new();
  M.get_or_init(||{
-  let data:Value=serde_json::from_str(include_str!("tarot_continental_source.json"))
+  let data:Value=serde_json::from_str(xuanyu_ephe::pack_str!("tarot", "tarot_continental_source.json", "tarot_continental_source.json"))
     .expect("Original continental deck facts");
   data["decks"]["bota"].clone()
  })

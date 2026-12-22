@@ -190,29 +190,36 @@ export function DianjiFloatingScrollControls({
 
 export interface DianjiMobileReadingDockProps {
   isPagedMode: boolean;
+  hidden?: boolean;
+  hasAskAi?: boolean;
   prevDisabled: boolean;
   nextDisabled: boolean;
   onToggleToc: () => void;
   onPrev: () => void;
   onOpenTypography: () => void;
   onOpenExport: () => void;
+  onAskChapter?: () => void;
   onNext: () => void;
 }
 
 export function DianjiMobileReadingDock({
   isPagedMode,
+  hidden = false,
+  hasAskAi = false,
   prevDisabled,
   nextDisabled,
   onToggleToc,
   onPrev,
   onOpenTypography,
   onOpenExport,
+  onAskChapter,
   onNext,
 }: DianjiMobileReadingDockProps) {
   return (
     <nav
-      className="xy-dianji-mobile-dock fixed inset-x-0 bottom-0 z-[var(--xy-z-sticky)]"
+      className={`xy-dianji-mobile-dock xy-ios-glass-pill fixed bottom-[calc(12px+var(--xy-safe-bottom,0px))] z-[var(--xy-z-navigation,30)]${hidden ? " is-hidden" : ""}`}
       aria-label="移动端阅读快捷栏"
+      data-testid="dianji-mobile-reading-dock"
     >
       <button type="button" onClick={onToggleToc}>
         <PanelLeft className="size-4" />
@@ -222,13 +229,20 @@ export function DianjiMobileReadingDock({
         <ChevronLeft className="size-4" />
         <span>{isPagedMode ? "上页" : "上卷"}</span>
       </button>
+      {hasAskAi && onAskChapter ? (
+        <button type="button" className="whitespace-nowrap text-xy-accent" onClick={onAskChapter}>
+          <Sparkles className="size-4" />
+          <span>问本章</span>
+        </button>
+      ) : (
+        <button type="button" onClick={onOpenExport}>
+          <Download className="size-4" />
+          <span>导出</span>
+        </button>
+      )}
       <button type="button" onClick={onOpenTypography}>
         <SlidersHorizontal className="size-4" />
         <span>排版</span>
-      </button>
-      <button type="button" onClick={onOpenExport}>
-        <Download className="size-4" />
-        <span>导出</span>
       </button>
       <button type="button" disabled={nextDisabled} onClick={onNext}>
         <ChevronRight className="size-4" />

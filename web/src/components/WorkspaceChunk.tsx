@@ -66,7 +66,7 @@ function WorkspaceReady({
       target.setAttribute("data-xy-skeleton-reveal", "true");
       revealTimer = window.setTimeout(() => {
         target.removeAttribute("data-xy-skeleton-reveal");
-      }, 240);
+      }, 220);
     }
 
     if (captureKey) {

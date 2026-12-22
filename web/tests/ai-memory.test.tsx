@@ -20,7 +20,7 @@ beforeEach(() => {
 });
 afterEach(() => vi.restoreAllMocks());
 
-async function advanced() { await openAiSettingsTab(/资料与记忆/); }
+async function advanced() { await openAiSettingsTab("个性化"); }
 async function chat() { await closeAiSettings(); }
 function preview() {
   openAiContextPreview();

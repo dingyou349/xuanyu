@@ -4,16 +4,17 @@
 
 :root,
 :root[data-theme="paper"]:not([data-xuanyu-tone="snow"]) {
-  --ziwei-board-tray: color-mix(in oklab, var(--xy-bg-deep) 74%, var(--xy-bg));
-  --ziwei-cell-bg: var(--xy-surface-raised);
-  --ziwei-cell-border: var(--xy-hairline);
-  --ziwei-cell-hover: color-mix(in oklab, var(--xy-accent) 4%, var(--xy-surface-raised));
+  --ziwei-board-tray: #ececf0;
+  --ziwei-center-halo: #ececf0;
+  --ziwei-cell-bg: #ffffff;
+  --ziwei-cell-border: color-mix(in srgb, var(--xy-text) 7%, transparent);
+  --ziwei-cell-hover: color-mix(in oklab, var(--xy-accent) 3.5%, #ffffff);
   --ziwei-selected-ring: var(--xy-accent);
-  --ziwei-selected-bg: color-mix(in oklab, var(--xy-accent) 6.5%, var(--xy-surface-raised));
-  --ziwei-duigong-ring: color-mix(in oklab, var(--xy-seal) 70%, var(--xy-hairline-strong));
-  --ziwei-duigong-bg: color-mix(in oklab, var(--xy-seal) 4.2%, var(--xy-surface-raised));
-  --ziwei-sanhe-ring: color-mix(in oklab, var(--xy-accent) 46%, var(--xy-hairline-strong));
-  --ziwei-sanhe-bg: color-mix(in oklab, var(--xy-accent) 3.2%, var(--xy-surface-raised));
+  --ziwei-selected-bg: color-mix(in oklab, var(--xy-accent) 5.5%, #ffffff);
+  --ziwei-duigong-ring: color-mix(in oklab, var(--xy-seal) 62%, var(--xy-hairline-strong));
+  --ziwei-duigong-bg: color-mix(in oklab, var(--xy-seal) 3.6%, #ffffff);
+  --ziwei-sanhe-ring: color-mix(in oklab, var(--xy-accent) 42%, var(--xy-hairline-strong));
+  --ziwei-sanhe-bg: color-mix(in oklab, var(--xy-accent) 2.5%, #ffffff);
   --ziwei-palace-selected: color-mix(in srgb, var(--xy-accent) 8%, var(--xy-surface-raised));
   --ziwei-palace-opposite: color-mix(in srgb, var(--xy-seal) 64%, var(--xy-border));
   --ziwei-palace-trine: color-mix(in srgb, var(--ziwei-star-assist) 52%, var(--xy-border));
@@ -42,16 +43,17 @@
 }
 
 :root[data-theme="paper"][data-xuanyu-tone="snow"] {
-  --ziwei-board-tray: color-mix(in oklab, var(--xy-bg-deep) 66%, var(--xy-bg));
-  --ziwei-cell-bg: var(--xy-surface-raised);
-  --ziwei-cell-border: var(--xy-hairline);
-  --ziwei-cell-hover: color-mix(in oklab, var(--xy-accent) 3.5%, var(--xy-surface-raised));
+  --ziwei-board-tray: #f2f2f7;
+  --ziwei-center-halo: #f2f2f7;
+  --ziwei-cell-bg: #ffffff;
+  --ziwei-cell-border: color-mix(in srgb, var(--xy-text) 7%, transparent);
+  --ziwei-cell-hover: color-mix(in oklab, var(--xy-accent) 3%, #ffffff);
   --ziwei-selected-ring: var(--xy-accent);
-  --ziwei-selected-bg: color-mix(in oklab, var(--xy-accent) 5.5%, var(--xy-surface-raised));
-  --ziwei-duigong-ring: color-mix(in oklab, var(--xy-seal) 66%, var(--xy-hairline-strong));
-  --ziwei-duigong-bg: color-mix(in oklab, var(--xy-seal) 3.8%, var(--xy-surface-raised));
-  --ziwei-sanhe-ring: color-mix(in oklab, var(--xy-accent) 42%, var(--xy-hairline-strong));
-  --ziwei-sanhe-bg: color-mix(in oklab, var(--xy-accent) 2.8%, var(--xy-surface-raised));
+  --ziwei-selected-bg: color-mix(in oklab, var(--xy-accent) 5%, #ffffff);
+  --ziwei-duigong-ring: color-mix(in oklab, var(--xy-seal) 60%, var(--xy-hairline-strong));
+  --ziwei-duigong-bg: color-mix(in oklab, var(--xy-seal) 3.2%, #ffffff);
+  --ziwei-sanhe-ring: color-mix(in oklab, var(--xy-accent) 38%, var(--xy-hairline-strong));
+  --ziwei-sanhe-bg: color-mix(in oklab, var(--xy-accent) 2.2%, #ffffff);
   --ziwei-star-main: #82222c;
   --ziwei-star-assist: #0e5a49;
   --ziwei-star-evil: #963732;
@@ -76,16 +78,17 @@
 }
 
 :root[data-theme="ink"] {
-  --ziwei-board-tray: var(--xy-bg-deep);
-  --ziwei-cell-bg: var(--xy-surface);
-  --ziwei-cell-border: var(--xy-hairline);
-  --ziwei-cell-hover: var(--xy-surface-raised);
+  --ziwei-board-tray: #0b0b0d;
+  --ziwei-center-halo: #0b0b0d;
+  --ziwei-cell-bg: #1c1c1e;
+  --ziwei-cell-border: color-mix(in srgb, #ffffff 8%, transparent);
+  --ziwei-cell-hover: #242426;
   --ziwei-selected-ring: var(--xy-accent);
-  --ziwei-selected-bg: color-mix(in oklab, var(--xy-accent) 8%, var(--xy-surface-raised));
-  --ziwei-duigong-ring: color-mix(in oklab, var(--xy-seal) 70%, var(--xy-hairline-strong));
-  --ziwei-duigong-bg: color-mix(in oklab, var(--xy-seal) 6.5%, var(--xy-surface));
-  --ziwei-sanhe-ring: color-mix(in oklab, var(--xy-success) 48%, var(--xy-hairline-strong));
-  --ziwei-sanhe-bg: color-mix(in oklab, var(--xy-success) 4.5%, var(--xy-surface));
+  --ziwei-selected-bg: color-mix(in oklab, var(--xy-accent) 9%, #1c1c1e);
+  --ziwei-duigong-ring: color-mix(in oklab, var(--xy-seal) 68%, var(--xy-hairline-strong));
+  --ziwei-duigong-bg: color-mix(in oklab, var(--xy-seal) 6%, #1c1c1e);
+  --ziwei-sanhe-ring: color-mix(in oklab, var(--xy-accent) 46%, var(--xy-hairline-strong));
+  --ziwei-sanhe-bg: color-mix(in oklab, var(--xy-accent) 4.5%, #1c1c1e);
   --ziwei-star-main: var(--xy-accent-ink);
   --ziwei-star-assist: #5cd4ae;
   --ziwei-star-evil: #e88477;

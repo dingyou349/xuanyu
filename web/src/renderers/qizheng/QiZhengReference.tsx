@@ -98,21 +98,23 @@ export function QiZhengReference() {
       onClose={() => setOpen(false)}
     >
       <Tabs value={activeTab} onValueChange={(next) => { if (typeof next === 'string') setActiveTab(next); }} className="min-h-0 min-w-0 flex-col gap-0">
-        <div className="shrink-0">
-          <TabsList ref={listRef} variant="line" fill fadeStart={fadeStart} fadeEnd={fadeEnd} aria-label="七政资料分类">
+        <div className="shrink-0 pb-1">
+          <TabsList ref={listRef} variant="segmented" shape="rounded" fill={false} fadeStart={fadeStart} fadeEnd={fadeEnd} aria-label="七政资料分类">
             {REFERENCE_SECTIONS.map(({ title }) => <TabsTrigger key={title} value={title}>{title}</TabsTrigger>)}
           </TabsList>
         </div>
         {REFERENCE_SECTIONS.map(({ title, note, tables }) => <TabsContent key={title} value={title}
-          className="qizheng-modal-body min-h-0 min-w-0 space-y-3 overflow-y-auto overscroll-contain pt-3">
-          <p className="m-0 text-xs leading-relaxed text-xy-text-secondary">{note}</p>
-          {tables.map(table => <Table key={table.title} aria-label={table.title} density="compact" stickyFirstColumn wrap>
+          className="qizheng-modal-body min-h-0 min-w-0 space-y-3 overflow-y-auto overscroll-contain pt-2.5">
+          <div className="xy-ios-group qizheng-ref-note">
+            <p className="m-0 text-xs leading-relaxed text-xy-text-secondary">{note}</p>
+          </div>
+          {tables.map(table => <div key={table.title} className="xy-ios-group qizheng-ref-table-wrap"><Table aria-label={table.title} density="compact" stickyFirstColumn wrap>
             <TableHeader><TableRow>{table.columns.map(column => <TableHead key={column} scope="col">{column}</TableHead>)}</TableRow></TableHeader>
             <TableBody>{table.rows.map(([heading, ...cells]) => <TableRow key={heading}>
               <TableHead scope="row">{heading}</TableHead>
               {cells.map((cell, index) => <TableCell key={table.columns[index + 1]}>{cell}</TableCell>)}
             </TableRow>)}</TableBody>
-          </Table>)}
+          </Table></div>)}
         </TabsContent>)}
       </Tabs>
     </AppModal>

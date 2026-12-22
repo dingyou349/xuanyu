@@ -9,7 +9,7 @@ import { addDisplayYears, parseDateParts, parseYearFromDateStr } from "./dateStr
 import { filterShenShaByGroups, sanqiArrangement } from "../../../platform/zeri/baziShenShaLocal.js";
 import { isSouthLatitude, getSelfZuo } from "./baziLunarLocal";
 import { Solar } from "lunar-javascript";
-import { buildFlowMonthsByYear, buildFlowDays, buildFlowHours } from "../../../platform/zeri/baziLunarLocal.js";
+import { buildFlowMonthsByYear, buildFlowDays, buildFlowHours, baziAdjustJieqiValue, latitudeJieqiShiftDays } from "../../../platform/zeri/baziLunarLocal.js";
 import { isLunarJsYearReliable } from "../../../platform/zeri/lunarDomainGuard.js";
 import { buildBaziGuaShiLines } from "../../baziGuaShi";
 import {
@@ -118,12 +118,23 @@ function buildBaziSnapshotText(params, result){
 	appendIf('性别', formatLabel('gender', params.gender));
 	appendIf('时间算法', formatLabel('timeAlg', params.timeAlg));
 	lines.push(buildTimeBasisLine({ timeAlg: params.timeAlg, lateZiHourUseNextDay: params.lateZiHourUseNextDay, after23NewDay: params.after23NewDay }));
-	// 如实写实际口径:只有回退 Java 且确实带 1 起盘时节气才真被平移;本地引擎不实现该项,一律写「不调整」
-	// (参数里没有这一项的调用方照旧不写这一行)。
+	if(Number(params.timeAlg) === 0 || Number(params.timeAlg) === 3){
+		lines.push(params.jieqiFrame === 'absolute'
+			? '交节比较：按绝对时刻（年柱、月柱、起运拿出生的钟表时刻比交节；真太阳时只定日柱、时柱）'
+			: '交节比较：按真太阳时（年柱、月柱、起运都拿换算后的出生时刻比交节）');
+	}
 	const adjustJieqiRaw = params.adjustJieqi;
-	const jieqiShifted = !!result && !result.local && Number(adjustJieqiRaw) === 1;
-	appendIf('节气修正', (adjustJieqiRaw === undefined || adjustJieqiRaw === null || adjustJieqiRaw === '')
-		? adjustJieqiRaw : formatLabel('adjustJieqi', jieqiShifted ? 1 : 0));
+	if(adjustJieqiRaw === undefined || adjustJieqiRaw === null || adjustJieqiRaw === ''){
+		appendIf('节气修正', adjustJieqiRaw);
+	}else if(baziAdjustJieqiValue(adjustJieqiRaw) === 1){
+		const shiftDays = latitudeJieqiShiftDays({ adjustJieqi: 1, lat: params.lat, gpsLat: params.gpsLat, latitude: params.latitude });
+		const daysText = `${Math.round(Math.abs(shiftDays) * 100) / 100}`;
+		appendIf('节气修正', shiftDays === 0
+			? '节气按纬度调整（出生纬度在回归线以内或极圈以外，节气不平移）'
+			: `节气按纬度调整（以北纬 / 南纬 35° 为准，每度 2 天：本盘节气整体${shiftDays > 0 ? '推后' : '提前'} ${daysText} 天，年柱、月柱、起运随之）`);
+	}else{
+		appendIf('节气修正', formatLabel('adjustJieqi', 0));
+	}
 	appendIf('命造', baziGender);
 	// 公元前与万年以后的年份由计算服务排盘:本地才有的派生层与几项口径在这一域没有应用 —— 如实写出,不让 AI 以为已按所选口径算
 	// 按出生年份判(与左栏置灰同一依据);年代域内本地没算出、退到计算服务的,另写一句,不冒称「公元前 / 万年以后」
@@ -132,7 +143,7 @@ function buildBaziSnapshotText(params, result){
 	if(javaDomain){
 		lines.push(BAZI_JAVA_DOMAIN_NOTE);
 	}else if(javaFallback){
-		lines.push('本盘说明：本地排盘没算出，这一盘由计算服务排出——五行力量、格局·用神、月令司令三段不出；天医口径、藏干版本、月律分野、主用流派、起运精度未应用');
+		lines.push('本盘说明：本地排盘没算出，这一盘由计算服务排出——五行力量、格局·用神、月令司令三段不出；天医口径、藏干版本、月律分野、主用流派、起运精度、禄刃定格未应用');
 	}
 	const nongli = bazi && bazi.nongli ? bazi.nongli : {};
 	const nltxt = getNongliLine(nongli);
@@ -171,7 +182,7 @@ function buildBaziSnapshotText(params, result){
 		lines.push(`南半球月令：${params && params.southMonth === 'chong' ? '对冲(月支取对冲之支)' : '不对冲(月柱同北半球)'}`);
 	}
 	// 公元前等回退 Java 的域:请求体把「通行版」映射为 Java 的 xingming(同式),两个年代域同一口径
-	const _mgLabel = (params && params.minggongMethod === 'shufa') ? '子平数法' : '通行版';
+	const _mgLabel = ({ shufa: '子平数法', fengyou: '星命式（逢酉安身）' })[params && params.minggongMethod] || '通行版';
 	lines.push(`命宫：${gzText(four.ming)}（起法：${_mgLabel}）`);
 	lines.push(`身宫：${gzText(four.shen)}`);
 	// 十二串宫(中栏四柱板「串宫」芯片,快照曾恒缺——同段胎元/命宫/身宫都有独漏此项):
@@ -238,6 +249,9 @@ function buildBaziSnapshotText(params, result){
 		lines.push(`当前主用流派：${SCHOOL_LABEL[(params && params.school)] || '传统综合'}（各派取用可异，下列多派对照）`);
 		if(gy.geju){
 			lines.push(`格局：${gy.geju.name}（月令${gy.geju.tenGod || '—'}·${gy.geju.via}）`);
+			if(params && params.luRenGe === 'benqi'){
+				lines.push('禄刃定格：按月令本气比劫（月令本气是比肩即建禄格、是劫财即阳刃格，阴干、四库月同论）');
+			}
 		}
 		if(gy.chengBai){
 			lines.push(`成败：${gy.chengBai.verdict}——${gy.chengBai.reason}（${gy.chengBai.note}）`);
@@ -318,7 +332,11 @@ function buildBaziSnapshotText(params, result){
 
 	const guaLines = buildBaziGuaShiLines(four);
 	if(guaLines.length){
-		lines.push('', '[卦释]', ...guaLines);
+		lines.push('', '[卦释]');
+		if(params && params.guaScheme === 'fangwei'){
+			lines.push('配卦：天干按方位（甲乙震、丙丁离、庚辛兑、壬癸坎，戊己按月令寄四维：春夏戊巽己坤、秋冬戊乾己艮），地支按二十四方位');
+		}
+		lines.push(...guaLines);
 	}
 
 	// 小运(legacy 小运 tab,快照曾恒缺):逐年小运/流年并列,字段与 SmallDirection 同源(d.direct/d.yearGanzi)。

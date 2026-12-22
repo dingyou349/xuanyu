@@ -1,44 +1,36 @@
 import "@/styles/modules/xuanshi/xuanshi-styles";
+import "./xuanshi-ios27-adaptive.css";
+import "./xuanshi-ios27-polish.css";
+import "./xuanshi-overview-ios27.css";
+import "./xuanshi-overview-stage.css";
+import "./xuanshi-overview-sections.css";
+import "./xuanshi-overview-responsive.css";
 import { useMediaQuery } from "@/hooks/useMediaQuery";
 import { RESPONSIVE_QUERIES } from "@/design/breakpoints";
 import React, { useState, useEffect, useCallback, useRef } from "react";
 import type { ThemeId } from "../theme";
+import type { Session } from "../types";
 import type { UserProfile } from "../profile/profileManager";
+import { buildXuanshiCompanionRequest, StudyCompanionHost, useStudyCompanion, useXuanshiJumpBridge } from "../dianshi/companion/useWorkspaceCompanion";
+import { useXuanShiAdaptiveSidebar, XuanShiSplitProvider } from "./XuanShiMasterDetailSplit";
 import { Button } from "../components/ui/button";
+import { withAppBasepath } from "../routes/appRoute";
 import { triggerHaptic } from "../platform/tauriBridge";
 import {
-  getCoreBundle,
-  isXuanshiFallbackActive,
-  resetXuanshiFallbackCache,
-  pushSearchHistory,
-  fetchSummary,
-  fetchEvents,
-  fetchFigures,
-  fetchDaily,
-  FALLBACK_CORE,
-  type CoreBundle,
-  type FigureItem,
-  type XuanShiSummary,
-  type XuanxueEventItem,
+  FALLBACK_CORE, fetchDaily, fetchEvents, fetchFigures, fetchSummary, getCoreBundle, isXuanshiFallbackActive,
+  pushSearchHistory, resetXuanshiFallbackCache,
+  type CoreBundle, type DailyPickResponse, type FigureItem, type XuanShiSummary, type XuanxueEventItem,
 } from "./dataService";
 import { subscribeBookmarks } from "./xuanshiBookmarks";
 import type { FacetSelection } from "./XuanShiFacetSearch";
 import {
-  XuanShiDesktopSideNav,
-  XuanShiMobileNav,
-  XuanShiReadingPill,
-  XuanShiTopbar,
+  XuanShiDesktopSideNav, XuanShiMobileNav, XuanShiReadingPill, XuanShiSideReopenBar, XuanShiTopbar,
   useXuanShiReadingChrome,
 } from "./XuanShiNavigationChrome";
 import { XuanShiSubpageStage } from "./XuanShiSubpageStage";
 import {
-  SUBPAGES,
-  XUANSHI_STATE_KEY,
-  buildInitialSearchSelection,
-  loadXuanshiBoot,
-  type SubpageKey,
-  type XuanShiChartTarget,
-  type XuanShiUiState,
+  SUBPAGES, XUANSHI_STATE_KEY, buildInitialSearchSelection, loadXuanshiBoot, loadXuanshiSideCollapsed,
+  saveXuanshiSideCollapsed, type SubpageKey, type XuanShiChartTarget, type XuanShiUiState,
 } from "./xuanshiNavConfig";
 import "../styles/modules/xuanshi/xuanshi.css";
 import "./xuanshi-navigation.css";
@@ -50,6 +42,10 @@ export interface XuanShiViewProps {
   theme?: ThemeId;
   /** When hosted in the main shell, navigation and title already exist there. */
   embedded?: boolean;
+  session?: Session | null;
+  initialSubtab?: SubpageKey;
+  onLogin?: () => void;
+  onAskAiTopic?: (label: string, prompt: string) => void;
   onNavigateBack?: () => void;
   onProfileImported?: (profile: UserProfile, target?: XuanShiChartTarget) => void;
   notice?: (msg: string) => void;
@@ -58,17 +54,30 @@ export interface XuanShiViewProps {
 export const XuanShiView: React.FC<XuanShiViewProps> = ({
   theme,
   embedded = false,
+  session,
+  initialSubtab,
+  onLogin,
+  onAskAiTopic,
   onNavigateBack,
   onProfileImported,
   notice,
 }) => {
   const desktop = useMediaQuery(RESPONSIVE_QUERIES.shellDesktop, false, { widthFallback: true });
   const compactNavigation = useMediaQuery(RESPONSIVE_QUERIES.workbenchPhone, false, { widthFallback: true });
+  const companion = useStudyCompanion();
   const stageRef = useRef<HTMLDivElement>(null);
   const navListRef = useRef<HTMLDivElement>(null);
   const [boot] = useState(loadXuanshiBoot);
-  const [subpage, setSubpageState] = useState<SubpageKey>(boot.subpage);
-  const [uiState, setUiState] = useState<XuanShiUiState>(boot.ui);
+  const [subpageState, setSubpageInternal] = useState<{ key: SubpageKey; dir: -1 | 0 | 1 }>(() => ({ key: initialSubtab ?? boot.subpage, dir: 0 }));
+  const subpage = subpageState.key;
+  const setSubpageState = useCallback((next: SubpageKey) => {
+    setSubpageInternal((prev) => {
+      if (prev.key === next) return prev;
+      const p = SUBPAGES.findIndex((s) => s.key === prev.key);
+      const n = SUBPAGES.findIndex((s) => s.key === next);
+      return { key: next, dir: p >= 0 && n >= 0 ? (n > p ? 1 : -1) : 0 };
+    });
+  }, []);
   const [coreBundle, setCoreBundle] = useState<CoreBundle>(FALLBACK_CORE);
 
   const { readingImmersive, showReadingPill, readingPillHidden, readingProgress } = useXuanShiReadingChrome({
@@ -83,9 +92,7 @@ export const XuanShiView: React.FC<XuanShiViewProps> = ({
   const isMountedRef = useRef<boolean>(true);
   useEffect(() => {
     isMountedRef.current = true;
-    return () => {
-      isMountedRef.current = false;
-    };
+    return () => { isMountedRef.current = false; };
   }, []);
 
   const [summary, setSummary] = useState<XuanShiSummary | null>(FALLBACK_CORE.summary || null);
@@ -93,6 +100,13 @@ export const XuanShiView: React.FC<XuanShiViewProps> = ({
   const [summaryErr, setSummaryErr] = useState<string>("");
   const [featuredEvents, setFeaturedEvents] = useState<XuanxueEventItem[]>([]);
   const [figuresTop, setFiguresTop] = useState<FigureItem[]>([]);
+  const [dailyPick, setDailyPick] = useState<DailyPickResponse | null>(null);
+  const [sideCollapsed, setSideCollapsed] = useState<boolean>(loadXuanshiSideCollapsed);
+  const adaptiveSide = useXuanShiAdaptiveSidebar(stageRef, compactNavigation, sideCollapsed);
+  const toggleSideCollapsed = () => {
+    triggerHaptic();
+    setSideCollapsed((prev) => { const next = !prev; saveXuanshiSideCollapsed(next); return next; });
+  };
   const [openEventId, setOpenEventId] = useState<string | null>(null);
   const [openFigureSlug, setOpenFigureSlug] = useState<string | null>(null);
   const [selectedFigureSlug, setSelectedFigureSlug] = useState<string | undefined>(undefined);
@@ -109,36 +123,40 @@ export const XuanShiView: React.FC<XuanShiViewProps> = ({
     return saved === "dynasties" || saved === "terms" ? saved : "techniques";
   });
 
+  const uiStateRef = useRef<XuanShiUiState>(boot.ui);
+  const subpageRef = useRef<SubpageKey>(subpage);
+  subpageRef.current = subpage;
+  const persistTimerRef = useRef<number | null>(null);
+  const flushPersist = useCallback(() => {
+    try { if (typeof localStorage !== "undefined") localStorage.setItem(XUANSHI_STATE_KEY, JSON.stringify({ subpage: subpageRef.current, ...uiStateRef.current })); } catch { /* noop */ }
+  }, []);
+  const schedulePersist = useCallback(() => {
+    if (typeof localStorage === "undefined") return;
+    if (persistTimerRef.current != null) window.clearTimeout(persistTimerRef.current);
+    persistTimerRef.current = window.setTimeout(() => { persistTimerRef.current = null; flushPersist(); }, 320);
+  }, [flushPersist]);
   const persistUi = useCallback((key: string, patch: object) => {
     if (!key) return;
-    setUiState((prev) => {
-      const record = prev as Record<string, Record<string, unknown> | undefined>;
-      return { ...prev, [key]: { ...(record[key] || {}), ...patch } };
-    });
-  }, []);
-
+    const record = uiStateRef.current as Record<string, Record<string, unknown> | undefined>;
+    uiStateRef.current = { ...uiStateRef.current, [key]: { ...(record[key] || {}), ...patch } };
+    schedulePersist();
+  }, [schedulePersist]);
   useEffect(() => {
-    try {
-      if (typeof localStorage !== "undefined") {
-        localStorage.setItem(XUANSHI_STATE_KEY, JSON.stringify({ subpage, ...uiState }));
-      }
-    } catch {
-      /* 存储不可用：保持内存态，不阻断页面 */
-    }
-  }, [subpage, uiState]);
-
+    schedulePersist();
+    return () => { if (persistTimerRef.current != null) { window.clearTimeout(persistTimerRef.current); persistTimerRef.current = null; flushPersist(); } };
+  }, [subpage, schedulePersist, flushPersist]);
   useEffect(() => {
-    setUiState((prev) => ({ ...prev, search: { ...(prev.search || {}), ...searchSelection } }));
-  }, [searchSelection]);
+    uiStateRef.current = { ...uiStateRef.current, search: { ...(uiStateRef.current.search || {}), ...searchSelection } };
+    schedulePersist();
+  }, [searchSelection, schedulePersist]);
 
   const setSubpage = (key: SubpageKey) => {
     triggerHaptic();
     setSubpageState(key);
     try {
-      if (typeof history !== "undefined") history.replaceState(history.state, "", `#xuanshi/${key}`);
-    } catch {
-      /* noop */
-    }
+      const nextHref = key === "overview" ? "/xuanshi" : `/xuanshi/${key}`;
+      if (typeof history !== "undefined") history.replaceState(history.state, "", withAppBasepath(nextHref));
+    } catch { /* noop */ }
     if (key !== "figures") {
       setSelectedFigureSlug(undefined);
       setOpenFigureSlug(null);
@@ -149,16 +167,20 @@ export const XuanShiView: React.FC<XuanShiViewProps> = ({
     if (key !== "celestial") setOpenCelestialEvent(null);
   };
 
-  const goEvent = (id: string) => {
-    setOpenEventId(id);
-    setSubpageState("events");
-  };
+  useEffect(() => {
+    if (initialSubtab) setSubpageState(initialSubtab);
+  }, [initialSubtab]);
 
-  const goFigure = (slug: string) => {
-    setSelectedFigureSlug(slug);
-    setOpenFigureSlug(slug);
-    setSubpageState("figures");
-  };
+  const handleBridgeJump = useCallback((payload: { figureSlug?: string; eventId?: string; encEntry?: { cat: string; slug: string }; celestialEventId?: string }) => {
+    if (payload.figureSlug) { setSelectedFigureSlug(payload.figureSlug); setOpenFigureSlug(payload.figureSlug); setSubpageState("figures"); }
+    else if (payload.eventId) { setOpenEventId(payload.eventId); setSubpageState("events"); }
+    else if (payload.encEntry) { setOpenEncEntry(payload.encEntry); setSubpageState("encyclopedia"); }
+    else if (payload.celestialEventId) { setOpenCelestialEvent(payload.celestialEventId); setSubpageState("celestial"); }
+  }, []);
+  useXuanshiJumpBridge(handleBridgeJump);
+
+  const goEvent = (id: string) => { setOpenEventId(id); setSubpageState("events"); };
+  const goFigure = (slug: string) => { setSelectedFigureSlug(slug); setOpenFigureSlug(slug); setSubpageState("figures"); };
 
   const goBookmark = (kind: string, ref: string | number) => {
     setOpenEventId(null);
@@ -168,28 +190,15 @@ export const XuanShiView: React.FC<XuanShiViewProps> = ({
     setOpenEncEntry(null);
     setOpenCelestialEvent(null);
 
-    if (kind === "event") {
-      goEvent(String(ref));
-      return;
-    }
-    if (kind === "figure") {
-      goFigure(String(ref));
-      return;
-    }
-    if (kind === "story") {
-      setOpenStorySlug(String(ref));
-      setSubpageState("stories");
-      return;
-    }
-    if (kind === "celestial") {
-      setOpenCelestialEvent(String(ref));
-      setSubpageState("celestial");
-      return;
-    }
-    if (kind === "technique" || kind === "dynasty" || kind === "celestial_term") {
+    if (kind === "event") { goEvent(String(ref)); return; }
+    if (kind === "figure") { goFigure(String(ref)); return; }
+    if (kind === "story") { setOpenStorySlug(String(ref)); setSubpageState("stories"); return; }
+    if (kind === "celestial") { setOpenCelestialEvent(String(ref)); setSubpageState("celestial"); return; }
+    if (kind === "technique" || kind === "dynasty" || kind === "dynasty_term" || kind === "celestial_term") {
       const catMap: Record<string, string> = {
         technique: "techniques",
         dynasty: "dynasties",
+        dynasty_term: "dynasties",
         celestial_term: "terms",
       };
       setOpenEncEntry({ cat: catMap[kind] || "techniques", slug: String(ref) });
@@ -241,7 +250,11 @@ export const XuanShiView: React.FC<XuanShiViewProps> = ({
       })
       .catch(() => {});
 
-    fetchDaily().catch(() => {});
+    fetchDaily()
+      .then((d) => {
+        if (isMountedRef.current && d && (d.title || d.blurb || d.celestial || d.figure)) setDailyPick(d);
+      })
+      .catch(() => {});
 
     try {
       const sum = await fetchSummary();
@@ -291,17 +304,25 @@ export const XuanShiView: React.FC<XuanShiViewProps> = ({
     notice?.(`正在打开「${label}」`);
   };
 
+  const openXuanshiCompanion = () => {
+    const label = SUBPAGES.find((item) => item.key === subpage)?.label ?? "总览";
+    companion.openCompanion(buildXuanshiCompanionRequest({ subpageLabel: label }));
+  };
+
   return (
     <div
       className={`xuanshi-root theme-${theme || "ink"}${embedded ? " is-embedded" : ""}`}
       data-theme={theme || "ink"}
+      data-testid="xuanshi-workspace"
     >
       {!embedded && (
         <XuanShiTopbar
           onNavigateBack={onNavigateBack}
+          onHome={() => setSubpage("overview")}
           searchQuery={searchQuery}
           onSearchQueryChange={setSearchQuery}
           onSubmitSearch={goTopbarSearch}
+          onOpenCompanion={openXuanshiCompanion}
         />
       )}
 
@@ -323,16 +344,19 @@ export const XuanShiView: React.FC<XuanShiViewProps> = ({
             readingImmersive={readingImmersive}
             readingProgress={readingProgress}
             onSelectSubpage={setSubpage}
+            onOpenCompanion={openXuanshiCompanion}
           />
         ) : (
           <XuanShiDesktopSideNav
             subpage={subpage}
             embedded={embedded}
-            searchQuery={searchQuery}
+            collapsed={adaptiveSide.effectiveSideCollapsed}
+            overlayOpen={adaptiveSide.sideOverlayOpen}
             navListRef={navListRef}
-            onSearchQueryChange={setSearchQuery}
-            onSubmitSearch={goTopbarSearch}
+            onToggleCollapsed={toggleSideCollapsed}
+            onCloseOverlay={adaptiveSide.closeSidebarOverlay}
             onSelectSubpage={setSubpage}
+            onOpenCompanion={openXuanshiCompanion}
           />
         )}
 
@@ -345,13 +369,30 @@ export const XuanShiView: React.FC<XuanShiViewProps> = ({
           tabIndex={desktop ? 0 : undefined}
         >
           <div className="xuanshi-stage-inner">
+            {!compactNavigation && adaptiveSide.effectiveSideCollapsed && !adaptiveSide.autoYieldSidebar && (
+              <XuanShiSideReopenBar
+                subpage={subpage}
+                onExpand={toggleSideCollapsed}
+                onOpenCompanion={embedded ? openXuanshiCompanion : undefined}
+              />
+            )}
+            <XuanShiSplitProvider
+              enabled
+              stageWidth={adaptiveSide.stageWidth}
+              willAutoYieldSidebar={adaptiveSide.willAutoYieldSidebar}
+              sidebarAutoYielded={adaptiveSide.autoYieldSidebar}
+              onOpenSidebarOverlay={adaptiveSide.openSidebarOverlay}
+              onDetailActiveChange={adaptiveSide.setDetailActive}
+            >
             <XuanShiSubpageStage
               subpage={subpage}
-              uiState={uiState}
+              subpageDirection={subpageState.dir}
+              uiState={uiStateRef.current}
               summary={summary}
               summaryLoading={summaryLoading}
               summaryErr={summaryErr}
               coreBundle={coreBundle}
+              dailyPick={dailyPick}
               featuredEvents={featuredEvents}
               figuresTop={figuresTop}
               searchSelection={searchSelection}
@@ -381,6 +422,7 @@ export const XuanShiView: React.FC<XuanShiViewProps> = ({
               onProfileImported={onProfileImported}
               notice={notice}
             />
+            </XuanShiSplitProvider>
           </div>
         </div>
       </div>
@@ -391,6 +433,15 @@ export const XuanShiView: React.FC<XuanShiViewProps> = ({
           onSelectSubpage={setSubpage}
         />
       )}
+      <StudyCompanionHost
+        request={companion.request}
+        isPhone={compactNavigation}
+        session={session}
+        onClose={companion.closeCompanion}
+        onLogin={onLogin}
+        onNotice={notice}
+        onHandoffFullChat={onAskAiTopic}
+      />
     </div>
   );
 };

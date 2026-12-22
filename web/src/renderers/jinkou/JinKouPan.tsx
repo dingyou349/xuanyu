@@ -1,4 +1,5 @@
 import "@/styles/modules/metaphysics/metaphysics-jinkou.css";
+import "@/styles/modules/metaphysics/metaphysics-ios27.css";
 import { Table as SharedTable } from "@/components/ui/table";
 import { useMemo } from "react";
 import type { JinKouRunYear } from "../../platform/jinkou/runYear";

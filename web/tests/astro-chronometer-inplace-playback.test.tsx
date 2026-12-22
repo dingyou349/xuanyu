@@ -6,7 +6,7 @@ import { DEFAULT_ASTRO_SETTINGS } from "../src/renderers/astro/AstroSettingsSide
 import { useAstroChronometer } from "../src/renderers/astro/useAstroChronometer";
 import { useAstroStudioFocus } from "../src/renderers/astro/useAstroStudioFocus";
 import type { Route } from "../src/routes/appRoute";
-import { routeHash } from "../src/routes/appRoute";
+import { routeToRouterPath } from "../src/routes/appRoute";
 import type { WorkbenchView } from "../src/routes/workbenchSession";
 import type { Chart } from "../src/types";
 
@@ -52,7 +52,7 @@ describe("占星时间轴无闪烁原位推演回归验证", () => {
   it("executeOpenResult 原位替换不触发 pushState/滚顶/多余 replaceState，且延迟落盘 sessionStorage", () => {
     const initialChart = makeAstroChart("1990-01-01");
     const route: Route = { page: "chart", step: "result", menu: "astrochart", viewId: "view-stable-1" };
-    const initialHash = routeHash(route);
+    const initialHash = routeToRouterPath(route);
     window.history.replaceState({ xuanyu: route }, "", initialHash);
 
     const pushSpy = vi.spyOn(window.history, "pushState");

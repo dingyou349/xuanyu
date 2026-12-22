@@ -75,7 +75,18 @@ async function getDb() {
   if (!dbPromise) {
     dbPromise = (async () => {
       const cfg = self.__DIANJI_OFFLINE_CONFIG__ || null;
-      const dbUrl = cfg && cfg.dbUrl ? cfg.dbUrl : new URL('dianji.sqlite', self.location.href).href;
+      const workerParams = (() => {
+        try {
+          return new URL(self.location.href).searchParams;
+        } catch (_) {
+          return null;
+        }
+      })();
+      const paramDb = workerParams ? workerParams.get('db') : null;
+      const safeParamDb = paramDb && /^[a-zA-Z0-9_.-]+\.sqlite$/.test(paramDb) ? paramDb : null;
+      const dbUrl = cfg && cfg.dbUrl
+        ? cfg.dbUrl
+        : new URL(safeParamDb || 'dianji.sqlite', self.location.href).href;
       const wasmUrl = cfg && cfg.sqlWasmUrl ? cfg.sqlWasmUrl : new URL('../astrodata/vendor/sql-wasm.wasm', self.location.href).href;
       const bytes = await loadBinaryAsset(dbUrl);
       let wasmBinary = null;

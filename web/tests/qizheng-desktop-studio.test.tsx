@@ -277,8 +277,9 @@ describe("七政四余 (果老星宗) PC 星阙端 移植还原测试集", () =>
       params: expect.objectContaining({ date: mockChart.params.date }),
       transitChartObj: expect.objectContaining({ chart: expect.any(Object) }),
     })));
-    // 切换至专业研盘（自动展开全环双神煞环与专业右栏）
+    // 切换至专业研盘默认采用「标准」环层，点击「全环」展开完整双神煞环
     fireEvent.click(screen.getByRole("radio", { name: "专业研盘" }));
+    fireEvent.click(screen.getByRole("radio", { name: "全环" }));
     const rings = container.querySelector(".moira-star-tables");
     expect(rings).toHaveTextContent("天刑");
     expect(rings).toHaveTextContent("阴杀");
@@ -468,8 +469,10 @@ describe("七政四余 (果老星宗) PC 星阙端 移植还原测试集", () =>
     fireEvent.click(within(inspector).getByRole("button", { name: "关闭七政释义卡" }));
     expect(screen.queryByTestId("qizheng-inspector-card")).toBeNull();
 
-    // 切换专业研盘：三档环层快切（净盘 / 标准 / 全环）与格局内嵌档位滑块
+    // 切换专业研盘：默认「标准」环层，并支持三档环层快切（净盘 / 标准 / 全环）与格局内嵌档位滑块
     fireEvent.click(screen.getByRole("radio", { name: "专业研盘" }));
+    expect(container.querySelector(".qizheng-studio")).toHaveAttribute("data-qizheng-density", "standard");
+    fireEvent.click(screen.getByRole("radio", { name: "全环" }));
     expect(container.querySelector(".qizheng-studio")).toHaveAttribute("data-qizheng-density", "full");
     fireEvent.click(screen.getByRole("radio", { name: "净盘" }));
     expect(container.querySelector(".qizheng-studio")).toHaveAttribute("data-qizheng-density", "clean");

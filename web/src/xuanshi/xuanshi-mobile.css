@@ -1,0 +1,501 @@
+/* ==========================================================================
+   玄学史全板块移动端深度适配样式 (<= 767px)
+   严格遵循 DESIGN.md：@layer components、100% --xy-* 语义令牌、44px 触控底线、
+   安全区避让、触屏悬停隔离、prefers-reduced-motion 完整降级。
+   ========================================================================== */
+@layer components {
+  /* 1. 嵌入典史馆时的紧凑单行统计条（替代冗余面包屑与大标题） */
+  .xy-xs-m-summary-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 6px 10px;
+    padding: 8px 12px;
+    margin-bottom: 10px;
+    border: 1px solid var(--xy-hairline);
+    border-radius: var(--xy-radius-lg, 12px);
+    background: var(--xy-surface);
+    color: var(--xy-text-secondary);
+    font-size: 12.5px;
+    line-height: 1.45;
+  }
+
+  .xy-xs-m-summary-bar strong,
+  .xy-xs-m-summary-bar b {
+    color: var(--xy-text);
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* 2. 移动端详情页吸顶返回条 */
+  .xy-xs-m-backbar {
+    position: sticky;
+    top: calc(var(--xy-mobile-header-h, 52px) + var(--xy-safe-top, 0px));
+    z-index: calc(var(--xy-z-sticky, 20) + 1);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0 -12px 14px;
+    padding: 6px 12px;
+    border-bottom: 1px solid var(--xy-hairline);
+    background: color-mix(in srgb, var(--xy-bg) 94%, transparent);
+    backdrop-filter: blur(12px);
+  }
+
+  .xy-xs-m-backbar-btn {
+    min-height: 40px;
+    padding-inline: 8px 10px;
+    border-radius: var(--xy-radius-full, 999px);
+    color: var(--xy-text);
+    font-size: 13.5px;
+    font-weight: 500;
+    flex-shrink: 0;
+  }
+
+  .xy-xs-m-backbar-title {
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-family: var(--xy-font-display);
+    font-size: 14.5px;
+    font-weight: 600;
+    color: var(--xy-text);
+  }
+
+  .xy-xs-m-backbar-action {
+    flex-shrink: 0;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  /* 3. 移动端详情页底部拇指操作栏 */
+  .xy-xs-m-action-dock {
+    position: sticky;
+    bottom: calc(66px + var(--xy-safe-bottom, env(safe-area-inset-bottom, 0px)));
+    z-index: var(--xy-z-sticky, 20);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 16px;
+    padding: 8px 10px;
+    border: 1px solid var(--xy-border);
+    border-radius: var(--xy-radius-xl, 16px);
+    background: color-mix(in srgb, var(--xy-surface-raised, var(--xy-surface)) 96%, transparent);
+    backdrop-filter: blur(14px);
+    box-shadow: var(--xy-shadow-floating);
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .xy-xs-m-action-dock::-webkit-scrollbar {
+    display: none;
+  }
+
+  .xy-xs-m-action-dock > button {
+    flex: 1 0 auto;
+    min-height: 40px;
+    border-radius: var(--xy-radius-full, 999px);
+    white-space: nowrap;
+  }
+
+  /* 4. 已选筛选标签条 */
+  .xy-xs-m-active-tags {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    overflow-x: auto;
+    scrollbar-width: none;
+    padding: 2px 0 8px;
+  }
+
+  .xy-xs-m-active-tags::-webkit-scrollbar {
+    display: none;
+  }
+
+  .xy-xs-m-active-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    min-height: 32px;
+    padding: 0 10px;
+    border: 1px solid color-mix(in srgb, var(--xy-accent) 34%, transparent);
+    border-radius: var(--xy-radius-full, 999px);
+    background: var(--xy-accent-soft);
+    color: var(--xy-accent);
+    font-size: 12px;
+    font-weight: 500;
+    white-space: nowrap;
+    flex-shrink: 0;
+    cursor: pointer;
+  }
+
+  .xy-xs-m-clear-all {
+    min-height: 32px;
+    padding: 0 8px;
+    border: 0;
+    background: transparent;
+    color: var(--xy-text-muted);
+    font-size: 12px;
+    white-space: nowrap;
+    flex-shrink: 0;
+    cursor: pointer;
+  }
+
+  /* 5. 朝代时间轴移动端双态体验（横滑朝代胶囊 + 当朝术类占比 + 样本） */
+  .xy-xs-m-timeline {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .xy-xs-m-era-strip {
+    display: flex;
+    gap: 8px;
+    overflow-x: auto;
+    scroll-snap-type: x proximity;
+    scrollbar-width: none;
+    margin-inline: -12px;
+    padding: 2px 12px 6px;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .xy-xs-m-era-strip::-webkit-scrollbar {
+    display: none;
+  }
+
+  .xy-xs-m-era-chip {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    gap: 2px;
+    flex: 0 0 auto;
+    min-width: 88px;
+    min-height: 54px;
+    padding: 8px 12px;
+    border: 1px solid var(--xy-border);
+    border-radius: var(--xy-radius-lg, 12px);
+    background: var(--xy-surface);
+    color: var(--xy-text);
+    text-align: left;
+    scroll-snap-align: center;
+    cursor: pointer;
+  }
+
+  .xy-xs-m-era-chip.is-active {
+    border-color: transparent;
+    background: transparent;
+    color: var(--xy-accent);
+  }
+
+  .xy-xs-m-era-top {
+    position: relative;
+    z-index: 1;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-family: var(--xy-font-display);
+    font-size: 14.5px;
+    font-weight: 600;
+    line-height: 1.2;
+  }
+
+  .xy-xs-m-era-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: var(--xy-radius-full, 999px);
+    background: var(--xs-era-tone, var(--xy-accent));
+    flex-shrink: 0;
+  }
+
+  .xy-xs-m-era-meta {
+    position: relative;
+    z-index: 1;
+    font-size: 11px;
+    color: var(--xy-text-muted);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  .xy-xs-m-era-chip.is-active .xy-xs-m-era-meta {
+    color: color-mix(in srgb, var(--xy-accent) 82%, var(--xy-text));
+  }
+
+  .xy-xs-m-era-hero {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 14px;
+    border: 1px solid var(--xy-hairline);
+    border-radius: var(--xy-radius-xl, 14px);
+    background: var(--xy-surface);
+  }
+
+  .xy-xs-m-era-hero-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .xy-xs-m-era-hero-title {
+    margin: 0;
+    font-family: var(--xy-font-display);
+    font-size: 19px;
+    font-weight: 600;
+    color: var(--xy-text);
+  }
+
+  .xy-xs-m-era-hero-years {
+    font-size: 12px;
+    color: var(--xy-text-muted);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .xy-xs-m-tech-bar {
+    display: flex;
+    height: 8px;
+    width: 100%;
+    overflow: hidden;
+    border-radius: var(--xy-radius-full, 999px);
+    background: var(--xy-surface-sunken);
+    gap: 2px;
+  }
+
+  .xy-xs-m-tech-bar > span {
+    background: var(--xs-seg-color, var(--xy-accent));
+    min-width: 4px;
+  }
+
+  .xy-xs-m-tech-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .xy-xs-m-tech-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 3px 8px;
+    border-radius: var(--xy-radius-full, 999px);
+    background: var(--xy-surface-sunken);
+    color: var(--xy-text-secondary);
+    font-size: 11.5px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .xy-xs-m-tech-pill > i {
+    display: inline-block;
+    width: 6px;
+    height: 6px;
+    border-radius: var(--xy-radius-full, 999px);
+    background: var(--xs-seg-color, var(--xy-accent));
+  }
+
+  /* 6. 移动端大触控分页栏 & 各玄学史模块精调 */
+  @media (max-width: 767px) {
+    .xuanshi-pagination.is-mobile {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+      align-items: center;
+      gap: 8px;
+      margin-top: 16px;
+      padding: 6px;
+      border: 1px solid var(--xy-hairline);
+      border-radius: var(--xy-radius-xl, 14px);
+      background: var(--xy-surface);
+    }
+
+    .xuanshi-pagination.is-mobile > button {
+      min-height: 44px;
+      width: 100%;
+      justify-content: center;
+      border-radius: var(--xy-radius-lg, 10px);
+    }
+
+    .xuanshi-pagination.is-mobile .xuanshi-page-count {
+      padding: 0 8px;
+      font-size: 12.5px;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      color: var(--xy-text-secondary);
+      white-space: nowrap;
+    }
+
+    /* 玄学万象卡片精简：隐藏内部 ID、增加触控留白；朝代样本标题左对齐 */
+    .xuanshi-root .xuanshi-evrow-id {
+      display: none;
+    }
+
+    .xuanshi-root .xuanshi-timeline-event-action {
+      width: 100%;
+      justify-content: space-between;
+      text-align: left;
+      padding-inline: 0;
+    }
+
+    .xuanshi-root .xuanshi-evrow {
+      padding: 14px;
+      border-radius: var(--xy-radius-lg, 12px);
+    }
+
+    .xuanshi-root .xuanshi-evbar {
+      padding: 8px 0;
+      gap: 6px;
+    }
+
+    /* 星象大典 3 指标紧凑横排 */
+    .xuanshi-root .xuanshi-cel-metrics {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+      margin: 0 0 10px;
+    }
+
+    .xuanshi-root .xuanshi-cel-metrics > div {
+      padding: 8px 10px;
+      border: 1px solid var(--xy-hairline);
+      border-radius: var(--xy-radius-lg, 12px);
+      background: var(--xy-surface);
+    }
+
+    .xuanshi-root .xuanshi-cel-metrics dt {
+      font-size: 11px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .xuanshi-root .xuanshi-cel-metrics dd {
+      font-size: 16px;
+      margin-top: 2px;
+    }
+
+    /* 详情页单栏全宽，避免被桌面双栏 grid 挤窄 */
+    .xuanshi-root .xuanshi-detail-grid,
+    .xuanshi-root .xuanshi-cel-detail-layout,
+    .xuanshi-root .xuanshi-archive-reading,
+    .xuanshi-root .xuanshi-desk-grid,
+    .xuanshi-root .xuanshi-ev-cols {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    /* 关系图谱与地理分野舆图移动端合理高度 */
+    .xuanshi-root .xuanshi-map-plot,
+    .xuanshi-root .xuanshi-map-canvas {
+      min-height: 320px;
+      height: min(50dvh, 380px);
+    }
+
+    .xuanshi-root .xuanshi-person-graph,
+    .xuanshi-root .xuanshi-person-svg {
+      min-height: 340px;
+      height: min(52dvh, 400px);
+    }
+
+    /* 词条百科移动端大触控胶囊与单列宽卡片 */
+    .xy-xs-m-enc-cats {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      scrollbar-width: none;
+      margin: 0 0 12px;
+      padding: 2px 0;
+    }
+
+    .xy-xs-m-enc-cats::-webkit-scrollbar {
+      display: none;
+    }
+
+    .xy-xs-m-enc-cat-btn {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 40px;
+      padding: 0 14px;
+      border: 1px solid var(--xy-border);
+      border-radius: var(--xy-radius-full, 999px);
+      background: var(--xy-surface);
+      color: var(--xy-text-secondary);
+      font-size: 13px;
+      font-weight: 500;
+      white-space: nowrap;
+      flex-shrink: 0;
+      cursor: pointer;
+    }
+
+    .xy-xs-m-enc-cat-btn.is-active {
+      border-color: transparent;
+      background: transparent;
+      color: var(--xy-accent);
+      font-weight: 600;
+    }
+
+    .xy-xs-m-enc-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    /* 天象微年表移动端横滑年代胶囊与紧凑直方图 */
+    .xy-xs-m-decade-strip {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      scrollbar-width: none;
+      margin-inline: -12px;
+      padding: 2px 12px 6px;
+    }
+
+    .xy-xs-m-decade-strip::-webkit-scrollbar {
+      display: none;
+    }
+
+    .xy-xs-m-decade-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      min-height: 36px;
+      padding: 0 12px;
+      border: 1px solid var(--xy-border);
+      border-radius: var(--xy-radius-full, 999px);
+      background: var(--xy-surface);
+      color: var(--xy-text-secondary);
+      font-size: 12px;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+      flex-shrink: 0;
+      cursor: pointer;
+    }
+
+    .xy-xs-m-decade-pill.is-active {
+      border-color: var(--xy-accent);
+      background: var(--xy-accent-soft);
+      color: var(--xy-accent);
+      font-weight: 600;
+    }
+
+    /* 案头私藏在手机端单列全宽更易读 */
+    .xuanshi-root .xy-xs-m-desk-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .xy-xs-m-backbar,
+    .xy-xs-m-action-dock {
+      backdrop-filter: none;
+    }
+  }
+}

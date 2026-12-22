@@ -242,7 +242,7 @@ describe("AI 模块免登录、双模型机制与技法载入综合套件", () =
       />
     );
 
-    const sheet = await openAiTechniqueDetails(false);
+    const sheet = await openAiTechniqueDetails(false, "source");
     const techniques = within(sheet).getByRole("combobox", { name: "选择命盘技法" });
     fireEvent.mouseDown(techniques);
     fireEvent.click(techniques);

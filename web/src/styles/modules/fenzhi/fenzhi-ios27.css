@@ -1,0 +1,141 @@
+/* ==========================================================================
+   iOS 27 · FenZhi Solar Terms Studio Refinement (fenzhi-ios27.css)
+   - 统一浑天黄经盘与星盘卡 20px 同心圆角、节气四柱卡 16px 圆角与胶囊徽章；
+   - 移除白话提示卡左侧硬竖条，改用轻柔主题色半透圆角卡片；
+   - 四大节气卷首卡片交错浮现与触觉按压弹簧，遵守减弱动态效果协议。
+   ========================================================================== */
+@layer components {
+  .fenzhi-wheel-card,
+  .fenzhi-solar-stage {
+    border-radius: 20px;
+    border-color: var(--xy-hairline);
+  }
+
+  /* 防中栏偏窄时太阳黄经仪悬浮留白、右侧双列文字被挤成竖条 */
+  @media (min-width: 768px) {
+    .fenzhi-studio-root .fenzhi-solar-stage:not(.is-ring-only) {
+      grid-template-columns: minmax(196px, 232px) minmax(0, 1fr);
+      align-items: start;
+      gap: 14px;
+    }
+  }
+
+  .fenzhi-studio-root .fenzhi-ring-brief-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+  }
+
+  .fenzhi-studio-root .fenzhi-ring-kv {
+    border-radius: 12px;
+    border-color: var(--xy-hairline);
+  }
+
+  .fenzhi-telemetry-pill,
+  .fenzhi-meta-pill,
+  .fenzhi-seal-pill,
+  .fenzhi-pentad-chip {
+    border-radius: var(--xy-radius-full, 999px);
+  }
+
+  .fenzhi-stage-header,
+  .fenzhi-cardinal-card {
+    border-radius: 16px;
+    border-color: var(--xy-hairline);
+  }
+
+  .fenzhi-plain-cardinal-row {
+    border-radius: 14px;
+    border-color: var(--xy-hairline);
+    padding: 10px 12px;
+  }
+
+  /* 清除白话提示块生硬 2px 左竖条，升级为 iOS 27 柔和语义面卡 */
+  .fenzhi-plain-callout {
+    border: 1px solid color-mix(in srgb, var(--xy-accent) 26%, var(--xy-hairline));
+    border-radius: 14px;
+    padding: 10px 12px;
+    background: color-mix(in srgb, var(--xy-accent) 7%, var(--xy-surface-sunken));
+  }
+
+  .fenzhi-cardinal-lon {
+    border-radius: var(--xy-radius-full, 999px);
+    padding: 2px 8px;
+  }
+
+  .fenzhi-cardinal-pillars span {
+    border-radius: 8px;
+  }
+
+  :root[data-theme="paper"] .fenzhi-stage-header,
+  :root[data-theme="paper"] .fenzhi-cardinal-card,
+  :root[data-theme="paper"] .fenzhi-solar-stage,
+  :root[data-theme="paper"] .fenzhi-wheel-card {
+    box-shadow: 0 1px 3px color-mix(in srgb, var(--xy-text) 4%, transparent);
+  }
+
+  :root[data-theme="ink"] .fenzhi-stage-header,
+  :root[data-theme="ink"] .fenzhi-cardinal-card,
+  :root[data-theme="ink"] .fenzhi-solar-stage,
+  :root[data-theme="ink"] .fenzhi-wheel-card {
+    box-shadow: inset 0 0.5px 0 color-mix(in srgb, var(--xy-text) 10%, transparent);
+  }
+
+  .fenzhi-cardinal-card,
+  .fenzhi-plain-cardinal-row {
+    transition:
+      border-color 160ms var(--xy-ios-ease-snappy),
+      background-color 160ms var(--xy-ios-ease-snappy),
+      box-shadow 180ms var(--xy-ios-ease-snappy),
+      transform 180ms var(--xy-ios-ease-snappy);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .fenzhi-cardinal-card:hover {
+      transform: translateY(-1px);
+      border-color: var(--xy-hairline-strong, var(--xy-border-strong));
+      background: var(--xy-surface-raised);
+    }
+
+    .fenzhi-plain-cardinal-row:hover {
+      transform: translateY(-1px);
+      border-color: color-mix(in srgb, var(--xy-accent) 44%, var(--xy-hairline));
+      background: var(--xy-surface-raised);
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    @keyframes xy-fenzhi-card-in {
+      from {
+        opacity: 0;
+        translate: 0 8px;
+      }
+
+      to {
+        opacity: 1;
+        translate: 0 0;
+      }
+    }
+
+    .fenzhi-cardinal-card {
+      animation: xy-fenzhi-card-in 280ms var(--xy-ios-ease-smooth) backwards;
+    }
+
+    .fenzhi-cardinal-card:nth-child(2) { animation-delay: 32ms; }
+    .fenzhi-cardinal-card:nth-child(3) { animation-delay: 64ms; }
+    .fenzhi-cardinal-card:nth-child(4) { animation-delay: 96ms; }
+
+    .fenzhi-cardinal-card:active,
+    .fenzhi-plain-cardinal-row:active {
+      transform: scale(0.985);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .fenzhi-cardinal-card,
+    .fenzhi-plain-cardinal-row {
+      animation: none;
+      transition: background-color 140ms ease, border-color 140ms ease;
+    }
+  }
+}

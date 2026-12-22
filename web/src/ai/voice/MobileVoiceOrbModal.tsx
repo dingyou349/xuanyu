@@ -3,7 +3,7 @@ import { Mic, MicOff, Subtitles, Volume2, VolumeX, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { haptic } from "../../mobile/mobileHaptics";
 import type { AgentConversationTurn } from "../agent/types";
-import { useVoicePlayer } from "./useVoicePlayer";
+import { extractCompletedSpeechSentences, useVoicePlayer } from "./useVoicePlayer";
 import { useVoiceRecorder } from "./useVoiceRecorder";
 import "./mobile-voice-orb.css";
 
@@ -36,6 +36,8 @@ export function MobileVoiceOrbModal({
   const [muted, setMuted] = useState(false);
   const [lastHeard, setLastHeard] = useState("");
   const lastSpokenTurnIdRef = useRef<string | null>(null);
+  const streamingTurnIdRef = useRef<string | null>(null);
+  const spokenOffsetRef = useRef<number>(0);
   const awaitingReplyRef = useRef(false);
 
   const player = useVoicePlayer();
@@ -46,6 +48,8 @@ export function MobileVoiceOrbModal({
       if (!clean) return;
       setLastHeard(clean);
       awaitingReplyRef.current = true;
+      streamingTurnIdRef.current = null;
+      spokenOffsetRef.current = 0;
       haptic("light");
       onSubmitVoice(clean);
     },
@@ -72,12 +76,16 @@ export function MobileVoiceOrbModal({
       }
       // Record current latest turn id so we only auto-read NEW turns triggered during voice mode
       lastSpokenTurnIdRef.current = latestTurn?.id ?? null;
+      streamingTurnIdRef.current = latestTurn?.id ?? null;
+      spokenOffsetRef.current = latestTurn?.markdown.length ?? 0;
       awaitingReplyRef.current = false;
       setLastHeard("");
     } else {
       recorder.stop();
       player.stop();
       awaitingReplyRef.current = false;
+      streamingTurnIdRef.current = null;
+      spokenOffsetRef.current = 0;
       if (dialog.open) {
         if (typeof dialog.close === "function") dialog.close();
         else dialog.removeAttribute("open");
@@ -86,18 +94,44 @@ export function MobileVoiceOrbModal({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open]);
 
-  // Auto-read completed AI answer while voice mode is open
+  // Stream sentence-by-sentence TTS as soon as the first sentence completes while voice mode is open
   useEffect(() => {
     if (!open || !awaitingReplyRef.current || !latestTurn) return;
-    if (latestTurn.status === "done" && latestTurn.markdown.trim()) {
-      if (lastSpokenTurnIdRef.current !== latestTurn.id) {
-        lastSpokenTurnIdRef.current = latestTurn.id;
-        awaitingReplyRef.current = false;
+    if (latestTurn.id === lastSpokenTurnIdRef.current) return;
+
+    if (streamingTurnIdRef.current !== latestTurn.id) {
+      streamingTurnIdRef.current = latestTurn.id;
+      spokenOffsetRef.current = 0;
+    }
+
+    if (latestTurn.status === "streaming") {
+      const { sentences, nextOffset } = extractCompletedSpeechSentences(
+        latestTurn.markdown,
+        spokenOffsetRef.current,
+      );
+      if (sentences.length > 0) {
+        spokenOffsetRef.current = nextOffset;
         if (!muted) {
-          void player.play(latestTurn.markdown);
+          for (const sentence of sentences) {
+            player.enqueueSentence(sentence);
+          }
         }
       }
-    } else if (latestTurn.status === "error") {
+      return;
+    }
+
+    if (latestTurn.status === "done") {
+      const tail = latestTurn.markdown.slice(spokenOffsetRef.current).trim();
+      spokenOffsetRef.current = latestTurn.markdown.length;
+      lastSpokenTurnIdRef.current = latestTurn.id;
+      awaitingReplyRef.current = false;
+      if (tail && !muted) {
+        player.enqueueSentence(tail);
+      }
+      return;
+    }
+
+    if (latestTurn.status === "error" || latestTurn.status === "partial") {
       awaitingReplyRef.current = false;
     }
   }, [latestTurn, muted, open, player]);
@@ -107,10 +141,10 @@ export function MobileVoiceOrbModal({
       ? "listening"
       : recorder.recordState === "transcribing"
         ? "transcribing"
-        : busy || awaitingReplyRef.current
-          ? "thinking"
-          : player.playState === "playing" || player.playState === "loading"
-            ? "speaking"
+        : player.playState === "playing" || player.playState === "loading"
+          ? "speaking"
+          : busy || awaitingReplyRef.current
+            ? "thinking"
             : "idle";
 
   const handleOrbTap = () => {
@@ -120,12 +154,15 @@ export function MobileVoiceOrbModal({
       return;
     }
     if (phase === "speaking") {
-      // Interrupt playback immediately and start listening again
+      // Interrupt both streaming audio & in-flight generation immediately, then listen again
       player.stop();
+      if (busy) onStopGeneration();
+      awaitingReplyRef.current = false;
       void recorder.start();
       return;
     }
     if (phase === "thinking") {
+      player.stop();
       onStopGeneration();
       awaitingReplyRef.current = false;
       return;

@@ -121,7 +121,7 @@ export const zh: SiteCopy = {
           width: 1360,
           height: 860,
           alt: "玄语星台实景：左侧为灵枢 AI 问策，右侧为二十四节气实时浑天仪",
-          appHash: "/app/#home",
+          appHash: "/app/home",
           ctaLabel: "打开星台",
         },
         {
@@ -134,7 +134,7 @@ export const zh: SiteCopy = {
           width: 1360,
           height: 860,
           alt: "玄语排盘实景：顶部显示当前命盘与今日历象，主体为六大排盘入口",
-          appHash: "/app/#techniques",
+          appHash: "/app/techniques",
           ctaLabel: "打开排盘",
         },
         {
@@ -147,7 +147,7 @@ export const zh: SiteCopy = {
           width: 1360,
           height: 860,
           alt: "玄语典籍书房实景：卷目、阅读正文与底本考据三栏并列",
-          appHash: "/app/#dianji",
+          appHash: "/app/dianji",
           ctaLabel: "翻阅典籍",
         },
         {
@@ -160,7 +160,7 @@ export const zh: SiteCopy = {
           width: 1360,
           height: 860,
           alt: "玄语历典实景：展示今日实算通书、干支四柱与五神方位",
-          appHash: "/app/#lidian",
+          appHash: "/app/lidian",
           ctaLabel: "查看历典",
         },
         {
@@ -173,7 +173,7 @@ export const zh: SiteCopy = {
           width: 1360,
           height: 860,
           alt: "玄语统计命题验证实景：展示断语库、统计模板与预注册锁定面板",
-          appHash: "/app/#verify",
+          appHash: "/app/lidian/verify",
           ctaLabel: "进入验证",
         },
       ],
@@ -702,6 +702,7 @@ export const zh: SiteCopy = {
         paragraphs: [
           "玄语恪守本地优先原则。所有排盘计算、生辰资料、地点、本地档案、典籍批注、命题断语与界面偏好均在你的设备本地完成与保存，不会上传服务器，也不设行为画像、广告插件或第三方追踪脚本。",
           "仅当你主动登录云端同步保存副本，或在「问策」中核对内容预览并确认发送 AI 对话时，相关摘要才会经 HTTPS 加密通道传往云端服务。登录账号本身绝不会自动上传你的本机离线记录。",
+          "玄语支持手机验证码一键登录/自动注册、邮箱登录及按需绑定邮箱。选择中国大陆手机号短信登录或绑定/更换手机号时，系统仅将手机号用于短信验证码核验与账号安全保护；短信下发与校验由阿里云计算有限公司（号码认证服务）提供技术支持，传递内容仅限验证所需手机号与校验标识，不含你的生辰、盘面或对话数据，服务端不留存明文验证码，界面默认对手机号做脱敏展示（如 138****8000）。",
           "玄语支持纯用户名注册：仅用自选用户名与高强度加密密码即可建立账号，无需填写邮箱。登录后可随时按需绑定或更换邮箱；选择邮箱注册、换绑或找回密码时，系统将发送一次性验证码完成校验。",
           "选择 GitHub、Google、Discord 或 LINUX DO 授权登录或绑定时，账号服务仅读取平台返回的账号标识、昵称、头像地址及（如提供）已验证邮箱用于身份识别，授权信息仅用于当次验证。",
           "合并或关联已有账号时，系统会先校验双方身份并展示合并预览，经你确认后才将登录方式与云档案迁入目标账号。",

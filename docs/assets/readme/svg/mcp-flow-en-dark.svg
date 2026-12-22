@@ -1,0 +1,85 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="404" viewBox="0 0 1200 404" fill="none" role="img" aria-labelledby="mcp-en-d-t mcp-en-d-d">
+  <title id="mcp-en-d-t">Local AI Clients × xuanyu-mcp Offline Topology</title>
+  <desc id="mcp-en-d-d">100% Local Stdio · Zero Cloud Upload · Eliminates LLM Chart Hallucinations</desc>
+  <rect x="0.5" y="0.5" width="1199" height="403" rx="20" fill="#121215" stroke="#2D2D36" />
+  <!-- Header -->
+  <rect x="28" y="22" width="5" height="36" rx="2.5" fill="#E28768" />
+  <text x="44" y="42" fill="#F5F5F8" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei UI', 'Segoe UI', sans-serif" font-size="22" font-weight="700">Local AI Clients × xuanyu-mcp Offline Topology</text>
+  <text x="44" y="63" fill="#92929E" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei UI', 'Segoe UI', sans-serif" font-size="14.5" font-weight="500">100% Local Stdio · Zero Cloud Upload · Eliminates LLM Chart Hallucinations</text>
+  <!-- Column headings -->
+  <text x="28" y="92" fill="#E28768" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="13" font-weight="700" letter-spacing="0.8">LOCAL AI CLIENTS</text>
+  <text x="334" y="92" fill="#E28768" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="13" font-weight="700" letter-spacing="0.8">OFFLINE MCP ENGINE</text>
+  <text x="640" y="92" fill="#E28768" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="13" font-weight="700" letter-spacing="0.8">19 TOOLS · 4 RESOURCES · 5 PROMPTS</text>
+  <!-- Left clients -->
+  
+    <rect x="28" y="104" width="234" height="52" rx="12" fill="#18181D" stroke="#2D2D36" />
+    <circle cx="48" cy="130" r="5" fill="#E28768" />
+    <text x="63" y="128" fill="#F5F5F8" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei UI', 'Segoe UI', sans-serif" font-size="17.5" font-weight="700">Claude Code</text>
+    <text x="63" y="147" fill="#92929E" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei UI', 'Segoe UI', sans-serif" font-size="13" font-weight="500">CLI · 1-Click Install</text>
+    <path d="M 262 130 C 296 130, 296 226, 330 226" stroke="#E28768" stroke-width="1.8" stroke-opacity="0.65" fill="none" />
+    <rect x="28" y="166" width="234" height="52" rx="12" fill="#18181D" stroke="#2D2D36" />
+    <circle cx="48" cy="192" r="5" fill="#E28768" />
+    <text x="63" y="190" fill="#F5F5F8" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei UI', 'Segoe UI', sans-serif" font-size="17.5" font-weight="700">Claude Desktop</text>
+    <text x="63" y="209" fill="#92929E" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei UI', 'Segoe UI', sans-serif" font-size="13" font-weight="500">Desktop · JSON Sync</text>
+    <path d="M 262 192 C 296 192, 296 226, 330 226" stroke="#E28768" stroke-width="1.8" stroke-opacity="0.65" fill="none" />
+    <rect x="28" y="228" width="234" height="52" rx="12" fill="#18181D" stroke="#2D2D36" />
+    <circle cx="48" cy="254" r="5" fill="#E28768" />
+    <text x="63" y="252" fill="#F5F5F8" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei UI', 'Segoe UI', sans-serif" font-size="17.5" font-weight="700">Codex</text>
+    <text x="63" y="271" fill="#92929E" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei UI', 'Segoe UI', sans-serif" font-size="13" font-weight="500">TOML Precision Config</text>
+    <path d="M 262 254 C 296 254, 296 226, 330 226" stroke="#E28768" stroke-width="1.8" stroke-opacity="0.65" fill="none" />
+    <rect x="28" y="290" width="234" height="52" rx="12" fill="#18181D" stroke="#2D2D36" />
+    <circle cx="48" cy="316" r="5" fill="#E28768" />
+    <text x="63" y="314" fill="#F5F5F8" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei UI', 'Segoe UI', sans-serif" font-size="17.5" font-weight="700">Antigravity</text>
+    <text x="63" y="333" fill="#92929E" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei UI', 'Segoe UI', sans-serif" font-size="13" font-weight="500">MCP + Agent Skill</text>
+    <path d="M 262 316 C 296 316, 296 226, 330 226" stroke="#E28768" stroke-width="1.8" stroke-opacity="0.65" fill="none" />
+  <!-- Center engine -->
+  <rect x="334" y="104" width="244" height="240" rx="16" fill="#2A1B16" stroke="#E28768" stroke-width="1.8" />
+  <text x="456" y="144" fill="#E28768" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="23" font-weight="700" text-anchor="middle">xuanyu-mcp</text>
+  <text x="456" y="170" fill="#F5F5F8" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei UI', 'Segoe UI', sans-serif" font-size="15" font-weight="600" text-anchor="middle">Single Rust Native Binary</text>
+  <line x1="358" y1="188" x2="554" y2="188" stroke="#6E3E2E" stroke-width="1.2" />
+  <text x="356" y="216" fill="#C9C9D2" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei UI', 'Segoe UI', sans-serif" font-size="14" font-weight="500">• Protocol: Stdio MCP 2025-11</text>
+  <text x="356" y="242" fill="#C9C9D2" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei UI', 'Segoe UI', sans-serif" font-size="14" font-weight="500">• Core: Swiss Ephemeris Exact</text>
+  <text x="356" y="268" fill="#C9C9D2" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei UI', 'Segoe UI', sans-serif" font-size="14" font-weight="500">• Guard: --read-only Lock</text>
+  <text x="356" y="294" fill="#C9C9D2" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei UI', 'Segoe UI', sans-serif" font-size="14" font-weight="500">• Safety: Auto .bak Backups</text>
+  <text x="356" y="320" fill="#C9C9D2" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei UI', 'Segoe UI', sans-serif" font-size="14" font-weight="500">• Zero Cloud · 1-Click Doctor</text>
+  <!-- Connectors center -> right -->
+  <path d="M 578 164 C 608 164, 608 140, 638 140" stroke="#E28768" stroke-width="1.8" stroke-opacity="0.7" fill="none" />
+  <path d="M 578 224 L 638 224" stroke="#E28768" stroke-width="1.8" stroke-opacity="0.7" fill="none" />
+  <path d="M 578 284 C 608 284, 608 308, 638 308" stroke="#E28768" stroke-width="1.8" stroke-opacity="0.7" fill="none" />
+  <!-- Right 6 domains -->
+  
+    <rect x="640" y="104" width="260" height="72" rx="12" fill="#18181D" stroke="#2D2D36" />
+    <text x="654" y="133" fill="#F5F5F8" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei UI', 'Segoe UI', sans-serif" font-size="17" font-weight="700">Chart Engines</text>
+    <rect x="830" y="115" width="58" height="24" rx="12" fill="#132922" />
+    <text x="859" y="131" fill="#58B394" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="12" font-weight="700" text-anchor="middle">4 RO</text>
+    <text x="654" y="160" fill="#92929E" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei UI', 'Segoe UI', sans-serif" font-size="13.5" font-weight="500">40 Kinds · Batch Synthesis</text>
+    <rect x="912" y="104" width="260" height="72" rx="12" fill="#18181D" stroke="#2D2D36" />
+    <text x="926" y="133" fill="#F5F5F8" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei UI', 'Segoe UI', sans-serif" font-size="17" font-weight="700">Calendar</text>
+    <rect x="1102" y="115" width="58" height="24" rx="12" fill="#132922" />
+    <text x="1131" y="131" fill="#58B394" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="12" font-weight="700" text-anchor="middle">2 RO</text>
+    <text x="926" y="160" fill="#92929E" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei UI', 'Segoe UI', sans-serif" font-size="13.5" font-weight="500">Lunar GanZhi · Solar Terms</text>
+    <rect x="640" y="188" width="260" height="72" rx="12" fill="#18181D" stroke="#2D2D36" />
+    <text x="654" y="217" fill="#F5F5F8" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei UI', 'Segoe UI', sans-serif" font-size="17" font-weight="700">Classics</text>
+    <rect x="830" y="199" width="58" height="24" rx="12" fill="#132922" />
+    <text x="859" y="215" fill="#58B394" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="12" font-weight="700" text-anchor="middle">4 RO</text>
+    <text x="654" y="244" fill="#92929E" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei UI', 'Segoe UI', sans-serif" font-size="13.5" font-weight="500">186 Texts · FTS5 Search</text>
+    <rect x="912" y="188" width="260" height="72" rx="12" fill="#18181D" stroke="#2D2D36" />
+    <text x="926" y="217" fill="#F5F5F8" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei UI', 'Segoe UI', sans-serif" font-size="17" font-weight="700">History</text>
+    <rect x="1102" y="199" width="58" height="24" rx="12" fill="#132922" />
+    <text x="1131" y="215" fill="#58B394" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="12" font-weight="700" text-anchor="middle">3 RO</text>
+    <text x="926" y="244" fill="#92929E" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei UI', 'Segoe UI', sans-serif" font-size="13.5" font-weight="500">7,921 Events · 27k Sky Logs</text>
+    <rect x="640" y="272" width="260" height="72" rx="12" fill="#18181D" stroke="#2D2D36" />
+    <text x="654" y="301" fill="#F5F5F8" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei UI', 'Segoe UI', sans-serif" font-size="17" font-weight="700">Databank</text>
+    <rect x="830" y="283" width="58" height="24" rx="12" fill="#132922" />
+    <text x="859" y="299" fill="#58B394" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="12" font-weight="700" text-anchor="middle">2 RO</text>
+    <text x="654" y="328" fill="#92929E" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei UI', 'Segoe UI', sans-serif" font-size="13.5" font-weight="500">59,199 Astro-Databank Cases</text>
+    <rect x="912" y="272" width="260" height="72" rx="12" fill="#18181D" stroke="#6E3E2E" />
+    <text x="926" y="301" fill="#F5F5F8" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei UI', 'Segoe UI', sans-serif" font-size="17" font-weight="700">Archives</text>
+    <rect x="1072" y="283" width="88" height="24" rx="12" fill="#2A1B16" />
+    <text x="1116" y="299" fill="#E28768" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="12" font-weight="700" text-anchor="middle">3 RO · 1 RW</text>
+    <text x="926" y="328" fill="#92929E" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei UI', 'Segoe UI', sans-serif" font-size="13.5" font-weight="500">Guarded Write · --read-only</text>
+  <!-- Bottom bar -->
+  <line x1="28" y1="362" x2="1172" y2="362" stroke="#2D2D36" stroke-width="1" />
+  <text x="28" y="386" fill="#92929E" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei UI', 'Segoe UI', sans-serif" font-size="13.5" font-weight="500">Plus 1-click JSON/TOML snippets for Cursor · Windsurf · Cline · Cherry Studio</text>
+  <text x="1172" y="386" fill="#92929E" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei UI', 'Segoe UI', sans-serif" font-size="13.5" font-weight="500" text-anchor="end">4 Read-Only Resources (techniques / dianji / xuanshi / archives) · 5 Expert Prompts</text>
+</svg>

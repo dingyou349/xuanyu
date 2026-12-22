@@ -122,7 +122,7 @@ export const en: SiteCopy = {
           width: 1360,
           height: 860,
           alt: "Xuanyu Observatory workspace displaying AI chart advisor beside a live 24-solar-term armillary dial",
-          appHash: "/app/#home",
+          appHash: "/app/home",
           ctaLabel: "Open Observatory",
         },
         {
@@ -135,7 +135,7 @@ export const en: SiteCopy = {
           width: 1360,
           height: 860,
           alt: "Xuanyu charting studio showing active profile strip, daily almanac and six guided workflow cards",
-          appHash: "/app/#techniques",
+          appHash: "/app/techniques",
           ctaLabel: "Open Charting",
         },
         {
@@ -148,7 +148,7 @@ export const en: SiteCopy = {
           width: 1360,
           height: 860,
           alt: "Xuanyu Classical Codex three-pane reader showing Yuanhai Ziping chapters, text and edition notes",
-          appHash: "/app/#dianji",
+          appHash: "/app/dianji",
           ctaLabel: "Read Codex",
         },
         {
@@ -161,7 +161,7 @@ export const en: SiteCopy = {
           width: 1360,
           height: 860,
           alt: "Xuanyu Oriental Astronomical Codex displaying daily almanac pillars, auspicious duties and directions",
-          appHash: "/app/#lidian",
+          appHash: "/app/lidian",
           ctaLabel: "Open Almanac",
         },
         {
@@ -174,7 +174,7 @@ export const en: SiteCopy = {
           width: 1360,
           height: 860,
           alt: "Xuanyu statistical verification studio showing claim library, templates and pre-registration lock",
-          appHash: "/app/#verify",
+          appHash: "/app/lidian/verify",
           ctaLabel: "Open Verification",
         },
       ],
@@ -705,6 +705,7 @@ export const en: SiteCopy = {
         paragraphs: [
           "Xuanyu is local-first. All chart calculations, birth data, places, archives, book notes, verification claims and UI preferences run and stay on your device by default, never uploaded to a server, with zero telemetry, advertising trackers or behavioural profiling.",
           "Data leaves the device only when you explicitly sign in to save a cloud copy or confirm a preview for cloud AI Advice via an encrypted HTTPS connection. Signing in never auto-uploads local records.",
+          "Xuanyu supports Mainland China SMS one-step sign-in/auto-registration as well as email sign-in. When you use SMS verification to sign in or link/change your mobile number, your number is used solely for verification and account security; SMS delivery and verification are provided by Alibaba Cloud Number Authentication Service, receiving only the phone number and verification reference without any birth data, charts or conversations. No plaintext OTP is stored on our servers, and bound numbers are shown masked in the UI (e.g. 138****8000).",
           "Xuanyu supports username-only sign-up: you may register with just a chosen username and strongly encrypted password without providing an email address, and optionally link an email later in Profile. When you choose email sign-up, linking or recovery, a one-time verification code is sent to confirm your address.",
           "When signing in or linking with GitHub, Google, Discord or LINUX DO, the account service uses only the provider account ID, display name, avatar URL and (when available) verified email to identify your account. Provider sign-in data is used solely for that check.",
           "When linking or merging an existing account, both accounts are verified and a preview is shown before moving sign-in methods and cloud archives.",

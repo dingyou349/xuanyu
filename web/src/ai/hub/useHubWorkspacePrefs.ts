@@ -4,9 +4,10 @@ import type { UserProfile } from "../../profile/profileManager";
 import { SUPPORTED_TECHNIQUES } from "../../aiTechniqueContext";
 import type { InterchangeExportFormat } from "../../archive/interchangeExport";
 import {
-  AI_MEMORY_KEY, addMemoryCandidates, extractMemoryCandidates, loadAiMemory, memorySubject,
+  AI_MEMORY_EVENT, AI_MEMORY_KEY, addMemoryCandidates, extractMemoryCandidates, loadAiMemory, memorySubject,
   newAiMemory, updateAiMemory, type AiMemoryRead, type AiMemorySubjectType,
 } from "../aiMemory";
+import { AI_SKILL_PACKS_EVENT, AI_WORKSPACE_STORE_EVENT } from "../../settings/settingsEvents";
 import {
   DEFAULT_ADVANCED_SETTINGS, loadActiveTemplateId, loadAdvancedSettings, loadBundlePrompt,
   loadMaterialFolders, loadMaterials, loadTemplates, saveActiveTemplateId, saveAdvancedSettings,
@@ -94,15 +95,30 @@ export function useHubWorkspacePrefs(options: {
       setPersonalStyleState(next);
       setPersonalStyleDraft(next.text);
     };
-    window.addEventListener(MODEL_ROUTING_EVENT, syncRouting);
-    window.addEventListener(PERSONAL_STYLE_LAYERS_EVENT, syncLayers);
-    window.addEventListener(PERSONAL_STYLE_EVENT, syncPersonalStyle);
-    window.addEventListener("storage", onStorage);
+    const syncWorkspace = () => {
+      setAdvancedSettings(loadAdvancedSettings());
+      const nextMats = loadMaterials();
+      materialsRef.current = nextMats;
+      setMaterialsState(nextMats);
+      const nextFolders = loadMaterialFolders();
+      foldersRef.current = nextFolders;
+      setFoldersState(nextFolders);
+      setTemplatesState(loadTemplates());
+      setActiveTemplateIdState(loadActiveTemplateId());
+      setBundlePromptState(loadBundlePrompt());
+    };
+    const bindings: Array<[string, EventListener]> = [
+      [MODEL_ROUTING_EVENT, syncRouting],
+      [PERSONAL_STYLE_LAYERS_EVENT, syncLayers],
+      [PERSONAL_STYLE_EVENT, syncPersonalStyle],
+      [AI_MEMORY_EVENT, () => setMemoryRead(loadAiMemory())],
+      [AI_SKILL_PACKS_EVENT, () => setSkillRead(loadSkillPacks())],
+      [AI_WORKSPACE_STORE_EVENT, syncWorkspace],
+      ["storage", onStorage as EventListener],
+    ];
+    for (const [ev, fn] of bindings) window.addEventListener(ev, fn);
     return () => {
-      window.removeEventListener(MODEL_ROUTING_EVENT, syncRouting);
-      window.removeEventListener(PERSONAL_STYLE_LAYERS_EVENT, syncLayers);
-      window.removeEventListener(PERSONAL_STYLE_EVENT, syncPersonalStyle);
-      window.removeEventListener("storage", onStorage);
+      for (const [ev, fn] of bindings) window.removeEventListener(ev, fn);
     };
   }, []);
 

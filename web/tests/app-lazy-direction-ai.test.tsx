@@ -19,7 +19,7 @@ vi.mock("../src/AIPanel", () => ({ AIPanel: () => <div data-testid="ai-panel">AI
 
 beforeEach(() => {
   sessionStorage.clear(); localStorage.clear();
-  history.replaceState(null, "", "/#chart/direction");
+  history.replaceState(null, "", "/chart/direction");
   vi.stubGlobal("fetch", async (input: string) => String(input).endsWith("/modules")
     ? Response.json(COMPLETE_MODULE_DIRECTORY) : Response.json([]));
 });
@@ -34,10 +34,10 @@ it("进入 AI 后星运分包仍在加载或失败时，显示可见状态且不
     const initialAiExport = screen.queryByRole("button", { name: "AI 导出" });
     if (initialAiExport) expect(initialAiExport).toBeDisabled();
     act(() => {
-      history.pushState({ xuanyu: { page: "ai", step: "input", mode: "direction", menu: "direction" }, aiUsesDirectionSource: true }, "", "/#ai");
+      history.pushState({ xuanyu: { page: "ai", step: "input", mode: "direction", menu: "direction" }, aiUsesDirectionSource: true }, "", "/ai");
       window.dispatchEvent(new PopStateEvent("popstate"));
     });
-    await waitFor(() => expect(location.hash).toBe("#ai"));
+    await waitFor(() => expect(window.location.pathname).toBe("/ai"));
     const aiStatus = screen.getAllByText("正在加载星运工作台…").find(element => element.closest(".xy-ai-transition"));
     expect(aiStatus).toBeVisible();
     expect(screen.queryByTestId("ai-panel")).not.toBeInTheDocument();

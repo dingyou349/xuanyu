@@ -1,4 +1,5 @@
 import "@/styles/modules/metaphysics/metaphysics.css";
+import "@/styles/modules/metaphysics/metaphysics-ios27.css";
 import "./renderers/workbench-renderers.css";
 import { GenericFallbackResult } from "./results/GenericResultBlocks";
 import { renderEasternModuleResult } from "./results/EasternModuleResults";

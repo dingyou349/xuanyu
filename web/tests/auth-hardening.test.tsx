@@ -169,6 +169,7 @@ describe("AuthModal hardening", () => {
     fireEvent.change(screen.getByLabelText("邮箱"), { target: { value: "minimal@example.com" } });
     fireEvent.change(screen.getByLabelText("密码"), { target: { value: "Star2026!" } });
     fireEvent.change(screen.getByLabelText("确认密码"), { target: { value: "Star2026!" } });
+    fireEvent.click(screen.getByRole("checkbox", { name: "我已阅读并同意" }));
     fireEvent.click(screen.getByRole("button", { name: "注册并登录" }));
 
     await waitFor(() => expect(onAuthenticated).toHaveBeenCalledTimes(1));
@@ -238,9 +239,10 @@ describe("AuthModal hardening", () => {
     expect(await screen.findByRole("alert")).toHaveTextContent(/人机安全验证/);
     expect(requests.some((r) => r.url.endsWith("/auth/register"))).toBe(false);
 
-    // Complete Turnstile challenge, then register succeeds with turnstileToken.
+    // Complete Turnstile challenge, agree to legal terms, then register succeeds with turnstileToken.
     await waitFor(() => expect(renderedTurnstileCallback).not.toBeNull());
     act(() => { renderedTurnstileCallback?.("cf-turnstile-token-ok"); });
+    fireEvent.click(screen.getByRole("checkbox", { name: "我已阅读并同意" }));
     fireEvent.click(screen.getByRole("button", { name: "注册并登录" }));
 
     await waitFor(() => expect(onAuthenticated).toHaveBeenCalledTimes(1));
@@ -293,8 +295,9 @@ describe("AuthModal hardening", () => {
     const alert = await screen.findByRole("alert");
     expect(alert).toHaveTextContent("暂时无法发送验证码");
 
-    // Editing the code clears the delivery error.
-    fireEvent.change(screen.getByLabelText("邮箱验证码"), { target: { value: "12" } });
+    // Expanding code input manually and editing clears the delivery error.
+    fireEvent.click(screen.getByRole("button", { name: "已有验证码？" }));
+    fireEvent.change(await screen.findByLabelText("邮箱验证码"), { target: { value: "12" } });
     expect(screen.queryByRole("alert")).toBeNull();
   });
 });

@@ -48,7 +48,17 @@
   backdrop-filter: blur(18px);
   -webkit-backdrop-filter: blur(18px);
   box-shadow: var(--xy-shadow-floating, var(--xy-shadow-sheet));
-  animation: qizheng-float-in 160ms ease-out both;
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+  transition:
+    opacity 180ms var(--xy-ios-ease-smooth, ease-out),
+    transform 220ms var(--xy-ios-ease-snappy, ease-out);
+}
+@starting-style {
+  .qizheng-meta-popover {
+    opacity: 0;
+    transform: translate3d(0, 6px, 0);
+  }
 }
 
 .qizheng-meta-popover-head {
@@ -118,7 +128,17 @@
 .qizheng-stage-float-inspector {
   flex: 0 0 auto;
   margin: 0 10px 8px;
-  animation: qizheng-float-in 180ms ease-out both;
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+  transition:
+    opacity 180ms var(--xy-ios-ease-smooth, ease-out),
+    transform 220ms var(--xy-ios-ease-snappy, ease-out);
+}
+@starting-style {
+  .qizheng-stage-float-inspector {
+    opacity: 0;
+    transform: translate3d(0, 6px, 0);
+  }
 }
 
 /* 弹层、抽屉与星盘悬浮提示 */
@@ -249,17 +269,6 @@
   font-variant-numeric: tabular-nums lining-nums;
 }
 
-@keyframes qizheng-float-in {
-  from {
-    opacity: 0;
-    transform: translateY(6px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
 @media (hover: hover) and (pointer: fine) {
   .qizheng-meta-chip-btn:hover {
     background: var(--xy-accent-soft);
@@ -280,7 +289,7 @@
 
   .qizheng-meta-popover,
   .qizheng-stage-float-inspector {
-    animation: none;
+    transition: none;
   }
 }
 }

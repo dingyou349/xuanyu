@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { Button } from "@/components/ui/button";
 import { ChevronRight } from "lucide-react";
+import { useXuanShiMobile } from "./XuanShiMobileShell";
 
 export function XuanShiPageHeader({ title, group, onHome, children }: {
   title: string;
@@ -8,6 +9,17 @@ export function XuanShiPageHeader({ title, group, onHome, children }: {
   onHome?: () => void;
   children?: ReactNode;
 }) {
+  const { compactHeader } = useXuanShiMobile();
+
+  if (compactHeader) {
+    if (!children) return null;
+    return (
+      <div className="xy-xs-m-summary-bar" role="status" aria-label={title} data-testid="xuanshi-compact-header">
+        <span>{children}</span>
+      </div>
+    );
+  }
+
   return (
     <header className="xuanshi-page-header">
       <div className="xuanshi-page-path">

@@ -1,3 +1,4 @@
+import { navigateAppPath } from "../../routes/router";
 import { Button as ShadcnButton } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { useEffect, useState } from "react";
@@ -36,7 +37,7 @@ export function DeckInterpretTab({ chartData }: { chartData: unknown }) {
 
   const clip = (text: string, max = 1600) => (text.length > max ? `${text.slice(0, max)}…（截断）` : text);
   const goAi = () => {
-    if (typeof window !== "undefined") window.location.hash = "#ai";
+    navigateAppPath("/ai");
   };
 
   if (!snapshots.length) {

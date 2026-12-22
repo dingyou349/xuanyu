@@ -50,7 +50,8 @@ export function ProgressionTimeControls({title,date,time,zone,onTime,onConfirm}:
 
 /** The three reference progression pages share this time and method panel; the selected method applies to the chart. */
 export function ProgressionSideControls({title,description,date,time,zone,method,minorVariant,ageDays,progressedTime,onTime,onMethod,onMinor,onConfirm}:Props){
-  const summary=[Number.isFinite(ageDays)?`${(Number(ageDays)/365.2425).toFixed(2)} 岁`:'',
+  const ageText = Number.isFinite(ageDays) ? (Number(ageDays)/365.2425).toFixed(2).replace(/^-(0\.00)$/, '$1') : '';
+  const summary=[ageText?`${ageText} 岁`:'',
     progressedTime?`推运时刻 ${progressedTime.replace(/(\d{1,2}:\d{2}):\d{2}(\.\d+)?$/, '$1')}`:'',
     progressedTime?`${rates[method]}折算`:''].filter(Boolean).join(' · ');
  return <section data-workbench-settings="" className="progression-side-controls" aria-label={`${title}控制`}>

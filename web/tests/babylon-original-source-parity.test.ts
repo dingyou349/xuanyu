@@ -28,6 +28,9 @@ type Op = { op: "sub"; from: string; to: string; count: number };
 const oracle: any = JSON.parse(
   readFileSync(path.resolve(process.cwd(), "tests/fixtures/babylon-original-source-oracle.json"), "utf8"),
 );
+const v3170Updates: any = JSON.parse(
+  readFileSync(path.resolve(process.cwd(), "tests/fixtures/frontend-v3170-reference-updates.json"), "utf8"),
+);
 const META = oracle.meta as any;
 const FILES = META.files as Record<string, any>;
 const ROOT = path.resolve(process.cwd(), "src/platform/babylon");
@@ -140,11 +143,18 @@ describe("巴比伦占星 · 原版金标回放（≥200 例）", () => {
   });
 
   it("vendored 引擎逐例输出与未改动原版完全一致", () => {
+    const v3170Map = new Map(
+      (v3170Updates.babylon as Array<{ module: string; fn: string; args: unknown[]; expected: unknown }>).map(
+        (u) => [`${u.module}.${u.fn}:${JSON.stringify(u.args)}`, u.expected],
+      ),
+    );
     let checked = 0;
     for (const item of cases) {
       const got = jsonify(invoke(item.module, item.fn, item.args));
+      const key = `${item.module}.${item.fn}:${JSON.stringify(item.args)}`;
+      const expected = v3170Map.has(key) ? v3170Map.get(key) : item.expected;
       expect(got, `${item.module}.${item.fn}(${JSON.stringify(item.args).slice(0, 120)}) 与金标不符`)
-        .toEqual(item.expected);
+        .toEqual(expected);
       checked += 1;
     }
     expect(checked).toBe(cases.length);

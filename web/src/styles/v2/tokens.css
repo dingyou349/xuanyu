@@ -2,136 +2,135 @@
 /* 墨夜以曜石鎏金分层（默认主题），宣纸以宋刻玄青与朱砂分工，素白以画廊浅雾承托，领域状态色独立。 */
 :root,
 :root[data-theme="ink"] {
-  --xy-bg: #0B0A09;
-  --xy-bg-deep: #060504;
-  --xy-surface: #181512;
-  --xy-surface-raised: #221E1A;
-  --xy-surface-sunken: #110F0D;
-  --xy-border: rgba(244, 232, 208, 0.09);
-  --xy-border-strong: rgba(244, 232, 208, 0.18);
-  --xy-text: #F3ECE1;
-  --xy-text-secondary: #C1B7A7;
-  --xy-text-muted: #9D9384;
-  --xy-accent: #E2B96E;
-  --xy-accent-fill: #DCAD5C;
-  --xy-accent-contrast: #141009;
-  --xy-accent-soft: rgba(226, 185, 110, 0.14);
-  --xy-gold: #EAC377;
-  --xy-success: #52C99A;
-  --xy-warning: #E6A84C;
-  --xy-danger: #F25A6B;
-  --xy-focus: #E2B96E;
-  --xy-accent-deep: #17130E;
-  --xy-accent-ink: #F0D194;
-  --xy-seal: #E0684E;
-  --xy-shadow-sheet: 0 0 0 1px rgba(244, 232, 208, 0.11), 0 24px 64px rgba(0, 0, 0, 0.66), 0 4px 16px rgba(0, 0, 0, 0.38);
-  /* 东方漆器典藏光学层：温润大漆发丝顶光与极克制鎏金天光景深，建立四级明度阶梯。 */
-  --xy-specular-top: rgba(246, 234, 210, 0.085);
-  --xy-tick-minor: rgba(244, 232, 208, 0.11);
-  --xy-tick-major: rgba(226, 185, 110, 0.48);
-  --xy-reticle-dot: rgba(244, 232, 208, 0.08);
-  --xy-reticle-line: rgba(244, 232, 208, 0.04);
-  --xy-shadow-instrument: inset 0 1px 0 rgba(246, 234, 210, 0.075), 0 2px 12px rgba(0, 0, 0, 0.34);
-  --xy-shadow-floating: 0 0 0 1px rgba(244, 232, 208, 0.13), inset 0 1px 0 rgba(246, 234, 210, 0.11), 0 24px 60px rgba(0, 0, 0, 0.68), 0 6px 18px rgba(0, 0, 0, 0.38);
-  --xy-canvas-skylight: radial-gradient(ellipse 78% 42% at 50% -12%, rgba(226, 185, 110, 0.075) 0%, rgba(226, 185, 110, 0.022) 44%, transparent 72%);
-  --xy-canvas-vignette: radial-gradient(ellipse 118% 92% at 50% 112%, rgba(0, 0, 0, 0.56) 0%, transparent 64%);
-  --xy-canvas-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160' viewBox='0 0 160 160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='0.022'/%3E%3C/svg%3E");
-  /* 松墨控件显式角色令牌：温润赤金主按钮 + 暖黑大漆浮起阶梯。 */
-  --xy-control-surface: #1D1915;
-  --xy-control-border: rgba(244, 232, 208, 0.13);
-  --xy-control-border-hover: rgba(226, 185, 110, 0.38);
-  --xy-control-hover: #28231E;
-  --xy-control-track: #100E0C;
+  --xy-bg: #000000;
+  --xy-bg-deep: #000000;
+  --xy-surface: #1C1C1E;
+  --xy-surface-raised: #2C2C2E;
+  --xy-surface-sunken: #111113;
+  --xy-border: rgba(84, 84, 88, 0.42);
+  --xy-border-strong: rgba(120, 120, 128, 0.42);
+  --xy-text: #FFFFFF;
+  --xy-text-secondary: #C7C7CC;
+  --xy-text-muted: #AEAEB2;
+  --xy-accent: #E28768;
+  --xy-accent-fill: #B85332;
+  --xy-accent-contrast: #FFFFFF;
+  --xy-accent-soft: rgba(217, 119, 87, 0.22);
+  --xy-gold: #FFD60A;
+  --xy-success: #30D158;
+  --xy-warning: #FF9F0A;
+  --xy-danger: #FF6961;
+  --xy-focus: #E28768;
+  --xy-accent-deep: #3B1D13;
+  --xy-accent-ink: #FFD9CC;
+  --xy-seal: #FF6961;
+  --xy-shadow-sheet: 0 0 0 1px rgba(255, 255, 255, 0.12), 0 24px 64px rgba(0, 0, 0, 0.62), 0 4px 16px rgba(0, 0, 0, 0.36);
+  /* iOS 27 深色光学层：纯黑画布 + 中性灰浮起阶梯，无纹理、无渐变底光。 */
+  --xy-specular-top: rgba(255, 255, 255, 0.14);
+  --xy-tick-minor: rgba(255, 255, 255, 0.12);
+  --xy-tick-major: color-mix(in srgb, var(--xy-accent) 56%, transparent);
+  --xy-reticle-dot: rgba(255, 255, 255, 0.08);
+  --xy-reticle-line: rgba(255, 255, 255, 0.04);
+  --xy-shadow-instrument: inset 0 1px 0 rgba(255, 255, 255, 0.10), 0 2px 12px rgba(0, 0, 0, 0.42);
+  --xy-shadow-floating: 0 0 0 0.5px rgba(255, 255, 255, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.16), 0 24px 60px rgba(0, 0, 0, 0.72), 0 6px 18px rgba(0, 0, 0, 0.42);
+  --xy-canvas-skylight: none;
+  --xy-canvas-vignette: none;
+  --xy-canvas-grain: none;
+  /* 深色控件显式角色令牌：原生 iOS 系统蓝主按钮 + 中性暗灰浮起阶梯。 */
+  --xy-control-surface: #2C2C2E;
+  --xy-control-border: rgba(120, 120, 128, 0.36);
+  --xy-control-border-hover: color-mix(in srgb, var(--xy-accent) 52%, transparent);
+  --xy-control-hover: #3A3A3C;
+  --xy-control-track: rgba(120, 120, 128, 0.32);
   --xy-control-primary: var(--xy-accent-fill);
-  --xy-control-primary-hover: #E7BE73;
+  --xy-control-primary-hover: color-mix(in srgb, var(--xy-accent-fill) 86%, white);
   --xy-control-on-primary: var(--xy-accent-contrast);
   --xy-control-picked: var(--xy-accent-soft);
   --xy-control-focus: var(--xy-focus);
-  --xy-control-shadow-raised: inset 0 1px 0 rgba(246, 234, 210, 0.07), 0 1px 3px rgba(0, 0, 0, 0.42);
-  --xy-control-shadow-primary: inset 0 1px 0 rgba(255, 245, 224, 0.44), inset 0 -1px 0 rgba(48, 30, 8, 0.28), 0 2px 10px rgba(0, 0, 0, 0.40);
-  --xy-control-shadow-well: inset 0 1px 3px rgba(0, 0, 0, 0.50), 0 1px 0 rgba(246, 234, 210, 0.04);
-  --xy-control-shadow-thumb: inset 0 1px 0 rgba(246, 234, 210, 0.32), 0 2px 6px rgba(0, 0, 0, 0.54);
-  /* 页签沿用松墨大漆与赤金微晕。 */
+  --xy-control-shadow-raised: inset 0 0.5px 0 rgba(255, 255, 255, 0.12), 0 1px 3px rgba(0, 0, 0, 0.42);
+  --xy-control-shadow-primary: inset 0 1px 0 rgba(255, 255, 255, 0.24), 0 2px 10px color-mix(in srgb, var(--xy-accent-fill) 32%, transparent);
+  --xy-control-shadow-well: inset 0 1px 2px rgba(0, 0, 0, 0.46);
+  --xy-control-shadow-thumb: 0 2px 8px rgba(0, 0, 0, 0.48), 0 0 0 0.5px rgba(255, 255, 255, 0.14);
   --xy-tab-border: var(--xy-border-strong);
   --xy-tab-selected-text: var(--xy-accent);
-  --xy-tab-hover: rgba(244, 232, 208, 0.06);
+  --xy-tab-hover: rgba(255, 255, 255, 0.06);
   --xy-tab-selected-fill: var(--xy-accent-soft);
-  --xy-scrollbar-thumb: #665E54;
-  --xy-scrollbar-thumb-hover: #8C8274;
+  --xy-scrollbar-thumb: rgba(255, 255, 255, 0.22);
+  --xy-scrollbar-thumb-hover: rgba(255, 255, 255, 0.36);
   --xy-scrollbar-track: transparent;
-  --xy-surface-subtle: #141210;
-  --xy-info: #6BB2E8;
+  --xy-surface-subtle: #161618;
+  --xy-info: #64D2FF;
 }
 
 :root[data-theme="paper"] {
-  --xy-bg: #FAF8F3;
-  --xy-bg-deep: #ECE7DC;
-  --xy-surface: #FDFBF7;
-  --xy-surface-raised: #FFFDF9;
-  --xy-surface-sunken: #F3EFE6;
-  --xy-border: #E6E0D3;
-  --xy-border-strong: #CFC7B7;
-  --xy-text: #1F1C18;
-  --xy-text-secondary: #524C44;
-  --xy-text-muted: #5E5850;
-  --xy-accent: #14544D;
-  --xy-accent-fill: #14544D;
-  --xy-accent-contrast: #FAF8F3;
-  --xy-accent-soft: #E3EFEA;
-  --xy-gold: #7D5717;
-  --xy-success: #1A6447;
-  --xy-warning: #854B10;
-  --xy-danger: #B92138;
-  --xy-focus: #14544D;
-  --xy-accent-deep: #0B332F;
-  --xy-accent-ink: #E8C684;
-  --xy-seal: #A63A28;
-  --xy-shadow-sheet: 0 16px 44px rgba(26, 23, 20, 0.095), 0 4px 12px rgba(26, 23, 20, 0.045);
-  /* 温润宣纸光学层：宋瓷青黛与熟宣柔和漫射影分阶。 */
-  --xy-specular-top: rgba(255, 254, 249, 0.94);
-  --xy-tick-minor: rgba(26, 23, 20, 0.12);
-  --xy-tick-major: rgba(20, 89, 82, 0.44);
-  --xy-reticle-dot: rgba(26, 23, 20, 0.085);
-  --xy-reticle-line: rgba(26, 23, 20, 0.045);
-  --xy-shadow-instrument: inset 0 1px 0 rgba(255, 254, 249, 0.94), 0 2px 10px rgba(26, 23, 20, 0.042), 0 1px 2px rgba(26, 23, 20, 0.028);
-  --xy-shadow-floating: 0 0 0 1px rgba(26, 23, 20, 0.065), inset 0 1px 0 rgba(255, 254, 249, 0.96), 0 20px 48px rgba(26, 23, 20, 0.095), 0 4px 12px rgba(26, 23, 20, 0.045);
-  --xy-paper-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160' viewBox='0 0 160 160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='0.024'/%3E%3C/svg%3E");
-  --xy-canvas-skylight: radial-gradient(ellipse 84% 52% at 50% -10%, rgba(255, 254, 249, 0.90) 0%, rgba(255, 252, 244, 0.34) 48%, transparent 74%);
-  --xy-canvas-vignette: radial-gradient(ellipse 116% 90% at 50% 110%, rgba(196, 185, 162, 0.14) 0%, transparent 62%);
-  --xy-canvas-grain: var(--xy-paper-grain);
+  --xy-bg: #F2F2F7;
+  --xy-bg-deep: #E5E5EA;
+  --xy-surface: #FAFAFC;
+  --xy-surface-raised: #FFFFFF;
+  --xy-surface-sunken: #ECECF0;
+  --xy-border: rgba(60, 60, 67, 0.14);
+  --xy-border-strong: rgba(60, 60, 67, 0.24);
+  --xy-text: #000000;
+  --xy-text-secondary: #48484A;
+  --xy-text-muted: #58585C;
+  --xy-accent: #A64625;
+  --xy-accent-fill: #B85332;
+  --xy-accent-contrast: #FFFFFF;
+  --xy-accent-soft: #FAEDE7;
+  --xy-gold: #7A5200;
+  --xy-success: #146C2E;
+  --xy-warning: #854900;
+  --xy-danger: #C41C24;
+  --xy-focus: #B85332;
+  --xy-accent-deep: #6E2C15;
+  --xy-accent-ink: #FFF2EC;
+  --xy-seal: #C41E16;
+  --xy-shadow-sheet: 0 16px 44px rgba(20, 26, 24, 0.10), 0 4px 12px rgba(20, 26, 24, 0.05);
+  /* iOS 27 浅色光学层：纯净 #F2F2F7 分组底色 +  Crisp 白色卡片，无纹理、无渐变底光。 */
+  --xy-specular-top: rgba(255, 255, 255, 0.94);
+  --xy-tick-minor: rgba(60, 60, 67, 0.14);
+  --xy-tick-major: color-mix(in srgb, var(--xy-accent-fill) 48%, transparent);
+  --xy-reticle-dot: rgba(60, 60, 67, 0.10);
+  --xy-reticle-line: rgba(60, 60, 67, 0.05);
+  --xy-shadow-instrument: inset 0 1px 0 rgba(255, 255, 255, 0.96), 0 2px 10px rgba(0, 0, 0, 0.05), 0 1px 2px rgba(0, 0, 0, 0.03);
+  --xy-shadow-floating: 0 0 0 0.5px rgba(60, 60, 67, 0.10), inset 0 1px 0 rgba(255, 255, 255, 0.96), 0 20px 48px rgba(0, 0, 0, 0.11), 0 4px 12px rgba(0, 0, 0, 0.05);
+  --xy-paper-grain: none;
+  --xy-canvas-skylight: none;
+  --xy-canvas-vignette: none;
+  --xy-canvas-grain: none;
   --xy-tab-border: var(--xy-control-border, var(--xy-border-strong));
   --xy-tab-selected-text: var(--xy-accent);
-  --xy-tab-hover: var(--xy-control-hover, var(--xy-accent-soft));
+  --xy-tab-hover: rgba(60, 60, 67, 0.05);
   --xy-tab-selected-fill: var(--xy-accent-soft);
-  --xy-surface-subtle: #F6F3EB;
-  --xy-info: #1C598C;
+  --xy-surface-subtle: #F7F7FA;
+  --xy-info: #005EC4;
 }
 
-/* 宣纸控件沿用宋刻玄青、清润暖石边线与素绢白面；素白使用纯净画廊角色。 */
+/* 浅色控件角色令牌：原生 iOS 洁白表面 + 系统蓝。 */
 :root[data-theme="paper"]:not([data-xuanyu-tone="snow"]) {
-  --xy-control-surface: var(--xy-surface-raised);
-  --xy-control-border: #D5CEC0;
-  --xy-control-border-hover: #ABA291;
-  --xy-control-hover: #F4EFE5;
-  --xy-control-track: #EFEAE0;
+  --xy-control-surface: #FFFFFF;
+  --xy-control-border: rgba(60, 60, 67, 0.16);
+  --xy-control-border-hover: rgba(60, 60, 67, 0.28);
+  --xy-control-hover: #F5F5F8;
+  --xy-control-track: rgba(118, 118, 128, 0.14);
   --xy-control-primary: var(--xy-accent-fill);
-  --xy-control-primary-hover: var(--xy-accent);
+  --xy-control-primary-hover: color-mix(in srgb, var(--xy-accent-fill) 88%, black);
   --xy-control-on-primary: var(--xy-accent-contrast);
   --xy-control-picked: var(--xy-accent-soft);
-  --xy-control-focus: var(--xy-accent);
-  --xy-control-shadow-raised: inset 0 1px 0 rgba(255, 255, 255, 0.92), 0 1px 2px rgba(22, 30, 28, 0.05);
-  --xy-control-shadow-primary: inset 0 1px 0 rgba(255, 255, 255, 0.22), inset 0 -1px 0 rgba(0, 0, 0, 0.20), 0 1px 3px rgba(11, 63, 53, 0.22);
-  --xy-control-shadow-well: inset 0 1px 2px rgba(22, 30, 28, 0.045), 0 1px 0 rgba(255, 255, 255, 0.72);
-  --xy-control-shadow-thumb: inset 0 1px 0 rgba(255, 255, 255, 0.96), 0 1px 3px rgba(22, 30, 28, 0.18), 0 0 0 0.5px rgba(22, 30, 28, 0.10);
-  --xy-scrollbar-thumb: #8E8575;
-  --xy-scrollbar-thumb-hover: #6B6254;
+  --xy-control-focus: var(--xy-focus);
+  --xy-control-shadow-raised: inset 0 0.5px 0 rgba(255, 255, 255, 0.96), 0 1px 3px rgba(0, 0, 0, 0.06);
+  --xy-control-shadow-primary: inset 0 1px 0 rgba(255, 255, 255, 0.24), 0 2px 8px color-mix(in srgb, var(--xy-accent-fill) 26%, transparent);
+  --xy-control-shadow-well: inset 0 1px 2px rgba(0, 0, 0, 0.06);
+  --xy-control-shadow-thumb: 0 2px 7px rgba(0, 0, 0, 0.18), 0 0 0 0.5px rgba(0, 0, 0, 0.05);
+  --xy-scrollbar-thumb: rgba(60, 60, 67, 0.24);
+  --xy-scrollbar-thumb-hover: rgba(60, 60, 67, 0.42);
   --xy-scrollbar-track: transparent;
 }
 
-/* 万象节气卷首的底色、正文、操作与宜忌条成组切换。 */
+/* 卷首色块统一归入 iOS 系统蓝中性色阶。 */
 :root {
   --xy-hero-surface: var(--xy-accent-deep);
-  --xy-hero-surface-end: #201A13;
+  --xy-hero-surface-end: color-mix(in srgb, var(--xy-accent-fill) 32%, var(--xy-accent-deep));
   --xy-hero-text: var(--xy-text);
   --xy-hero-copy: var(--xy-text-secondary);
   --xy-hero-accent: var(--xy-accent-ink);
@@ -143,89 +142,84 @@
 :root[data-theme="paper"] {
   --xy-hero-surface-end: var(--xy-accent-fill);
   --xy-hero-text: var(--xy-accent-contrast);
-  --xy-hero-copy: #DCE8E2;
+  --xy-hero-copy: rgba(255, 255, 255, 0.88);
   --xy-hero-on-accent: var(--xy-accent-deep);
   --xy-hero-inset: var(--xy-accent-deep);
-  --xy-hero-favorable: #CBE6D5;
+  --xy-hero-favorable: #D6F5E0;
 }
 
 :root[data-theme="paper"][data-xuanyu-tone="snow"] {
-  --xy-specular-top: rgba(255, 255, 255, 0.96);
-  --xy-tick-minor: rgba(29, 29, 31, 0.12);
-  --xy-tick-major: rgba(11, 82, 69, 0.42);
-  --xy-reticle-dot: rgba(29, 29, 31, 0.08);
-  --xy-reticle-line: rgba(29, 29, 31, 0.04);
-  --xy-shadow-instrument: inset 0 1px 0 rgba(255, 255, 255, 0.96), 0 2px 10px rgba(29, 29, 31, 0.045), 0 1px 2px rgba(29, 29, 31, 0.03);
-  --xy-shadow-floating: 0 0 0 1px rgba(29, 29, 31, 0.07), inset 0 1px 0 rgba(255, 255, 255, 0.98), 0 20px 48px rgba(29, 29, 31, 0.10), 0 4px 12px rgba(29, 29, 31, 0.045);
-  --xy-canvas-skylight: radial-gradient(ellipse 82% 50% at 50% -10%, rgba(255, 255, 255, 0.94) 0%, rgba(255, 255, 255, 0.36) 46%, transparent 72%);
-  --xy-canvas-vignette: radial-gradient(ellipse 116% 90% at 50% 110%, rgba(168, 174, 186, 0.10) 0%, transparent 62%);
-  --xy-canvas-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160' viewBox='0 0 160 160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.88' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='0.015'/%3E%3C/svg%3E");
+  --xy-specular-top: rgba(255, 255, 255, 0.94);
+  --xy-tick-minor: rgba(60, 60, 67, 0.14);
+  --xy-tick-major: color-mix(in srgb, var(--xy-accent-fill) 48%, transparent);
+  --xy-reticle-dot: rgba(60, 60, 67, 0.10);
+  --xy-reticle-line: rgba(60, 60, 67, 0.05);
+  --xy-shadow-instrument: inset 0 1px 0 rgba(255, 255, 255, 0.96), 0 2px 10px rgba(0, 0, 0, 0.05), 0 1px 2px rgba(0, 0, 0, 0.03);
+  --xy-shadow-floating: 0 0 0 0.5px rgba(60, 60, 67, 0.10), inset 0 1px 0 rgba(255, 255, 255, 0.96), 0 20px 48px rgba(0, 0, 0, 0.11), 0 4px 12px rgba(0, 0, 0, 0.05);
+  --xy-canvas-skylight: none;
+  --xy-canvas-vignette: none;
+  --xy-canvas-grain: none;
   --xy-control-surface: #FFFFFF;
-  --xy-control-border: #D2D5DC;
-  --xy-control-border-hover: #9BA2B0;
-  --xy-control-hover: #F2F4F8;
-  --xy-control-track: var(--xy-surface-sunken);
+  --xy-control-border: rgba(60, 60, 67, 0.16);
+  --xy-control-border-hover: rgba(60, 60, 67, 0.28);
+  --xy-control-hover: #F5F5F8;
+  --xy-control-track: rgba(118, 118, 128, 0.14);
   --xy-control-primary: var(--xy-accent-fill);
-  --xy-control-primary-hover: #2E3036;
+  --xy-control-primary-hover: color-mix(in srgb, var(--xy-accent-fill) 88%, black);
   --xy-control-on-primary: var(--xy-accent-contrast);
-  --xy-control-picked: #E2EFEA;
+  --xy-control-picked: var(--xy-accent-soft);
   --xy-control-focus: var(--xy-focus);
-  --xy-control-shadow-raised: inset 0 1px 0 rgba(255, 255, 255, 0.96), 0 1px 3px rgba(27, 28, 31, 0.05);
-  --xy-control-shadow-primary: inset 0 1px 0 rgba(255, 255, 255, 0.16), inset 0 -1px 0 rgba(0, 0, 0, 0.24), 0 2px 8px rgba(27, 28, 31, 0.20);
-  --xy-control-shadow-well: inset 0 1px 2px rgba(27, 28, 31, 0.045), 0 1px 0 rgba(255, 255, 255, 0.88);
-  --xy-control-shadow-thumb: inset 0 1px 0 #FFFFFF, 0 2px 6px rgba(27, 28, 31, 0.14), 0 0 0 0.5px rgba(27, 28, 31, 0.08);
-  --xy-hero-surface: #EBEEF3;
-  --xy-hero-surface-end: #E2E6EE;
-  --xy-hero-text: var(--xy-text);
-  --xy-hero-copy: #43454C;
-  --xy-hero-accent: #125750;
-  --xy-hero-on-accent: #FFFFFF;
-  --xy-hero-inset: #FFFFFF;
-  --xy-hero-favorable: var(--xy-success);
-  --xy-scrollbar-thumb: #8E929B;
-  --xy-scrollbar-thumb-hover: #636368;
+  --xy-control-shadow-raised: inset 0 0.5px 0 rgba(255, 255, 255, 0.96), 0 1px 3px rgba(0, 0, 0, 0.06);
+  --xy-control-shadow-primary: inset 0 1px 0 rgba(255, 255, 255, 0.24), 0 2px 8px color-mix(in srgb, var(--xy-accent-fill) 26%, transparent);
+  --xy-control-shadow-well: inset 0 1px 2px rgba(0, 0, 0, 0.06);
+  --xy-control-shadow-thumb: 0 2px 7px rgba(0, 0, 0, 0.18), 0 0 0 0.5px rgba(0, 0, 0, 0.05);
+  --xy-hero-surface: var(--xy-accent-deep);
+  --xy-hero-surface-end: var(--xy-accent-fill);
+  --xy-hero-text: var(--xy-accent-contrast);
+  --xy-hero-copy: rgba(255, 255, 255, 0.88);
+  --xy-hero-accent: var(--xy-accent-ink);
+  --xy-hero-on-accent: var(--xy-accent-deep);
+  --xy-hero-inset: var(--xy-accent-deep);
+  --xy-hero-favorable: #D6F5E0;
+  --xy-scrollbar-thumb: rgba(60, 60, 67, 0.24);
+  --xy-scrollbar-thumb-hover: rgba(60, 60, 67, 0.42);
   --xy-scrollbar-track: transparent;
-  --xy-bg: #F3F4F7;
-  --xy-bg-deep: #E6E8EE;
-  --xy-surface: #FFFFFF;
+  --xy-bg: #F2F2F7;
+  --xy-bg-deep: #E5E5EA;
+  --xy-surface: #FAFAFC;
   --xy-surface-raised: #FFFFFF;
-  --xy-surface-sunken: #ECEEF3;
-  --xy-surface-subtle: #F0F2F6;
-  --xy-border: #DFE2E9;
-  --xy-border-strong: #C5CAD5;
-  --xy-text: #1B1C1F;
-  --xy-text-secondary: #43454C;
-  --xy-text-muted: #60636C;
-  --xy-accent: #125750;
-  --xy-accent-fill: #1B1C1F;
+  --xy-surface-sunken: #ECECF0;
+  --xy-surface-subtle: #F7F7FA;
+  --xy-border: rgba(60, 60, 67, 0.14);
+  --xy-border-strong: rgba(60, 60, 67, 0.24);
+  --xy-text: #000000;
+  --xy-text-secondary: #48484A;
+  --xy-text-muted: #58585C;
+  --xy-accent: #A64625;
+  --xy-accent-fill: #B85332;
   --xy-accent-contrast: #FFFFFF;
-  --xy-accent-soft: #E2EFEA;
-  --xy-accent-deep: #0A332F;
-  --xy-accent-ink: #E8C684;
-  --xy-seal: #B53526;
-  --xy-gold: #7C5816;
-  --xy-info: #19558E;
-  --xy-success: #166246;
-  --xy-warning: #874F12;
-  --xy-danger: #C6243E;
-  --xy-focus: #125750;
-  --xy-shadow-sheet: 0 16px 44px rgba(27, 28, 31, 0.095), 0 4px 12px rgba(27, 28, 31, 0.045);
+  --xy-accent-soft: #FAEDE7;
+  --xy-accent-deep: #6E2C15;
+  --xy-accent-ink: #FFF2EC;
+  --xy-seal: #C41E16;
+  --xy-gold: #7A5200;
+  --xy-info: #005EC4;
+  --xy-success: #146C2E;
+  --xy-warning: #854900;
+  --xy-danger: #C41C24;
+  --xy-focus: #B85332;
+  --xy-shadow-sheet: 0 16px 44px rgba(29, 29, 31, 0.10), 0 4px 12px rgba(29, 29, 31, 0.045);
 }
 
 :root {
-  /* 三分法黄金字体分工：
-   *   · --xy-font-ui      高清晰无衬线黑体（控件/按钮/表单/导航/表格/星曜小字，小字号锐利不糊）；
-   *   · --xy-font-display 霞鹜文楷屏幕阅读版（大标题/卷首/品牌字标/AI 章节标题，东方人文气质）；
-   *   · --xy-font-prose   霞鹜文楷屏幕阅读版（AI 长文解读/典藏导语/黄历解说，温润舒展易读）；
-   *   · --xy-font-serif   思源宋体（古典典籍正文/宋刻引语）；
-   *   · --xy-font-mono    SF Mono / JetBrains Mono（日期/度数/干支遥测）。 */
+  /* 全站统一原生 iOS 无衬线字族（SF Pro / 苹方优先，自托管 Noto Sans SC Variable 兜底，保留生僻字回退）。 */
   --xy-font-ui: "SF Pro Text", -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Noto Sans SC Variable", "Noto Sans SC", "HarmonyOS Sans SC", "Microsoft YaHei", "Segoe UI", "HorosaRareCJK", sans-serif;
-  --xy-font-display: "LXGW WenKai Screen", "SF Pro Display", "Noto Serif SC Variable", "Songti SC", "PingFang SC", "Hiragino Sans GB", "Noto Sans SC Variable", "HorosaRareCJK", serif;
-  --xy-font-prose: "LXGW WenKai Screen", "Noto Sans SC Variable", "Noto Sans SC", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "HorosaRareCJK", sans-serif;
-  --xy-font-serif: "Noto Serif SC Variable", "Noto Serif SC", "Source Han Serif SC", "Source Han Serif CN", "Songti SC", "STSong", "Iowan Old Style", Georgia, "HorosaRareCJK", serif;
+  --xy-font-display: "SF Pro Display", "SF Pro Text", -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Noto Sans SC Variable", "Noto Sans SC", "HarmonyOS Sans SC", "Microsoft YaHei", "Segoe UI", "HorosaRareCJK", sans-serif;
+  --xy-font-prose: var(--xy-font-ui);
+  --xy-font-serif: var(--xy-font-ui);
   --xy-font-sans: var(--xy-font-ui);
-  --xy-font-fangsong: "STFangsong", "FangSong", "FangSong_GB2312", "仿宋", "FZFangSong-Z02", "Noto Serif SC Variable", "Noto Serif SC", "HorosaRareCJK", serif;
-  --xy-font-kai: "LXGW WenKai Screen", "Kaiti SC", "STKaiti", "KaiTi", "KaiTi_GB2312", "楷体", "BiauKai", "DFKai-SB", "Noto Serif SC Variable", "Noto Serif SC", "HorosaRareCJK", serif;
+  --xy-font-fangsong: var(--xy-font-ui);
+  --xy-font-kai: var(--xy-font-ui);
   /* 典籍书页独立护眼纸色覆层令牌（仅覆写书页纸面与排印小样，全实底 >= 8:1 对比度）。 */
   --xy-dj-paper-warm-bg: #F6EFE0;
   --xy-dj-paper-warm-sunken: #ECE2CD;
@@ -290,7 +284,7 @@
   --xy-radius-md: 8px;
   --xy-radius-lg: 16px;
   --xy-radius-xl: 24px;
-  --xy-radius-control: 8px; --xy-radius-row: 10px; --xy-radius-card: 12px; --xy-radius-panel: 16px; --xy-radius-sheet: 24px;
+  --xy-radius-control: 12px; --xy-radius-row: 14px; --xy-radius-card: 20px; --xy-radius-panel: 24px; --xy-radius-sheet: 34px;
   --xy-radius-full: 999px;
   /* 精密浑天仪结构、刻度与动效令牌。 */
   --xy-rail-h: 44px;

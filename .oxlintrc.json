@@ -1,0 +1,81 @@
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "plugins": ["react", "typescript", "import", "jsx-a11y", "oxc"],
+  "categories": {
+    "correctness": "off",
+    "suspicious": "off",
+    "pedantic": "off",
+    "perf": "off",
+    "style": "off",
+    "restriction": "off",
+    "nursery": "off"
+  },
+  "ignorePatterns": [
+    "dist/**",
+    ".ssr/**",
+    "node_modules/**",
+    "src-tauri/**",
+    "**/routeTree.gen.ts",
+    "web/src/platform/contract/api.v1.ts",
+    "web/src/ai/original/**",
+    "web/src/renderers/astroClassical/*.js",
+    "web/src/renderers/astroClassical/AstroExtraCommon.jsx",
+    "web/src/renderers/astroEgypt/*.js",
+    "web/src/renderers/tarot/engine/*.js",
+    "web/src/renderers/tarot/decks/*.js",
+    "web/src/platform/**/*.js",
+    "web/src/platform/**/*.jsx",
+    "web/src/locale/scriptMode.js",
+    "web/src/locale/scriptConvert/hantConverter.js",
+    "site/src/generated/**",
+    "**/*.test.*",
+    "**/*.spec.*"
+  ],
+  "rules": {
+    "react/rules-of-hooks": "error",
+    "react/exhaustive-deps": "off",
+    "eslint/no-restricted-imports": [
+      "warn",
+      {
+        "patterns": [
+          {
+            "group": ["**/design/components", "**/design/components/**"],
+            "message": "web/src/design/components 已退役，请改用 web/src/components/ui 或 web/src/components/shared。"
+          },
+          {
+            "group": ["**/ui/apple", "**/ui/apple/**"],
+            "message": "web/src/components/ui/apple 已退役，请改用 web/src/components/ui。"
+          }
+        ]
+      }
+    ]
+  },
+  "overrides": [
+    {
+      "files": [
+        "web/src/hooks/**/*.{ts,tsx}",
+        "web/src/dianji/reader/**/*.{ts,tsx}",
+        "web/src/archive/panel/**/*.{ts,tsx}",
+        "web/src/components/workbench/**/*.{ts,tsx}",
+        "web/src/components/shared/dataTable/**/*.{ts,tsx}",
+        "web/src/components/shared/form/**/*.{ts,tsx}",
+        "web/src/app-routes/**/*.{ts,tsx}",
+        "web/src/auth/**/*.{ts,tsx}",
+        "site/src/site-routes/**/*.{ts,tsx}"
+      ],
+      "rules": {
+        "react/exhaustive-deps": "warn",
+        "typescript/await-thenable": "error"
+      }
+    },
+    {
+      "files": [
+        "web/src/components/ui/*.{ts,tsx}",
+        "web/src/components/xq-ui/**"
+      ],
+      "rules": {
+        "eslint/no-restricted-imports": "off"
+      }
+    }
+  ]
+}

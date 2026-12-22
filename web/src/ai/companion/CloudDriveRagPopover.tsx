@@ -1,5 +1,6 @@
-import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { useLayoutEffect, useRef, useState, type CSSProperties } from "react";
 import { BookOpenCheck, Loader2, Search, X } from "lucide-react";
+import { readVisualViewportBounds, subscribeVisualViewport } from "@/components/shared/floatingPosition";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -23,17 +24,25 @@ export function CloudDriveRagPopover({ onAttachExcerpt }: CloudDriveRagPopoverPr
   const [fromPrivateCloud, setFromPrivateCloud] = useState(false);
   const [items, setItems] = useState<CloudDriveSnippet[]>(CURATED_CLASSICAL_EXCERPTS);
 
-  useEffect(() => {
-    if (!open || !triggerRef.current || typeof window === "undefined") return;
-    if (window.innerWidth < 768) {
+  useLayoutEffect(() => {
+    if (!open || typeof window === "undefined") {
       setPanelStyle(undefined);
       return;
     }
-    const rect = triggerRef.current.getBoundingClientRect();
-    const panelW = Math.min(window.innerWidth - 24, 368);
-    const clampedLeft = Math.max(12, Math.min(rect.left, window.innerWidth - panelW - 12));
-    const bottomOffset = Math.max(12, window.innerHeight - rect.top + 8);
-    setPanelStyle({ left: `${clampedLeft}px`, bottom: `${bottomOffset}px` });
+    const update = () => {
+      const vp = readVisualViewportBounds();
+      if (vp.width < 768 || !triggerRef.current) {
+        setPanelStyle(undefined);
+        return;
+      }
+      const rect = triggerRef.current.getBoundingClientRect();
+      const panelW = Math.min(vp.width - 24, 368);
+      const clampedLeft = Math.max(vp.left + 12, Math.min(rect.left, vp.right - panelW - 12));
+      const bottomOffset = Math.max(12, vp.bottom - rect.top + 8);
+      setPanelStyle({ left: `${clampedLeft}px`, bottom: `${bottomOffset}px` });
+    };
+    update();
+    return subscribeVisualViewport(update, [triggerRef.current]);
   }, [open]);
 
   const runSearch = async (nextQuery = query) => {

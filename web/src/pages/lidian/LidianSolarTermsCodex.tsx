@@ -1,5 +1,5 @@
 import { useMemo, useRef, useState } from "react";
-import { Calendar, Pin, RotateCcw } from "lucide-react";
+import { Calendar, Clock, Pin, RotateCcw, Sparkles } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { SegmentedControl, type SegmentedOption } from "@/components/ui/segmented-control";
 import { SolarTermIcon, WuXingIcon } from "@/components/shared/EasternSymbolIcon";
@@ -14,11 +14,14 @@ import {
 } from "../../design/solarTerms";
 import { useSolarTerm } from "../../design/useSolarTerm";
 import { getYearSolarTermSchedule } from "./lidianData";
+import { getUpcomingCountdowns } from "./lidianPersonalDay";
+import { getSolarTermLore } from "./lidianSolarTermLore";
 import { getPentadGloss } from "./pentadGlosses";
 import seasonPlateStyles from "./lidian-season-plate.module.css";
 
 export interface LidianSolarTermsCodexProps {
   onOpenAlmanacDate?: (date: string, hour?: number, view?: "huangli" | "tongshu" | "nongli" | "rizi") => void;
+  onInspectTermDate?: (ymd: string) => void;
 }
 
 type SeasonFilter = SeasonId | "all";
@@ -38,10 +41,15 @@ const SEASON_FILTERS: Array<{ id: SeasonFilter; label: string }> = [
   { id: "all", label: "全年 24 节气" },
 ];
 
-export function LidianSolarTermsCodex({ onOpenAlmanacDate }: LidianSolarTermsCodexProps = {}) {
+export function LidianSolarTermsCodex({
+  onOpenAlmanacDate,
+  onInspectTermDate,
+}: LidianSolarTermsCodexProps = {}) {
   const solarTerm = useSolarTerm();
-  const currentYear = new Date().getFullYear();
+  const now = useMemo(() => new Date(), []);
+  const currentYear = now.getFullYear();
   const schedule = useMemo(() => getYearSolarTermSchedule(currentYear), [currentYear]);
+  const countdowns = useMemo(() => getUpcomingCountdowns(now), [now]);
 
   const [seasonFilter, setSeasonFilter] = useState<SeasonFilter>(() => solarTerm.current.season);
   const [selectedName, setSelectedName] = useState<string>(() => solarTerm.current.name);
@@ -105,15 +113,63 @@ export function LidianSolarTermsCodex({ onOpenAlmanacDate }: LidianSolarTermsCod
   const seasonMeta = SEASONS[selectedEntry.term.season];
   const seasonPlate = LIDIAN_SEASON_PLATES[selectedEntry.term.season];
   const showSeasonPlate = Boolean(seasonPlate) && !failedSeasons[selectedEntry.term.season];
+  const termLore = getSolarTermLore(selectedEntry.term.name);
+  const termProgressPct = Math.min(100, Math.max(6, Math.round((solarTerm.dayInto / Math.max(1, solarTerm.spanDays)) * 100)));
 
   return (
     <section className="xy-lidian-terms-section" aria-labelledby="xy-lidian-terms-heading">
       <LidianSectionHead
         id="xy-lidian-terms-heading"
         title="二十四节气 · 七十二候典录"
-        lead="依真太阳黄经实算全年交节，观四季物候与十二消息卦"
+        lead="依真太阳黄经实算全年交节，观四季物候、传统习俗与时令食养"
         summary={`${currentYear} 年实算交节时刻`}
       />
+
+      {/* 节气进度与下一节气 / 传统节日倒计时横带 */}
+      <div className="xy-lidian-countdown-strip" aria-label="节气进度与节日倒计时">
+        <div className="xy-lidian-countdown-card is-current">
+          <div className="xy-lidian-countdown-top">
+            <span className="xy-lidian-countdown-k">
+              <Sparkles size={12} aria-hidden="true" />
+              <span>当下节气 · {solarTerm.current.name}</span>
+            </span>
+            <strong className="xy-telemetry-num">
+              第 {solarTerm.dayInto} / {solarTerm.spanDays} 日 · {solarTerm.pentad.label}
+            </strong>
+          </div>
+          <div className="xy-lidian-progress-track" aria-hidden="true">
+            <div className="xy-lidian-progress-fill" style={{ width: `${termProgressPct}%` }} />
+          </div>
+        </div>
+
+        {countdowns.nextTerm && (
+          <div className="xy-lidian-countdown-card">
+            <span className="xy-lidian-countdown-k">
+              <Clock size={12} aria-hidden="true" />
+              <span>下一节气 · {countdowns.nextTerm.name}</span>
+            </span>
+            <strong className="xy-telemetry-num">
+              {countdowns.nextTerm.daysLeft === 0 ? "今日交节" : `还有 ${countdowns.nextTerm.daysLeft} 天`}
+              <span className="xy-lidian-countdown-sub">
+                {countdowns.nextTerm.monthDay}{countdowns.nextTerm.detail ? ` ${countdowns.nextTerm.detail}` : ""}
+              </span>
+            </strong>
+          </div>
+        )}
+
+        {countdowns.nextFestival && (
+          <div className="xy-lidian-countdown-card">
+            <span className="xy-lidian-countdown-k">
+              <Calendar size={12} aria-hidden="true" />
+              <span>近期传统节 · {countdowns.nextFestival.name}</span>
+            </span>
+            <strong className="xy-telemetry-num">
+              {countdowns.nextFestival.daysLeft === 0 ? "就是今日" : `还有 ${countdowns.nextFestival.daysLeft} 天`}
+              <span className="xy-lidian-countdown-sub">{countdowns.nextFestival.monthDay}</span>
+            </strong>
+          </div>
+        )}
+      </div>
 
       {/* 四季切换条 */}
       <SegmentedControl<SeasonFilter>
@@ -250,6 +306,29 @@ export function LidianSolarTermsCodex({ onOpenAlmanacDate }: LidianSolarTermsCod
             })}
           </div>
 
+          {/* 传统习俗 · 时令食养 · 起居调护 · 节气诗词 */}
+          {termLore && (
+            <div className="xy-lidian-term-lore" aria-label={`${selectedEntry.term.name}习俗与养生指南`}>
+              <div className="xy-lidian-lore-grid">
+                <div className="xy-lidian-lore-item">
+                  <span>传统习俗</span>
+                  <p>{termLore.customs}</p>
+                </div>
+                <div className="xy-lidian-lore-item">
+                  <span>时令食养</span>
+                  <p>{termLore.diet}</p>
+                </div>
+                <div className="xy-lidian-lore-item">
+                  <span>起居调护</span>
+                  <p>{termLore.living}</p>
+                </div>
+              </div>
+              <p className="xy-lidian-lore-poem">
+                「{termLore.poem}」<span>—— {termLore.poemSource}</span>
+              </p>
+            </div>
+          )}
+
           <div className="xy-lidian-term-folio-foot">
             <span className="text-[11.5px] text-xy-text-muted">
               {isSelectedPinned
@@ -257,16 +336,20 @@ export function LidianSolarTermsCodex({ onOpenAlmanacDate }: LidianSolarTermsCod
                 : "可锁定此节气主题色，或查看交节日通书"}
             </span>
             <div className="xy-lidian-term-folio-actions">
-              {onOpenAlmanacDate && selectedEntry.ymd && (
+              {(onInspectTermDate || onOpenAlmanacDate) && selectedEntry.ymd && (
                 <Button
                   variant="outline"
                   size="compact"
                   type="button"
                   className="max-md:h-(--xy-touch) max-md:min-h-(--xy-touch)"
                   onClick={() => {
+                    if (onInspectTermDate) {
+                      onInspectTermDate(selectedEntry.ymd);
+                      return;
+                    }
                     const parsedHour = Number.parseInt(selectedEntry.timeText.slice(0, 2), 10);
                     const hour = Number.isInteger(parsedHour) && parsedHour >= 0 && parsedHour <= 23 ? parsedHour : 12;
-                    onOpenAlmanacDate(selectedEntry.ymd, hour, "huangli");
+                    onOpenAlmanacDate?.(selectedEntry.ymd, hour, "huangli");
                   }}
                 >
                   <Calendar size={12} aria-hidden="true" />

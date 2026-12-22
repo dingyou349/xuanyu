@@ -236,7 +236,7 @@
   --art-retro: var(--xy-chart-retro, var(--xy-danger));
 }
 .reference-wheelart .wheelart-board {
-  width: min(max(900px, 86vh), calc(100% - min(44px, 7%)));
+  width: min(max(900px, 86dvh), calc(100% - min(44px, 7%)));
   height: auto;
   max-width: calc(100% - min(44px, 7%));
   max-height: calc(100% - min(44px, 7%));
@@ -1159,23 +1159,24 @@
 }
 .pc-astro-settings-sidebar.is-drawer-mode .sidebar-header-box { display: none; }
 .mobile-astro-drawer-backdrop {
-  @apply fixed top-0 left-0 right-0 bottom-0;
+  @apply fixed top-0 left-0 right-0 bottom-0 flex flex-col justify-end;
   background: color-mix(in srgb, var(--xy-bg-deep) 72%, transparent);
   z-index: var(--xy-z-modal);
-  @apply flex flex-col justify-end;
-  animation: astroDrawerFadeIn 0.22s ease-out;
+  opacity: 1; transition: opacity 200ms var(--xy-ios-ease-smooth, ease-out);
 }
+@starting-style { .mobile-astro-drawer-backdrop { opacity: 0; } }
 .mobile-astro-drawer-panel {
-  width: 100%;
-  max-height: 88vh;
+  width: 100%; max-height: 88dvh;
   background: var(--xy-surface-raised);
   border: 1px solid var(--xy-hairline-strong, var(--xy-border));
   border-bottom: none;
   border-radius: var(--xy-radius-xl) var(--xy-radius-xl) 0 0;
   box-shadow: var(--xy-shadow-floating, var(--xy-shadow-sheet));
   @apply flex flex-col overflow-hidden;
-  animation: astroDrawerSlideUp 0.28s var(--xy-ease-spring, cubic-bezier(0.22, 1, 0.36, 1));
+  opacity: 1; transform: translate3d(0, 0, 0);
+  transition: transform 280ms var(--xy-ios-ease-smooth, var(--xy-ease-spring)), opacity 180ms ease;
 }
+@starting-style { .mobile-astro-drawer-panel { opacity: 0; transform: translate3d(0, 32px, 0); } }
 .mobile-astro-drawer-header {
   padding: 12px 18px 10px 18px;
   border-bottom: 1px solid var(--xy-hairline, var(--xy-border));
@@ -1210,14 +1211,6 @@
   .astro-egypt-original button:hover { transform: scale(1.04); box-shadow: none; }
   .astro-egypt-reference [role="tablist"] button:hover { transform: none; box-shadow: none; }
   .mobile-settings-pill-btn:hover { background: var(--xy-accent); color: var(--xy-accent-contrast); box-shadow: none; }
-}
-@keyframes astroDrawerFadeIn {
-  from { opacity: 0; }
-  to { opacity: 1; }
-}
-@keyframes astroDrawerSlideUp {
-  from { transform: translateY(100%); }
-  to { transform: translateY(0); }
 }
 @media (max-width: 1023px) {
   .pc-astro-workspace-grid {

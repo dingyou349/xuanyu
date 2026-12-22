@@ -1,7 +1,7 @@
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
-import { Check, ChevronRight, Download, Plus, Radar, Search, Sparkles, Upload } from "lucide-react";
+import { Check, ChevronRight, Download, Plus, Radar, Search, ShieldOff, Sparkles, Upload } from "lucide-react";
 import type { ChangeEvent, RefObject } from "react";
 import {
   GENERIC_PROTOCOL_TEMPLATES,
@@ -24,18 +24,22 @@ import {
 export function ProviderBackupPanel({
   id,
   profilesCount,
+  storedSecretsCount,
   backupImportText,
   backupError,
   onDownloadBackup,
+  onRequestWipeSecrets,
   onBackupImportTextChange,
   onFileImport,
   onApplyBackupImport,
 }: {
   id: string;
   profilesCount: number;
+  storedSecretsCount: number;
   backupImportText: string;
   backupError: string;
   onDownloadBackup: (includeSecrets: boolean) => void;
+  onRequestWipeSecrets: () => void;
   onBackupImportTextChange: (value: string) => void;
   onFileImport: (event: ChangeEvent<HTMLInputElement>) => void;
   onApplyBackupImport: (raw: string) => void;
@@ -44,8 +48,8 @@ export function ProviderBackupPanel({
     <section id={`${id}-backup`} className="ai-provider-backup-panel" aria-label="导入与导出供应商备份">
       <div className="ai-provider-backup-row">
         <div className="ai-provider-backup-copy">
-          <strong>配置备份与跨设备迁移</strong>
-          <small>支持导出脱敏配置（不含密钥）或完整备份，并合并导入到当前草稿。</small>
+          <strong>配置备份与本机密钥管理</strong>
+          <small>个人密钥仅保存在你的本机浏览器，支持导出脱敏配置或一键清空本机密钥。</small>
         </div>
         <div className="ai-provider-actions">
           <Button type="button" variant="outline" size="sm" disabled={!profilesCount} onClick={() => onDownloadBackup(false)}>
@@ -55,6 +59,16 @@ export function ProviderBackupPanel({
           <Button type="button" variant="outline" size="sm" disabled={!profilesCount} onClick={() => onDownloadBackup(true)}>
             <Download size={14} aria-hidden="true" />
             导出含密钥备份
+          </Button>
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            disabled={storedSecretsCount === 0}
+            onClick={onRequestWipeSecrets}
+          >
+            <ShieldOff size={14} aria-hidden="true" />
+            清空本机密钥{storedSecretsCount > 0 ? `（${storedSecretsCount}）` : ""}
           </Button>
         </div>
       </div>

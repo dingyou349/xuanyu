@@ -134,7 +134,7 @@ export function SanshiZeriPanel(props: ZeriPanelProps & { compact?: boolean; ini
     runScan: SSSE.scanSanshi, explainAt: SSSE.explainSanshiAt,
     badgeColumns: [{ label: "三家", pick: (row: ZeriScanRow) => String(row.sanshiText || "—") }],
     schemeStore: sanshiZeriSchemeStore, schemeFileLabel: "三式择日方案",
-    onLoadScheme: (rec: ZeriScanSchemeRecord) => setOptions(previous => ({ ...previous, ...restoreZeriNatalOptions(rec.config) })),
+    onLoadScheme: (rec: ZeriScanSchemeRecord) => setOptions(() => ({ ...SANSHI_DEFAULT_OPTIONS, ...(rec?.config?.options || {}), ...restoreZeriNatalOptions(rec.config) })),
     onTreeChange: (next: ZeriUiNode) => setTree(next),
     snapshotBuilder: (f: ZeriSnapshotBuilderInput) => SSSNAP.buildSanshiZeriSnapshotExtra({
       cfg: f.cfg, geo: f.geo, natal: f.options._natal || null, tree: f.uiTree,

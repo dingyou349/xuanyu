@@ -1,5 +1,7 @@
-import { Fragment, useId } from "react";
+import { useId } from "react";
+import { Search } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import { Icon } from "../../design/icons";
 import { WANXIANG_INTENT_CARDS, type IntentAction } from "./wanxiangPlainGuide";
 
@@ -8,6 +10,8 @@ export interface WanxiangIntentHubProps {
   onQuickCast: () => void;
   onOpenAi: () => void;
   onBrowseLibrary: () => void;
+  intentQuery?: string;
+  onIntentQueryChange?: (query: string) => void;
 }
 
 export function WanxiangIntentHub({
@@ -15,6 +19,8 @@ export function WanxiangIntentHub({
   onQuickCast,
   onOpenAi,
   onBrowseLibrary,
+  intentQuery = "",
+  onIntentQueryChange,
 }: WanxiangIntentHubProps) {
   const headingId = useId();
 
@@ -40,7 +46,7 @@ export function WanxiangIntentHub({
             择象启盘
           </h2>
           <p className="xy-wx-intent-lead">
-            择一方向，即刻入局推演
+            按当下最想看的事直接进盘，不必先记术数名词
           </p>
         </div>
         <Button
@@ -56,11 +62,31 @@ export function WanxiangIntentHub({
         </Button>
       </header>
 
-      <div className="xy-wx-intent-grid">
+      {onIntentQueryChange && (
+        <div className="xy-wx-intent-search-row">
+          <div className="relative min-w-0 flex-1">
+            <Search
+              className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-xy-text-muted"
+              aria-hidden="true"
+            />
+            <Input
+              type="search"
+              value={intentQuery}
+              onChange={(e) => onIntentQueryChange(e.target.value)}
+              placeholder="一句话找技法，如：桃花、跳槽、搬家、测一件事、紫微…"
+              aria-label="一句话找排盘技法"
+              className="xy-wx-intent-search-input pl-9"
+            />
+          </div>
+        </div>
+      )}
+
+      {!intentQuery.trim() && (
+        <div className="xy-wx-intent-grid">
         {WANXIANG_INTENT_CARDS.map((card, index) => (
           <article
             key={card.id}
-            className="xy-wx-intent-card"
+            className="xy-ios-glass-card xy-wx-intent-card"
             data-intent={card.id}
             data-featured={index === 0 ? "true" : undefined}
           >
@@ -91,29 +117,11 @@ export function WanxiangIntentHub({
                 <span className="xy-wx-intent-main-label">{card.primary.label}</span>
                 <Icon name="arrowRight" size={15} className="xy-wx-intent-arrow" />
               </Button>
-              <div className="xy-wx-intent-alts">
-                {card.alternatives.map((alt, altIndex) => (
-                  <Fragment key={alt.label}>
-                    {altIndex > 0 && (
-                      <span className="xy-wx-intent-alt-sep" aria-hidden="true">·</span>
-                    )}
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      type="button"
-                      motionPreset="none"
-                      className="xy-wx-intent-alt h-auto min-h-[26px] justify-start rounded-(--xy-radius-codex) border-0 bg-transparent px-0 py-0.5 text-[12.5px] font-normal tracking-[0.02em] text-xy-text-muted shadow-none hover:border-transparent hover:bg-transparent hover:text-xy-accent hover:underline hover:underline-offset-4 max-md:min-h-11 max-md:min-w-11 max-md:justify-center max-md:px-2 max-md:py-1.5"
-                      onClick={() => trigger(alt)}
-                    >
-                      {alt.label}
-                    </Button>
-                  </Fragment>
-                ))}
-              </div>
             </div>
           </article>
         ))}
-      </div>
+        </div>
+      )}
     </section>
   );
 }

@@ -1,3 +1,4 @@
+import { DIANJI_STATE_CHANGED_EVENT } from "../settings/settingsEvents";
 import type { DianjiInspectorTab, DianjiShelfSort } from "./dianjiTypes";
 import {
   DEFAULT_DIANJI_TYPOGRAPHY,
@@ -74,6 +75,15 @@ export {
   type ResolvedAnchor,
 } from "./dianjiNotesStore";
 
+export {
+  DIANJI_FAVORITES_EVENT,
+  DIANJI_FAVORITES_KEY,
+  isDianjiFavorite,
+  listDianjiFavorites,
+  subscribeDianjiFavorites,
+  toggleDianjiFavorite,
+} from "./shelf/dianjiFavoritesStore";
+
 const DIANJI_STATE_KEY = "xuanyu.dianji.state.v1";
 const DIANJI_RECENT_KEY = "xuanyu.dianji.recent.v1";
 const DIANJI_SEARCH_HISTORY_KEY = "xuanyu.dianji.search_history.v1";
@@ -83,23 +93,25 @@ const DIANJI_RECENT_MAX = 12;
 const DIANJI_READING_POS_MAX = 40;
 const DIANJI_SEARCH_HISTORY_MAX = 10;
 
-export const DIANJI_READER_REV = 3;
+export const DIANJI_READER_REV = 4;
 export const DIANJI_WIDE_DESKTOP_MIN_PX = 1280;
-export const DIANJI_SHELF_SORTS: readonly DianjiShelfSort[] = ["cat", "title", "author", "comp", "chars", "vol"];
-export const DIANJI_INSPECTOR_TABS: readonly DianjiInspectorTab[] = ["entities", "notes", "cite", "find", "book"];
+export const DIANJI_SHELF_SORTS: readonly DianjiShelfSort[] = [
+  "cat",
+  "recent",
+  "title",
+  "author",
+  "comp",
+  "chars",
+  "vol",
+];
+export const DIANJI_INSPECTOR_TABS: readonly DianjiInspectorTab[] = ["entities", "connections", "notes", "cite", "find", "book"];
 
+/**
+ * Single-hero reading studio default: keep the right research rail collapsed on first open
+ * across desktop and mobile viewports so the classical paper column stays wide (720–780px);
+ * once a reader explicitly toggles it open, the choice persists cleanly.
+ */
 export function defaultToolsOpenForViewport(): boolean {
-  try {
-    if (typeof window === "undefined") return false;
-    if (typeof window.innerWidth === "number" && window.innerWidth > 0) {
-      return window.innerWidth >= DIANJI_WIDE_DESKTOP_MIN_PX;
-    }
-    if (typeof window.matchMedia === "function") {
-      return window.matchMedia(`(min-width: ${DIANJI_WIDE_DESKTOP_MIN_PX}px)`).matches;
-    }
-  } catch {
-    // Non-browser environment.
-  }
   return false;
 }
 
@@ -165,11 +177,11 @@ export function normalizeDianjiState(raw: unknown): NormalizedDianjiUiState {
   const wideDefault = defaultToolsOpenForViewport();
   const toolsOpen = storedRev >= DIANJI_READER_REV
     ? (typeof r.toolsOpen === "boolean" ? r.toolsOpen : wideDefault)
-    : (r.toolsOpen === true ? true : wideDefault);
-  const inspectorTab = storedRev >= DIANJI_READER_REV || (typeof r.inspectorTab === "string" && r.inspectorTab !== "book")
+    : wideDefault;
+  const inspectorTab = storedRev >= 3 || (typeof r.inspectorTab === "string" && r.inspectorTab !== "book")
     ? pick(r.inspectorTab, DIANJI_INSPECTOR_TABS, DEFAULT_STATE.inspectorTab)
     : DEFAULT_STATE.inspectorTab;
-  const scriptDisplay = storedRev >= DIANJI_READER_REV
+  const scriptDisplay = storedRev >= 3
     ? pick(r.scriptDisplay, ["hans", "hant", "original"], DEFAULT_STATE.scriptDisplay)
     : (r.scriptDisplay === "hant" ? "hant" : DEFAULT_STATE.scriptDisplay);
 
@@ -225,6 +237,9 @@ export function loadDianjiState(): NormalizedDianjiUiState {
 export function saveDianjiState(patch: Partial<DianjiUiState>): NormalizedDianjiUiState {
   const next = normalizeDianjiState({ ...loadDianjiState(), ...patch, readerRev: DIANJI_READER_REV });
   writeStorageJson(DIANJI_STATE_KEY, next);
+  if (typeof window !== "undefined") {
+    window.dispatchEvent(new CustomEvent(DIANJI_STATE_CHANGED_EVENT, { detail: next }));
+  }
   return next;
 }
 

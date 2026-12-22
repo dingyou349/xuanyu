@@ -3,17 +3,12 @@ import { cva, type VariantProps } from "class-variance-authority"
 import { m } from "motion/react"
 import { cn } from "@/design/cn"
 import {
-  ANISOTROPIC_BUTTON_HOVER,
-  ANISOTROPIC_BUTTON_TAP,
-  PRESS_SPRING,
+  IOS_BUTTON_HOVER,
+  IOS_BUTTON_TAP,
+  IOS_SNAPPY_SPRING,
   toMotionSpring,
 } from "@/design/motion"
 import { controlCoarseHit, controlFocus, controlInvalid, controlPress } from "./control-classes"
-
-function supportsFineHover(): boolean {
-  if (typeof window === "undefined" || typeof window.matchMedia !== "function") return true
-  return window.matchMedia("(hover: hover) and (pointer: fine)").matches
-}
 
 const buttonVariants = cva(
   [
@@ -52,6 +47,10 @@ const buttonVariants = cva(
           "border-xy-hairline bg-xy-control-surface text-xy-text-secondary shadow-[var(--xy-control-shadow-raised)] hover:border-[var(--xy-control-border-hover,var(--xy-border-strong))] hover:bg-[var(--xy-control-hover,var(--xy-surface-raised))] hover:text-xy-text aria-pressed:border-xy-accent aria-pressed:bg-xy-accent-soft aria-pressed:text-xy-accent",
         pill:
           "rounded-full border-xy-control-border bg-xy-control-surface text-xy-text-secondary shadow-[var(--xy-control-shadow-raised)] hover:border-xy-accent hover:text-xy-accent aria-pressed:border-xy-accent aria-pressed:bg-xy-accent-soft aria-pressed:text-xy-accent aria-pressed:font-semibold",
+        "glass-pill":
+          "xy-ios-glass-pill rounded-full border-0 text-xy-text",
+        "glass-orb":
+          "xy-ios-glass-orb rounded-full border-0 p-0 text-xy-text",
       },
       size: {
         default:
@@ -120,20 +119,25 @@ function Button({
   VariantProps<typeof buttonVariants> & {
     unstyled?: boolean
     loading?: boolean
-    /** "anisotropic" = default liquid X/Y hover + press; "press" = tap-only (e.g. segmented option); "none" = static. */
-    motionPreset?: "anisotropic" | "press" | "none"
+    /**
+     * "anisotropic" = 零 JS 运行时的 GPU CSS linear() 弹簧悬停+按压；
+     * "press" = 仅按压态 CSS 弹簧（适合分段选项与高频网格按钮）；
+     * "spring" = 显式启用 motion/react JS 弹簧（仅用于极少数焦点 CTA）；
+     * "none" = 静态无缩放。
+     */
+    motionPreset?: "anisotropic" | "press" | "spring" | "none"
   }) {
   const isDisabled = Boolean(disabled || loading)
-  const useMotionSpring = !unstyled && variant !== "link" && !render && motionPreset !== "none"
-  const motionRender = useMotionSpring ? (
+  const useJsSpring = !unstyled && variant !== "link" && !render && motionPreset === "spring"
+  const cssMotionMode =
+    !unstyled && variant !== "link" && motionPreset !== "none" && !useJsSpring
+      ? motionPreset
+      : undefined
+  const motionRender = useJsSpring ? (
     <m.button
-      whileHover={
-        !isDisabled && motionPreset === "anisotropic" && supportsFineHover()
-          ? ANISOTROPIC_BUTTON_HOVER
-          : undefined
-      }
-      whileTap={!isDisabled ? ANISOTROPIC_BUTTON_TAP : undefined}
-      transition={toMotionSpring(PRESS_SPRING)}
+      whileHover={!isDisabled ? IOS_BUTTON_HOVER : undefined}
+      whileTap={!isDisabled ? IOS_BUTTON_TAP : undefined}
+      transition={toMotionSpring(IOS_SNAPPY_SPRING)}
     />
   ) : (
     render
@@ -145,7 +149,7 @@ function Button({
       data-solid-glass={unstyled ? undefined : "button"}
       data-variant={unstyled ? undefined : variant}
       data-size={unstyled ? undefined : size}
-      data-motion-spring={useMotionSpring ? motionPreset : undefined}
+      data-motion-spring={useJsSpring ? "spring" : cssMotionMode}
       render={motionRender}
       className={unstyled ? className : cn(buttonVariants({ variant, size }), className)}
       {...props}

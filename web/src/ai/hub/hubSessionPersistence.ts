@@ -1,4 +1,4 @@
-import { api } from "../../api";
+import { api, getSession, getSessionGeneration, isSessionCurrent } from "../../api";
 import {
   getChatSessions,
   upsertChatSession,
@@ -36,16 +36,33 @@ export function createSyncStorageAdapter() {
   };
 }
 
-export function createConversationTransport(): ConversationTransport {
+export function createConversationTransport(
+  owner?: string,
+  generation: number = getSessionGeneration(),
+): ConversationTransport {
+  const assertSessionBound = () => {
+    if (!isSessionCurrent(generation)) {
+      throw new Error("会话已变更，已中止旧账号对话同步");
+    }
+    const activeOwner = getSession()?.user?.id || "";
+    if (!activeOwner || (owner && activeOwner !== owner)) {
+      throw new Error("账号已切换，已阻止跨账号对话同步");
+    }
+  };
   return {
-    list: () => api<Array<{ revision: number; session: ChatSession }>>("/ai/conversations", "GET", undefined, true),
-    save: (session, expectedRevision) =>
-      api<{ revision: number; session: ChatSession }>(
+    list: async () => {
+      assertSessionBound();
+      return api<Array<{ revision: number; session: ChatSession }>>("/ai/conversations", "GET", undefined, true);
+    },
+    save: async (session, expectedRevision) => {
+      assertSessionBound();
+      return api<{ revision: number; session: ChatSession }>(
         `/ai/conversations/${encodeURIComponent(session.id)}`,
         "POST",
         { session, expectedRevision },
         true,
-      ),
+      );
+    },
   };
 }
 

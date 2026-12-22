@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { AppModal } from "@/components/ui/adaptive-dialog";
 import { Button } from "@/components/ui/button";
+import { SafeHtml } from "@/components/shared/SafeHtml";
 import { Textarea } from "@/components/ui/textarea";
 import {
   streamChatCompletion,
@@ -9,8 +10,13 @@ import {
   type CustomApiConfig,
   type ThinkingLevel,
 } from "../../aiModelService";
+import { renderMarkdown } from "../../xuanshi/xuanshiMarkdown";
+import "../ai-editorial-prose.css";
 import { AiSendContextPreview } from "../AiSendContextPreview";
 import type { AiSendContextResult } from "../aiSendContext";
+import { enhanceCelestialCitationsHtml, resolveCelestialChipClick } from "../celestialCitations";
+import { dispatchOracleProject } from "../oracleBridge";
+import { closeStreamingInlineMd } from "../reportMarkdownNormalize";
 
 export interface AgentHubSideDialogProps {
   open: boolean;
@@ -182,8 +188,22 @@ export function AgentHubSideDialog({
         )}
 
         {answer && (
-          <div className="rounded-lg border border-xy-hairline bg-xy-surface-sunken/50 p-3 text-xs whitespace-pre-wrap text-xy-text">
-            {answer}
+          <div
+            className="xy-editorial-prose is-compact max-h-80 overflow-y-auto rounded-lg border border-xy-hairline bg-xy-surface-sunken/50 p-3.5"
+            data-streaming={streaming ? "true" : undefined}
+            onClick={(event) => {
+              const resolved = resolveCelestialChipClick(event);
+              if (resolved) {
+                dispatchOracleProject({ ...resolved, stayOnHome: true });
+                onClose();
+              }
+            }}
+          >
+            <SafeHtml
+              html={enhanceCelestialCitationsHtml(
+                renderMarkdown(streaming ? closeStreamingInlineMd(answer) : answer, { escapeHtml: true }),
+              )}
+            />
           </div>
         )}
       </div>

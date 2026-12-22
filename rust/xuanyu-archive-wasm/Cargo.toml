@@ -1,0 +1,15 @@
+[package]
+name = "xuanyu-archive-wasm"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+description = "中国玄学史列式二进制索引与 Web Worker WASM 毫秒查询引擎（零 C/libc 依赖）"
+
+[lib]
+name = "xuanyu_archive_wasm"
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+serde = { workspace = true }
+serde_json = { workspace = true }

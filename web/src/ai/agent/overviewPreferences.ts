@@ -4,7 +4,7 @@ import type { AgentTechniquePolicy } from "./types";
 export const OVERVIEW_EXTENSIONS_STORAGE_KEY = "xuanyu.ai.overview-extensions.v1";
 export const AGENT_TECHNIQUE_POLICY_STORAGE_KEY = "xuanyu.ai.technique-policy.v1";
 
-export const DEFAULT_OVERVIEW_EXTENSION_KEYS: readonly string[] = ["natal"];
+export const DEFAULT_OVERVIEW_EXTENSION_KEYS: readonly string[] = ["natal", "qizheng", "vedic"];
 
 const VALID_EXTENSION_KEYS = new Set(OVERVIEW_EXTENSION_CATALOG.map((item) => item.key));
 const EXTENSION_KEY_BY_KIND = new Map(OVERVIEW_EXTENSION_CATALOG.map((item) => [item.kind, item.key]));

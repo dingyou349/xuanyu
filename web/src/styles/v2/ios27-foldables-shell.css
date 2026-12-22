@@ -1,0 +1,462 @@
+@layer components {
+  /* ==========================================================================
+     Foldables Shell System (Mate X · Mate XT · Pura X · iPhone Duo)
+     --------------------------------------------------------------------------
+     1. 600–1023px (Mate X, iPhone Duo, Pura X landscape) & 1024–1279px default
+        (Mate XT tri-fold): floating 68px Liquid Glass vertical icon rail.
+     2. Mid-fold expand floats over content as a glass overlay drawer without
+        squeezing or remounting the active chart canvas.
+     3. Outer cover square (326×326) & short landscape (h <= 500px) condense
+        navigation chrome while preserving comfortable touch targets.
+     4. Book Mode & Tabletop Mode snap overlays/modals strictly into a single
+        viewport segment so no dialog ever straddles the physical hinge.
+     ========================================================================== */
+
+  :root {
+    --xy-fold-rail-w: 0px;
+  }
+
+  .xy-shell-spatial.has-icon-rail {
+    --xy-fold-rail-w: 70px;
+  }
+
+  .xy-shell-spatial.is-fold-rail {
+    --xy-rail-h: 0px;
+    --xy-header-h: 0px;
+    --xy-mobile-header-h: 0px;
+    --xy-fold-rail-w: 70px;
+    flex-direction: row;
+    height: 100dvh;
+    max-height: 100dvh;
+    overflow: hidden;
+  }
+
+  .xy-shell-spatial.is-fold-rail > .xy-shell-main {
+    flex: 1 1 0;
+    min-width: 0;
+    min-height: 0;
+    overflow-y: auto;
+    overflow-x: clip;
+    overscroll-behavior-y: contain;
+  }
+
+  .xy-shell-spatial.is-fold-rail > .xy-shell-main:has(
+    > .xy-main[data-shell-page="home"] .xy-obs-shell,
+    .xy-technique,
+    .xy-xuanshi-transition,
+    .xy-planetarium-page,
+    .xy-dianji-root--reader
+  ) {
+    overflow: hidden;
+  }
+
+  .xy-shell-spatial.is-fold-rail > .xy-shell-main > .xy-main:has(
+    .xy-xuanshi-transition,
+    .xy-dianji-root--reader
+  ) {
+    display: flex;
+    flex-direction: column;
+    flex: 1 1 0;
+    height: 100%;
+    min-height: 0;
+    padding: 0;
+    overflow: hidden;
+  }
+
+  .xy-shell-spatial.is-fold-rail .xy-main > .xy-xuanshi-transition,
+  .xy-shell-spatial.is-fold-rail .xuanshi-root.is-embedded {
+    display: flex;
+    flex-direction: column;
+    flex: 1 1 0;
+    block-size: 100%;
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  .xy-shell-spatial.is-fold-rail .xuanshi-root.is-embedded > .xuanshi-app {
+    flex: 1 1 0;
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  .xy-shell-spatial.is-fold-rail .xuanshi-root.is-embedded .xuanshi-stage:not(:has(.xy-xs-split-layout)) {
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+
+  @media (min-width: 1024px) {
+    .xy-shell-spatial > .xy-shell-main > .xy-main:has(.xy-dianji-root--reader) {
+      display: flex;
+      flex-direction: column;
+      flex: 1 1 0;
+      height: 100%;
+      min-height: 0;
+      padding: 0;
+      overflow: hidden;
+    }
+  }
+
+  .xy-shell-spatial.is-fold-rail .xy-main[data-shell-page="home"] {
+    padding: 0;
+    min-height: 100dvh;
+  }
+
+  .xy-shell-spatial.is-fold-rail .xy-main {
+    padding-bottom: var(--xy-space-4);
+  }
+
+  .xy-shell-spatial.is-fold-rail .xy-observatory-chart-preview {
+    padding-bottom: 0;
+  }
+
+  /* ── Floating 68px Liquid Glass Icon Rail ── */
+  .xy-study-rail-slot.is-icon-rail {
+    flex: 0 0 70px;
+    width: 70px;
+    padding: 8px 4px 8px 8px;
+  }
+
+  .xy-study-rail-slot.is-icon-rail .xy-study-rail {
+    width: 58px;
+    padding: 10px 6px;
+    border-radius: 22px;
+    align-items: center;
+    gap: 6px;
+    overflow-y: auto;
+    scrollbar-width: none;
+  }
+
+  @supports not (scrollbar-width: none) {
+    .xy-study-rail-slot.is-icon-rail .xy-study-rail::-webkit-scrollbar {
+      display: none;
+    }
+  }
+
+  .xy-study-rail-slot.is-icon-rail .xy-study-rail-top {
+    flex-direction: column;
+    justify-content: center;
+    gap: 6px;
+    width: 100%;
+    height: auto;
+    padding: 0 0 4px;
+    border-bottom: 1px solid var(--xy-hairline);
+  }
+
+  .xy-study-rail-slot.is-icon-rail .xy-study-brand {
+    justify-content: center;
+    width: 38px;
+    height: 36px;
+    padding: 0;
+    border-radius: 12px;
+  }
+
+  .xy-study-rail-slot.is-icon-rail .xy-study-collapse-btn {
+    width: 36px;
+    height: 32px;
+    border-radius: 10px;
+  }
+
+  .xy-study-rail-slot.is-icon-rail .xy-study-primary-actions,
+  .xy-study-rail-slot.is-icon-rail .xy-study-nav {
+    width: 100%;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .xy-study-rail-slot.is-icon-rail .xy-study-nav {
+    padding-bottom: 6px;
+  }
+
+  .xy-study-rail-slot.is-icon-rail .xy-study-nav-item {
+    justify-content: center;
+    gap: 0;
+    width: 42px;
+    height: 40px;
+    padding: 0;
+    border-radius: 13px;
+  }
+
+  .xy-study-rail-slot.is-icon-rail .xy-study-nav-icon {
+    width: 18px;
+    height: 18px;
+  }
+
+  .xy-study-rail-slot.is-icon-rail .xy-study-brand-name,
+  .xy-study-rail-slot.is-icon-rail .xy-study-nav-label,
+  .xy-study-rail-slot.is-icon-rail .xy-study-kbd,
+  .xy-study-rail-slot.is-icon-rail .xy-study-scroll-body,
+  .xy-study-rail-slot.is-icon-rail .xy-study-profile-card,
+  .xy-study-rail-slot.is-icon-rail .xy-study-theme-row,
+  .xy-study-rail-slot.is-icon-rail .xy-study-util-secondary,
+  .xy-study-rail-slot.is-icon-rail .xy-study-util-btn > span,
+  .xy-study-rail-slot.is-icon-rail .xy-study-account {
+    display: none;
+  }
+
+  .xy-study-rail-slot.is-icon-rail .xy-study-foot {
+    margin-top: auto;
+    width: 100%;
+    align-items: center;
+    padding-top: 6px;
+    border-top: 0;
+  }
+
+  .xy-study-rail-slot.is-icon-rail .xy-study-utils-inline {
+    justify-content: center;
+    width: 100%;
+  }
+
+  .xy-study-rail-slot.is-icon-rail .xy-study-util-btn {
+    flex: none;
+    width: 40px;
+    height: 38px;
+    padding: 0;
+    border-radius: 12px;
+  }
+
+  /* Short landscape foldables (e.g. Pura X 707×440): keep all rail buttons crisp & reachable */
+  :root[data-fold-short="true"] .xy-study-rail-slot.is-icon-rail {
+    padding: 6px 3px 6px 6px;
+  }
+
+  :root[data-fold-short="true"] .xy-study-rail-slot.is-icon-rail .xy-study-rail {
+    padding: 6px 5px;
+    gap: 3px;
+    border-radius: 18px;
+  }
+
+  :root[data-fold-short="true"] .xy-study-rail-slot.is-icon-rail .xy-study-rail-top {
+    gap: 3px;
+    padding-bottom: 3px;
+  }
+
+  :root[data-fold-short="true"] .xy-study-rail-slot.is-icon-rail .xy-study-nav-item,
+  :root[data-fold-short="true"] .xy-study-rail-slot.is-icon-rail .xy-study-util-btn {
+    width: 38px;
+    height: 32px;
+    border-radius: 10px;
+  }
+
+  :root[data-fold-short="true"] .xy-study-rail-slot.is-icon-rail .xy-study-brand,
+  :root[data-fold-short="true"] .xy-study-rail-slot.is-icon-rail .xy-study-collapse-btn {
+    width: 34px;
+    height: 28px;
+  }
+
+  /* ── Mid-Foldable & Medium Desktop Overlay Glass Drawer (600–1279px expanded) ── */
+  .xy-study-rail-scrim {
+    z-index: calc(var(--xy-z-modal) - 1);
+    background: color-mix(in oklab, var(--xy-bg) 38%, transparent);
+    backdrop-filter: blur(4px);
+  }
+
+  .xy-study-rail-slot.is-overlay-open {
+    flex: 0 0 70px;
+    width: 70px;
+    padding: 8px 4px 8px 8px;
+  }
+
+  .xy-study-rail-slot.is-overlay-open .xy-study-rail {
+    z-index: var(--xy-z-modal);
+    width: min(256px, calc(100vw - 24px));
+    height: auto;
+    box-shadow: var(--xy-shadow-floating);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    @keyframes xy-overlay-rail-in {
+      from {
+        opacity: 0;
+        transform: translate3d(-12px, 0, 0) scale(0.985);
+      }
+      to {
+        opacity: 1;
+        transform: translate3d(0, 0, 0) scale(1);
+      }
+    }
+
+    .xy-study-rail-slot.is-overlay-open .xy-study-rail {
+      animation: xy-overlay-rail-in 240ms var(--xy-ios-ease-snappy, cubic-bezier(0.22, 1, 0.36, 1)) backwards;
+    }
+  }
+
+  /* ── Outer Cover Screen (Pura X 326×326) & Compact Landscape (594×382) ── */
+  :root[data-fold-form="cover-square"] {
+    --xy-gutter: 8px;
+    --xy-mobile-header-h: 44px;
+    --xy-tabbar-h: 52px;
+  }
+
+  :root[data-fold-form="cover-square"] .xy-mobile-bar {
+    min-height: 44px;
+    padding: 4px 8px;
+    gap: 4px;
+  }
+
+  :root[data-fold-form="cover-square"] .xy-mobile-drawer-trigger,
+  :root[data-fold-form="cover-square"] .xy-mobile-new-chat,
+  :root[data-fold-form="cover-square"] .xy-mobile-picker {
+    width: 36px;
+    height: 36px;
+    min-width: 36px;
+    min-height: 36px;
+  }
+
+  :root[data-fold-form="cover-square"] .xy-mobile-center-pill {
+    min-height: 34px;
+    padding-inline: 10px;
+    font-size: 13px;
+  }
+
+  :root[data-fold-form="cover-square"] .xy-mobile-artifact-pill {
+    height: 34px;
+    min-height: 34px;
+    padding-inline: 8px;
+    font-size: 12px;
+  }
+
+  :root[data-fold-form="cover-square"] .xy-mobile-topbar {
+    min-height: 40px;
+    padding: 4px 8px;
+    gap: 4px;
+  }
+
+  :root[data-fold-form="cover-square"] .xy-ios-dock-wrap {
+    bottom: max(6px, var(--xy-safe-bottom, 0px));
+    padding-inline: 8px;
+    gap: 6px;
+  }
+
+  :root[data-fold-form="cover-square"] .xy-ios-dock-bar {
+    height: 48px;
+    max-width: calc(100% - 50px);
+    padding: 0;
+  }
+
+  :root[data-fold-form="cover-square"] .xy-ios-dock-tab {
+    padding: 0;
+  }
+
+  :root[data-fold-form="cover-square"] .xy-ios-dock-label-anchor,
+  :root[data-fold-form="cover-square"] .xy-ios-dock-label {
+    display: none;
+  }
+
+  :root[data-fold-form="cover-square"] .xy-ios-dock-search {
+    width: 44px;
+    height: 44px;
+  }
+
+  :root[data-fold-form="compact-landscape"] {
+    --xy-mobile-header-h: 44px;
+    --xy-tabbar-h: 50px;
+  }
+
+  :root[data-fold-form="compact-landscape"] .xy-mobile-bar,
+  :root[data-fold-form="compact-landscape"] .xy-mobile-topbar {
+    min-height: 42px;
+    padding-block: 3px;
+  }
+
+  :root[data-fold-form="compact-landscape"] .xy-ios-dock-wrap {
+    bottom: max(6px, var(--xy-safe-bottom, 0px));
+  }
+
+  :root[data-fold-form="compact-landscape"] .xy-ios-dock-bar {
+    height: 44px;
+    max-width: calc(100% - 54px);
+    padding: 0;
+  }
+
+  :root[data-fold-form="compact-landscape"] .xy-ios-dock-tab {
+    padding: 0;
+  }
+
+  :root[data-fold-form="compact-landscape"] .xy-ios-dock-search {
+    width: 44px;
+    height: 44px;
+  }
+
+  /* ── Physical Crease / Hinge Avoidance for Dialogs, Sheets & TechniquePicker ── */
+  /* Book Mode: snap centered overlays strictly into the right viewport segment */
+  :root[data-fold-posture="book"] .xy-overlay-dialog,
+  :root[data-fold-posture="book"] .xy-overlay-sheet,
+  :root[data-fold-posture="book"] .xy-technique-picker-overlay {
+    justify-content: flex-end;
+    padding-inline-start: calc(var(--xy-seg-left-w, 50vw) + var(--xy-seg-hinge-w, 24px) + 8px);
+    padding-inline-end: 12px;
+  }
+
+  :root[data-fold-posture="book"] .xy-overlay-dialog .xy-dialog,
+  :root[data-fold-posture="book"] .xy-overlay-sheet .xy-sheet,
+  :root[data-fold-posture="book"] .xy-technique-picker-overlay .xy-sheet {
+    width: 100%;
+    max-width: calc(var(--xy-seg-right-w, 50vw) - 24px);
+    margin-inline: 0;
+  }
+
+  :root[data-fold-posture="book"] [data-slot="dialog-content"] {
+    left: calc(var(--xy-seg-left-w, 50vw) + var(--xy-seg-hinge-w, 24px) + var(--xy-seg-right-w, 50vw) / 2);
+    max-width: calc(var(--xy-seg-right-w, 50vw) - 24px);
+  }
+
+  /* Tabletop / Hover Mode: snap overlays cleanly into the lower segment */
+  :root[data-fold-posture="tabletop"] .xy-overlay-dialog,
+  :root[data-fold-posture="tabletop"] .xy-overlay-sheet,
+  :root[data-fold-posture="tabletop"] .xy-technique-picker-overlay {
+    align-items: flex-end;
+    padding-top: calc(var(--xy-seg-top-h, 50dvh) + var(--xy-seg-hinge-h, 24px) + 8px);
+    padding-bottom: 10px;
+  }
+
+  :root[data-fold-posture="tabletop"] .xy-overlay-dialog .xy-dialog,
+  :root[data-fold-posture="tabletop"] .xy-overlay-sheet .xy-sheet,
+  :root[data-fold-posture="tabletop"] .xy-technique-picker-overlay .xy-sheet {
+    max-height: calc(var(--xy-seg-bottom-h, 50dvh) - 20px);
+  }
+
+  :root[data-fold-posture="tabletop"] [data-slot="dialog-content"] {
+    top: calc(var(--xy-seg-top-h, 50dvh) + var(--xy-seg-hinge-h, 24px) + var(--xy-seg-bottom-h, 50dvh) / 2);
+    max-height: calc(var(--xy-seg-bottom-h, 50dvh) - 24px);
+  }
+
+  @media (horizontal-viewport-segments: 2) {
+    .xy-overlay-dialog,
+    .xy-overlay-sheet,
+    .xy-technique-picker-overlay {
+      justify-content: flex-end;
+      padding-inline-start: calc(env(viewport-segment-right 0 0, 50vw) + 12px);
+      padding-inline-end: 12px;
+    }
+
+    .xy-overlay-dialog .xy-dialog,
+    .xy-overlay-sheet .xy-sheet,
+    .xy-technique-picker-overlay .xy-sheet {
+      max-width: calc(env(viewport-segment-width 1 0, 50vw) - 24px);
+    }
+  }
+
+  @media (vertical-viewport-segments: 2) {
+    .xy-overlay-dialog,
+    .xy-overlay-sheet,
+    .xy-technique-picker-overlay {
+      align-items: flex-end;
+      padding-top: calc(env(viewport-segment-bottom 0 0, 50dvh) + 12px);
+      padding-bottom: 10px;
+    }
+
+    .xy-overlay-dialog .xy-dialog,
+    .xy-overlay-sheet .xy-sheet,
+    .xy-technique-picker-overlay .xy-sheet {
+      max-height: calc(env(viewport-segment-height 0 1, 50dvh) - 20px);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .xy-study-rail-scrim,
+    .xy-study-rail-slot.is-icon-rail,
+    .xy-study-rail-slot.is-overlay-open .xy-study-rail {
+      transition: none;
+    }
+  }
+}

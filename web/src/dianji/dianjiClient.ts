@@ -1,3 +1,4 @@
+import { resolveAppAssetUrl } from "../platform/appBaseUrl";
 import { usesDeviceBrowserCalculation } from "../platform/apiTransport";
 import {
   DianjiServiceError,
@@ -18,7 +19,9 @@ import {
   createCachedDianjiWorker,
   getDianjiReadCache,
   putDianjiReadCache,
+  resolveOnlineDianjiDbRelPath,
 } from "./dianjiOffline";
+import { DIANJI_WORKER_RESET_EVENT, isBundledDianjiClient } from "./dianjiOfflineConfig";
 import type {
   DianjiAboutResponse,
   DianjiBookDetail,
@@ -98,19 +101,37 @@ function attachWorkerHandlers(worker: Worker): Worker {
   return worker;
 }
 
+let workerResetListenerBound = false;
+
+function ensureWorkerResetListener(): void {
+  if (workerResetListenerBound || typeof window === "undefined") return;
+  workerResetListenerBound = true;
+  window.addEventListener(DIANJI_WORKER_RESET_EVENT, () => {
+    resetDianjiOfflineWorker();
+  });
+}
+
 async function getWasmWorker(): Promise<Worker> {
   if (typeof Worker === "undefined") {
     throw new Error("dianji.data.missing");
   }
+  ensureWorkerResetListener();
   if (workerInstance) return workerInstance;
   if (!workerBootPromise) {
     workerBootPromise = (async () => {
-      const cachedWorker = await createCachedDianjiWorker();
-      if (cachedWorker) {
-        workerInstance = attachWorkerHandlers(cachedWorker);
-        return workerInstance;
+      if (!isBundledDianjiClient()) {
+        const cachedWorker = await createCachedDianjiWorker();
+        if (cachedWorker) {
+          workerInstance = attachWorkerHandlers(cachedWorker);
+          return workerInstance;
+        }
       }
-      const workerUrl = new URL("dianji/dianji-worker.js", document.baseURI || window.location.href);
+      const dbRel = resolveOnlineDianjiDbRelPath();
+      const dbBaseName = dbRel.split("/").pop() || "dianji.sqlite";
+      const workerBaseUrl = resolveAppAssetUrl("dianji/dianji-worker.js");
+      const workerUrl = dbBaseName !== "dianji.sqlite"
+        ? `${workerBaseUrl}?db=${encodeURIComponent(dbBaseName)}`
+        : workerBaseUrl;
       workerInstance = attachWorkerHandlers(new Worker(workerUrl));
       return workerInstance;
     })().catch((err) => {
@@ -263,7 +284,7 @@ async function cached<T>(action: "catalog" | "book" | "chapter" | "about", paylo
       const oldest = cache.keys().next().value;
       if (oldest !== undefined) cache.delete(oldest);
     }
-    if (!customTransportForTests && !isTauri()) {
+    if (!customTransportForTests && !isBundledDianjiClient()) {
       const bookId = typeof payload.id === "string" ? payload.id : "";
       void putDianjiReadCache(key, action, bookId, res);
     }

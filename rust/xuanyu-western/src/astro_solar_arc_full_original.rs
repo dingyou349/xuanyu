@@ -56,15 +56,8 @@ pub fn compute(p:&Value)->Result<Value,String>{
  let real_years=(target-birth_jd)/365.2421904;
  let progressed_jd=birth_jd+real_years;
  let natal=full_at(p,birth_jd,zone)?;
- // Windows solararc.py constructs a raw Chart(date,pos,zodiacal).
- // Raw sidereal flatlib Chart uses default Lahiri even when natal PerChart
- // retained selected Fagan/Raman. Preserve this distinct source rule.
- let mut progress_options=p.clone();
- if chart_parameters::is_sidereal(p){
-  progress_options["siderealAyanamsa"]=json!("lahiri");
-  progress_options["ayanamsa"]=json!("lahiri");
- }
- let progressed=full_at(&progress_options,progressed_jd,zone)?;
+ // v3.17.0: solararc.py forwards chart.sidereal_mode to the progressed dayChart.
+ let progressed=full_at(p,progressed_jd,zone)?;
  let original=natal["chart"]["objects"].as_array().ok_or("原版本命盘缺少星体")?;
  let secondary=progressed["chart"]["objects"].as_array().ok_or("原版次限盘缺少真实星体")?;
  let source=p.get("arcSource").and_then(Value::as_str).unwrap_or("Sun");

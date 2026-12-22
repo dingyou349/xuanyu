@@ -19,5 +19,12 @@
   "astrodataCompact": "(max-width: 1023px)",
   "tarotCardsNarrow": "(max-width: 767px)",
   "qizhengDense": "(max-width: 639px)",
-  "studioWide": "(min-width: 1440px)"
+  "studioWide": "(min-width: 1440px)",
+  "foldCoverMax": "(max-width: 420px)",
+  "foldPhoneMax": "(max-width: 599px)",
+  "foldRail": "(min-width: 600px)",
+  "foldExpanded": "(min-width: 840px)",
+  "foldExpandedDown": "(max-width: 839px)",
+  "foldTrifoldDown": "(max-width: 1279px)",
+  "foldDesktopFull": "(min-width: 1280px)"
 }

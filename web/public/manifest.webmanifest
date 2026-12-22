@@ -19,21 +19,21 @@
       "name": "问策 AI",
       "short_name": "问策",
       "description": "直接开启 AI 命盘问答与推演",
-      "url": "/#home",
+      "url": "/home",
       "icons": [{ "src": "/icon-192.png?v=5", "sizes": "192x192", "type": "image/png" }]
     },
     {
       "name": "快速排盘",
       "short_name": "排盘",
       "description": "快速录入生辰并启动排盘工作台",
-      "url": "/#chart/input",
+      "url": "/chart/input",
       "icons": [{ "src": "/icon-192.png?v=5", "sizes": "192x192", "type": "image/png" }]
     },
     {
       "name": "历典时令",
       "short_name": "历典",
       "description": "浏览当令节气、黄历择日与玄学文献",
-      "url": "/#lidian",
+      "url": "/lidian",
       "icons": [{ "src": "/icon-192.png?v=5", "sizes": "192x192", "type": "image/png" }]
     }
   ],

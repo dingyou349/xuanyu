@@ -1,0 +1,85 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="404" viewBox="0 0 1200 404" fill="none" role="img" aria-labelledby="mcp-zh-l-t mcp-zh-l-d">
+  <title id="mcp-zh-l-t">本地 AI 客户端 × xuanyu-mcp 离线拓扑</title>
+  <desc id="mcp-zh-l-d">100% 本地 Stdio 通信 · 零云端上传 · 杜绝大模型心算排盘幻觉</desc>
+  <rect x="0.5" y="0.5" width="1199" height="403" rx="20" fill="#FAF8F4" stroke="#E3DCD1" />
+  <!-- Header -->
+  <rect x="28" y="22" width="5" height="36" rx="2.5" fill="#B85332" />
+  <text x="44" y="42" fill="#18171A" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei UI', 'Segoe UI', sans-serif" font-size="22" font-weight="700">本地 AI 客户端 × xuanyu-mcp 离线拓扑</text>
+  <text x="44" y="63" fill="#6D6872" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei UI', 'Segoe UI', sans-serif" font-size="14.5" font-weight="500">100% 本地 Stdio 通信 · 零云端上传 · 杜绝大模型心算排盘幻觉</text>
+  <!-- Column headings -->
+  <text x="28" y="92" fill="#B85332" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="13" font-weight="700" letter-spacing="0.8">本地 AI 客户端</text>
+  <text x="334" y="92" fill="#B85332" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="13" font-weight="700" letter-spacing="0.8">统一离线 MCP 引擎</text>
+  <text x="640" y="92" fill="#B85332" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="13" font-weight="700" letter-spacing="0.8">19 个工具 · 4 资源 · 5 Prompts</text>
+  <!-- Left clients -->
+  
+    <rect x="28" y="104" width="234" height="52" rx="12" fill="#FFFFFF" stroke="#E3DCD1" />
+    <circle cx="48" cy="130" r="5" fill="#B85332" />
+    <text x="63" y="128" fill="#18171A" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei UI', 'Segoe UI', sans-serif" font-size="17.5" font-weight="700">Claude Code</text>
+    <text x="63" y="147" fill="#6D6872" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei UI', 'Segoe UI', sans-serif" font-size="13" font-weight="500">CLI 终端 · 一键接入</text>
+    <path d="M 262 130 C 296 130, 296 226, 330 226" stroke="#B85332" stroke-width="1.8" stroke-opacity="0.65" fill="none" />
+    <rect x="28" y="166" width="234" height="52" rx="12" fill="#FFFFFF" stroke="#E3DCD1" />
+    <circle cx="48" cy="192" r="5" fill="#B85332" />
+    <text x="63" y="190" fill="#18171A" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei UI', 'Segoe UI', sans-serif" font-size="17.5" font-weight="700">Claude Desktop</text>
+    <text x="63" y="209" fill="#6D6872" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei UI', 'Segoe UI', sans-serif" font-size="13" font-weight="500">桌面端 · JSON 同步</text>
+    <path d="M 262 192 C 296 192, 296 226, 330 226" stroke="#B85332" stroke-width="1.8" stroke-opacity="0.65" fill="none" />
+    <rect x="28" y="228" width="234" height="52" rx="12" fill="#FFFFFF" stroke="#E3DCD1" />
+    <circle cx="48" cy="254" r="5" fill="#B85332" />
+    <text x="63" y="252" fill="#18171A" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei UI', 'Segoe UI', sans-serif" font-size="17.5" font-weight="700">Codex</text>
+    <text x="63" y="271" fill="#6D6872" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei UI', 'Segoe UI', sans-serif" font-size="13" font-weight="500">TOML 精准写入</text>
+    <path d="M 262 254 C 296 254, 296 226, 330 226" stroke="#B85332" stroke-width="1.8" stroke-opacity="0.65" fill="none" />
+    <rect x="28" y="290" width="234" height="52" rx="12" fill="#FFFFFF" stroke="#E3DCD1" />
+    <circle cx="48" cy="316" r="5" fill="#B85332" />
+    <text x="63" y="314" fill="#18171A" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei UI', 'Segoe UI', sans-serif" font-size="17.5" font-weight="700">Antigravity</text>
+    <text x="63" y="333" fill="#6D6872" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei UI', 'Segoe UI', sans-serif" font-size="13" font-weight="500">MCP + Agent Skill</text>
+    <path d="M 262 316 C 296 316, 296 226, 330 226" stroke="#B85332" stroke-width="1.8" stroke-opacity="0.65" fill="none" />
+  <!-- Center engine -->
+  <rect x="334" y="104" width="244" height="240" rx="16" fill="#FBF1EC" stroke="#B85332" stroke-width="1.8" />
+  <text x="456" y="144" fill="#B85332" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="23" font-weight="700" text-anchor="middle">xuanyu-mcp</text>
+  <text x="456" y="170" fill="#18171A" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei UI', 'Segoe UI', sans-serif" font-size="15" font-weight="600" text-anchor="middle">Rust 单文件原生引擎</text>
+  <line x1="358" y1="188" x2="554" y2="188" stroke="#DFB8A8" stroke-width="1.2" />
+  <text x="356" y="216" fill="#45424A" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei UI', 'Segoe UI', sans-serif" font-size="14" font-weight="500">• 协议：Stdio MCP 2025-11</text>
+  <text x="356" y="242" fill="#45424A" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei UI', 'Segoe UI', sans-serif" font-size="14" font-weight="500">• 内核：Swiss Ephemeris 同源</text>
+  <text x="356" y="268" fill="#45424A" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei UI', 'Segoe UI', sans-serif" font-size="14" font-weight="500">• 防护：--read-only 只读锁</text>
+  <text x="356" y="294" fill="#45424A" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei UI', 'Segoe UI', sans-serif" font-size="14" font-weight="500">• 安全：写入前自动 .bak 备份</text>
+  <text x="356" y="320" fill="#45424A" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei UI', 'Segoe UI', sans-serif" font-size="14" font-weight="500">• 零联网 · 桌面端一键体检</text>
+  <!-- Connectors center -> right -->
+  <path d="M 578 164 C 608 164, 608 140, 638 140" stroke="#B85332" stroke-width="1.8" stroke-opacity="0.7" fill="none" />
+  <path d="M 578 224 L 638 224" stroke="#B85332" stroke-width="1.8" stroke-opacity="0.7" fill="none" />
+  <path d="M 578 284 C 608 284, 608 308, 638 308" stroke="#B85332" stroke-width="1.8" stroke-opacity="0.7" fill="none" />
+  <!-- Right 6 domains -->
+  
+    <rect x="640" y="104" width="260" height="72" rx="12" fill="#FFFFFF" stroke="#E3DCD1" />
+    <text x="654" y="133" fill="#18171A" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei UI', 'Segoe UI', sans-serif" font-size="18" font-weight="700">排盘与推演</text>
+    <rect x="830" y="115" width="58" height="24" rx="12" fill="#EDF6F2" />
+    <text x="859" y="131" fill="#266B56" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="12" font-weight="700" text-anchor="middle">4 RO</text>
+    <text x="654" y="160" fill="#6D6872" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei UI', 'Segoe UI', sans-serif" font-size="13.5" font-weight="500">40 契约技法 · 批量合参</text>
+    <rect x="912" y="104" width="260" height="72" rx="12" fill="#FFFFFF" stroke="#E3DCD1" />
+    <text x="926" y="133" fill="#18171A" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei UI', 'Segoe UI', sans-serif" font-size="18" font-weight="700">历法与节气</text>
+    <rect x="1102" y="115" width="58" height="24" rx="12" fill="#EDF6F2" />
+    <text x="1131" y="131" fill="#266B56" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="12" font-weight="700" text-anchor="middle">2 RO</text>
+    <text x="926" y="160" fill="#6D6872" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei UI', 'Segoe UI', sans-serif" font-size="13.5" font-weight="500">农历干支 · 秒级二十四节气</text>
+    <rect x="640" y="188" width="260" height="72" rx="12" fill="#FFFFFF" stroke="#E3DCD1" />
+    <text x="654" y="217" fill="#18171A" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei UI', 'Segoe UI', sans-serif" font-size="18" font-weight="700">术数典籍馆</text>
+    <rect x="830" y="199" width="58" height="24" rx="12" fill="#EDF6F2" />
+    <text x="859" y="215" fill="#266B56" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="12" font-weight="700" text-anchor="middle">4 RO</text>
+    <text x="654" y="244" fill="#6D6872" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei UI', 'Segoe UI', sans-serif" font-size="13.5" font-weight="500">186 部古籍 · FTS5 全文检索</text>
+    <rect x="912" y="188" width="260" height="72" rx="12" fill="#FFFFFF" stroke="#E3DCD1" />
+    <text x="926" y="217" fill="#18171A" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei UI', 'Segoe UI', sans-serif" font-size="18" font-weight="700">中国玄学史</text>
+    <rect x="1102" y="199" width="58" height="24" rx="12" fill="#EDF6F2" />
+    <text x="1131" y="215" fill="#266B56" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="12" font-weight="700" text-anchor="middle">3 RO</text>
+    <text x="926" y="244" fill="#6D6872" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei UI', 'Segoe UI', sans-serif" font-size="13.5" font-weight="500">7,921 实录 · 27,196 天象</text>
+    <rect x="640" y="272" width="260" height="72" rx="12" fill="#FFFFFF" stroke="#E3DCD1" />
+    <text x="654" y="301" fill="#18171A" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei UI', 'Segoe UI', sans-serif" font-size="18" font-weight="700">名人星盘库</text>
+    <rect x="830" y="283" width="58" height="24" rx="12" fill="#EDF6F2" />
+    <text x="859" y="299" fill="#266B56" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="12" font-weight="700" text-anchor="middle">2 RO</text>
+    <text x="654" y="328" fill="#6D6872" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei UI', 'Segoe UI', sans-serif" font-size="13.5" font-weight="500">59,199 Astro-Databank</text>
+    <rect x="912" y="272" width="260" height="72" rx="12" fill="#FFFFFF" stroke="#DFB8A8" />
+    <text x="926" y="301" fill="#18171A" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei UI', 'Segoe UI', sans-serif" font-size="18" font-weight="700">本机档案库</text>
+    <rect x="1072" y="283" width="88" height="24" rx="12" fill="#FBF1EC" />
+    <text x="1116" y="299" fill="#B85332" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="12" font-weight="700" text-anchor="middle">3 RO · 1 RW</text>
+    <text x="926" y="328" fill="#6D6872" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei UI', 'Segoe UI', sans-serif" font-size="13.5" font-weight="500">受控写入 · --read-only 可锁</text>
+  <!-- Bottom bar -->
+  <line x1="28" y1="362" x2="1172" y2="362" stroke="#E3DCD1" stroke-width="1" />
+  <text x="28" y="386" fill="#6D6872" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei UI', 'Segoe UI', sans-serif" font-size="13.5" font-weight="500">另内置 JSON / TOML 一键复制：Cursor · Windsurf · Cline · Cherry Studio</text>
+  <text x="1172" y="386" fill="#6D6872" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei UI', 'Segoe UI', sans-serif" font-size="13.5" font-weight="500" text-anchor="end">4 只读 Resources (techniques / dianji / xuanshi / archives) · 5 专家 Prompts</text>
+</svg>

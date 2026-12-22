@@ -9,7 +9,7 @@ use crate::tarot_meaning_engine::card_meaning;
 use crate::tarot_report_detail_engine::synthesis;
 fn data()->&'static Value{
  static DATA:OnceLock<Value>=OnceLock::new();
- DATA.get_or_init(||serde_json::from_str(include_str!("tarot_oracle36_source.json"))
+ DATA.get_or_init(||serde_json::from_str(xuanyu_ephe::pack_str!("tarot", "tarot_oracle36_source.json", "tarot_oracle36_source.json"))
   .expect("Original Lenormand/Kipper source cards and deck facts"))
 }
 fn title(c:&Value)->String{

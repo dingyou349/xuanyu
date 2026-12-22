@@ -353,12 +353,13 @@ export function renderEasternModuleResult(
       <ShuSuanBoard
         chart={chart}
         variant={variant}
+        hideMobileSchoolBar
         resultViewIdentity={resultViewIdentity}
         onRecalculate={onRecalculate}
         calculating={calculating}
         onWorkspaceOptionsChange={(options) => onSanshiOptionsChange?.(chart, options)}
         onSelectSchool={(school) => {
-          if (onRecalculate) onRecalculate({ technique: school });
+          if (onRecalculate) onRecalculate({ technique: school }, undefined, { allowCache: true });
         }}
       />
     );

@@ -154,7 +154,7 @@ export function ShuSuanVerseToolbar({
       {trayOpen && bookmarks.length > 0 ? (
         <div className="shusuan-bookmark-drawer" role="region" aria-label="本盘重点摘录集">
           <div className="shusuan-bookmark-drawer-head">
-            <strong className="text-xs text-xy-text">
+            <strong className="text-xs font-semibold text-xy-text">
               已摘录 {bookmarks.length} 条重点诗笺
             </strong>
             <div className="shusuan-verse-actions">
@@ -185,18 +185,15 @@ export function ShuSuanVerseToolbar({
             </div>
           </div>
 
-          <ul className="m-0 grid list-none gap-1.5 p-0">
+          <ul className="shusuan-bookmark-list">
             {bookmarks.map((item) => (
-              <li
-                key={item.id}
-                className="flex items-start justify-between gap-2 rounded border border-xy-border bg-xy-surface-raised px-2.5 py-1.5 text-xs"
-              >
+              <li key={item.id} className="shusuan-bookmark-row">
                 <div className="min-w-0 flex-1">
-                  <div className="flex flex-wrap items-center gap-1.5 font-semibold text-xy-text">
+                  <div className="flex flex-wrap items-center gap-1.5 text-xs font-semibold text-xy-text">
                     <span>{item.title}</span>
                     {item.code ? <span className="shusuan-verse-seal">{item.code}</span> : null}
                   </div>
-                  <p className="m-0 mt-0.5 leading-relaxed text-xy-text-secondary">{item.verse}</p>
+                  <p className="m-0 mt-0.5 text-xs leading-relaxed text-xy-text-secondary">{item.verse}</p>
                 </div>
                 <button
                   type="button"

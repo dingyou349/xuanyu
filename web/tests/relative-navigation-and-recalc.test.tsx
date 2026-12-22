@@ -167,7 +167,7 @@ describe("合盘单双盘导航与工作台会话恢复", () => {
       orbs: { Venus: 7 }, fixedStarOrb: 1.5, sunriseMode: "apparent",
     };
     saveWorkbenchView("old-pair", { chart: oldPair, provenance: { origin: "anonymous" } });
-    history.replaceState({ xuanyu: { page: "chart", step: "result", viewId: "old-pair", menu: "relativechart", subtab: "Composite" } }, "", "/#chart/result/relativechart/Composite");
+    history.replaceState({ xuanyu: { page: "chart", step: "result", viewId: "old-pair", menu: "relativechart", subtab: "Composite" } }, "", "/chart/result/relativechart/Composite");
     render(<App />);
     fireEvent.click(await screen.findByRole("button", { name: "打开单盘" }));
     await waitFor(() => expect(state.single.requests).toHaveLength(1));
@@ -183,7 +183,7 @@ describe("合盘单双盘导航与工作台会话恢复", () => {
     oldPair.params.options = { termsVariant: 2, orbs: { Venus: 7 } };
     state.single.settings = { hsys: 1, termsVariant: 0, orbs: null };
     saveWorkbenchView("old-pair", { chart: oldPair, provenance: { origin: "anonymous" } });
-    history.replaceState({ xuanyu: { page: "chart", step: "result", viewId: "old-pair", menu: "relativechart", subtab: "Composite" } }, "", "/#chart/result/relativechart/Composite");
+    history.replaceState({ xuanyu: { page: "chart", step: "result", viewId: "old-pair", menu: "relativechart", subtab: "Composite" } }, "", "/chart/result/relativechart/Composite");
     render(<App />);
     fireEvent.click(await screen.findByRole("button", { name: "打开单盘" }));
     await waitFor(() => expect(state.single.requests).toHaveLength(1));
@@ -195,7 +195,7 @@ describe("合盘单双盘导航与工作台会话恢复", () => {
     saveWorkbenchView("single", { chart: chart("astrology", "当前单盘"), provenance: { origin: "anonymous" } });
     rememberSubTab("relativechart", "Marks");
     const route = { page: "chart", step: "result", menu: "astrochart", viewId: "single" };
-    history.replaceState({ xuanyu: route }, "", "/#chart/result/astrochart");
+    history.replaceState({ xuanyu: route }, "", "/chart/result/astrochart");
     render(<App />);
     fireEvent.click(await screen.findByRole("button", { name: "返回多盘" }));
     expect(await screen.findByTestId("result")).toHaveTextContent("此前合盘 · marks");
@@ -212,7 +212,7 @@ describe("合盘单双盘导航与工作台会话恢复", () => {
     saveWorkbenchView("old-pair", { chart: pair, provenance: { origin: "anonymous" } });
     const oldSession = renderHook(() => useRelativeWorkbenchSettings(pair));
     oldSession.unmount();
-    history.replaceState({ xuanyu: { page: "chart", step: "result", viewId: "old-pair", menu: "relativechart", subtab: "Composite" } }, "", "/#chart/result/relativechart/Composite");
+    history.replaceState({ xuanyu: { page: "chart", step: "result", viewId: "old-pair", menu: "relativechart", subtab: "Composite" } }, "", "/chart/result/relativechart/Composite");
     const first = render(<App />);
     fireEvent.click(await screen.findByRole("button", { name: "打开单盘" }));
     await screen.findByRole("button", { name: "返回多盘" });
@@ -230,7 +230,7 @@ describe("合盘单双盘导航与工作台会话恢复", () => {
   it("没有先前合盘时返回合盘输入页", async () => {
     saveWorkbenchView("single", { chart: chart("astrology", "当前单盘"), provenance: { origin: "anonymous" } });
     const route = { page: "chart", step: "result", menu: "astrochart", viewId: "single" };
-    history.replaceState({ xuanyu: route }, "", "/#chart/result/astrochart");
+    history.replaceState({ xuanyu: route }, "", "/chart/result/astrochart");
     render(<App />);
     fireEvent.click(await screen.findByRole("button", { name: "返回多盘" }));
     expect(await screen.findByLabelText("第二人出生日期")).toBeInTheDocument();
@@ -245,7 +245,7 @@ describe("合盘单双盘导航与工作台会话恢复", () => {
     } as any);
     rememberSubTab("relativechart", "Composite");
     const route = { page: "chart", step: "result", localId: "local-pair", menu: "relativechart", subtab: "Composite" };
-    history.replaceState({ xuanyu: route }, "", "/#chart/local/local-pair");
+    history.replaceState({ xuanyu: route }, "", "/chart/local/local-pair");
     const first = render(<App />);
     fireEvent.click(await screen.findByRole("button", { name: "打开单盘" }));
     await screen.findByRole("button", { name: "返回多盘" });
@@ -262,7 +262,7 @@ describe("合盘单双盘导航与工作台会话恢复", () => {
     saveWorkbenchView("newer-pair", { chart: chart("synastry", "后来创建的另一张合盘"), provenance: { origin: "anonymous" } });
     rememberSubTab("relativechart", "Marks");
     const route = { page: "chart", step: "result", viewId: "old-pair", menu: "relativechart", subtab: "Marks" };
-    history.replaceState({ xuanyu: route }, "", "/#chart/result/relativechart/Marks");
+    history.replaceState({ xuanyu: route }, "", "/chart/result/relativechart/Marks");
     const first = render(<App />);
     fireEvent.click(await screen.findByRole("button", { name: "打开单盘" }));
     await screen.findByRole("button", { name: "返回多盘" });

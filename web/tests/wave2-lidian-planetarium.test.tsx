@@ -210,46 +210,44 @@ describe("Wave 2 — 历典 Apple Editorial 体验升级", () => {
     expect(scrollToSpy).toHaveBeenCalledWith(expect.objectContaining({ behavior: "auto" }));
   });
 
-  it("LidianRootShell 无内联不透明背景、无 rounded-none/scroll-mt-14、带滚动监听高亮与 GPU 骨架屏", () => {
-    let observerCallback: IntersectionObserverCallback | null = null;
-    class MockIntersectionObserver {
-      constructor(cb: IntersectionObserverCallback) {
-        observerCallback = cb;
-      }
-      observe = vi.fn();
-      disconnect = vi.fn();
-      unobserve = vi.fn();
-      takeRecords = () => [];
-      root = null;
-      rootMargin = "";
-      thresholds = [];
-    }
-    vi.stubGlobal("IntersectionObserver", MockIntersectionObserver);
-
+  it("LidianRootShell 无内联不透明背景、无 rounded-none/scroll-mt-14，支持四栏切换、月历联动与 GPU 骨架屏", () => {
     const { container } = render(<LidianRootShell onSelectTab={vi.fn()} />);
     const root = container.querySelector(".xy-lidian") as HTMLElement;
     expect(root.getAttribute("style")).toBeNull();
-
-    const firstVolumeBtn = container.querySelector(".xy-lidian-entry") as HTMLElement;
-    expect(firstVolumeBtn.className).not.toContain("rounded-none");
     expect(container.querySelector(".scroll-mt-14")).toBeNull();
     expect(container.querySelector(".scroll-mt-16")).toBeNull();
 
-    // GPU shimmer height-matched skeleton before curationReady
-    expect(container.querySelectorAll('[data-slot="skeleton"]').length).toBeGreaterThanOrEqual(8);
-    expect(container.querySelector(".xy-lidian-reading-card.min-h-\\[400px\\]")).not.toBeNull();
+    // 默认首屏渲染「今日黄历」与个人流日/每日一签，无重复「今日一页」大块
+    expect(screen.getByRole("region", { name: "当日实时日课通书台" })).toBeVisible();
+    expect(screen.getByRole("region", { name: "个人流日共鸣与每日一签" })).toBeVisible();
 
-    // Scroll-spy highlights active section via IntersectionObserver
-    const entriesNavBtn = screen.getByRole("button", { name: /典藏卷目/ });
-    const entriesSection = document.getElementById("xy-lidian-entries-section")!;
-    act(() => {
-      observerCallback?.(
-        [{ target: entriesSection, isIntersecting: true } as unknown as IntersectionObserverEntry],
-        {} as IntersectionObserver,
-      );
-    });
-    expect(entriesNavBtn).toHaveAttribute("aria-current", "location");
-    expect(entriesNavBtn).toHaveClass("is-active");
+    // 点击历注遥测芯片可展开白话注解并可关闭
+    const chip = container.querySelector(".xy-lidian-telemetry-chip:not(.is-static)") as HTMLButtonElement;
+    expect(chip).not.toBeNull();
+    fireEvent.click(chip);
+    const gloss = screen.getByRole("region", { name: "历注白话注解" });
+    expect(gloss).toBeVisible();
+    fireEvent.click(within(gloss).getByRole("button", { name: "关闭白话注解" }));
+    expect(screen.queryByRole("region", { name: "历注白话注解" })).toBeNull();
+
+    // 切换至「月历择吉」：展示交互农历月历，点选日期后可直达当日通书
+    fireEvent.click(screen.getByRole("button", { name: /月历择吉/ }));
+    expect(screen.getByRole("region", { name: "交互式农历月历" })).toBeVisible();
+    expect(container.querySelectorAll(".xy-lidian-day-cell").length).toBeGreaterThanOrEqual(28);
+    fireEvent.click(screen.getByRole("button", { name: /查看当日详版通书/ }));
+    expect(screen.getByRole("region", { name: "当日实时日课通书台" })).toBeVisible();
+
+    // 切换至「节气物候」：展示倒计时与节气习俗养生指南
+    fireEvent.click(screen.getByRole("button", { name: /节气物候/ }));
+    expect(screen.getByLabelText("节气进度与节日倒计时")).toBeVisible();
+    expect(container.querySelector(".xy-lidian-term-lore")).not.toBeNull();
+
+    // 切换至「日读典藏」：水合前展示 GPU 骨架屏 + 六卷专题馆入口且无 rounded-none
+    fireEvent.click(screen.getByRole("button", { name: /日读典藏/ }));
+    expect(container.querySelectorAll('[data-slot="skeleton"]').length).toBeGreaterThanOrEqual(5);
+    const firstVolumeBtn = container.querySelector(".xy-lidian-entry") as HTMLElement;
+    expect(firstVolumeBtn).not.toBeNull();
+    expect(firstVolumeBtn.className).not.toContain("rounded-none");
   });
 
   it("节气典录与今日一读/吉日筛选采用统一 SegmentedControl + LiquidTabIndicator，且单次滚动无冲突", () => {

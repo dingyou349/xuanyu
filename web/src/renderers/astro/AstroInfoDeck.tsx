@@ -217,7 +217,7 @@ export function AstroInfoDeck({
         <ChartNotePanel
           chart={chartData as Chart}
           mode="notes"
-          hash={typeof window !== "undefined" ? window.location.hash : ""}
+          hash={typeof window !== "undefined" ? window.location.pathname : ""}
         />
       </InfoDeckPanel>
 

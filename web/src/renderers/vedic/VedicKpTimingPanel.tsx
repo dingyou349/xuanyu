@@ -104,10 +104,12 @@ export const VedicKpTimingPanel: React.FC<VedicKpTimingPanelProps> = ({ jyotish 
   return (
     <SharedCard as="div" size="sm" className={`${INFO_CARD} xuanyu-info-card`} data-testid="vedic-kp-timing-panel">
       <SharedSectionHeader title={<>KP (Krishnamurti) · 子主星层级 / 当令星 / 择时窗口</>} titleAs="h3" titleClassName="xuanyu-info-card-title" />
-      {kp?.basis === 'd1' && <div className="xuanyu-india-card-note" data-testid="kp-basis">
-        本命 D1 真经度 · {kp.cuspMode === 'placidus_sidereal' ? '恒星 Placidus 宫头' : '由上升起等宫'}。
+      {kp?.basis === 'd1' ? <div className="xuanyu-india-card-note" data-testid="kp-basis">
+        取本命 D1 真经度 · {kp.cuspMode === 'placidus_sidereal' ? '恒星 Placidus 宫头' : '由上升起等宫'}。
         值日主按出生吠陀日（日出为日界）。
-      </div>}
+      </div> : kp?.cuspMode === 'display_chart' ? <div className="xuanyu-india-card-note" data-testid="kp-basis">
+        跟当前分盘 · 所绘分盘宫头。值日主按出生吠陀日（日出为日界）。
+      </div> : null}
 
       <div className="xuanyu-india-reference-section">
         <div className="xuanyu-info-card-title">KP Sublord · 宿主 / 次主</div>

@@ -413,24 +413,25 @@ describe("v3.16.1 Dianji core modules", () => {
     });
   });
 
-  describe("dianjiState wide-desktop defaults & noteId helpers", () => {
-    it("defaults toolsOpen by viewport width (>= 1280px) while persisting user overrides and new fields", () => {
+  describe("dianjiState single-hero defaults & noteId helpers", () => {
+    it("defaults toolsOpen closed for single-hero reading while persisting explicit user open/close overrides and new fields", () => {
       const origWidth = window.innerWidth;
       try {
         Object.defineProperty(window, "innerWidth", { value: 1440, configurable: true });
-        expect(defaultToolsOpenForViewport()).toBe(true);
+        expect(defaultToolsOpenForViewport()).toBe(false);
         const wideInit = loadDianjiState();
-        expect(wideInit.toolsOpen).toBe(true);
+        expect(wideInit.toolsOpen).toBe(false);
+        expect(wideInit.tocOpen).toBe(true);
         expect(wideInit.meipi).toBe(true);
         expect(wideInit.shelfSort).toBe("cat");
         expect(wideInit.shelfSortDir).toBe("asc");
         expect(wideInit.inspectorTab).toBe("entities");
         expect(wideInit.readerRev).toBe(DIANJI_READER_REV);
 
-        // Explicit user close persists on wide desktop
-        saveDianjiState({ toolsOpen: false, meipi: false, shelfSort: "chars", shelfSortDir: "desc", inspectorTab: "cite" });
+        // Explicit user open persists on wide desktop
+        saveDianjiState({ toolsOpen: true, meipi: false, shelfSort: "chars", shelfSortDir: "desc", inspectorTab: "cite" });
         const persisted = loadDianjiState();
-        expect(persisted.toolsOpen).toBe(false);
+        expect(persisted.toolsOpen).toBe(true);
         expect(persisted.meipi).toBe(false);
         expect(persisted.shelfSort).toBe("chars");
         expect(persisted.shelfSortDir).toBe("desc");

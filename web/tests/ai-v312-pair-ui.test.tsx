@@ -15,7 +15,7 @@ describe("v3.12 双盘实际发送", () => {
     listLocal.mockResolvedValue([{ id: "old", name: "旧盘", recordType: "chart", chart: { kind: "astrology" } }]);
     const chart = { kind: "astrology", name: "当前星运盘", calculationId: "now", params: { date: "1990-05-18", time: "10:00:00" }, result: { objects: [] } };
     render(<AIPanel session={null} currentChart={chart as any} requiredSourceSignature={sourceSignature(chart)} />);
-    const sheet = await openAiTechniqueDetails(false);
+    const sheet = await openAiTechniqueDetails(false, "source");
     await within(within(sheet).getByLabelText("本人命盘")).findByRole("option", { name: /旧盘/ });
     expect(within(sheet).getByLabelText("本人命盘")).toBeDisabled();
     expect(within(sheet).getByLabelText("合盘对方")).toBeDisabled();
@@ -31,7 +31,7 @@ describe("v3.12 双盘实际发送", () => {
     listLocal.mockResolvedValue([{ id: "other", name: "李四", recordType: "chart", chart: { kind: "astrology" } }]);
     getLocal.mockResolvedValue({ id: "other", name: "李四", recordType: "chart", chart: partner });
     render(<AIPanel session={null} currentChart={self as any} />);
-    const sheet = await openAiTechniqueDetails(false);
+    const sheet = await openAiTechniqueDetails(false, "source");
     await within(within(sheet).getByLabelText("合盘对方")).findByRole("option", { name: /本机.*李四/ });
     fireEvent.change(within(sheet).getByLabelText("合盘对方"), { target: { value: "local:other" } });
     await waitFor(() => expect(within(sheet).getByText(/对方：/)).toHaveTextContent("李四"));
@@ -46,7 +46,7 @@ describe("v3.12 双盘实际发送", () => {
     expect(JSON.stringify(messages)).toContain("不能自动重算");
     expect(JSON.stringify(messages)).not.toContain("金牛座");
     expect(getLocal).toHaveBeenCalledWith("other");
-    const sheet2 = await openAiTechniqueDetails(false);
+    const sheet2 = await openAiTechniqueDetails(false, "source");
     fireEvent.change(within(sheet2).getByLabelText("合盘对方"), { target: { value: "" } });
     await waitFor(() => expect(within(sheet2).queryByText(/对方：/)).toBeNull());
   });

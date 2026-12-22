@@ -12,8 +12,10 @@ const VALID:Partial<Record<keyof BaZiOpt,readonly (string|number)[]>>={
  gender:[-1,0,1],timeAlg:[0,1,2,3],phaseType:[0,1,2],
  godKeyPos:["年","日","年日"],
  ziHourMode:["zichu","zichuToday","yezi","zizheng"],
- minggongMethod:["tongxing","shufa"],
+ minggongMethod:["tongxing","shufa","fengyou"],
  fenyeVersion:["common","fajue"],southMonth:["none","chong"],
+ jieqiFrame:["apparent","absolute"],adjustJieqi:[0,1],
+ luRenGe:["luren","benqi"],guaScheme:["najia","fangwei"],
  dayunPrecision:["precise","integer"],cangVersion:["common","fenye"],
  zodiacBoundary:["lichun","lunar"],tianyiSchool:["xieji","ziping"]
 };

@@ -44,21 +44,21 @@
   transition-duration: 100ms;
 }
 
-@keyframes xy-dialog-fade-in {
-  from { opacity: 0; }
-  to { opacity: 1; }
-}
-
 @keyframes xy-spinner-pulse {
   0%, 100% { opacity: 0.35; }
   50% { opacity: 0.95; }
 }
 
-:is(.glass-form-dialog, .xy-cmd-dialog)[data-open]:not([data-ending-style]) {
-  animation: xy-dialog-fade-in var(--xy-reduced-fade, 150ms) ease-out;
+/* 可逆过渡替代单向 @keyframes：开合半途按 Esc 或点击遮罩可原位平滑退回 */
+:is(.glass-form-dialog, .glass-form-backdrop, .xy-cmd-overlay) {
+  transition: opacity var(--xy-reduced-fade, 150ms) ease-out;
 }
-:is(.glass-form-backdrop, .xy-cmd-overlay)[data-open]:not([data-ending-style]) {
-  animation: xy-dialog-fade-in var(--xy-reduced-fade, 150ms) ease-out;
+:is(.glass-form-dialog, .glass-form-backdrop, .xy-cmd-overlay):is([data-starting-style], [data-ending-style]) {
+  opacity: 0;
+}
+:is(.glass-form-dialog, .glass-form-backdrop, .xy-cmd-overlay)[data-ending-style] {
+  pointer-events: none;
+  transition-duration: 120ms;
 }
 
 [data-slot="toast"] {
@@ -119,29 +119,24 @@ details > summary {
 
 /* Spatial motion opt-in (Modern Web Guidance: prefers-reduced-motion: no-preference) */
 @media (prefers-reduced-motion: no-preference) {
-  @keyframes xy-dialog-enter {
-    from { opacity: 0; scale: 0.965; }
-    to { opacity: 1; scale: 1; }
+  .glass-form-dialog {
+    transition:
+      opacity 200ms var(--xy-ease),
+      scale 220ms var(--xy-ease-spring),
+      translate 220ms var(--xy-ease-spring);
   }
-  @keyframes xy-cmd-enter {
-    from { opacity: 0; scale: 0.975; translate: 0 -10px; }
-    to { opacity: 1; scale: 1; translate: 0 0; }
+  .glass-form-dialog:is([data-starting-style], [data-ending-style]) {
+    opacity: 0;
+    scale: 0.965;
   }
-  @keyframes xy-cmd-enter-mobile {
-    from { opacity: 0; translate: 0 24px; }
-    to { opacity: 1; translate: 0 0; }
+  .glass-form-dialog[data-ending-style] {
+    transition-duration: 135ms;
   }
-
-  .glass-form-dialog[data-open]:not([data-ending-style]) {
-    animation: xy-dialog-enter 200ms var(--xy-ease-spring);
+  :is(.glass-form-backdrop, .xy-cmd-overlay) {
+    transition: opacity 200ms var(--xy-ease);
   }
-  .xy-cmd-dialog[data-xy-motion="command-palette"][data-open]:not([data-ending-style]) {
-    animation: xy-cmd-enter 200ms var(--xy-ease-spring);
-  }
-  @media (max-width: 767px) {
-    .xy-cmd-dialog[data-xy-motion="command-palette"][data-open]:not([data-ending-style]) {
-      animation: xy-cmd-enter-mobile 200ms var(--xy-ease-spring);
-    }
+  :is(.glass-form-backdrop, .xy-cmd-overlay)[data-ending-style] {
+    transition-duration: 130ms;
   }
 
   :is([data-slot="dialog-overlay"], [data-xy-motion="backdrop"], [data-xy-phone-sheet] > .xy-overlay-backdrop, .xy-overlay-backdrop[data-xy-phone-sheet]) {

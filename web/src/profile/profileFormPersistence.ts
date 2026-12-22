@@ -1,9 +1,6 @@
-import {
-  deleteProfile,
-  getStoredProfiles,
-  saveProfile,
-  type UserProfile,
-} from "./profileManager";
+import { birthProfileSchema } from "../components/shared/form/schemas";
+import { validateWithSchema } from "../components/shared/form/xuanyuForm";
+import { deleteProfile, getStoredProfiles, saveProfile, type UserProfile } from "./profileManager";
 import { sageToUserProfile, type SageCase } from "./sageCaseData";
 
 export interface ProfileFormValues {
@@ -27,25 +24,26 @@ export function buildValidatedProfile(
 ): { ok: true; profile: UserProfile } | { ok: false; error: string } {
   const lngNum = Number(fields.longitude);
   const latNum = Number(fields.latitude);
-  if (!Number.isFinite(lngNum) || lngNum < -180 || lngNum > 180) {
-    return { ok: false, error: "经度需在 -180° 至 180° 之间" };
-  }
-  if (!Number.isFinite(latNum) || latNum < -90 || latNum > 90) {
-    return { ok: false, error: "纬度需在 -90° 至 90° 之间" };
-  }
-  if (!/^[+-]\d{2}:\d{2}$/.test(fields.zone.trim())) {
-    return { ok: false, error: "时区格式应为 ±HH:MM（如 +08:00）" };
+  const check = validateWithSchema(birthProfileSchema, {
+    date: fields.date,
+    time: fields.time,
+    zone: fields.zone,
+    longitude: lngNum,
+    latitude: latNum,
+  });
+  if (!check.ok) {
+    return { ok: false, error: check.firstMessage };
   }
   const profile: UserProfile = {
     id: editingProfile?.id ?? `profile-${globalThis.crypto?.randomUUID?.() ?? `${Date.now()}-${Math.random()}`}`,
     name: fields.name.trim() || "未命名档案",
     gender: fields.gender,
     category: fields.category,
-    date: fields.date,
-    time: fields.time.length === 5 ? `${fields.time}:00` : fields.time,
-    zone: fields.zone.trim(),
-    latitude: Number(latNum.toFixed(4)),
-    longitude: Number(lngNum.toFixed(4)),
+    date: check.output.date,
+    time: check.output.time.length === 5 ? `${check.output.time}:00` : check.output.time,
+    zone: check.output.zone,
+    latitude: Number(check.output.latitude.toFixed(4)),
+    longitude: Number(check.output.longitude.toFixed(4)),
     cityName: fields.cityName.trim() || undefined,
     isDst: fields.isDst,
     notes: fields.notes.trim() || undefined,

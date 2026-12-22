@@ -6,7 +6,7 @@ import { PAIPAN_OPTIONS, SCHOOL_OPTIONS, qijuMethodOptionsFor, qijuMethodSelectV
   GODS_PRESET_OPTIONS, JIGONG_MODE_OPTIONS, ANGAN_MODE_OPTIONS, SHIFT_ZHIFU_OPTIONS,
   YEARJIA_JU_OPTIONS, DAYJIA_JU_OPTIONS, KEJIA_FENDUN_OPTIONS, JINHAN_MENPAI_OPTIONS,
   YUEJIA_QIJU_OPTIONS, godsPresetApplies } from "../../platform/qimen/DunJiaOptions.js";
-import { TAIYI_ACCUM_OPTIONS, TAIYI_STYLE_OPTIONS } from "../../platform/sanshi";
+import { TAIYI_ACCUM_OPTIONS, TAIYI_DAY_CONST_OPTIONS, TAIYI_STYLE_OPTIONS, TAIYI_YEAR_BOUND_OPTIONS } from "../../platform/sanshi";
 import { TAIYI_SCHOOL_OPTIONS } from "../../platform/taiyi/taiyiSchool.js";
 import { ASC_RA_OPTIONS, normalizeAscRaMode } from "../../platform/suzhan/ascRaMode";
 import { normalizeQimenOverlayOptions } from "../../platform/qimen/qimenOverlays.js";
@@ -46,6 +46,8 @@ const SANSHI_EXTRA_FIELDS: ExtraField[] = [
   { key:"feiMenZhongShow", label:"中宫门位显示", options:binary("留空", "标中"), defaultValue:false, boolean:true },
   ...["mixTian", "mixXing", "mixMen", "mixShen"].map((key,index) => ({ key, label:["天盘层", "九星层", "八门层", "九神层"][index], options:choices(["", "默认"], ["zhuan", "转盘"], ["fei", "飞盘"]), defaultValue:"" })),
   { key:"gameTheory", label:"博弈", options:binary("关闭", "开启"), defaultValue:0 },
+  { key:"taiyiYearBound", label:"年月计交界", options:TAIYI_YEAR_BOUND_OPTIONS, defaultValue:"pillar" },
+  { key:"taiyiDayConst", label:"日计积日", options:TAIYI_DAY_CONST_OPTIONS, defaultValue:"sync" },
   ...Object.entries(TAIYI_SCHOOL_OPTIONS).map(([key, options]) => ({
     key:`taiyiSchool_${key}`, label:({ jishen:"计神方向", wenchang:"文昌重留", keJianChen:"客算间辰", sanji:"三基起宫", youshen:"游神方向" } as Record<string, string>)[key] || key,
     options:options as Choice[], defaultValue:"default",
@@ -175,6 +177,8 @@ export function SanShiOptions(p:Props) {
       <Field label="太乙计类" value={p.taiyiStyle} onChange={p.setTaiyiStyle} options={TAIYI_STYLE_OPTIONS} disabled={p.zeriMode} />
       <Field label="太乙积年法" value={p.taiyiAccum} onChange={p.setTaiyiAccum} options={TAIYI_ACCUM_OPTIONS} />
       <Field label="太乙时间基准" value={p.taiyiTimeBasis} onChange={p.setTaiyiTimeBasis} options={DIRECT_TRUE_TIME_OPTIONS} disabled={p.zeriMode} />
+      {field("taiyiYearBound", { disabled: p.zeriMode })}
+      {field("taiyiDayConst", { disabled: p.zeriMode })}
       {field("gameTheory", { disabled: p.zeriMode })}
       {Object.keys(TAIYI_SCHOOL_OPTIONS).map(key => field(`taiyiSchool_${key}`))}
     </div></SidebarSection>

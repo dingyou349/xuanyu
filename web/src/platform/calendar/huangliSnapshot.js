@@ -5,6 +5,8 @@ import { parseCivilInputDate } from './civilCalendar.js';
 import { civilWutuDay, civilYearAuspicious } from './civilTongshu.js';   // [Q-458/T-421] 乌兔九星值日(与 lunar 的「九星值日」非同一体系)
 import { EVENT_CATEGORIES } from './tongshuData';
 
+const MONTH_JIE = ['立春', '惊蛰', '清明', '立夏', '芒种', '小暑', '立秋', '白露', '寒露', '立冬', '大雪', '小寒'];
+
 function joinArr(arr, sep = '、') {
 	return (Array.isArray(arr) ? arr : []).filter(Boolean).join(sep);
 }
@@ -21,7 +23,12 @@ export function buildHuangliSnapshotText(day, opts) {
 	lines.push(`农历：${day.lunar.text}`);
 	lines.push(`干支：${day.lunar.yearGZ}年 ${day.lunar.monthGZ}月 ${day.lunar.dayGZ}日`);
 	lines.push(`生肖：${day.lunar.shengxiao}`);
-	if (day.lunar.jieqi) { lines.push(`节气：${day.lunar.jieqi}${day.lunar.jieqiTime ? `（交节 ${day.lunar.jieqiTime}）` : '（当日交节）'}`); }
+	if (day.lunar.jieqi) {
+		lines.push(`节气：${day.lunar.jieqi}${day.lunar.jieqiTime ? `（交节 ${day.lunar.jieqiTime}）` : '（当日交节）'}`);
+		if (MONTH_JIE.indexOf(day.lunar.jieqi) >= 0) {
+			lines.push(`干支口径：历书按日，本日整日记${day.lunar.monthGZ}月${day.lunar.jieqi === '立春' ? `、${day.lunar.yearGZ}年` : ''}；按时刻排的盘在交节前仍属上一${day.lunar.jieqi === '立春' ? '年、上一月' : '月'}`);
+		}
+	}
 	if (joinArr(day.solar.festivals)) { lines.push(`节日：${joinArr(day.solar.festivals)}`); }
 
 	lines.push('');
@@ -35,7 +42,8 @@ export function buildHuangliSnapshotText(day, opts) {
 	// AI 拿不到这一日是吉建还是凶建。与卡片同源 day.jianchu.jx。
 	lines.push(`建除十二神：${day.jianchu.name}日${day.jianchu.jx ? `（${day.jianchu.jx}）` : ''}`);
 	lines.push(`黄黑道值神：${day.tianshen.name}（${day.tianshen.type}·${day.tianshen.luck}）`);
-	lines.push(`二十八宿：${day.xiu.name}${day.xiu.zheng || ''}${day.xiu.animal || ''}（${day.xiu.xiang}·${day.xiu.luck}）`);
+	const xiuAlt = day.xiu.luckTwoGrade && day.xiu.luckTwoGrade !== day.xiu.luck ? `；只分吉凶的两分法作「${day.xiu.luckTwoGrade}」` : '';
+	lines.push(`二十八宿：${day.xiu.name}${day.xiu.zheng || ''}${day.xiu.animal || ''}（${day.xiu.xiang}·${day.xiu.luck}${xiuAlt}）`);
 	if (day.nineStar) { lines.push(`九星值日：${day.nineStar.name}`); }
 	// [Q-458/T-421] 乌兔九星值日:月历每格早已叠画(太阳/太阴另加标记、吉凶着色),而快照里的「九星值日」
 	// 是 lunar 口径的另一套体系 —— 两者不可互推,此前 AI 只看到后者。与网格同源 wutuForDate。

@@ -8,14 +8,11 @@ import { EXPORT_ACTION_LABEL } from "../design/uiCopy";
 import { haptic } from "../mobile/mobileHaptics";
 import type { AiExportFormat } from "../platform/aiExport";
 import { PRIMARY_SECTION_NAV } from "../routes/workbenchNavigationHistory";
+import { APPEARANCE_OPTIONS as APPEARANCE_ITEMS } from "./appearance";
 import type { AppearanceMode } from "./PrecisionTopRail";
 import type { TopBarActionsProps } from "./TopBarActions";
 
-const APPEARANCE_ITEMS: readonly { id: AppearanceMode; label: string; desc: string }[] = [
-  { id: "ink", label: "松墨", desc: "深邃暗房" },
-  { id: "xuan", label: "宣纸", desc: "温润暖纸" },
-  { id: "snow", label: "素白", desc: "纯净明亮" },
-];
+
 
 export interface TopBarMobileToolboxProps {
   open: boolean;

@@ -14,12 +14,14 @@ function applyAstrodataTheme(theme, paperTone) {
   else delete root.dataset.xuanyuTone;
 }
 
+const SAME_ORIGIN = window.location.origin && window.location.origin !== 'null' ? window.location.origin : '';
 if (window.parent !== window) {
   document.documentElement.dataset.embedded = 'true';
   const params = new URLSearchParams(location.search);
   applyAstrodataTheme(params.get('theme'), params.get('paperTone'));
   window.addEventListener('message', (event) => {
     const data = event.data;
+    if (SAME_ORIGIN && event.origin !== SAME_ORIGIN) return;
     if (event.source === window.parent && data?.type === 'astrodata:setTheme' && typeof data.theme === 'string') {
       applyAstrodataTheme(data.theme, data.paperTone);
     }
@@ -371,7 +373,9 @@ function importChart(r){
       if(IMP.requestId!==requestId)return;
       IMP.requestId=null;IMP.timer=null;setImportPending(false);toast(T().importUnconfirmed,'warning');
     },10000);
-    try{window.parent.postMessage({type:'astrodata:importChart',chart,requestId},'*');}
+    const parentOrigin = window.location.origin && window.location.origin !== 'null' ? window.location.origin : '';
+    if(!parentOrigin){clearTimeout(IMP.timer);IMP.requestId=null;IMP.timer=null;setImportPending(false);toast(T().importFailed,'danger');return;}
+    try{window.parent.postMessage({type:'astrodata:importChart',chart,requestId},parentOrigin);}
     catch(_){clearTimeout(IMP.timer);IMP.requestId=null;IMP.timer=null;setImportPending(false);toast(T().importFailed,'danger');}
     return;
   }
@@ -382,6 +386,7 @@ function setImportPending(pending){ui.setImportPending(pending);}
 if(EMBEDDED){
   window.addEventListener('message',function(e){
     const d=e&&e.data;
+    if(!window.location.origin||window.location.origin==='null'||e.origin!==window.location.origin)return;
     if(e.source!==window.parent||!d||d.type!=='astrodata:importResult'||!IMP.requestId||d.requestId!==IMP.requestId)return;
     clearTimeout(IMP.timer);IMP.requestId=null;IMP.timer=null;setImportPending(false);
     toast(d.status==='imported'?T().imported:d.status==='exists'?T().importExists:T().importFailed,d.status==='failed'?'danger':'success');
@@ -456,7 +461,11 @@ function wireEvents(){
     publishLV();
   }
   var z0=url.get('zoom');if(z0)applyZoom(z0);
-  window.addEventListener('message',function(e){var d=e&&e.data;if(d&&d.type==='astrodata:setZoom')applyZoom(d.zoom);});
+  window.addEventListener('message',function(e){
+    var d=e&&e.data;
+    if(!window.location.origin||window.location.origin==='null'||e.origin!==window.location.origin||e.source!==window.parent)return;
+    if(d&&d.type==='astrodata:setZoom')applyZoom(d.zoom);
+  });
   window.addEventListener('resize',publishLV);
   if(document.body)publishLV();else document.addEventListener('DOMContentLoaded',publishLV);
 })();
@@ -466,7 +475,9 @@ if(EMBEDDED){
   document.addEventListener('click',e=>{
     const a=e.target?.closest?.('a[href]');
     if(!a||!/^https?:\/\//i.test(a.href))return;
-    e.preventDefault();try{parent.postMessage({type:'astrodata:openExternal',url:a.href},'*');}catch(_){}
+    const parentOrigin = window.location.origin && window.location.origin !== 'null' ? window.location.origin : '';
+    if(!parentOrigin)return;
+    e.preventDefault();try{parent.postMessage({type:'astrodata:openExternal',url:a.href},parentOrigin);}catch(_){}
   },true);
 }
 tryLoad();

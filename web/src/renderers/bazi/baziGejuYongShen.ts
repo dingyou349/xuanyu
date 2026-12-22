@@ -115,6 +115,7 @@ export interface GejuItem {
   tenGod: string;
   gan: string;
   via: string;
+  lujie?: boolean;
 }
 
 export interface YongShenSchool {
@@ -176,16 +177,18 @@ const REL_SHORT: Record<string, string> = {
   劫财: "劫",
 };
 
-function computeGeju(four: BaZiFourColumns): GejuItem | null {
-  const monthCang = four.month?.stemInBranch || [];
-  if (!monthCang.length) return null;
-  const benqi = monthCang[0];
-  const benqiRelRaw = benqi?.relative || "";
-  const benqiRel = REL_SHORT[benqiRelRaw] || benqiRelRaw;
+const LU_ZHI: Record<string, string> = { 甲: "寅", 乙: "卯", 丙: "巳", 丁: "午", 戊: "巳", 己: "午", 庚: "申", 辛: "酉", 壬: "亥", 癸: "子" };
+const REN_ZHI: Record<string, string> = { 甲: "卯", 丙: "午", 戊: "午", 庚: "酉", 壬: "子" };
+const SIKU: Record<string, number> = { 辰: 1, 戌: 1, 丑: 1, 未: 1 };
+const YANG_REN_GAN: Record<string, string> = { 甲: "乙", 丙: "丁", 戊: "己", 庚: "辛", 壬: "癸" };
 
-  if (benqiRel === "比") return { name: "建禄格", tenGod: "比", gan: benqi?.cell || "", via: "月令本气" };
-  if (benqiRel === "劫") return { name: "阳刃格", tenGod: "劫", gan: benqi?.cell || "", via: "月令本气" };
+export type LuRenGeMode = "luren" | "benqi";
 
+function computeGejuByTou(
+  four: BaZiFourColumns,
+  monthCang: BaZiStemBranchNode[],
+  benqi: BaZiStemBranchNode | undefined,
+): GejuItem {
   const touStems = stemCellsExceptDay(four);
   const benqiTou = Boolean(benqi?.cell && touStems.includes(benqi.cell));
   let source = benqi;
@@ -203,6 +206,52 @@ function computeGeju(four: BaZiFourColumns): GejuItem | null {
   const rel = REL_SHORT[relRaw] || relRaw;
   const name = GE_NAME[rel] || (rel ? `${rel}格` : "未定");
   return { name, tenGod: rel, gan: source?.cell || "", via };
+}
+
+function computeGeju(four: BaZiFourColumns, opts?: { luRenGe?: LuRenGeMode }): GejuItem | null {
+  const monthCang = four.month?.stemInBranch || [];
+  if (!monthCang.length) return null;
+  const benqi = monthCang[0];
+  const dayGan = getStemNode(four.day)?.cell || "";
+  const monZhi = getBranchNode(four.month)?.cell || "";
+  const shortRel = (node?: BaZiStemBranchNode) => {
+    const r = node?.relative || "";
+    return REL_SHORT[r] || r;
+  };
+
+  if (opts?.luRenGe === "benqi") {
+    const benqiRel = shortRel(benqi);
+    if (benqiRel === "比") return { name: "建禄格", tenGod: "比", gan: benqi?.cell || "", via: "月令本气比肩" };
+    if (benqiRel === "劫") return { name: "阳刃格", tenGod: "劫", gan: benqi?.cell || "", via: "月令本气劫财" };
+    return computeGejuByTou(four, monthCang, benqi);
+  }
+
+  if (dayGan && monZhi && LU_ZHI[dayGan] === monZhi) {
+    return { name: "建禄格", tenGod: "比", gan: dayGan, via: "月令禄位" };
+  }
+  if (dayGan && monZhi && REN_ZHI[dayGan] === monZhi) {
+    return { name: "阳刃格", tenGod: "劫", gan: YANG_REN_GAN[dayGan] || "", via: "月令刃位" };
+  }
+
+  const touStems = stemCellsExceptDay(four);
+  const isBiJie = (node?: BaZiStemBranchNode) => {
+    const r = shortRel(node);
+    return r === "比" || r === "劫";
+  };
+  if (isBiJie(benqi)) {
+    if (!SIKU[monZhi]) {
+      return { name: "月劫格", tenGod: "劫", gan: benqi?.cell || "", via: "月令本气劫财(阴干无刃)", lujie: true };
+    }
+    const rest = monthCang.map((c, i) => ({ c, i })).filter((o) => o.i > 0 && !isBiJie(o.c));
+    const tou = rest.find((o) => Boolean(o.c.cell && touStems.includes(o.c.cell)));
+    const pick = tou || rest[0];
+    if (pick) {
+      const rel = shortRel(pick.c);
+      return { name: GE_NAME[rel] || (rel ? `${rel}格` : "未定"), tenGod: rel, gan: pick.c.cell || "", via: tou ? "杂气透干" : "杂气暗藏" };
+    }
+  }
+
+  return computeGejuByTou(four, monthCang, benqi);
 }
 
 function computeFuyiYongShen(
@@ -360,11 +409,7 @@ function computeChengBai(
   }
 
   return {
-    verdict,
-    reason,
-    breaks: breaks.map((b) => b.why),
-    rescues,
-    xiang,
+    verdict, reason, breaks: breaks.map((b) => b.why), rescues, xiang,
     note: "按透干十神/月令刑冲机械判定，会合牵制之细致变化请人工复核。",
   };
 }
@@ -372,37 +417,23 @@ function computeChengBai(
 export function computeGejuYongShen(
   four: BaZiFourColumns | null | undefined,
   wuxingStat?: WuxingStrengthResult | null,
+  opts?: { luRenGe?: LuRenGeMode },
 ): GejuYongShenResult | null {
   if (!four) return null;
-  const geju = computeGeju(four);
+  const geju = computeGeju(four, opts);
   const fuyi = computeFuyiYongShen(four, wuxingStat);
   const tiaohou = computeTiaoHou(four);
   const gejuYong = computeGejuYong(four, geju);
   const chengBai = computeChengBai(four, geju, gejuYong);
-
   const schools: YongShenSchool[] = [];
   if (fuyi) schools.push(fuyi);
   if (gejuYong) schools.push(gejuYong);
   if (tiaohou) {
     schools.push({
-      school: "调候派",
-      xi: tiaohou.yong,
-      ji: [],
+      school: "调候派", xi: tiaohou.yong, ji: [],
       note: `${tiaohou.climate}；${tiaohou.school}·${tiaohou.version}调候用神。调候以寒暖燥湿论急缓，本派不单列忌神。`,
     });
   }
-
-  return {
-    geju,
-    chengBai,
-    yongshen: fuyi,
-    tiaohou,
-    bianGe: null,
-    zaGe: null,
-    bingyao: null,
-    tongguan: null,
-    gejuYong,
-    schools,
-  };
+  return { geju, chengBai, yongshen: fuyi, tiaohou, bianGe: null, zaGe: null, bingyao: null, tongguan: null, gejuYong, schools };
 }
 

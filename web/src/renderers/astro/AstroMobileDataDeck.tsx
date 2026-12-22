@@ -31,6 +31,8 @@ export interface AstroMobileDataDeckProps {
   focusedPlanetId?: string;
   activeAspectPair?: [string, string] | null;
   onSelectAspectPair?: (pair: [string, string] | null) => void;
+  controlledTab?: DeckTabId;
+  hideInternalTabs?: boolean;
 }
 
 export type DeckTabId = "planets" | "aspects" | "houses" | "elements" | "classical";
@@ -94,8 +96,11 @@ export function AstroMobileDataDeck({
   focusedPlanetId,
   activeAspectPair = null,
   onSelectAspectPair,
+  controlledTab,
+  hideInternalTabs = false,
 }: AstroMobileDataDeckProps) {
-  const [activeTab, setActiveTab] = useState<DeckTabId>("planets");
+  const [internalTab, setActiveTab] = useState<DeckTabId>("planets");
+  const activeTab: DeckTabId = controlledTab ?? internalTab;
   const [aspectSubView, setAspectSubView] = useState<"list" | "matrix">("list");
   const { palette: astrolabePalette } = useAstroWheelAppearance();
   const readingTitle = useRef<HTMLHeadingElement>(null);
@@ -257,6 +262,7 @@ export function AstroMobileDataDeck({
       role="region"
       aria-label="占星数据分栏"
     >
+      {!hideInternalTabs && (
       <TabsList
         unstyled
         variant="segmented"
@@ -286,6 +292,7 @@ export function AstroMobileDataDeck({
           <span>古典格局</span>
         </TabsTrigger>
       </TabsList>
+      )}
       <div className="mobile-deck-panel-body">
         <TabsContent unstyled keepMounted value="planets">
           {activeTab === "planets" && (

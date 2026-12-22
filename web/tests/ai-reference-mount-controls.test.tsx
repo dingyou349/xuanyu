@@ -1,4 +1,4 @@
-import { closeAiTechniqueDetails, openAiTechniqueDetails } from './helpers/aiWorkspaceNavigation';
+import { closeAiTechniqueDetails, openAiTechniqueDetails, openAiTechniqueTab } from './helpers/aiWorkspaceNavigation';
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { beforeEach, expect, it, vi } from 'vitest';
 import { AIPanel } from '../src/AIPanel';
@@ -38,7 +38,7 @@ beforeEach(() => {
 
 it('直接选择起课时间并按事盘分类多选技法，选择同步到预览区', async () => {
   render(<AIPanel currentChart={current} />);
-  const sheet = await openAiTechniqueDetails(false);
+  const sheet = await openAiTechniqueDetails(false, 'source');
   fireEvent.click(within(sheet).getByRole('button', { name: '起课时间' }));
   fireEvent.click(within(within(sheet).getByRole('region', { name: '起课时间' })).getByRole('button', { name: '挂载此时间' }));
   const technique = await within(sheet).findByLabelText('选择事盘技法');
@@ -51,7 +51,9 @@ it('直接选择起课时间并按事盘分类多选技法，选择同步到预�
   fireEvent.click(screen.getByRole('option', { name: '奇门遁甲' }));
   fireEvent.keyDown(technique, { key: 'Escape' });
   expect(within(sheet).getByRole('button', { name: '保存为事盘' })).toBeVisible();
+  openAiTechniqueTab(sheet, 'preview');
   expect(within(sheet).getByRole('region', { name: '本轮参考资料预览' })).toBeVisible();
+  openAiTechniqueTab(sheet, 'source');
   await waitFor(() => expect(techniqueSummary(technique)).toHaveAttribute('title', expect.stringContaining('奇门遁甲')));
   await closeAiTechniqueDetails();
 });
@@ -62,7 +64,7 @@ it('案例下拉可选择并加载所选存档，然后解除挂载', async () =
   listLocal.mockResolvedValue([saved]);
   getLocal.mockResolvedValue(saved);
   render(<AIPanel currentChart={current} />);
-  const sheet = await openAiTechniqueDetails(false);
+  const sheet = await openAiTechniqueDetails(false, 'source');
   const selfSelect = within(sheet).getByLabelText('本人命盘');
   await within(selfSelect).findByRole('option', { name: /测试案例甲/ });
   fireEvent.change(selfSelect, { target: { value: 'local:saved' } });
@@ -76,7 +78,7 @@ it('加载档案失败时显示错误并保留原选择', async () => {
   listLocal.mockResolvedValue([{ id: 'bad', name: '损坏的存档', recordType: 'case', chart: { params: {} } }]);
   getLocal.mockRejectedValue(new Error('读取失败'));
   render(<AIPanel currentChart={current} />);
-  const sheet = await openAiTechniqueDetails(false);
+  const sheet = await openAiTechniqueDetails(false, 'source');
   const selfSelect = within(sheet).getByLabelText('本人命盘');
   await within(selfSelect).findByRole('option', { name: /损坏的存档/ });
   fireEvent.change(selfSelect, { target: { value: 'local:bad' } });
@@ -86,7 +88,7 @@ it('加载档案失败时显示错误并保留原选择', async () => {
 
 it('没有已有盘时可起课，并编辑刚才选定的时间', async () => {
   render(<AIPanel />);
-  const sheet = await openAiTechniqueDetails(false);
+  const sheet = await openAiTechniqueDetails(false, 'source');
   fireEvent.click(within(sheet).getByRole('button', { name: '起课时间' }));
   const form = within(sheet).getByRole('region', { name: '起课时间' });
   expect(within(form).getByLabelText('日期')).not.toHaveValue('');
@@ -105,7 +107,7 @@ it('没有已有盘时可起课，并编辑刚才选定的时间', async () => {
 
 it('挂载设置内编辑起课时间后，同步更新案例与上下文', async () => {
   render(<AIPanel />);
-  const sheet = await openAiTechniqueDetails(false);
+  const sheet = await openAiTechniqueDetails(false, 'source');
   fireEvent.click(within(sheet).getByRole('button', { name: '起课时间' }));
   const initForm = within(sheet).getByRole('region', { name: '起课时间' });
   fireEvent.click(within(initForm).getByRole('button', { name: '挂载此时间' }));
@@ -117,6 +119,7 @@ it('挂载设置内编辑起课时间后，同步更新案例与上下文', asyn
   expect(save).toBeDisabled();
   fireEvent.click(within(form).getByRole('button', { name: '挂载此时间' }));
   expect(save).toBeEnabled();
+  openAiTechniqueTab(sheet, 'preview');
   await waitFor(() => expect(within(sheet).getByRole('region', { name: '本轮参考资料预览' })).toHaveTextContent('10:20:30'));
   await closeAiTechniqueDetails();
 });
@@ -129,7 +132,7 @@ it('挂载面板仍可进入完整技法与扩展选项', async () => {
 
 it('命盘与事盘显示对应的技法目录，未实现的即时计算有明确提示', async () => {
   render(<AIPanel currentChart={current} />);
-  const sheet = await openAiTechniqueDetails(false);
+  const sheet = await openAiTechniqueDetails(false, 'source');
   const natalMenu = within(sheet).getByLabelText('选择命盘技法');
   openTechniqueMenu(natalMenu);
   expect(await screen.findByRole('option', { name: '八字' })).toBeVisible();
@@ -158,7 +161,8 @@ it('已保存事盘的技法分组沿用参考端的术数域', async () => {
 
 it('果老和坚七政按参考端独立选择，互不改变挂载状态', async () => {
   render(<AIPanel currentChart={current} />);
-  const sheet = await openAiTechniqueDetails(false);
+  const sheet = await openAiTechniqueDetails(false, 'source');
+  fireEvent.click(within(sheet).getByRole('button', { name: '清空技法' }));
   openTechniqueMenu(within(sheet).getByLabelText('选择命盘技法'));
   const first = await screen.findByRole('option', { name: '七政四余' });
   const second = screen.getByRole('option', { name: '七政四余（七政）' });
@@ -175,14 +179,14 @@ it('果老和坚七政按参考端独立选择，互不改变挂载状态', asyn
 
 it('技法选择可一键清空并同步挂载面板', async () => {
   render(<AIPanel currentChart={current} />);
-  const sheet = await openAiTechniqueDetails(false);
+  const sheet = await openAiTechniqueDetails(false, 'source');
   fireEvent.click(within(sheet).getByRole('button', { name: '清空技法' }));
   expect(techniqueSummary(within(sheet).getByLabelText('选择命盘技法'))).toHaveAttribute('title', '选择命盘技法');
 });
 
 it('一键挂载当前可按起课时间计算的式法，并与分析页同步', async () => {
   render(<AIPanel currentChart={current} />);
-  const sheet = await openAiTechniqueDetails(false);
+  const sheet = await openAiTechniqueDetails(false, 'source');
   fireEvent.click(within(sheet).getByRole('button', { name: '起课时间' }));
   fireEvent.click(within(within(sheet).getByRole('region', { name: '起课时间' })).getByRole('button', { name: '挂载此时间' }));
   const button = within(sheet).getByRole('button', { name: '一键选用可计算式法' });
@@ -205,7 +209,7 @@ it('一键挂载当前可按起课时间计算的式法，并与分析页同步'
 
 it('时间修改尚未应用时不能批量挂载旧时间', async () => {
   render(<AIPanel />);
-  const sheet = await openAiTechniqueDetails(false);
+  const sheet = await openAiTechniqueDetails(false, 'source');
   fireEvent.click(within(sheet).getByRole('button', { name: '起课时间' }));
   fireEvent.click(within(within(sheet).getByRole('region', { name: '起课时间' })).getByRole('button', { name: '挂载此时间' }));
   fireEvent.click(within(sheet).getByRole('button', { name: '编辑时间' }));

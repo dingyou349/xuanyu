@@ -25,7 +25,7 @@ export interface YearSolarTermEntry {
   fullText: string;
 }
 
-export type AuspiciousPurposeId = "all" | "marry" | "move" | "open" | "travel" | "build";
+export type AuspiciousPurposeId = "all" | "marry" | "move" | "open" | "wealth" | "travel" | "build" | "pray";
 
 export interface AuspiciousPurposeDef {
   id: AuspiciousPurposeId;
@@ -37,9 +37,11 @@ export const AUSPICIOUS_PURPOSES: readonly AuspiciousPurposeDef[] = [
   { id: "all", label: "全部", keywords: [] },
   { id: "marry", label: "嫁娶", keywords: ["嫁娶", "订盟", "纳采"] },
   { id: "move", label: "搬家入宅", keywords: ["入宅", "移徙", "安床"] },
-  { id: "open", label: "开市", keywords: ["开市", "立券", "交易"] },
+  { id: "open", label: "开市", keywords: ["开市", "开业"] },
+  { id: "wealth", label: "签约纳财", keywords: ["立券", "交易", "纳财"] },
   { id: "travel", label: "出行", keywords: ["出行", "远行"] },
-  { id: "build", label: "动土", keywords: ["动土", "修造", "起基"] },
+  { id: "build", label: "动土修造", keywords: ["动土", "修造", "起基"] },
+  { id: "pray", label: "祈福会友", keywords: ["祈福", "会亲友", "斋醮"] },
 ];
 
 export interface UpcomingAuspiciousDay {

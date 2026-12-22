@@ -135,11 +135,11 @@ function useSky({
   return { sky, error, busy, hasBirth, query, natalParams: params };
 }
 
-function ErrorState({ error, busy, hasBirth, onRetry }: { error: string; busy: boolean; hasBirth: boolean; onRetry: () => void }) {
+function ErrorState({ error, busy, hasBirth, hasResult, onRetry }: { error: string; busy: boolean; hasBirth: boolean; hasResult: boolean; onRetry: () => void }) {
   return (
     <>
       {!hasBirth && <p role="status">缺少本命真实出生数据，不能产生主限天球几何。</p>}
-      {busy && <TechniqueSkeleton layout="sky" scope="stage" label="主限天球" action="计算" />}
+      {busy && (hasResult ? <p role="status">正在更新主限天球…</p> : <TechniqueSkeleton layout="sky" scope="stage" label="主限天球" action="计算" />)}
       {error && (
         <div role="alert">
           <p>{error}</p>
@@ -308,7 +308,7 @@ export function PrimaryDirSpherePanel(props: Props) {
   const effectiveYears =
     query?.pdYears ??
     originalPrimaryAxisYears(axisYearsOverride, Number(readOriginalPdSettings(props.chart, props.chartParams).pdYears));
-  const status = <ErrorState error={error} busy={busy} hasBirth={hasBirth} onRetry={() => setSettingsRevision((r) => r + 1)} />;
+  const status = <ErrorState error={error} busy={busy} hasBirth={hasBirth} hasResult={Boolean(sky)} onRetry={() => setSettingsRevision((r) => r + 1)} />;
   const extensions = hasBirth && query && (
     <SphereExtensions
       query={query}

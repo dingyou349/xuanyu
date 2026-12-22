@@ -1,18 +1,23 @@
 import React, { useMemo, useState, type Dispatch, type RefObject, type SetStateAction } from "react";
-import { CheckCircle2, ChevronLeft, ChevronRight, Copy, Download, ExternalLink, FileText } from "lucide-react";
+import { ChevronLeft, ChevronRight } from "lucide-react";
+import { BottomSheet } from "../../components/ui/adaptive-dialog";
 import { Button } from "../../components/ui/button";
+import { RESPONSIVE_QUERIES } from "../../design/breakpoints";
+import { useMediaQuery } from "../../hooks/useMediaQuery";
 import { displayNumbers } from "../dianjiBlocks";
 import type { DianjiEntityHit } from "../dianjiEntities";
 import type { DianjiExportFormat, DianjiExportScope } from "../dianjiExport";
 import type { DianjiOfflineStatus } from "../dianjiOffline";
+import { resolveDianjiCategoryPlate } from "../dianjiPlate";
 import { DianjiParagraphRow, type ConvertedParaNoteItem, type EditingParaDraft } from "../DianjiParagraphRow";
 import type { DianjiNoteColor, DianjiNoteEntry, DianjiUiState } from "../dianjiState";
-import { dianjiReadingStatusText } from "../dianjiText";
 import type { DianjiBlock, DianjiBookDetail, DianjiChapterMeta, DianjiChapterResponse } from "../dianjiTypes";
+import { DianjiColophonCard } from "./DianjiColophonCard";
 import { DianjiEntityCard } from "./DianjiEntityCard";
 import { DianjiSelectionBar } from "./DianjiFloatingControls";
 import { DianjiFolios } from "./DianjiFolio";
 import { DianjiMeipi, MEI_MIN_CHARS, MEI_TEXT_MIN, meiBandPx, meiPerCol, meiTextRoom } from "./DianjiMeipi";
+import { DianjiMobileParagraphSheet } from "./DianjiMobileParagraphSheet";
 import type { SelectionBarState } from "./dianjiReaderUtils";
 
 export interface DianjiPaperColumnProps {
@@ -25,6 +30,7 @@ export interface DianjiPaperColumnProps {
   paperStyle: React.CSSProperties;
   isPagedMode: boolean;
   isCompactViewport: boolean;
+  focusMode?: boolean;
   pagedIndex: number;
   pagedTotal: number;
   pagedMetrics: { width: number; colWidth: number; gap: number; cols: number };
@@ -97,7 +103,7 @@ export interface DianjiPaperColumnProps {
  */
 export function DianjiPaperColumn({
   book, chapter, chapterData, state, onPatchState, paperRef, paperStyle, isPagedMode,
-  isCompactViewport, pagedIndex, pagedTotal, pagedMetrics, pagedViewportRef, pagedFlowRef,
+  isCompactViewport, focusMode = false, pagedIndex, pagedTotal, pagedMetrics, pagedViewportRef, pagedFlowRef,
   setPagedIndex, stepPaged, prevChapterInfo, nextChapterInfo, onNavigateChapter,
   sourceTextsCount, convertedSourceTexts, convertedBlocks, displayNums, convertedBaseList,
   paraPages, notesByPara, entsByPara, citeCountsByPara, activeEntityKey = "", activeEntityHit,
@@ -109,7 +115,10 @@ export function DianjiPaperColumn({
   onCopyCitation, onAskAi, onVerifyQuote, onChangeEditingDraft, onSaveNote, onQuickHighlight,
   onCopyChapterSource, onExportOffline, onOpenOfflineManager,
 }: DianjiPaperColumnProps) {
+  const isPhone = useMediaQuery(RESPONSIVE_QUERIES.workbenchPhone, false, { widthFallback: true });
   const [hotMeipiId, setHotMeipiId] = useState("");
+  const [mobileParaIdx, setMobileParaIdx] = useState<number | null>(null);
+  const [colophonTipOpen, setColophonTipOpen] = useState(false);
 
   const resolvedNums = useMemo(
     () =>
@@ -150,16 +159,19 @@ export function DianjiPaperColumn({
     [meiActive, meiBand, paperStyle],
   );
 
+  const plate = resolveDianjiCategoryPlate(book.category);
+
   const mastheadNode = (
-    <header className="xy-dianji-chapter-masthead">
+    <header className="xy-dianji-chapter-masthead" data-plate={plate.key}>
       <div className="xy-dianji-masthead-eyebrow">
+        {book.category && <span className="xy-dj-masthead-cat" data-plate={plate.key}>{book.category}</span>}
         <span className="xuanyu-script-keep">《{displayText(book.title)}》</span>
         {(book.dynasty || book.author) && (
           <span className="xuanyu-script-keep">
             · {[book.dynasty || book.era, book.author ? displayText(book.author) : ""].filter(Boolean).join(" ")}
           </span>
         )}
-        <span>· {state.layer === "base" ? "底本层（原始行款）" : "阅读层"}</span>
+        {state.layer === "base" && <span className="xy-dj-masthead-layer">底本层 · 原始行款</span>}
       </div>
       <h2 className="xy-dianji-masthead-title xuanyu-script-keep">{displayText(chapterData.title || `第 ${chapter + 1} 卷`)}</h2>
       <div className="xy-dianji-masthead-meta">
@@ -185,20 +197,33 @@ export function DianjiPaperColumn({
           {book.source?.name && (
             <button
               type="button"
-              className="xy-dianji-masthead-pill"
-              onClick={() => {
-                if (isPagedMode) setPagedIndex(Math.max(0, pagedTotal - 1));
-                else document.getElementById("xy-dj-colophon")?.scrollIntoView({ behavior: "smooth", block: "center" });
-              }}
+              className={`xy-dianji-masthead-pill${colophonTipOpen ? " is-active" : ""}`}
+              aria-expanded={colophonTipOpen}
+              onClick={() => setColophonTipOpen((v) => !v)}
             >
-              据 {book.source.name.replace(/\s*\([^)]*\)/, "")} · {book.source.license || "CC BY-SA 4.0"}
+              底本牌记
             </button>
           )}
         </div>
       </div>
-      {state.layer === "reading" && book.readingStatus === "machine-punctuated-initial" && (
-        <div className="mt-2 text-[11px] text-xy-text-muted">
-          阅读层含自动句读，考据引文请对照「底本」或「对照」层。
+      {colophonTipOpen && (
+        <div className="xy-dj-masthead-tip">
+          <span>
+            据 {book.source?.name?.replace(/\s*\([^)]*\)/, "") || "玄语典籍库"} · {book.source?.license || "CC BY-SA 4.0"}
+            {state.layer === "reading" && book.readingStatus === "machine-punctuated-initial"
+              ? "；阅读层含自动句读，考据引文请对照「底本」或「对照」层。"
+              : "。"}
+          </span>
+          <button
+            type="button"
+            className="xy-dj-link-btn shrink-0"
+            onClick={() => {
+              if (isPagedMode) setPagedIndex(Math.max(0, pagedTotal - 1));
+              else document.getElementById("xy-dj-colophon")?.scrollIntoView({ behavior: "smooth", block: "center" });
+            }}
+          >
+            卷末完整牌记
+          </button>
         </div>
       )}
     </header>
@@ -238,7 +263,10 @@ export function DianjiPaperColumn({
           activeEntityKey={activeEntityKey}
           citeCount={citeCountsByPara?.[idx] || 0}
           displayText={displayText}
-          onFocusToggle={onFocusToggle}
+          onFocusToggle={(p) => {
+            onFocusToggle(p);
+            if (isPhone && !focusMode) setMobileParaIdx(p);
+          }}
           onToggleInlineNote={onToggleInlineNote}
           onOpenNoteInRail={onOpenNoteInRail}
           onOpenEntity={onOpenEntity}
@@ -256,44 +284,15 @@ export function DianjiPaperColumn({
     );
 
   const colophonNode = (
-    <section id="xy-dj-colophon" className="xy-dianji-colophon-card" aria-label="版本与开放来源牌记" data-testid="dianji-colophon-card">
-      <div className="xy-dianji-colophon-head">
-        <span className="xy-dianji-colophon-seal">版本来源与开放许可牌记</span>
-        <span className="xy-dianji-colophon-offline">
-          {offlineStatus?.fullLibraryReady ? (
-            <><CheckCircle2 className="size-3.5 text-xy-success" /><span>全库已离线就绪</span></>
-          ) : <span>本卷已自动缓存在本机</span>}
-        </span>
-      </div>
-      <div className="xy-dianji-colophon-grid">
-        {book.edition && <div><strong className="text-xy-text">底本版本：</strong><span className="xuanyu-script-keep">{displayText(book.edition)}</span></div>}
-        <div>
-          <strong className="text-xy-text">文本来源：</strong>
-          <span>
-            {book.source?.name || "玄语典籍库"}
-            {book.source?.retrieved ? `（${book.source.retrieved} 采集）` : ""} · {book.source?.license || "CC BY-SA 4.0"}
-          </span>
-          {book.source?.url && (
-            <a href={book.source.url} target="_blank" rel="noopener noreferrer" className="ml-2 inline-flex items-center gap-0.5 text-xy-accent underline">
-              原站文献 <ExternalLink className="size-3" />
-            </a>
-          )}
-        </div>
-        <div className="text-xy-text-muted">{dianjiReadingStatusText(book.readingStatus, false)}</div>
-      </div>
-      <div className="xy-dianji-colophon-actions">
-        <Button size="xs" variant="outline" onClick={onCopyChapterSource}><Copy className="size-3.5" /> 复制本卷出处</Button>
-        <Button size="xs" variant="outline" disabled={Boolean(exportBusy)} onClick={() => onExportOffline("chapter", "html")}>
-          <FileText className="size-3.5" /> 导出本卷离线页
-        </Button>
-        <Button size="xs" disabled={Boolean(exportBusy)} onClick={() => onExportOffline("book", "html")}>
-          <Download className="size-3.5" /> 导出全书 HTML 电子书
-        </Button>
-        {onOpenOfflineManager && (
-          <Button size="xs" variant="ghost" onClick={onOpenOfflineManager}>离线书库设置</Button>
-        )}
-      </div>
-    </section>
+    <DianjiColophonCard
+      book={book}
+      offlineStatus={offlineStatus}
+      exportBusy={exportBusy}
+      displayText={displayText}
+      onCopyChapterSource={onCopyChapterSource}
+      onExportOffline={onExportOffline}
+      onOpenOfflineManager={onOpenOfflineManager}
+    />
   );
 
   return (
@@ -397,12 +396,38 @@ export function DianjiPaperColumn({
       )}
 
       {activeEntityHit && onCloseEntity && (
-        <DianjiEntityCard
-          hit={activeEntityHit}
-          onClose={onCloseEntity}
-          onSearchAll={onSearchAllEntity}
-          onOpenBook={onOpenBookEntity}
-          onToast={onToast}
+        isPhone ? (
+          <BottomSheet open title={activeEntityHit.ent.label || "实体释义"} onClose={onCloseEntity}>
+            <div className="px-3 pb-4">
+              <DianjiEntityCard hit={activeEntityHit} onClose={onCloseEntity} onSearchAll={onSearchAllEntity} onOpenBook={onOpenBookEntity} onToast={onToast} />
+            </div>
+          </BottomSheet>
+        ) : (
+          <DianjiEntityCard hit={activeEntityHit} onClose={onCloseEntity} onSearchAll={onSearchAllEntity} onOpenBook={onOpenBookEntity} onToast={onToast} />
+        )
+      )}
+
+      {isPhone && mobileParaIdx !== null && convertedSourceTexts[mobileParaIdx] !== undefined && (
+        <DianjiMobileParagraphSheet
+          open
+          paraIdx={mobileParaIdx}
+          paraNo={resolvedNums[mobileParaIdx] || mobileParaIdx + 1}
+          text={convertedSourceTexts[mobileParaIdx] || ""}
+          pageKey={paraPages[mobileParaIdx]}
+          isMarked={markedSet.has(mobileParaIdx)}
+          citeCount={citeCountsByPara?.[mobileParaIdx] || 0}
+          hasAskAi={hasAskAi}
+          onClose={() => setMobileParaIdx(null)}
+          onAskAi={(p) => onAskAi(p)}
+          onQuickHighlight={(p, color) => {
+            const raw = convertedSourceTexts[p] || "";
+            if (raw) onQuickHighlight({ para: p, text: raw.slice(0, 120), start: 0, end: Math.min(120, raw.length), x: 0, y: 0 }, color);
+          }}
+          onToggleMark={onToggleMark}
+          onOpenNoteEditor={(p) => onOpenNoteEditor(p)}
+          onCopyCitation={(p) => void onCopyCitation(p)}
+          onVerifyQuote={(p) => onVerifyQuote(p)}
+          onCitePara={onCitePara}
         />
       )}
     </article>

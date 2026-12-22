@@ -1,0 +1,347 @@
+@layer components {
+  /* ==========================================================================
+     典籍书房 · Apple Books iOS 26/27 Liquid Glass 视觉统一层
+     覆盖：极简 Large Title 标头、液态玻璃胶囊导航、Spotlight 搜索栏、
+           经典必读展架、修复四眼线装右脊书函卡片、弹性筛选条及检索/笔记/云典。
+     严格遵循：全量 --xy-* 语义令牌、零 raw hex、零 !important、双主题清晰。
+     ========================================================================== */
+
+  /* ── 1. Apple Large Title 书房顶栏 & 液态玻璃选项弹层 ── */
+  .xy-dianji-header.xy-dj-ios-header {
+    padding: 18px 26px 10px;
+    border-bottom: 0;
+    background: transparent;
+  }
+
+  .xy-dj-ios-header .xy-dianji-brand-seal {
+    width: 36px;
+    height: 36px;
+    border-radius: 12px;
+    border: 0.5px solid color-mix(in srgb, var(--xy-accent) 26%, var(--xy-hairline));
+    background: color-mix(in srgb, var(--xy-accent) 12%, var(--xy-surface-raised));
+    box-shadow: inset 0 0.5px 0 var(--xy-specular-top);
+  }
+
+  .xy-dj-ios-header .xy-dianji-title {
+    font-size: 25px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    line-height: 1.15;
+  }
+
+  .xy-dj-header-meta {
+    font-family: var(--xy-font-mono);
+    font-size: 12px;
+    color: var(--xy-text-muted);
+    letter-spacing: 0.01em;
+    white-space: nowrap;
+  }
+
+  .xy-dj-header-actions {
+    gap: 8px;
+  }
+
+  .xy-dj-offline-progress-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 30px;
+    padding: 0 11px;
+    border-radius: var(--xy-radius-full, 999px);
+    border: 0.5px solid color-mix(in srgb, var(--xy-accent) 32%, var(--xy-hairline));
+    background: color-mix(in srgb, var(--xy-accent) 10%, var(--xy-surface-raised));
+    color: var(--xy-accent);
+    font-size: 11.5px;
+    font-weight: 500;
+    cursor: pointer;
+  }
+
+  .xy-dj-desktop-more-orb,
+  .xy-dj-mobile-orb-btn {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 34px;
+    height: 34px;
+    min-width: 34px;
+    min-height: 34px;
+    padding: 0;
+    border: 0.5px solid var(--xy-hairline);
+    border-radius: var(--xy-radius-full, 999px);
+    background: var(--xy-glass-orb-bg, var(--xy-surface-raised));
+    color: var(--xy-text-secondary);
+    box-shadow: inset 0 0.5px 0 var(--xy-specular-top);
+    cursor: pointer;
+    touch-action: manipulation;
+    transition: transform 160ms var(--xy-ios-ease-liquid, ease), background-color 140ms ease, color 140ms ease;
+  }
+
+  .xy-dj-mobile-orb-btn {
+    width: 36px;
+    height: 36px;
+    min-width: 36px;
+    min-height: 36px;
+  }
+
+  .xy-dj-mobile-orb-btn--accent {
+    color: var(--xy-accent);
+    border-color: color-mix(in srgb, var(--xy-accent) 30%, var(--xy-hairline));
+    background: color-mix(in srgb, var(--xy-accent) 10%, var(--xy-surface-raised));
+  }
+
+  .xy-dj-desktop-more-orb:active,
+  .xy-dj-mobile-orb-btn:active {
+    transform: scale(0.92);
+  }
+
+  .xy-dj-orb-status-dot {
+    position: absolute;
+    top: 6px;
+    right: 6px;
+    width: 6px;
+    height: 6px;
+    border-radius: var(--xy-radius-full, 999px);
+    background: var(--xy-success);
+    box-shadow: 0 0 0 1.5px var(--xy-surface-raised);
+  }
+
+  .xy-dj-ios-menu-popover {
+    border-radius: 20px;
+    border: 0.5px solid var(--xy-hairline);
+    background: color-mix(in srgb, var(--xy-surface-raised) 92%, transparent);
+    box-shadow: var(--xy-shadow-floating);
+  }
+
+  @supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
+    .xy-dj-ios-menu-popover {
+      -webkit-backdrop-filter: blur(26px) saturate(1.8);
+      backdrop-filter: blur(26px) saturate(1.8);
+    }
+  }
+
+  .xy-dj-ios-menu-group {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .xy-dj-ios-menu-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    padding: 9px 10px;
+    border: 0;
+    border-radius: 13px;
+    background: transparent;
+    color: var(--xy-text);
+    text-align: left;
+    cursor: pointer;
+    transition: background-color 140ms ease;
+  }
+
+  .xy-dj-ios-menu-icon {
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 30px;
+    height: 30px;
+    border-radius: 9px;
+    background: color-mix(in srgb, var(--xy-accent) 11%, var(--xy-surface-sunken));
+    color: var(--xy-accent);
+  }
+
+  .xy-dj-ios-menu-copy {
+    flex: 1 1 0%;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+  }
+
+  .xy-dj-ios-menu-title {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--xy-text);
+  }
+
+  .xy-dj-ios-menu-sub {
+    font-size: 11px;
+    color: var(--xy-text-muted);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  /* ── 2. 液态玻璃浮动分段导航 & Apple Spotlight 搜索条 ── */
+  .xy-dianji-nav-bar.xy-dj-ios-nav-bar {
+    padding: 4px 26px 14px;
+    gap: 12px 16px;
+    background: transparent;
+    border-bottom: 0.5px solid var(--xy-hairline);
+  }
+
+  .xy-dj-ios-nav-top-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+  }
+
+  .xy-dj-ios-seg-track {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    padding: 3px;
+    border-radius: var(--xy-radius-full, 999px);
+    background: var(--xy-glass-seg-track, var(--xy-surface-sunken));
+    border: 0.5px solid var(--xy-hairline);
+    max-width: 100%;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+  }
+
+  @supports not (scrollbar-width: none) {
+    .xy-dj-ios-seg-track::-webkit-scrollbar,
+    .xy-dianji-curated-track::-webkit-scrollbar {
+      display: none;
+    }
+  }
+
+  .xy-dj-ios-seg-btn {
+    position: relative;
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 32px;
+    padding: 0 14px;
+    border: 0;
+    border-radius: var(--xy-radius-full, 999px);
+    background: transparent;
+    color: var(--xy-text-secondary);
+    font-family: var(--xy-font-ui);
+    font-size: 13px;
+    font-weight: 500;
+    white-space: nowrap;
+    cursor: pointer;
+    touch-action: manipulation;
+    transition: color 150ms ease 40ms;
+  }
+
+  .xy-dj-ios-seg-btn.is-active {
+    color: var(--xy-accent);
+    font-weight: 600;
+  }
+
+  .xy-dj-ios-seg-thumb {
+    z-index: -1;
+    border-radius: var(--xy-radius-full, 999px);
+    background: var(--xy-glass-seg-thumb, var(--xy-surface-raised));
+    box-shadow: var(--xy-glass-seg-shadow, var(--xy-shadow-instrument));
+  }
+
+  .xy-dj-mobile-nav-orbs {
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .xy-dianji-omnibar.xy-dj-ios-spotlight {
+    padding: 3px 4px 3px 6px;
+    border-radius: var(--xy-radius-full, 999px);
+    border: 0.5px solid var(--xy-hairline);
+    background: var(--xy-glass-search-well, var(--xy-surface-sunken));
+    box-shadow: inset 0 0.5px 0 var(--xy-specular-top);
+    gap: 4px;
+  }
+
+  .xy-dj-ios-spotlight input {
+    border: 0;
+    background: transparent;
+    box-shadow: none;
+  }
+
+  .xy-dj-spotlight-go {
+    height: 28px;
+    padding-inline: 11px;
+    font-size: 12px;
+    flex: none;
+  }
+
+  /* ── 3. 手机端（<= 767px）：合并冗余双标头，首屏多出 ~100px 呼吸感 ── */
+  @media (max-width: 767px) {
+    .xy-dianji-nav-bar.xy-dj-ios-nav-bar {
+      flex-direction: column;
+      align-items: stretch;
+      padding: 8px 14px 10px;
+      gap: 8px;
+    }
+
+    .xy-dj-ios-nav-top-row {
+      width: 100%;
+    }
+
+    .xy-dj-ios-seg-track {
+      flex: 1 1 0%;
+    }
+
+    .xy-dj-ios-seg-btn {
+      flex: 1 0 auto;
+      min-height: 30px;
+      padding: 0 10px;
+      font-size: 12.5px;
+    }
+
+    .xy-dianji-omnibar.xy-dj-ios-spotlight {
+      width: 100%;
+      max-width: none;
+      min-width: 0;
+      flex: none;
+    }
+
+    .xy-dianji-curated-card:not(.xy-dj-curated-hardcover) {
+      flex: 0 0 218px;
+      padding: 14px 15px 12px;
+      border-radius: 18px;
+    }
+
+    .xy-dj-book-card-bound .xy-dj-book-card-inner {
+      padding: 13px 12px 11px 14px;
+      gap: 8px;
+    }
+
+    .xy-dianji-book-title {
+      font-size: 15px;
+    }
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .xy-dj-desktop-more-orb:hover,
+    .xy-dj-mobile-orb-btn:hover {
+      background: var(--xy-surface-raised);
+      color: var(--xy-text);
+    }
+
+    .xy-dj-ios-menu-row:hover {
+      background: color-mix(in srgb, var(--xy-text) 5%, transparent);
+    }
+
+    .xy-dj-ios-seg-btn:hover:not(.is-active) {
+      color: var(--xy-text);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .xy-dj-desktop-more-orb,
+    .xy-dj-mobile-orb-btn,
+    .xy-dj-ios-seg-btn {
+      transition: none;
+    }
+  }
+}

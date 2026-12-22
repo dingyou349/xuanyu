@@ -1,4 +1,5 @@
 import "@/styles/modules/result/result.css";
+import "@/styles/modules/result/result-ios27.css";
 import type { CSSProperties, ReactNode } from "react";
 import { ResultStates, type ResultStatesProps } from "./ResultStates";
 import { ResultToolbar, type ResultToolbarProps } from "./ResultToolbar";

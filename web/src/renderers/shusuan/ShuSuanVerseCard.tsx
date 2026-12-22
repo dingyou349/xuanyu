@@ -21,6 +21,8 @@ export interface ShuSuanVerseCardProps {
   verse: string;
   /** Optional secondary commentary or note below the verse. */
   comment?: ReactNode;
+  /** Visual hierarchy: serene reading slip ("default") vs full-width hero codex centerpiece ("featured"). */
+  variant?: "default" | "featured";
   /** Highlight card as active/selected. */
   selected?: boolean;
   onSelect?: () => void;
@@ -32,8 +34,10 @@ export interface ShuSuanVerseCardProps {
 const EMPTY_VERSE_MARKERS = new Set(["—", "暂无数据"]);
 
 /**
- * Song-Dynasty Codex verse slip (`宋刻诗笺`):
- * embossed tabular seal code, Songti serif verse typography, 1-click copy, bookmark/star, and LingShu explanation.
+ * Apple Editorial × Song-Dynasty Codex verse slip (`宋刻诗笺`):
+ * - Quiet resting state: crisp seal code, spacious Songti serif reading body, minimal bookmark & low-contrast 译解.
+ * - Focus/hover reveal: secondary Copy action glides in gently on hover/focus-within (desktop) or card tap (touch).
+ * - Featured centerpiece variant: full-width primary natal verse slip with elevated Songti display rhythm.
  */
 export function ShuSuanVerseCard({
   schoolLabel,
@@ -42,12 +46,14 @@ export function ShuSuanVerseCard({
   meta,
   verse,
   comment,
+  variant = "default",
   selected = false,
   onSelect,
   disableAsk = false,
   className,
 }: ShuSuanVerseCardProps) {
   const [copied, setCopied] = useState(false);
+  const [actionsOpen, setActionsOpen] = useState(false);
   const { isBookmarked, toggleBookmark } = useShuSuanBookmarks();
   const cleanVerse = verse.trim();
   const isEmptyVerse = !cleanVerse || EMPTY_VERSE_MARKERS.has(cleanVerse) || /^未取/.test(cleanVerse);
@@ -55,6 +61,7 @@ export function ShuSuanVerseCard({
   const codeText = code !== null && code !== undefined ? String(code).trim() : "";
   const bookmarkId = makeShuSuanBookmarkId({ schoolLabel, title, code: codeText, verse: cleanVerse });
   const starred = canInteract && isBookmarked(bookmarkId);
+  const isFeatured = variant === "featured";
 
   const handleCopy = async (event: React.MouseEvent<HTMLButtonElement>) => {
     event.stopPropagation();
@@ -77,12 +84,30 @@ export function ShuSuanVerseCard({
     });
   };
 
+  const handleCardClick = () => {
+    if (onSelect) {
+      onSelect();
+      return;
+    }
+    if (canInteract && !isFeatured) {
+      setActionsOpen((prev) => !prev);
+    }
+  };
+
   return (
     <article
-      className={cn("shusuan-verse-card", selected && "is-selected", onSelect && "is-interactive", className)}
+      className={cn(
+        "shusuan-verse-card",
+        isFeatured && "is-featured",
+        selected && "is-selected",
+        onSelect && "is-interactive",
+        className,
+      )}
+      data-variant={variant}
       data-selected={selected ? "true" : undefined}
       data-bookmarked={starred ? "true" : undefined}
-      onClick={onSelect}
+      data-actions-open={actionsOpen || copied ? "true" : undefined}
+      onClick={handleCardClick}
     >
       <header className="shusuan-verse-card-head">
         <div className="shusuan-verse-card-meta">
@@ -96,26 +121,34 @@ export function ShuSuanVerseCard({
           <div className="shusuan-verse-actions">
             <button
               type="button"
-              className="shusuan-verse-action-btn"
+              className={cn("shusuan-verse-action-btn", !isFeatured && "is-revealable")}
               data-active={copied ? "true" : undefined}
               title={`复制「${title}」条文`}
               aria-label={`复制 ${title}`}
               onClick={handleCopy}
             >
-              {copied ? <Check size={11} aria-hidden="true" /> : <Copy size={11} aria-hidden="true" />}
-              <span>{copied ? "已复制" : "复制"}</span>
+              {copied ? <Check size={12} aria-hidden="true" /> : <Copy size={12} aria-hidden="true" />}
+              <span className={isFeatured || copied ? undefined : "shusuan-verse-btn-label"}>
+                {copied ? "已复制" : "复制"}
+              </span>
             </button>
             <button
               type="button"
-              className="shusuan-verse-action-btn"
+              className={cn("shusuan-verse-action-btn", !isFeatured && "is-bookmark-quiet")}
               data-active={starred ? "true" : undefined}
               aria-pressed={starred}
               title={starred ? `取消摘录「${title}」` : `摘录「${title}」重点条文`}
               aria-label={starred ? `取消摘录 ${title}` : `摘录 ${title}`}
               onClick={handleBookmark}
             >
-              <Bookmark size={11} aria-hidden="true" />
-              <span>{starred ? "已摘录" : "摘录"}</span>
+              <Bookmark
+                size={12}
+                aria-hidden="true"
+                fill={starred ? "currentColor" : "none"}
+              />
+              {isFeatured ? (
+                <span>{starred ? "已摘录" : "摘录"}</span>
+              ) : null}
             </button>
             <button
               type="button"
@@ -133,7 +166,7 @@ export function ShuSuanVerseCard({
                 });
               }}
             >
-              <Sparkles size={12} aria-hidden="true" />
+              <Sparkles size={11} aria-hidden="true" />
               <span>译解</span>
             </button>
           </div>
@@ -155,7 +188,7 @@ export function ShuSuanCorpusNote({
   corpusCount?: unknown;
   extra?: string;
 }) {
-  const parts = ["古籍原辞仅供参研，宜结合全局理象与现实际遇品读；你可点击诗笺右上角复制、摘录或由灵枢白话译解。"];
+  const parts = ["古籍原辞仅供参研，宜结合全局理象与现实际遇品读；点诗笺右上角即可摘录、复制或唤起灵枢白话译解。"];
   if (corpusCount !== null && corpusCount !== undefined && String(corpusCount).trim() && String(corpusCount) !== "—") {
     parts.push(`${corpusLabel || "参校条文库"}：${String(corpusCount)} 条`);
   }

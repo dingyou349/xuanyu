@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { ShuSuanInspectorPane } from "./ShuSuanInspectorPane";
 import { ShuSuanCorpusNote, ShuSuanVerseCard } from "./ShuSuanVerseCard";
+import { ShuSuanEditorialMasthead } from "./ShuSuanEditorialMasthead";
 import { ShuSuanDerivationChain } from "./ShuSuanDerivationChain";
 import type { ShuSuanLivePlainSummary } from "./shusuanPlainInsights";
 import { useEffect, useMemo, useState } from "react";
@@ -218,38 +219,41 @@ export function TiebanZhengchuanWorkbench({
   return (
     <>
       <main className="xuanyu-kinastro-board nanji-board zhengchuan-board" aria-label="神数正传盘面">
-        <header className="nanji-board-heading">
-          <h2>神数正传 · 铁板正传</h2>
-          <span>{gender === "male" ? "乾造" : "坤造"}</span>
-        </header>
+        <ShuSuanEditorialMasthead
+          title="神数正传 · 铁板正传"
+          badge={gender === "male" ? "乾造" : "坤造"}
+          pillars={
+            result.ok
+              ? [
+                  { label: "年柱", value: result.input.yearGz },
+                  { label: "月柱", value: result.input.monthGz },
+                  { label: "日柱", value: result.input.dayGz },
+                  { label: "时柱", value: result.input.hourGz },
+                ]
+              : undefined
+          }
+          metrics={
+            result.ok
+              ? [
+                  { label: "考刻", value: String(benming!.ke), accent: true },
+                  { label: "本命数", value: String(benming!.benMingShu), accent: true },
+                  { label: "十二辟卦", value: benming!.biGua || "—" },
+                  { label: "辟卦基数＋序数", value: benming!.base != null ? `${benming!.base} ＋ ${benming!.xuShu}` : "—" },
+                ]
+              : undefined
+          }
+          footnote={
+            result.ok
+              ? `${gender === "male" ? "乾造" : "坤造"} · 求测时辰 ${result.askGz}${askGz.trim() && !isTiebanGanzhi(askGz) ? "（输入不合干支，按本人时柱）" : ""}`
+              : undefined
+          }
+        />
         {!result.ok ? (
           <p role="status" className="nanji-empty">
             暂无数据：{result.reason}
           </p>
         ) : (
           <>
-            <div className="nanji-pillars" aria-label="四柱">
-              {(["年", "月", "日", "时"] as const).map((label, i) => (
-                <div key={label}>
-                  <span>{label}柱</span>
-                  <strong>{[result.input.yearGz, result.input.monthGz, result.input.dayGz, result.input.hourGz][i]}</strong>
-                </div>
-              ))}
-            </div>
-            <p className="nanji-note">
-              {gender === "male" ? "乾造" : "坤造"} · 求测时辰 {result.askGz}
-              {askGz.trim() && !isTiebanGanzhi(askGz) ? "（输入不合干支，按本人时柱）" : ""}
-            </p>
-            <dl className="nanji-meta-grid">
-              {[
-                ["考刻", benming!.ke],
-                ["本命数", benming!.benMingShu],
-                ["十二辟卦", benming!.biGua || "—"],
-                ["辟卦基数＋序数", benming!.base != null ? `${benming!.base} ＋ ${benming!.xuShu}` : "—"],
-              ].map(([label, value]) => (
-                <SharedKeyValueRow as="div" key={String(label)} label={<>{label}</>} value={<>{String(value)}</>} />
-              ))}
-            </dl>
             <ShuSuanDerivationChain
               title="本命推算流程"
               ariaLabel="本命推算流程"

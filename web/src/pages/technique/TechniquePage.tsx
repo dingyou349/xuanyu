@@ -69,11 +69,7 @@ export function TechniquePage({
               aria-label={hasTabList ? undefined : selectedTab?.label ?? label}>
               {traceBanner}
               {step === "input" || !hasResult ? input : (
-                <>
-                  {/* Keep the form mounted so restored records can hydrate the legacy named fields. */}
-                  <div hidden>{input}</div>
-                  <PanelFrame title={label} showHead={false}>{result}</PanelFrame>
-                </>
+                <PanelFrame title={label} showHead={false}>{result}</PanelFrame>
               )}
             </TabsContent>
           )}

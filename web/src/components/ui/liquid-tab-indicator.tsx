@@ -1,6 +1,6 @@
 import { useLayoutEffect, useRef, useState } from "react";
-import { animate } from "motion/react";
-import { REDUCED_MOTION, TAB_SLIDE_SPRING, toMotionSpring } from "@/design/motion";
+import { animate, motionValue, type AnimationPlaybackControls } from "motion/react";
+import { IOS_LIQUID_PILL_SPRING, REDUCED_MOTION, toMotionSpring } from "@/design/motion";
 
 const SELECTED_ITEM_SELECTOR = [
   ':scope > :not(input)[aria-selected="true"]',
@@ -30,23 +30,12 @@ interface IndicatorState {
   selected: HTMLElement;
 }
 
-const TAB_SLIDE_TRANSITION = toMotionSpring(TAB_SLIDE_SPRING);
+const TAB_SLIDE_TRANSITION = toMotionSpring(IOS_LIQUID_PILL_SPRING);
 
 function commitIndicatorBox(el: HTMLElement, box: IndicatorBox) {
   el.style.transform = `translate3d(${box.left}px, ${box.top}px, 0)`;
   el.style.width = `${box.width}px`;
   el.style.height = `${box.height}px`;
-}
-
-function clearIndicatorAnimations(el: HTMLElement, animRef: { current: ReturnType<typeof animate> | null }) {
-  animRef.current?.cancel?.();
-  animRef.current?.stop();
-  animRef.current = null;
-  if (typeof el.getAnimations === "function") {
-    for (const animation of el.getAnimations()) {
-      animation.cancel();
-    }
-  }
 }
 
 /**
@@ -107,15 +96,60 @@ export function measureIndicatorBox(rail: HTMLElement, selected: HTMLElement): I
 }
 
 /**
- * Physics-driven sliding pill indicator for segmented controls, tabs, and nav rails.
- * Driven purely by `motion/react` `TAB_SLIDE_SPRING` (ω=18, ζ=0.72) across both equal-width
- * and variable-width tabs so transitions glide cleanly with zero dual-border rim ghosting.
+ * Physics-driven, fully interruptible sliding pill indicator for segmented controls, tabs, and nav rails.
+ *
+ * Driven by persistent `motionValue` tracks (`left`, `top`, `width`, `height`) so rapid A -> B -> C
+ * taps seamlessly retarget in mid-flight while preserving instantaneous spring velocity (zero snapping
+ * back to B's resting position and zero velocity reset).
  */
 export function LiquidTabIndicator() {
   const indicatorRef = useRef<HTMLSpanElement>(null);
   const prevStateRef = useRef<IndicatorState | null>(null);
-  const animRef = useRef<ReturnType<typeof animate> | null>(null);
+  const tracksRef = useRef<{
+    left: ReturnType<typeof motionValue<number>>;
+    top: ReturnType<typeof motionValue<number>>;
+    width: ReturnType<typeof motionValue<number>>;
+    height: ReturnType<typeof motionValue<number>>;
+    anims: AnimationPlaybackControls[];
+  } | null>(null);
+  if (!tracksRef.current) {
+    tracksRef.current = {
+      left: motionValue(0),
+      top: motionValue(0),
+      width: motionValue(0),
+      height: motionValue(0),
+      anims: [],
+    };
+  }
   const [state, setState] = useState<IndicatorState | null>(null);
+
+  useLayoutEffect(() => {
+    const el = indicatorRef.current;
+    const tracks = tracksRef.current;
+    if (!el || !tracks) return;
+
+    const flushStyles = () => {
+      commitIndicatorBox(el, {
+        left: tracks.left.get(),
+        top: tracks.top.get(),
+        width: tracks.width.get(),
+        height: tracks.height.get(),
+      });
+    };
+
+    const unsubs = [
+      tracks.left.on("change", flushStyles),
+      tracks.top.on("change", flushStyles),
+      tracks.width.on("change", flushStyles),
+      tracks.height.on("change", flushStyles),
+    ];
+
+    return () => {
+      for (const unsub of unsubs) unsub();
+      for (const anim of tracks.anims) anim.stop();
+      tracks.anims = [];
+    };
+  }, []);
 
   useLayoutEffect(() => {
     const rail = indicatorRef.current?.parentElement;
@@ -171,7 +205,6 @@ export function LiquidTabIndicator() {
 
     const mutations = new MutationObserver((records) => {
       if (records.some((record) => record.type === "childList")) observeItems();
-      // Measure synchronously on attribute selection flips to avoid any 1-frame dual-pill flash.
       measure();
     });
 
@@ -207,19 +240,31 @@ export function LiquidTabIndicator() {
 
   useLayoutEffect(() => {
     const el = indicatorRef.current;
+    const tracks = tracksRef.current;
     const prev = prevStateRef.current;
     prevStateRef.current = state;
-    if (!el) return;
+    if (!el || !tracks) return;
+
+    const snapTo = (box: IndicatorBox) => {
+      for (const anim of tracks.anims) anim.stop();
+      tracks.anims = [];
+      tracks.left.jump(box.left);
+      tracks.top.jump(box.top);
+      tracks.width.jump(box.width);
+      tracks.height.jump(box.height);
+      commitIndicatorBox(el, box);
+    };
+
     if (!state) {
-      clearIndicatorAnimations(el, animRef);
+      for (const anim of tracks.anims) anim.stop();
+      tracks.anims = [];
       return;
     }
 
     const { box, selected } = state;
     if (!prev || prev.selected === selected) {
-      // Initial mount or pure layout/container resize of the same active tab: snap cleanly.
-      clearIndicatorAnimations(el, animRef);
-      commitIndicatorBox(el, box);
+      // Initial mount or container resize on the same active tab: snap cleanly without artificial flight.
+      snapTo(box);
       return;
     }
     if (
@@ -230,40 +275,22 @@ export function LiquidTabIndicator() {
     ) {
       return;
     }
+
     const reduced = typeof window !== "undefined" && window.matchMedia?.(REDUCED_MOTION).matches;
     if (reduced || typeof el.animate !== "function") {
-      clearIndicatorAnimations(el, animRef);
-      commitIndicatorBox(el, box);
+      snapTo(box);
       return;
     }
-    clearIndicatorAnimations(el, animRef);
-    const controls = animate(
-      el,
-      {
-        transform: [
-          `translate3d(${prev.box.left}px, ${prev.box.top}px, 0)`,
-          `translate3d(${box.left}px, ${box.top}px, 0)`,
-        ],
-        width: [`${prev.box.width}px`, `${box.width}px`],
-        height: [`${prev.box.height}px`, `${box.height}px`],
-      },
-      TAB_SLIDE_TRANSITION,
-    );
-    animRef.current = controls;
-    void controls.then(() => {
-      if (animRef.current !== controls) return;
-      clearIndicatorAnimations(el, animRef);
-      commitIndicatorBox(el, box);
-    });
-  }, [state]);
 
-  useLayoutEffect(() => {
-    const el = indicatorRef.current;
-    return () => {
-      if (el) clearIndicatorAnimations(el, animRef);
-      else animRef.current?.stop();
-    };
-  }, []);
+    // Retarget the live MotionValues directly without stopping or snapping them first:
+    // Motion preserves instantaneous position & spring velocity across rapid A -> B -> C taps.
+    tracks.anims = [
+      animate(tracks.left, box.left, TAB_SLIDE_TRANSITION),
+      animate(tracks.top, box.top, TAB_SLIDE_TRANSITION),
+      animate(tracks.width, box.width, TAB_SLIDE_TRANSITION),
+      animate(tracks.height, box.height, TAB_SLIDE_TRANSITION),
+    ];
+  }, [state]);
 
   const box = state?.box ?? null;
 

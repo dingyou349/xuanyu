@@ -13,6 +13,37 @@ from urllib.parse import urlsplit
 from bridge import BridgeError, DIRECTORY, PILOT, TECHNIQUES, normalize_result, verify_source
 
 
+def _resolve_node_executable() -> str | None:
+    """Resolve node from PATH while excluding the current working directory (Windows CWD hijack defense)."""
+    binary = "node.exe" if os.name == "nt" else "node"
+    cwd_norm = os.path.normcase(os.path.realpath(os.getcwd()))
+    raw_path = os.environ.get("PATH", "")
+    safe_dirs = []
+    for entry in raw_path.split(os.pathsep):
+        cleaned = entry.strip().strip('"')
+        if not cleaned or cleaned in (".", "./", ".\\"):
+            continue
+        try:
+            resolved = os.path.normcase(os.path.realpath(cleaned))
+        except OSError:
+            continue
+        if resolved == cwd_norm:
+            continue
+        safe_dirs.append(cleaned)
+    if not safe_dirs:
+        return None
+    found = shutil.which(binary, path=os.pathsep.join(safe_dirs))
+    if not found:
+        return None
+    try:
+        parent_norm = os.path.normcase(os.path.realpath(str(Path(found).parent)))
+    except OSError:
+        return None
+    if parent_norm == cwd_norm:
+        return None
+    return found
+
+
 class SkillRuntime:
     def __init__(self, root, state, java_origin, chart_origin):
         self.root = Path(root).resolve()
@@ -58,7 +89,7 @@ class SkillRuntime:
                          "adapterVersion": PILOT["adapterVersion"],
                          "runtimeIdentity": "externally-managed-services", "runtimeBuildProvenanceVerified": False}
         self._stats = self._source_stats()
-        self.node = shutil.which("node.exe" if os.name == "nt" else "node")
+        self.node = _resolve_node_executable()
         if not self.node:
             raise BridgeError("SKILL_NODE_MISSING", "skill所需Node尚未安装", 503)
 
@@ -87,8 +118,10 @@ class SkillRuntime:
             except BridgeError:
                 raise
             except Exception as error:
-                raise BridgeError(getattr(error, "code", "SKILL_FAILED"), str(error), 502,
-                                  getattr(error, "details", None)) from error
+                code = str(getattr(error, "code", "SKILL_FAILED") or "SKILL_FAILED")
+                if len(code) > 64 or not code.replace("_", "").replace(".", "").replace("-", "").isalnum():
+                    code = "SKILL_FAILED"
+                raise BridgeError(code, "技法计算未完成", 502) from error
         engine = {**self.identity, "javaChartEndpoints": self.service.pilot_java_endpoints}
         return normalize_result(request, envelope, engine)
 
@@ -98,7 +131,7 @@ class SkillRuntime:
                                    encoding="utf-8", capture_output=True, timeout=90,
                                    creationflags=subprocess.CREATE_NO_WINDOW if os.name == "nt" else 0)
         if completed.returncode:
-            raise BridgeError("SKILL_RIZI_FAILED", completed.stderr.strip()[:500] or "日子馆计算失败", 502)
+            raise BridgeError("SKILL_RIZI_FAILED", "日子馆计算失败", 502)
         data = json.loads(completed.stdout)
         text = data["snapshot_text"]
         sections, current = [], None

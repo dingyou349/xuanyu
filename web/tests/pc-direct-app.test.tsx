@@ -11,13 +11,13 @@ vi.mock('../src/archive/repository', () => ({
 import App from '../src/App';
 
 beforeEach(() => {
-  localStorage.clear(); sessionStorage.clear(); window.location.hash = '#chart/local/pc-1';
+  localStorage.clear(); sessionStorage.clear(); window.history.replaceState(null, "", "/chart/local/pc-1");
   getLocal.mockResolvedValue({ id: 'pc-1', name: fixture.name, notes: '', chart: structuredClone(fixture),
     metadata: {}, createdAt: '2026-10-17T00:00:00Z', updatedAt: '2026-10-17T00:00:00Z' });
   saveLocal.mockReset();
   vi.stubGlobal('fetch', async (url: string) => String(url).endsWith('/modules') ? Response.json([]) : Response.json({ coreConfigured: true }));
 });
-afterEach(() => { vi.unstubAllGlobals(); vi.restoreAllMocks(); window.location.hash = ''; });
+afterEach(() => { vi.unstubAllGlobals(); vi.restoreAllMocks(); window.history.replaceState(null, "", "/"); });
 
 it('opens an old archive route with an unavailable notice and does not save over the archive', async () => {
   render(<App/>);

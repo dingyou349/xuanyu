@@ -63,7 +63,7 @@
     grid-row: 1;
     box-sizing: border-box;
     width: 100%;
-    height: calc(100vh - 108px);
+    height: calc(100dvh - 108px);
     padding: 0 4px 16px 0;
     overflow-y: auto;
     color: var(--xy-text);
@@ -159,7 +159,7 @@
 @media (min-width: 1024px) {
   .technique-sub-panel.direction-pdchart { grid-template-columns: minmax(0, 58fr) minmax(330px, 42fr); gap: 16px; } }
 @media (min-width: 1024px) and (min-height: 700px) {
-  .direction-pdchart .pdchart-side { height: calc(100vh - 108px); overflow-y: auto; }
+  .direction-pdchart .pdchart-side { height: calc(100dvh - 108px); overflow-y: auto; }
   .pdchart-side-head { max-height: none; overflow: visible; }
   .pdchart-side-body { flex: 0 0 auto; overflow: visible; }
   .pdchart-card { flex: 0 0 auto; }

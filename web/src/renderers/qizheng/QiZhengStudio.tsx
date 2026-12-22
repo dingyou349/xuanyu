@@ -83,11 +83,15 @@ export const QiZhengStudio: React.FC<QiZhengStudioProps> = ({
   const resetSelection = useCallback(() => setSelectedTarget(null), []);
   const resetStudyTab = useCallback(() => setStudyTab(null), []);
 
+  const skipWesternHouseGrid =
+    !zeriMode && (userRingDensity === 'clean' || (userRingDensity === null && viewMode === 'plain'));
+
   const data = useQizhengStudioChartData({
     chart,
     result,
     zeriMode,
     isVisible,
+    skipWesternHouseGrid,
     onRecalculate,
     onRecalculateCancel,
     onChartReady,
@@ -98,7 +102,7 @@ export const QiZhengStudio: React.FC<QiZhengStudioProps> = ({
   const canUsePlainMode = data.usingFull && data.style !== 'pick' && !zeriMode;
   const effectiveViewMode: 'plain' | 'pro' = canUsePlainMode ? viewMode : 'pro';
   const ringDensity: QiZhengRingDensity =
-    userRingDensity ?? (effectiveViewMode === 'plain' ? 'clean' : 'full');
+    userRingDensity ?? (effectiveViewMode === 'plain' ? 'clean' : 'standard');
 
   const phone = useCompactViewport('(max-width: 767px)');
   const medium = useCompactViewport('(max-width: 1023px)') && !phone;

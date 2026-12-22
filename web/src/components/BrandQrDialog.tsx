@@ -105,10 +105,10 @@ export function buildChartShareUrl(input: {
     return base ? `${base}${hash}` : hash;
   }
 
-  const rawHash = (input.fallbackHash ?? "").trim();
-  const isDeadLocalHash = /^#?chart\/(?:local|view)\//i.test(rawHash);
-  const cleanHash = !rawHash || isDeadLocalHash ? "#home" : rawHash.startsWith("#") ? rawHash : `#${rawHash}`;
-  return base ? `${base}${cleanHash}` : cleanHash;
+  const rawPath = (input.fallbackHash ?? "").trim();
+  const isDeadLocal = /^[#/]?chart\/(?:local|view)\//i.test(rawPath);
+  const cleanPath = !rawPath || isDeadLocal ? "/home" : rawPath.startsWith("/") ? rawPath : `/${rawPath.replace(/^#/, "")}`;
+  return base ? `${base.replace(/\/+$/, "")}${cleanPath}` : cleanPath;
 }
 
 /**

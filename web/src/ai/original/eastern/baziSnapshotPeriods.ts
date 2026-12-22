@@ -6,7 +6,7 @@ import { Solar } from "lunar-javascript";
 import { buildFlowMonthsByYear, buildFlowDays, buildFlowHours } from "../../../platform/zeri/baziLunarLocal.js";
 import { isLunarJsYearReliable } from "../../../platform/zeri/lunarDomainGuard.js";
 
-export const BAZI_JAVA_DOMAIN_NOTE = '本域说明：公元前与万年以后的年份由计算服务排盘——五行力量、格局·用神、月令司令三段不出；天医口径、藏干版本、月律分野、主用流派、起运精度五项未应用';
+export const BAZI_JAVA_DOMAIN_NOTE = '本域说明：公元前与万年以后的年份由计算服务排盘——五行力量、格局·用神、月令司令三段不出；天医口径、藏干版本、月律分野、主用流派、起运精度、禄刃定格六项未应用';
 
 export function baziYearOutOfLocalDomain(params){
 	const p = params || {};

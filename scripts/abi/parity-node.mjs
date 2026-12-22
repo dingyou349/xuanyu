@@ -42,6 +42,7 @@ import { existsSync, mkdirSync, readFileSync, readdirSync, statSync, writeFileSy
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { gunzipSync } from "node:zlib";
+import { loadDataPackBundles } from "./data-packs.mjs";
 import { loadEphemerisFiles } from "./ephemeris-files.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
@@ -152,14 +153,24 @@ async function instantiateWasm(wasmPath) {
   if (!existsSync(wasmPath)) throw new Error("找不到 wasm 产物：" + wasmPath + "（先跑 node scripts/abi/build-wasm.mjs）");
   const bytes = readFileSync(wasmPath);
   const module = await WebAssembly.compile(bytes);
+  let onLoadDataPack = () => 0;
   const importObject = {};
   for (const entry of WebAssembly.Module.imports(module)) {
     if (entry.kind !== "function") continue;
     if (!importObject[entry.module]) importObject[entry.module] = {};
-    importObject[entry.module][entry.name] = () => 0;
+    if (entry.module === "env" && entry.name === "xuanyu_load_data_pack") {
+      importObject[entry.module][entry.name] = (ptr) => onLoadDataPack(ptr);
+    } else {
+      importObject[entry.module][entry.name] = () => 0;
+    }
   }
   const instance = await WebAssembly.instantiate(module, importObject);
-  return { instance, imports: WebAssembly.Module.imports(module), bytes: bytes.length };
+  return {
+    instance,
+    imports: WebAssembly.Module.imports(module),
+    bytes: bytes.length,
+    setDataPackLoader(fn) { onLoadDataPack = fn; },
+  };
 }
 
 function createBridge(instance) {
@@ -213,7 +224,38 @@ function createBridge(instance) {
     }
     return ok;
   }
-  return { version: () => exports.xuanyu_abi_version(), ephemerisCount: () => exports.xuanyu_ephemeris_count(), addEphemerisFiles, setNow, calculate };
+  function addDataPackEntry(key, bytes) {
+    if (typeof exports.xuanyu_data_pack_add !== "function") return 0;
+    const keyBuffer = writeString(key);
+    const pointer = exports.xuanyu_alloc(bytes.length);
+    if (pointer === 0) throw new Error("xuanyu_alloc 返回 0（数据包 " + key + "）");
+    view().set(bytes, pointer);
+    const status = exports.xuanyu_data_pack_add(keyBuffer.pointer, pointer, bytes.length);
+    exports.xuanyu_free_buffer(pointer, bytes.length);
+    exports.xuanyu_free_buffer(keyBuffer.pointer, keyBuffer.length);
+    if (status !== 0) throw new Error("xuanyu_data_pack_add 拒绝 " + key + "（status=" + status + "）");
+    return 1;
+  }
+  function bindDataPacks(setDataPackLoader) {
+    let packs = null;
+    setDataPackLoader((ptr) => {
+      const packId = readCString(ptr);
+      if (packs === null) {
+        packs = new Map(loadDataPackBundles({ repoRoot: REPO }).map((pack) => [
+          pack.id,
+          pack.files.map(({ name, offset, size }) => ({
+            name,
+            bytes: pack.bytes.subarray(offset, offset + size),
+          })),
+        ]));
+      }
+      const entries = packs.get(packId);
+      if (!entries || entries.length === 0) return 0;
+      for (const entry of entries) addDataPackEntry(`${packId}/${entry.name}`, entry.bytes);
+      return 1;
+    });
+  }
+  return { version: () => exports.xuanyu_abi_version(), ephemerisCount: () => exports.xuanyu_ephemeris_count(), addEphemerisFiles, bindDataPacks, setNow, calculate };
 }
 
 function firstDifference(left, right) {
@@ -506,6 +548,7 @@ async function main() {
 
   const wasmInfo = await instantiateWasm(options.wasm);
   const bridge = createBridge(wasmInfo.instance);
+  bridge.bindDataPacks(wasmInfo.setDataPackLoader);
   const ephemeris = loadEphemerisFiles();
   const registered = bridge.addEphemerisFiles(ephemeris.files);
   const ephemerisCount = bridge.ephemerisCount();

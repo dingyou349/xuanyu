@@ -9,6 +9,7 @@ import { StudioProTable, type StudioProColumn } from "../../components/workbench
 import { ShuSuanReadingLinks } from "./ShuSuanReadingLinks";
 import { ShuSuanInspectorPane } from "./ShuSuanInspectorPane";
 import { ShuSuanCorpusNote, ShuSuanVerseCard } from "./ShuSuanVerseCard";
+import { ShuSuanEditorialMasthead } from "./ShuSuanEditorialMasthead";
 import { computeNominalAge } from "./shusuanDisplayHelpers";
 import React, { useEffect, useId, useMemo, useRef, useState } from "react";
 import { ganzhiYearBase } from "../../ai/original/eastern/ziweiVerbatim/ganzhiYearBase";
@@ -252,20 +253,22 @@ export function CanpingWorkbench({
   return (
     <>
       <main className="xuanyu-kinastro-board nanji-board canping-board" aria-label="邵子参评数盘面">
-        <header className="nanji-board-heading">
-          <h2>邵子参评数</h2>
-          <span>
-            <strong>
-              {show(result.element)} · {show(result.partName)}
-            </strong>{" "}
-            · {gender}
-          </span>
-        </header>
-        <dl className="nanji-meta-grid canping-meta">
-          <SharedKeyValueRow as="div" label="取法" value={methodLabel(result.method)} />
-          <SharedKeyValueRow as="div" label="日宫支" value={show(result.dayPalaceBranch)} />
-          <SharedKeyValueRow as="div" label="命宫" value={show(result.mingGong)} />
-        </dl>
+        <ShuSuanEditorialMasthead
+          title="邵子参评数"
+          badge={`${show(result.element)} · ${show(result.partName)}`}
+          timestamp={gender}
+          pillars={[
+            { label: "年柱", value: show(pillars.yearGz) },
+            { label: "月支", value: show(pillars.monthBranch) },
+            { label: "日支", value: show(pillars.dayBranch) },
+            { label: "时支", value: show(pillars.hourBranch) },
+          ]}
+          metrics={[
+            { label: "取法", value: methodLabel(result.method), accent: true },
+            { label: "日宫支", value: show(result.dayPalaceBranch) },
+            { label: "命宫", value: show(result.mingGong) },
+          ]}
+        />
         <ShuSuanReadingLinks
           label="参评盘面章节"
           items={[
@@ -278,6 +281,7 @@ export function CanpingWorkbench({
           <SharedSectionHeader title={<>本命（{gender}）</>} titleAs="h3" />
           <div className="shusuan-summary-grid shusuan-summary-grid--two">
             <ShuSuanVerseCard
+              variant="featured"
               schoolLabel="邵子参评数"
               title="本命 · 顺数"
               code={verses.numShun}
@@ -285,6 +289,7 @@ export function CanpingWorkbench({
               disableAsk={!verses.textShun}
             />
             <ShuSuanVerseCard
+              variant="featured"
               schoolLabel="邵子参评数"
               title="本命 · 逆数"
               code={verses.numNi}

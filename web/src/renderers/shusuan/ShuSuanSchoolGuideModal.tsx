@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react";
 import { BookOpen, Compass, Search } from "lucide-react";
 import { Input } from "@/components/ui/input";
-import { AppModal } from "../../components/ui/adaptive-dialog";
+import { AdaptiveDialog } from "../../components/ui/adaptive-dialog";
 import type { ShuSuanSchool } from "./shusuanConstants";
 
 interface SchoolGuideEntry {
@@ -174,12 +174,11 @@ export function ShuSuanSchoolGuideModal({
   }, [query]);
 
   return (
-    <AppModal
+    <AdaptiveDialog
       open={open}
       onClose={onClose}
       width={760}
       popupClassName="shusuan-guide-modal-popup"
-      phoneSheet
       title={
         <span className="inline-flex items-center gap-2">
           <Compass size={16} aria-hidden="true" />
@@ -248,6 +247,6 @@ export function ShuSuanSchoolGuideModal({
           ))
         )}
       </div>
-    </AppModal>
+    </AdaptiveDialog>
   );
 }
