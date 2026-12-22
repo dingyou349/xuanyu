@@ -39,6 +39,8 @@ jobs:
     steps:
       - id: ver
         shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
             VERSION="${{ inputs.version }}"
@@ -48,6 +50,9 @@ jobs:
             TAG="${GITHUB_REF_NAME}"
             VERSION="${TAG#v}"
             PREV=""
+          fi
+          if [ -z "$PREV" ]; then
+            PREV=$(gh release list --repo "${{ github.repository }}" --limit 20 --json tagName --jq ".[] | .tagName | select(test(\"^v[0-9]+\\\\.[0-9]+\\\\.[0-9]+$\")) | select(. != \"$TAG\")" | head -n 1 || true)
           fi
           echo "version=${VERSION}" >> "$GITHUB_OUTPUT"
           echo "tag=${TAG}" >> "$GITHUB_OUTPUT"
@@ -69,6 +74,17 @@ jobs:
         with:
           python-version: "3.11"
 
+      - name: Ensure zstd CLI is available
+        shell: pwsh
+        run: |
+          if (-not (Get-Command zstd -ErrorAction SilentlyContinue)) {
+            choco install zstandard -y --no-progress
+            $chocoBin = Join-Path $env:ChocolateyInstall "bin"
+            if (Test-Path $chocoBin) {
+              $chocoBin | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
+            }
+          }
+
       - name: Install dependencies and fetch offline data assets
         shell: pwsh
         run: |
@@ -82,6 +98,7 @@ jobs:
       - name: Build Windows NSIS installer with incremental update base hook
         shell: pwsh
         env:
+          XUANYU_CLIENT_OFFLINE_BUNDLE: "1"
           XUANYU_WINDOWS_UPDATE_FEED: https://github.com/${{ github.repository }}/releases/latest/download/windows-x64-latest.json
           XUANYU_WINDOWS_UPDATE_MIRRORS: ${{ vars.XUANYU_WINDOWS_UPDATE_MIRRORS }}
           XUANYU_WINDOWS_UPDATE_PUBLIC_KEY: ${{ secrets.XUANYU_UPDATE_PUBLIC_KEY }}
@@ -104,14 +121,21 @@ jobs:
           [System.IO.File]::WriteAllText($keyPath, "${{ secrets.XUANYU_UPDATE_PRIVATE_KEY }}", (New-Object System.Text.UTF8Encoding($false)))
           [System.IO.File]::WriteAllText($pubPath, "${{ secrets.XUANYU_UPDATE_PUBLIC_KEY }}", (New-Object System.Text.UTF8Encoding($false)))
           $installer = "target/release/bundle/nsis/玄语_${ver}_x64-setup.exe"
-          Copy-Item $installer "release-out/windows/玄语_${ver}_x64-setup.exe"
+          Copy-Item $installer "release-out/windows/Xuanyu_${ver}_x64-setup.exe"
           $prevArgs = @()
           if ($prevTag) {
             $prevVer = $prevTag.TrimStart('v')
-            $prevName = "玄语_${prevVer}_x64-setup.exe"
-            gh release download $prevTag --pattern $prevName --dir release-prev
-            if (Test-Path "release-prev/$prevName") {
-              $prevArgs += @("--previous", $prevVer, "release-prev/$prevName")
+            $prevFile = $null
+            foreach ($pattern in @("Xuanyu_${prevVer}_x64-setup.exe", "*_${prevVer}_x64-setup.exe")) {
+              gh release download $prevTag --repo "${{ github.repository }}" --pattern $pattern --dir release-prev 2>$null
+              $found = Get-ChildItem -Path release-prev -Filter "*x64-setup.exe" -File -ErrorAction SilentlyContinue | Select-Object -First 1
+              if ($found) {
+                $prevFile = $found.FullName
+                break
+              }
+            }
+            if ($prevFile) {
+              $prevArgs += @("--previous", $prevVer, $prevFile)
             }
           }
           python scripts/release/prepare-oss-update.py --platform windows --version $ver --installer $installer --output release-out/windows --private-key-file $keyPath --public-key-file $pubPath @prevArgs
@@ -132,6 +156,14 @@ jobs:
         with:
           node-version-file: .nvmrc
           cache: pnpm
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: wasm32-unknown-unknown
+      - uses: Swatinem/rust-cache@v2
+      - uses: mymindstorm/setup-emsdk@v14
+        with:
+          version: "4.0.10"
+          actions-cache-folder: emsdk-cache
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -145,6 +177,9 @@ jobs:
           sudo apt-get update && sudo apt-get install -y zstd
           pnpm install --frozen-lockfile
           node scripts/oss/fetch-offline-assets.mjs
+
+      - name: Build browser WASM calculation engine
+        run: node scripts/abi/build-wasm.mjs
 
       - name: Build full-offline Android web bundle and APK
         env:
@@ -160,8 +195,8 @@ jobs:
             echo "${{ secrets.XUANYU_ANDROID_KEYSTORE_BASE64 }}" | base64 -d > "$RUNNER_TEMP/xuanyu-android.jks"
             export XUANYU_ANDROID_STORE_FILE="$RUNNER_TEMP/xuanyu-android.jks"
           fi
-          XUANYU_CLIENT_OFFLINE_BUNDLE=1 XUANYU_OUT_DIR=dist-android pnpm --filter xuanyu-web build
-          python scripts/sync-web-assets.py --build web/dist-android --offline-bundle android
+          XUANYU_BROWSER_CALCULATION=1 XUANYU_CLIENT_OFFLINE_BUNDLE=1 XUANYU_OUT_DIR=dist-android pnpm --filter xuanyu-web build
+          python scripts/sync-web-assets.py --build web/dist-android --offline-bundle --platform android
           (cd apps/android && ./gradlew :app:assembleRelease -PxuanyuOfflineBundle=true -PxuanyuWebBuildDir=web/dist-android)
 
       - name: Prepare signed Android feed and differential patch
@@ -175,15 +210,22 @@ jobs:
           printf '%s' "${{ secrets.XUANYU_UPDATE_PRIVATE_KEY }}" > "$RUNNER_TEMP/xuanyu-update.key"
           printf '%s' "${{ secrets.XUANYU_UPDATE_PUBLIC_KEY }}" > "$RUNNER_TEMP/xuanyu-update.key.pub"
           APK_SRC=$(ls apps/android/app/build/outputs/release/*.apk | head -n 1)
-          APK_OUT="release-out/android/玄语_${VERSION}_android.apk"
+          APK_OUT="release-out/android/Xuanyu_${VERSION}_android.apk"
           cp "$APK_SRC" "$APK_OUT"
           PREV_ARGS=()
           if [ -n "$PREV_TAG" ]; then
             PREV_VER="${PREV_TAG#v}"
-            PREV_NAME="玄语_${PREV_VER}_android.apk"
-            gh release download "$PREV_TAG" --pattern "$PREV_NAME" --dir release-prev || true
-            if [ -f "release-prev/$PREV_NAME" ]; then
-              PREV_ARGS+=(--previous "$PREV_VER" "release-prev/$PREV_NAME")
+            PREV_FILE=""
+            for PATTERN in "Xuanyu_${PREV_VER}_android.apk" "*_${PREV_VER}_android.apk"; do
+              gh release download "$PREV_TAG" --repo "${{ github.repository }}" --pattern "$PATTERN" --dir release-prev 2>/dev/null || true
+              FOUND=$(ls release-prev/*_android.apk 2>/dev/null | head -n 1 || true)
+              if [ -n "$FOUND" ] && [ -f "$FOUND" ]; then
+                PREV_FILE="$FOUND"
+                break
+              fi
+            done
+            if [ -n "$PREV_FILE" ]; then
+              PREV_ARGS+=(--previous "$PREV_VER" "$PREV_FILE")
             fi
           fi
           python scripts/release/prepare-oss-update.py --platform android --version "$VERSION" --installer "$APK_OUT" --output release-out/android --private-key-file "$RUNNER_TEMP/xuanyu-update.key" --public-key-file "$RUNNER_TEMP/xuanyu-update.key.pub" "${PREV_ARGS[@]}"
@@ -205,9 +247,21 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
+          VERSION="${{ needs.resolve-version.outputs.version }}"
+          TAG="${{ needs.resolve-version.outputs.tag }}"
           mkdir -p final-assets
           cp release-bundle/release-windows/* final-assets/
           cp release-bundle/release-android/* final-assets/
           (cd final-assets && sha256sum * > SHA256SUMS.txt)
-          TAG="${{ needs.resolve-version.outputs.tag }}"
-          gh release create "$TAG" final-assets/* --title "玄语 ${TAG}（完全开源离线版）" --generate-notes --latest
+          ASSETS=()
+          for FILE in final-assets/*; do
+            BASE=$(basename "$FILE")
+            if [ "$BASE" = "Xuanyu_${VERSION}_x64-setup.exe" ]; then
+              ASSETS+=("${FILE}#玄语_${VERSION}_x64-setup.exe")
+            elif [ "$BASE" = "Xuanyu_${VERSION}_android.apk" ]; then
+              ASSETS+=("${FILE}#玄语_${VERSION}_android.apk")
+            else
+              ASSETS+=("$FILE")
+            fi
+          done
+          gh release create "$TAG" --repo "${{ github.repository }}" "${ASSETS[@]}" --title "玄语 ${TAG}（完全开源离线版）" --generate-notes --latest

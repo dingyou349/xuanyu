@@ -1,0 +1,3374 @@
+{
+  "reference": "v3.13.2 af88b0de95796e3b3024ca9f7709bd5312a96f7e",
+  "sha256": {
+    "relative.py": "89cbec12ba5d71eb756b5f6f5365e4328e25db61b794af5ad2dee8187ae99d43",
+    "common.py": "bd91d5a2880337518714efe47d3b8e4ec8307efd804a8caa768025a0222ffcdf",
+    "chartcomp.py": "efaf167e2897f0a46169ccb24e728fa6a49e1da28e72c67e8a5e7d37002c8b30",
+    "historical-input": "648b6325ff7187f7f7c92d5072ee4f11ebe075c82ba152430b9bbada488a32a1"
+  },
+  "cases": [
+    {
+      "id": "old-score-0",
+      "source": {
+        "group": "score",
+        "index": 0
+      },
+      "expected": {
+        "score": 50,
+        "aspects": [],
+        "highlights": [],
+        "challenges": []
+      }
+    },
+    {
+      "id": "old-score-1",
+      "source": {
+        "group": "score",
+        "index": 1
+      },
+      "expected": {
+        "score": 50,
+        "aspects": [],
+        "highlights": [],
+        "challenges": []
+      }
+    },
+    {
+      "id": "old-score-2",
+      "source": {
+        "group": "score",
+        "index": 2
+      },
+      "expected": {
+        "score": 54.4,
+        "aspects": [
+          {
+            "a": "Sun",
+            "b": "Moon",
+            "aspect": 0,
+            "orb": 0.0,
+            "impact": 6.0,
+            "direction": "outToInAsp"
+          },
+          {
+            "a": "Mars",
+            "b": "Saturn",
+            "aspect": 90,
+            "orb": 0.25,
+            "impact": -3.0,
+            "direction": "outToInAsp"
+          },
+          {
+            "a": "Sun",
+            "b": "Venus",
+            "aspect": 120,
+            "orb": 1.5,
+            "impact": 0.8,
+            "direction": "outToInAsp"
+          },
+          {
+            "a": "Jupiter",
+            "b": "Pluto",
+            "aspect": 180,
+            "orb": 4.0,
+            "impact": -0.6000000000000001,
+            "direction": "outToInAsp"
+          },
+          {
+            "a": "Asc",
+            "b": "MC",
+            "aspect": 60,
+            "orb": 7.999,
+            "impact": 0.6000000000000001,
+            "direction": "inToOutAsp"
+          },
+          {
+            "a": "Asc",
+            "b": "IC",
+            "aspect": 60,
+            "orb": 8.0,
+            "impact": 0.6000000000000001,
+            "direction": "inToOutAsp"
+          }
+        ],
+        "highlights": [
+          {
+            "a": "Sun",
+            "b": "Moon",
+            "aspect": 0,
+            "orb": 0.0,
+            "impact": 6.0,
+            "direction": "outToInAsp"
+          },
+          {
+            "a": "Sun",
+            "b": "Venus",
+            "aspect": 120,
+            "orb": 1.5,
+            "impact": 0.8,
+            "direction": "outToInAsp"
+          },
+          {
+            "a": "Asc",
+            "b": "MC",
+            "aspect": 60,
+            "orb": 7.999,
+            "impact": 0.6000000000000001,
+            "direction": "inToOutAsp"
+          },
+          {
+            "a": "Asc",
+            "b": "IC",
+            "aspect": 60,
+            "orb": 8.0,
+            "impact": 0.6000000000000001,
+            "direction": "inToOutAsp"
+          }
+        ],
+        "challenges": [
+          {
+            "a": "Mars",
+            "b": "Saturn",
+            "aspect": 90,
+            "orb": 0.25,
+            "impact": -3.0,
+            "direction": "outToInAsp"
+          },
+          {
+            "a": "Jupiter",
+            "b": "Pluto",
+            "aspect": 180,
+            "orb": 4.0,
+            "impact": -0.6000000000000001,
+            "direction": "outToInAsp"
+          }
+        ]
+      }
+    },
+    {
+      "id": "old-score-3",
+      "source": {
+        "group": "score",
+        "index": 3
+      },
+      "expected": {
+        "score": 49.9,
+        "aspects": [
+          {
+            "a": "Cupido",
+            "b": "Sun",
+            "aspect": 180,
+            "orb": 1.0,
+            "impact": -0.1,
+            "direction": "inToOutAsp"
+          },
+          {
+            "a": "SomeAsteroid",
+            "b": "Juno",
+            "aspect": 120,
+            "orb": 2.0,
+            "impact": 0.04000000000000001,
+            "direction": "inToOutAsp"
+          },
+          {
+            "a": "SomeAsteroid",
+            "b": "AnotherOne",
+            "aspect": 45,
+            "orb": 0.1,
+            "impact": 0.0,
+            "direction": "inToOutAsp"
+          }
+        ],
+        "highlights": [
+          {
+            "a": "SomeAsteroid",
+            "b": "Juno",
+            "aspect": 120,
+            "orb": 2.0,
+            "impact": 0.04000000000000001,
+            "direction": "inToOutAsp"
+          }
+        ],
+        "challenges": [
+          {
+            "a": "Cupido",
+            "b": "Sun",
+            "aspect": 180,
+            "orb": 1.0,
+            "impact": -0.1,
+            "direction": "inToOutAsp"
+          }
+        ]
+      }
+    },
+    {
+      "id": "old-score-4",
+      "source": {
+        "group": "score",
+        "index": 4
+      },
+      "expected": {
+        "score": 48.4,
+        "aspects": [
+          {
+            "a": "Moon",
+            "b": "Jupiter",
+            "aspect": 180,
+            "orb": 0,
+            "impact": -5.0,
+            "direction": "outToInAsp"
+          },
+          {
+            "a": "Sun",
+            "b": "Venus",
+            "aspect": 60,
+            "orb": 0.0,
+            "impact": 3.0,
+            "direction": "outToInAsp"
+          },
+          {
+            "a": "Moon",
+            "b": "Saturn",
+            "aspect": 0,
+            "orb": 12.0,
+            "impact": 1.2000000000000002,
+            "direction": "outToInAsp"
+          },
+          {
+            "a": "Sun",
+            "b": "Mars",
+            "aspect": 90,
+            "orb": 2.5,
+            "impact": -0.8,
+            "direction": "outToInAsp"
+          }
+        ],
+        "highlights": [
+          {
+            "a": "Sun",
+            "b": "Venus",
+            "aspect": 60,
+            "orb": 0.0,
+            "impact": 3.0,
+            "direction": "outToInAsp"
+          },
+          {
+            "a": "Moon",
+            "b": "Saturn",
+            "aspect": 0,
+            "orb": 12.0,
+            "impact": 1.2000000000000002,
+            "direction": "outToInAsp"
+          }
+        ],
+        "challenges": [
+          {
+            "a": "Moon",
+            "b": "Jupiter",
+            "aspect": 180,
+            "orb": 0,
+            "impact": -5.0,
+            "direction": "outToInAsp"
+          },
+          {
+            "a": "Sun",
+            "b": "Mars",
+            "aspect": 90,
+            "orb": 2.5,
+            "impact": -0.8,
+            "direction": "outToInAsp"
+          }
+        ]
+      }
+    },
+    {
+      "id": "old-score-5",
+      "source": {
+        "group": "score",
+        "index": 5
+      },
+      "expected": {
+        "score": 100,
+        "aspects": [
+          {
+            "a": "Sun",
+            "b": "Moon",
+            "aspect": 0,
+            "orb": 0.0,
+            "impact": 6.0,
+            "direction": "outToInAsp"
+          },
+          {
+            "a": "Asc",
+            "b": "MC",
+            "aspect": 0,
+            "orb": 0.0,
+            "impact": 6.0,
+            "direction": "outToInAsp"
+          },
+          {
+            "a": "Mercury",
+            "b": "Jupiter",
+            "aspect": 0,
+            "orb": 0.0,
+            "impact": 6.0,
+            "direction": "outToInAsp"
+          },
+          {
+            "a": "Jupiter",
+            "b": "Sun",
+            "aspect": 0,
+            "orb": 0.0,
+            "impact": 6.0,
+            "direction": "outToInAsp"
+          },
+          {
+            "a": "Moon",
+            "b": "Venus",
+            "aspect": 0,
+            "orb": 0.0,
+            "impact": 6.0,
+            "direction": "outToInAsp"
+          },
+          {
+            "a": "Venus",
+            "b": "Sun",
+            "aspect": 0,
+            "orb": 0.0,
+            "impact": 6.0,
+            "direction": "outToInAsp"
+          },
+          {
+            "a": "Saturn",
+            "b": "Asc",
+            "aspect": 0,
+            "orb": 0.0,
+            "impact": 6.0,
+            "direction": "outToInAsp"
+          },
+          {
+            "a": "MC",
+            "b": "Sun",
+            "aspect": 0,
+            "orb": 0.0,
+            "impact": 6.0,
+            "direction": "outToInAsp"
+          },
+          {
+            "a": "Sun",
+            "b": "Venus",
+            "aspect": 120,
+            "orb": 0.0,
+            "impact": 4.0,
+            "direction": "outToInAsp"
+          },
+          {
+            "a": "Asc",
+            "b": "Desc",
+            "aspect": 120,
+            "orb": 0.0,
+            "impact": 4.0,
+            "direction": "outToInAsp"
+          },
+          {
+            "a": "Mercury",
+            "b": "Venus",
+            "aspect": 120,
+            "orb": 0.0,
+            "impact": 4.0,
+            "direction": "outToInAsp"
+          },
+          {
+            "a": "Jupiter",
+            "b": "Moon",
+            "aspect": 120,
+            "orb": 0.0,
+            "impact": 4.0,
+            "direction": "outToInAsp"
+          },
+          {
+            "a": "Moon",
+            "b": "Jupiter",
+            "aspect": 120,
+            "orb": 0.0,
+            "impact": 4.0,
+            "direction": "outToInAsp"
+          },
+          {
+            "a": "Venus",
+            "b": "Mercury",
+            "aspect": 120,
+            "orb": 0.0,
+            "impact": 4.0,
+            "direction": "outToInAsp"
+          },
+          {
+            "a": "Saturn",
+            "b": "MC",
+            "aspect": 120,
+            "orb": 0.0,
+            "impact": 4.0,
+            "direction": "outToInAsp"
+          }
+        ],
+        "highlights": [
+          {
+            "a": "Sun",
+            "b": "Moon",
+            "aspect": 0,
+            "orb": 0.0,
+            "impact": 6.0,
+            "direction": "outToInAsp"
+          },
+          {
+            "a": "Asc",
+            "b": "MC",
+            "aspect": 0,
+            "orb": 0.0,
+            "impact": 6.0,
+            "direction": "outToInAsp"
+          },
+          {
+            "a": "Mercury",
+            "b": "Jupiter",
+            "aspect": 0,
+            "orb": 0.0,
+            "impact": 6.0,
+            "direction": "outToInAsp"
+          },
+          {
+            "a": "Jupiter",
+            "b": "Sun",
+            "aspect": 0,
+            "orb": 0.0,
+            "impact": 6.0,
+            "direction": "outToInAsp"
+          },
+          {
+            "a": "Moon",
+            "b": "Venus",
+            "aspect": 0,
+            "orb": 0.0,
+            "impact": 6.0,
+            "direction": "outToInAsp"
+          },
+          {
+            "a": "Venus",
+            "b": "Sun",
+            "aspect": 0,
+            "orb": 0.0,
+            "impact": 6.0,
+            "direction": "outToInAsp"
+          },
+          {
+            "a": "Saturn",
+            "b": "Asc",
+            "aspect": 0,
+            "orb": 0.0,
+            "impact": 6.0,
+            "direction": "outToInAsp"
+          },
+          {
+            "a": "MC",
+            "b": "Sun",
+            "aspect": 0,
+            "orb": 0.0,
+            "impact": 6.0,
+            "direction": "outToInAsp"
+          },
+          {
+            "a": "Sun",
+            "b": "Venus",
+            "aspect": 120,
+            "orb": 0.0,
+            "impact": 4.0,
+            "direction": "outToInAsp"
+          },
+          {
+            "a": "Asc",
+            "b": "Desc",
+            "aspect": 120,
+            "orb": 0.0,
+            "impact": 4.0,
+            "direction": "outToInAsp"
+          },
+          {
+            "a": "Mercury",
+            "b": "Venus",
+            "aspect": 120,
+            "orb": 0.0,
+            "impact": 4.0,
+            "direction": "outToInAsp"
+          },
+          {
+            "a": "Jupiter",
+            "b": "Moon",
+            "aspect": 120,
+            "orb": 0.0,
+            "impact": 4.0,
+            "direction": "outToInAsp"
+          },
+          {
+            "a": "Moon",
+            "b": "Jupiter",
+            "aspect": 120,
+            "orb": 0.0,
+            "impact": 4.0,
+            "direction": "outToInAsp"
+          },
+          {
+            "a": "Venus",
+            "b": "Mercury",
+            "aspect": 120,
+            "orb": 0.0,
+            "impact": 4.0,
+            "direction": "outToInAsp"
+          },
+          {
+            "a": "Saturn",
+            "b": "MC",
+            "aspect": 120,
+            "orb": 0.0,
+            "impact": 4.0,
+            "direction": "outToInAsp"
+          }
+        ],
+        "challenges": []
+      }
+    },
+    {
+      "id": "old-score-6",
+      "source": {
+        "group": "score",
+        "index": 6
+      },
+      "expected": {
+        "score": 0,
+        "aspects": [
+          {
+            "a": "Sun",
+            "b": "Saturn",
+            "aspect": 180,
+            "orb": 0.0,
+            "impact": -5.0,
+            "direction": "inToOutAsp"
+          },
+          {
+            "a": "Moon",
+            "b": "Mars",
+            "aspect": 180,
+            "orb": 0.0,
+            "impact": -5.0,
+            "direction": "inToOutAsp"
+          },
+          {
+            "a": "Mercury",
+            "b": "Saturn",
+            "aspect": 180,
+            "orb": 0.0,
+            "impact": -5.0,
+            "direction": "inToOutAsp"
+          },
+          {
+            "a": "Jupiter",
+            "b": "Saturn",
+            "aspect": 180,
+            "orb": 0.0,
+            "impact": -5.0,
+            "direction": "inToOutAsp"
+          },
+          {
+            "a": "Sun",
+            "b": "Mars",
+            "aspect": 90,
+            "orb": 0.0,
+            "impact": -4.0,
+            "direction": "inToOutAsp"
+          },
+          {
+            "a": "Moon",
+            "b": "Saturn",
+            "aspect": 90,
+            "orb": 0.0,
+            "impact": -4.0,
+            "direction": "inToOutAsp"
+          },
+          {
+            "a": "Asc",
+            "b": "Saturn",
+            "aspect": 90,
+            "orb": 0.0,
+            "impact": -4.0,
+            "direction": "inToOutAsp"
+          },
+          {
+            "a": "MC",
+            "b": "Mars",
+            "aspect": 90,
+            "orb": 0.0,
+            "impact": -4.0,
+            "direction": "inToOutAsp"
+          },
+          {
+            "a": "MC",
+            "b": "Saturn",
+            "aspect": 90,
+            "orb": 0.0,
+            "impact": -4.0,
+            "direction": "inToOutAsp"
+          },
+          {
+            "a": "Venus",
+            "b": "Mars",
+            "aspect": 90,
+            "orb": 0.0,
+            "impact": -4.0,
+            "direction": "inToOutAsp"
+          },
+          {
+            "a": "Mars",
+            "b": "Saturn",
+            "aspect": 90,
+            "orb": 0.0,
+            "impact": -4.0,
+            "direction": "inToOutAsp"
+          },
+          {
+            "a": "Asc",
+            "b": "Pluto",
+            "aspect": 180,
+            "orb": 0.0,
+            "impact": -3.0,
+            "direction": "inToOutAsp"
+          },
+          {
+            "a": "Sun",
+            "b": "Pluto",
+            "aspect": 90,
+            "orb": 0.0,
+            "impact": -2.4,
+            "direction": "inToOutAsp"
+          },
+          {
+            "a": "Mercury",
+            "b": "Pluto",
+            "aspect": 90,
+            "orb": 0.0,
+            "impact": -2.4,
+            "direction": "inToOutAsp"
+          },
+          {
+            "a": "Venus",
+            "b": "Pluto",
+            "aspect": 90,
+            "orb": 0.0,
+            "impact": -2.4,
+            "direction": "inToOutAsp"
+          }
+        ],
+        "highlights": [],
+        "challenges": [
+          {
+            "a": "Sun",
+            "b": "Saturn",
+            "aspect": 180,
+            "orb": 0.0,
+            "impact": -5.0,
+            "direction": "inToOutAsp"
+          },
+          {
+            "a": "Moon",
+            "b": "Mars",
+            "aspect": 180,
+            "orb": 0.0,
+            "impact": -5.0,
+            "direction": "inToOutAsp"
+          },
+          {
+            "a": "Mercury",
+            "b": "Saturn",
+            "aspect": 180,
+            "orb": 0.0,
+            "impact": -5.0,
+            "direction": "inToOutAsp"
+          },
+          {
+            "a": "Jupiter",
+            "b": "Saturn",
+            "aspect": 180,
+            "orb": 0.0,
+            "impact": -5.0,
+            "direction": "inToOutAsp"
+          },
+          {
+            "a": "Sun",
+            "b": "Mars",
+            "aspect": 90,
+            "orb": 0.0,
+            "impact": -4.0,
+            "direction": "inToOutAsp"
+          },
+          {
+            "a": "Moon",
+            "b": "Saturn",
+            "aspect": 90,
+            "orb": 0.0,
+            "impact": -4.0,
+            "direction": "inToOutAsp"
+          },
+          {
+            "a": "Asc",
+            "b": "Saturn",
+            "aspect": 90,
+            "orb": 0.0,
+            "impact": -4.0,
+            "direction": "inToOutAsp"
+          },
+          {
+            "a": "MC",
+            "b": "Mars",
+            "aspect": 90,
+            "orb": 0.0,
+            "impact": -4.0,
+            "direction": "inToOutAsp"
+          },
+          {
+            "a": "MC",
+            "b": "Saturn",
+            "aspect": 90,
+            "orb": 0.0,
+            "impact": -4.0,
+            "direction": "inToOutAsp"
+          },
+          {
+            "a": "Venus",
+            "b": "Mars",
+            "aspect": 90,
+            "orb": 0.0,
+            "impact": -4.0,
+            "direction": "inToOutAsp"
+          },
+          {
+            "a": "Mars",
+            "b": "Saturn",
+            "aspect": 90,
+            "orb": 0.0,
+            "impact": -4.0,
+            "direction": "inToOutAsp"
+          },
+          {
+            "a": "Asc",
+            "b": "Pluto",
+            "aspect": 180,
+            "orb": 0.0,
+            "impact": -3.0,
+            "direction": "inToOutAsp"
+          },
+          {
+            "a": "Sun",
+            "b": "Pluto",
+            "aspect": 90,
+            "orb": 0.0,
+            "impact": -2.4,
+            "direction": "inToOutAsp"
+          },
+          {
+            "a": "Mercury",
+            "b": "Pluto",
+            "aspect": 90,
+            "orb": 0.0,
+            "impact": -2.4,
+            "direction": "inToOutAsp"
+          },
+          {
+            "a": "Venus",
+            "b": "Pluto",
+            "aspect": 90,
+            "orb": 0.0,
+            "impact": -2.4,
+            "direction": "inToOutAsp"
+          }
+        ]
+      }
+    },
+    {
+      "id": "old-score-7",
+      "source": {
+        "group": "score",
+        "index": 7
+      },
+      "expected": {
+        "score": 84.5,
+        "aspects": [
+          {
+            "a": "Sun",
+            "b": "Saturn",
+            "aspect": 0,
+            "orb": 0.0,
+            "impact": 6.0,
+            "direction": "inToOutAsp"
+          },
+          {
+            "a": "Moon",
+            "b": "Saturn",
+            "aspect": 0,
+            "orb": 0.0,
+            "impact": 6.0,
+            "direction": "inToOutAsp"
+          },
+          {
+            "a": "Mercury",
+            "b": "Saturn",
+            "aspect": 0,
+            "orb": 0.0,
+            "impact": 6.0,
+            "direction": "inToOutAsp"
+          },
+          {
+            "a": "Venus",
+            "b": "Saturn",
+            "aspect": 0,
+            "orb": 0.0,
+            "impact": 6.0,
+            "direction": "inToOutAsp"
+          },
+          {
+            "a": "Mars",
+            "b": "Saturn",
+            "aspect": 0,
+            "orb": 0.0,
+            "impact": 6.0,
+            "direction": "inToOutAsp"
+          },
+          {
+            "a": "Jupiter",
+            "b": "Saturn",
+            "aspect": 0,
+            "orb": 0.0,
+            "impact": 6.0,
+            "direction": "inToOutAsp"
+          },
+          {
+            "a": "Sun",
+            "b": "Mars",
+            "aspect": 180,
+            "orb": 3.0,
+            "impact": -1.0,
+            "direction": "inToOutAsp"
+          },
+          {
+            "a": "Moon",
+            "b": "Mars",
+            "aspect": 180,
+            "orb": 3.0,
+            "impact": -1.0,
+            "direction": "inToOutAsp"
+          },
+          {
+            "a": "Mercury",
+            "b": "Mars",
+            "aspect": 180,
+            "orb": 3.0,
+            "impact": -1.0,
+            "direction": "inToOutAsp"
+          },
+          {
+            "a": "Venus",
+            "b": "Mars",
+            "aspect": 180,
+            "orb": 3.0,
+            "impact": -1.0,
+            "direction": "inToOutAsp"
+          },
+          {
+            "a": "Mars",
+            "b": "Mars",
+            "aspect": 180,
+            "orb": 3.0,
+            "impact": -1.0,
+            "direction": "inToOutAsp"
+          },
+          {
+            "a": "Jupiter",
+            "b": "Mars",
+            "aspect": 180,
+            "orb": 3.0,
+            "impact": -1.0,
+            "direction": "inToOutAsp"
+          },
+          {
+            "a": "Sun",
+            "b": "MC",
+            "aspect": 90,
+            "orb": 1.5,
+            "impact": -0.8,
+            "direction": "inToOutAsp"
+          },
+          {
+            "a": "Sun",
+            "b": "Venus",
+            "aspect": 120,
+            "orb": 2.25,
+            "impact": 0.8,
+            "direction": "inToOutAsp"
+          },
+          {
+            "a": "Moon",
+            "b": "MC",
+            "aspect": 90,
+            "orb": 1.5,
+            "impact": -0.8,
+            "direction": "inToOutAsp"
+          },
+          {
+            "a": "Moon",
+            "b": "Venus",
+            "aspect": 120,
+            "orb": 2.25,
+            "impact": 0.8,
+            "direction": "inToOutAsp"
+          },
+          {
+            "a": "Mercury",
+            "b": "MC",
+            "aspect": 90,
+            "orb": 1.5,
+            "impact": -0.8,
+            "direction": "inToOutAsp"
+          },
+          {
+            "a": "Mercury",
+            "b": "Venus",
+            "aspect": 120,
+            "orb": 2.25,
+            "impact": 0.8,
+            "direction": "inToOutAsp"
+          },
+          {
+            "a": "Venus",
+            "b": "MC",
+            "aspect": 90,
+            "orb": 1.5,
+            "impact": -0.8,
+            "direction": "inToOutAsp"
+          },
+          {
+            "a": "Venus",
+            "b": "Venus",
+            "aspect": 120,
+            "orb": 2.25,
+            "impact": 0.8,
+            "direction": "inToOutAsp"
+          },
+          {
+            "a": "Mars",
+            "b": "MC",
+            "aspect": 90,
+            "orb": 1.5,
+            "impact": -0.8,
+            "direction": "inToOutAsp"
+          },
+          {
+            "a": "Mars",
+            "b": "Venus",
+            "aspect": 120,
+            "orb": 2.25,
+            "impact": 0.8,
+            "direction": "inToOutAsp"
+          },
+          {
+            "a": "Jupiter",
+            "b": "MC",
+            "aspect": 90,
+            "orb": 1.5,
+            "impact": -0.8,
+            "direction": "inToOutAsp"
+          },
+          {
+            "a": "Jupiter",
+            "b": "Venus",
+            "aspect": 120,
+            "orb": 2.25,
+            "impact": 0.8,
+            "direction": "inToOutAsp"
+          },
+          {
+            "a": "Sun",
+            "b": "Asc",
+            "aspect": 60,
+            "orb": 0.75,
+            "impact": 0.75,
+            "direction": "inToOutAsp"
+          },
+          {
+            "a": "Moon",
+            "b": "Asc",
+            "aspect": 60,
+            "orb": 0.75,
+            "impact": 0.75,
+            "direction": "inToOutAsp"
+          },
+          {
+            "a": "Mercury",
+            "b": "Asc",
+            "aspect": 60,
+            "orb": 0.75,
+            "impact": 0.75,
+            "direction": "inToOutAsp"
+          },
+          {
+            "a": "Venus",
+            "b": "Asc",
+            "aspect": 60,
+            "orb": 0.75,
+            "impact": 0.75,
+            "direction": "inToOutAsp"
+          },
+          {
+            "a": "Mars",
+            "b": "Asc",
+            "aspect": 60,
+            "orb": 0.75,
+            "impact": 0.75,
+            "direction": "inToOutAsp"
+          },
+          {
+            "a": "Jupiter",
+            "b": "Asc",
+            "aspect": 60,
+            "orb": 0.75,
+            "impact": 0.75,
+            "direction": "inToOutAsp"
+          }
+        ],
+        "highlights": [
+          {
+            "a": "Sun",
+            "b": "Saturn",
+            "aspect": 0,
+            "orb": 0.0,
+            "impact": 6.0,
+            "direction": "inToOutAsp"
+          },
+          {
+            "a": "Moon",
+            "b": "Saturn",
+            "aspect": 0,
+            "orb": 0.0,
+            "impact": 6.0,
+            "direction": "inToOutAsp"
+          },
+          {
+            "a": "Mercury",
+            "b": "Saturn",
+            "aspect": 0,
+            "orb": 0.0,
+            "impact": 6.0,
+            "direction": "inToOutAsp"
+          },
+          {
+            "a": "Venus",
+            "b": "Saturn",
+            "aspect": 0,
+            "orb": 0.0,
+            "impact": 6.0,
+            "direction": "inToOutAsp"
+          },
+          {
+            "a": "Mars",
+            "b": "Saturn",
+            "aspect": 0,
+            "orb": 0.0,
+            "impact": 6.0,
+            "direction": "inToOutAsp"
+          },
+          {
+            "a": "Jupiter",
+            "b": "Saturn",
+            "aspect": 0,
+            "orb": 0.0,
+            "impact": 6.0,
+            "direction": "inToOutAsp"
+          },
+          {
+            "a": "Sun",
+            "b": "Venus",
+            "aspect": 120,
+            "orb": 2.25,
+            "impact": 0.8,
+            "direction": "inToOutAsp"
+          },
+          {
+            "a": "Moon",
+            "b": "Venus",
+            "aspect": 120,
+            "orb": 2.25,
+            "impact": 0.8,
+            "direction": "inToOutAsp"
+          },
+          {
+            "a": "Mercury",
+            "b": "Venus",
+            "aspect": 120,
+            "orb": 2.25,
+            "impact": 0.8,
+            "direction": "inToOutAsp"
+          },
+          {
+            "a": "Venus",
+            "b": "Venus",
+            "aspect": 120,
+            "orb": 2.25,
+            "impact": 0.8,
+            "direction": "inToOutAsp"
+          },
+          {
+            "a": "Mars",
+            "b": "Venus",
+            "aspect": 120,
+            "orb": 2.25,
+            "impact": 0.8,
+            "direction": "inToOutAsp"
+          },
+          {
+            "a": "Jupiter",
+            "b": "Venus",
+            "aspect": 120,
+            "orb": 2.25,
+            "impact": 0.8,
+            "direction": "inToOutAsp"
+          },
+          {
+            "a": "Sun",
+            "b": "Asc",
+            "aspect": 60,
+            "orb": 0.75,
+            "impact": 0.75,
+            "direction": "inToOutAsp"
+          },
+          {
+            "a": "Moon",
+            "b": "Asc",
+            "aspect": 60,
+            "orb": 0.75,
+            "impact": 0.75,
+            "direction": "inToOutAsp"
+          },
+          {
+            "a": "Mercury",
+            "b": "Asc",
+            "aspect": 60,
+            "orb": 0.75,
+            "impact": 0.75,
+            "direction": "inToOutAsp"
+          },
+          {
+            "a": "Venus",
+            "b": "Asc",
+            "aspect": 60,
+            "orb": 0.75,
+            "impact": 0.75,
+            "direction": "inToOutAsp"
+          },
+          {
+            "a": "Mars",
+            "b": "Asc",
+            "aspect": 60,
+            "orb": 0.75,
+            "impact": 0.75,
+            "direction": "inToOutAsp"
+          },
+          {
+            "a": "Jupiter",
+            "b": "Asc",
+            "aspect": 60,
+            "orb": 0.75,
+            "impact": 0.75,
+            "direction": "inToOutAsp"
+          }
+        ],
+        "challenges": [
+          {
+            "a": "Sun",
+            "b": "Mars",
+            "aspect": 180,
+            "orb": 3.0,
+            "impact": -1.0,
+            "direction": "inToOutAsp"
+          },
+          {
+            "a": "Moon",
+            "b": "Mars",
+            "aspect": 180,
+            "orb": 3.0,
+            "impact": -1.0,
+            "direction": "inToOutAsp"
+          },
+          {
+            "a": "Mercury",
+            "b": "Mars",
+            "aspect": 180,
+            "orb": 3.0,
+            "impact": -1.0,
+            "direction": "inToOutAsp"
+          },
+          {
+            "a": "Venus",
+            "b": "Mars",
+            "aspect": 180,
+            "orb": 3.0,
+            "impact": -1.0,
+            "direction": "inToOutAsp"
+          },
+          {
+            "a": "Mars",
+            "b": "Mars",
+            "aspect": 180,
+            "orb": 3.0,
+            "impact": -1.0,
+            "direction": "inToOutAsp"
+          },
+          {
+            "a": "Jupiter",
+            "b": "Mars",
+            "aspect": 180,
+            "orb": 3.0,
+            "impact": -1.0,
+            "direction": "inToOutAsp"
+          },
+          {
+            "a": "Sun",
+            "b": "MC",
+            "aspect": 90,
+            "orb": 1.5,
+            "impact": -0.8,
+            "direction": "inToOutAsp"
+          },
+          {
+            "a": "Moon",
+            "b": "MC",
+            "aspect": 90,
+            "orb": 1.5,
+            "impact": -0.8,
+            "direction": "inToOutAsp"
+          },
+          {
+            "a": "Mercury",
+            "b": "MC",
+            "aspect": 90,
+            "orb": 1.5,
+            "impact": -0.8,
+            "direction": "inToOutAsp"
+          },
+          {
+            "a": "Venus",
+            "b": "MC",
+            "aspect": 90,
+            "orb": 1.5,
+            "impact": -0.8,
+            "direction": "inToOutAsp"
+          },
+          {
+            "a": "Mars",
+            "b": "MC",
+            "aspect": 90,
+            "orb": 1.5,
+            "impact": -0.8,
+            "direction": "inToOutAsp"
+          },
+          {
+            "a": "Jupiter",
+            "b": "MC",
+            "aspect": 90,
+            "orb": 1.5,
+            "impact": -0.8,
+            "direction": "inToOutAsp"
+          }
+        ]
+      }
+    },
+    {
+      "id": "old-score-8",
+      "source": {
+        "group": "score",
+        "index": 8
+      },
+      "expected": {
+        "score": 47.5,
+        "aspects": [
+          {
+            "a": "Venus",
+            "b": "Mars",
+            "aspect": 90,
+            "orb": 0.0,
+            "impact": -4.0,
+            "direction": "outToInAsp"
+          },
+          {
+            "a": "Sun",
+            "b": "Moon",
+            "aspect": 120,
+            "orb": 3.0,
+            "impact": 0.8,
+            "direction": "outToInAsp"
+          },
+          {
+            "a": "Sun",
+            "b": "Juno",
+            "aspect": 0,
+            "orb": 0.75,
+            "impact": 0.75,
+            "direction": "outToInAsp"
+          }
+        ],
+        "highlights": [
+          {
+            "a": "Sun",
+            "b": "Moon",
+            "aspect": 120,
+            "orb": 3.0,
+            "impact": 0.8,
+            "direction": "outToInAsp"
+          },
+          {
+            "a": "Sun",
+            "b": "Juno",
+            "aspect": 0,
+            "orb": 0.75,
+            "impact": 0.75,
+            "direction": "outToInAsp"
+          }
+        ],
+        "challenges": [
+          {
+            "a": "Venus",
+            "b": "Mars",
+            "aspect": 90,
+            "orb": 0.0,
+            "impact": -4.0,
+            "direction": "outToInAsp"
+          }
+        ]
+      }
+    },
+    {
+      "id": "old-pair-0",
+      "source": {
+        "group": "pairs",
+        "index": 0
+      },
+      "expected": {
+        "score": 56.9,
+        "aspects": [
+          {
+            "a": "IC",
+            "b": "Venus",
+            "aspect": 0,
+            "orb": 0.5958736085938483,
+            "impact": 2.42475834843691,
+            "direction": "outToInAsp"
+          },
+          {
+            "a": "Venus",
+            "b": "MC",
+            "aspect": 120,
+            "orb": 0.4071969615345381,
+            "impact": 2.3712121538618476,
+            "direction": "outToInAsp"
+          },
+          {
+            "a": "Mercury",
+            "b": "Moon",
+            "aspect": 90,
+            "orb": 0.43646077431537833,
+            "impact": -2.2541569027384867,
+            "direction": "outToInAsp"
+          },
+          {
+            "a": "MC",
+            "b": "Venus",
+            "aspect": 180,
+            "orb": 0.5958736085938483,
+            "impact": -2.0206319570307585,
+            "direction": "outToInAsp"
+          },
+          {
+            "a": "Venus",
+            "b": "IC",
+            "aspect": 60,
+            "orb": 0.4071969615345381,
+            "impact": 1.7784091153963857,
+            "direction": "outToInAsp"
+          },
+          {
+            "a": "Neptune",
+            "b": "South Node",
+            "aspect": 0,
+            "orb": 0.2810266577596394,
+            "impact": 1.0353216128261191,
+            "direction": "outToInAsp"
+          },
+          {
+            "a": "Neptune",
+            "b": "North Node",
+            "aspect": 180,
+            "orb": 0.2810266577596394,
+            "impact": -0.8627680106884327,
+            "direction": "outToInAsp"
+          },
+          {
+            "a": "Chiron",
+            "b": "Asc",
+            "aspect": 120,
+            "orb": 0.06563363722855797,
+            "impact": 0.7474930902171537,
+            "direction": "outToInAsp"
+          },
+          {
+            "a": "Chiron",
+            "b": "Desc",
+            "aspect": 60,
+            "orb": 0.06563363722855797,
+            "impact": 0.5606198176628653,
+            "direction": "outToInAsp"
+          },
+          {
+            "a": "Pluto",
+            "b": "Asc",
+            "aspect": 120,
+            "orb": 0.936295394447427,
+            "impact": 0.48,
+            "direction": "outToInAsp"
+          },
+          {
+            "a": "Chiron",
+            "b": "Pluto",
+            "aspect": 0,
+            "orb": 0.3983856108448265,
+            "impact": 0.43316236019172494,
+            "direction": "outToInAsp"
+          },
+          {
+            "a": "Pholus",
+            "b": "Mercury",
+            "aspect": 60,
+            "orb": 0.3042422649263301,
+            "impact": 0.417454641044202,
+            "direction": "outToInAsp"
+          },
+          {
+            "a": "Pluto",
+            "b": "Desc",
+            "aspect": 60,
+            "orb": 0.936295394447427,
+            "impact": 0.36,
+            "direction": "outToInAsp"
+          },
+          {
+            "a": "Venus",
+            "b": "Vesta",
+            "aspect": 90,
+            "orb": 0.602605534654657,
+            "impact": -0.31791557227627437,
+            "direction": "outToInAsp"
+          },
+          {
+            "a": "Neptune",
+            "b": "Ceres",
+            "aspect": 120,
+            "orb": 0.39772771830348574,
+            "impact": 0.28909069521432684,
+            "direction": "outToInAsp"
+          },
+          {
+            "a": "Mercury",
+            "b": "Purple Clouds",
+            "aspect": 60,
+            "orb": 0.14560575294137834,
+            "impact": 0.2563182741175865,
+            "direction": "outToInAsp"
+          },
+          {
+            "a": "Sun",
+            "b": "Intp_Apog",
+            "aspect": 120,
+            "orb": 0.36288319964981497,
+            "impact": 0.25484672014007403,
+            "direction": "outToInAsp"
+          },
+          {
+            "a": "MoonSun",
+            "b": "Mercury",
+            "aspect": 60,
+            "orb": 0.21886963227490241,
+            "impact": 0.2343391103175293,
+            "direction": "outToInAsp"
+          },
+          {
+            "a": "Pluto",
+            "b": "MoonSun",
+            "aspect": 0,
+            "orb": 0.5054263439176339,
+            "impact": 0.1780465161896518,
+            "direction": "outToInAsp"
+          },
+          {
+            "a": "Neptune",
+            "b": "Pholus",
+            "aspect": 90,
+            "orb": 0.6979981705104592,
+            "impact": -0.14496087815497957,
+            "direction": "outToInAsp"
+          },
+          {
+            "a": "Pluto",
+            "b": "Pars Fortuna",
+            "aspect": 60,
+            "orb": 0.21521760565354953,
+            "impact": 0.14126083098236109,
+            "direction": "outToInAsp"
+          },
+          {
+            "a": "Venus",
+            "b": "Pholus",
+            "aspect": 60,
+            "orb": 0.9258997582420818,
+            "impact": 0.12000000000000002,
+            "direction": "outToInAsp"
+          },
+          {
+            "a": "Uranus",
+            "b": "Intp_Apog",
+            "aspect": 60,
+            "orb": 0.3520438017901597,
+            "impact": 0.11663211567777125,
+            "direction": "outToInAsp"
+          },
+          {
+            "a": "Chiron",
+            "b": "Chiron",
+            "aspect": 0,
+            "orb": 0.5348265455646697,
+            "impact": 0.1116416290644793,
+            "direction": "outToInAsp"
+          },
+          {
+            "a": "Mercury",
+            "b": "MoonSun",
+            "aspect": 120,
+            "orb": 0.7969996687123171,
+            "impact": 0.08120013251507317,
+            "direction": "outToInAsp"
+          },
+          {
+            "a": "Pholus",
+            "b": "Intp_Perg",
+            "aspect": 120,
+            "orb": 0.03231443071180706,
+            "impact": 0.07741484554305544,
+            "direction": "outToInAsp"
+          },
+          {
+            "a": "Intp_Perg",
+            "b": "Neptune",
+            "aspect": 180,
+            "orb": 0.7475555022443245,
+            "impact": -0.07573334932670263,
+            "direction": "outToInAsp"
+          },
+          {
+            "a": "Neptune",
+            "b": "SaturnMars",
+            "aspect": 60,
+            "orb": 0.7236906459896773,
+            "impact": 0.04973568372185809,
+            "direction": "outToInAsp"
+          },
+          {
+            "a": "MoonSun",
+            "b": "Intp_Perg",
+            "aspect": 120,
+            "orb": 0.11768706336323476,
+            "impact": 0.035292517465470616,
+            "direction": "outToInAsp"
+          },
+          {
+            "a": "Juno",
+            "b": "Intp_Apog",
+            "aspect": 60,
+            "orb": 0.8518643648724833,
+            "impact": 0.030000000000000006,
+            "direction": "outToInAsp"
+          },
+          {
+            "a": "Chiron",
+            "b": "Pars Fortuna",
+            "aspect": 60,
+            "orb": 0.6554441515653195,
+            "impact": 0.020673350906080832,
+            "direction": "outToInAsp"
+          },
+          {
+            "a": "SaturnMars",
+            "b": "SaturnMars",
+            "aspect": 90,
+            "orb": 0.49088235722352636,
+            "impact": -0.020364705711058948,
+            "direction": "outToInAsp"
+          },
+          {
+            "a": "SaturnMars",
+            "b": "Ceres",
+            "aspect": 90,
+            "orb": 0.8168452849097179,
+            "impact": -0.016000000000000004,
+            "direction": "outToInAsp"
+          },
+          {
+            "a": "Syzygy",
+            "b": "Purple Clouds",
+            "aspect": 60,
+            "orb": 0.5336443624541687,
+            "impact": 0.013990669126374942,
+            "direction": "outToInAsp"
+          }
+        ],
+        "highlights": [
+          {
+            "a": "IC",
+            "b": "Venus",
+            "aspect": 0,
+            "orb": 0.5958736085938483,
+            "impact": 2.42475834843691,
+            "direction": "outToInAsp"
+          },
+          {
+            "a": "Venus",
+            "b": "MC",
+            "aspect": 120,
+            "orb": 0.4071969615345381,
+            "impact": 2.3712121538618476,
+            "direction": "outToInAsp"
+          },
+          {
+            "a": "Venus",
+            "b": "IC",
+            "aspect": 60,
+            "orb": 0.4071969615345381,
+            "impact": 1.7784091153963857,
+            "direction": "outToInAsp"
+          },
+          {
+            "a": "Neptune",
+            "b": "South Node",
+            "aspect": 0,
+            "orb": 0.2810266577596394,
+            "impact": 1.0353216128261191,
+            "direction": "outToInAsp"
+          },
+          {
+            "a": "Chiron",
+            "b": "Asc",
+            "aspect": 120,
+            "orb": 0.06563363722855797,
+            "impact": 0.7474930902171537,
+            "direction": "outToInAsp"
+          },
+          {
+            "a": "Chiron",
+            "b": "Desc",
+            "aspect": 60,
+            "orb": 0.06563363722855797,
+            "impact": 0.5606198176628653,
+            "direction": "outToInAsp"
+          },
+          {
+            "a": "Pluto",
+            "b": "Asc",
+            "aspect": 120,
+            "orb": 0.936295394447427,
+            "impact": 0.48,
+            "direction": "outToInAsp"
+          },
+          {
+            "a": "Chiron",
+            "b": "Pluto",
+            "aspect": 0,
+            "orb": 0.3983856108448265,
+            "impact": 0.43316236019172494,
+            "direction": "outToInAsp"
+          },
+          {
+            "a": "Pholus",
+            "b": "Mercury",
+            "aspect": 60,
+            "orb": 0.3042422649263301,
+            "impact": 0.417454641044202,
+            "direction": "outToInAsp"
+          },
+          {
+            "a": "Pluto",
+            "b": "Desc",
+            "aspect": 60,
+            "orb": 0.936295394447427,
+            "impact": 0.36,
+            "direction": "outToInAsp"
+          },
+          {
+            "a": "Neptune",
+            "b": "Ceres",
+            "aspect": 120,
+            "orb": 0.39772771830348574,
+            "impact": 0.28909069521432684,
+            "direction": "outToInAsp"
+          },
+          {
+            "a": "Mercury",
+            "b": "Purple Clouds",
+            "aspect": 60,
+            "orb": 0.14560575294137834,
+            "impact": 0.2563182741175865,
+            "direction": "outToInAsp"
+          },
+          {
+            "a": "Sun",
+            "b": "Intp_Apog",
+            "aspect": 120,
+            "orb": 0.36288319964981497,
+            "impact": 0.25484672014007403,
+            "direction": "outToInAsp"
+          },
+          {
+            "a": "MoonSun",
+            "b": "Mercury",
+            "aspect": 60,
+            "orb": 0.21886963227490241,
+            "impact": 0.2343391103175293,
+            "direction": "outToInAsp"
+          },
+          {
+            "a": "Pluto",
+            "b": "MoonSun",
+            "aspect": 0,
+            "orb": 0.5054263439176339,
+            "impact": 0.1780465161896518,
+            "direction": "outToInAsp"
+          },
+          {
+            "a": "Pluto",
+            "b": "Pars Fortuna",
+            "aspect": 60,
+            "orb": 0.21521760565354953,
+            "impact": 0.14126083098236109,
+            "direction": "outToInAsp"
+          },
+          {
+            "a": "Venus",
+            "b": "Pholus",
+            "aspect": 60,
+            "orb": 0.9258997582420818,
+            "impact": 0.12000000000000002,
+            "direction": "outToInAsp"
+          },
+          {
+            "a": "Uranus",
+            "b": "Intp_Apog",
+            "aspect": 60,
+            "orb": 0.3520438017901597,
+            "impact": 0.11663211567777125,
+            "direction": "outToInAsp"
+          },
+          {
+            "a": "Chiron",
+            "b": "Chiron",
+            "aspect": 0,
+            "orb": 0.5348265455646697,
+            "impact": 0.1116416290644793,
+            "direction": "outToInAsp"
+          },
+          {
+            "a": "Mercury",
+            "b": "MoonSun",
+            "aspect": 120,
+            "orb": 0.7969996687123171,
+            "impact": 0.08120013251507317,
+            "direction": "outToInAsp"
+          }
+        ],
+        "challenges": [
+          {
+            "a": "Mercury",
+            "b": "Moon",
+            "aspect": 90,
+            "orb": 0.43646077431537833,
+            "impact": -2.2541569027384867,
+            "direction": "outToInAsp"
+          },
+          {
+            "a": "MC",
+            "b": "Venus",
+            "aspect": 180,
+            "orb": 0.5958736085938483,
+            "impact": -2.0206319570307585,
+            "direction": "outToInAsp"
+          },
+          {
+            "a": "Neptune",
+            "b": "North Node",
+            "aspect": 180,
+            "orb": 0.2810266577596394,
+            "impact": -0.8627680106884327,
+            "direction": "outToInAsp"
+          },
+          {
+            "a": "Venus",
+            "b": "Vesta",
+            "aspect": 90,
+            "orb": 0.602605534654657,
+            "impact": -0.31791557227627437,
+            "direction": "outToInAsp"
+          },
+          {
+            "a": "Neptune",
+            "b": "Pholus",
+            "aspect": 90,
+            "orb": 0.6979981705104592,
+            "impact": -0.14496087815497957,
+            "direction": "outToInAsp"
+          },
+          {
+            "a": "Intp_Perg",
+            "b": "Neptune",
+            "aspect": 180,
+            "orb": 0.7475555022443245,
+            "impact": -0.07573334932670263,
+            "direction": "outToInAsp"
+          },
+          {
+            "a": "SaturnMars",
+            "b": "SaturnMars",
+            "aspect": 90,
+            "orb": 0.49088235722352636,
+            "impact": -0.020364705711058948,
+            "direction": "outToInAsp"
+          },
+          {
+            "a": "SaturnMars",
+            "b": "Ceres",
+            "aspect": 90,
+            "orb": 0.8168452849097179,
+            "impact": -0.016000000000000004,
+            "direction": "outToInAsp"
+          }
+        ]
+      }
+    },
+    {
+      "id": "old-pair-1",
+      "source": {
+        "group": "pairs",
+        "index": 1
+      },
+      "expected": {
+        "score": 55.3,
+        "aspects": [
+          {
+            "a": "Mercury",
+            "b": "MC",
+            "aspect": 90,
+            "orb": 0.11716885452818815,
+            "impact": -3.5313245818872474,
+            "direction": "outToInAsp"
+          },
+          {
+            "a": "Mercury",
+            "b": "IC",
+            "aspect": 90,
+            "orb": 0.11716885452818815,
+            "impact": -3.5313245818872474,
+            "direction": "outToInAsp"
+          },
+          {
+            "a": "Asc",
+            "b": "IC",
+            "aspect": 120,
+            "orb": 0.25554278336642255,
+            "impact": 2.97782886653431,
+            "direction": "outToInAsp"
+          },
+          {
+            "a": "Desc",
+            "b": "MC",
+            "aspect": 120,
+            "orb": 0.25554278336642255,
+            "impact": 2.97782886653431,
+            "direction": "outToInAsp"
+          },
+          {
+            "a": "Asc",
+            "b": "MC",
+            "aspect": 60,
+            "orb": 0.25554278336642255,
+            "impact": 2.2333716499007323,
+            "direction": "outToInAsp"
+          },
+          {
+            "a": "Desc",
+            "b": "IC",
+            "aspect": 60,
+            "orb": 0.25554278336642255,
+            "impact": 2.2333716499007323,
+            "direction": "outToInAsp"
+          },
+          {
+            "a": "Mercury",
+            "b": "Uranus",
+            "aspect": 90,
+            "orb": 0.13092661190540866,
+            "impact": -2.085776131427019,
+            "direction": "outToInAsp"
+          },
+          {
+            "a": "Asc",
+            "b": "Sun",
+            "aspect": 120,
+            "orb": 0.5208164516723457,
+            "impact": 1.9167341933106172,
+            "direction": "outToInAsp"
+          },
+          {
+            "a": "Uranus",
+            "b": "Mars",
+            "aspect": 180,
+            "orb": 0.40379463901533086,
+            "impact": -1.7886160829540074,
+            "direction": "outToInAsp"
+          },
+          {
+            "a": "Desc",
+            "b": "Uranus",
+            "aspect": 120,
+            "orb": 0.26930054074364307,
+            "impact": 1.7536787022152567,
+            "direction": "outToInAsp"
+          },
+          {
+            "a": "Desc",
+            "b": "Sun",
+            "aspect": 60,
+            "orb": 0.5208164516723457,
+            "impact": 1.437550644982963,
+            "direction": "outToInAsp"
+          },
+          {
+            "a": "Mercury",
+            "b": "Sun",
+            "aspect": 90,
+            "orb": 0.6591903805106085,
+            "impact": -1.363238477957566,
+            "direction": "outToInAsp"
+          },
+          {
+            "a": "Asc",
+            "b": "Uranus",
+            "aspect": 60,
+            "orb": 0.26930054074364307,
+            "impact": 1.3152590266614423,
+            "direction": "outToInAsp"
+          },
+          {
+            "a": "Vesta",
+            "b": "Desc",
+            "aspect": 0,
+            "orb": 0.05597152529844607,
+            "impact": 1.132834169641865,
+            "direction": "outToInAsp"
+          },
+          {
+            "a": "North Node",
+            "b": "Neptune",
+            "aspect": 0,
+            "orb": 0.3300453321951409,
+            "impact": 0.9647347216389971,
+            "direction": "outToInAsp"
+          },
+          {
+            "a": "Vesta",
+            "b": "Asc",
+            "aspect": 180,
+            "orb": 0.05597152529850291,
+            "impact": -0.9440284747014971,
+            "direction": "outToInAsp"
+          },
+          {
+            "a": "South Node",
+            "b": "Neptune",
+            "aspect": 180,
+            "orb": 0.3300453321951409,
+            "impact": -0.8039456013658309,
+            "direction": "outToInAsp"
+          },
+          {
+            "a": "Desc",
+            "b": "Jupiter",
+            "aspect": 120,
+            "orb": 0.9993900636811048,
+            "impact": 0.8,
+            "direction": "outToInAsp"
+          },
+          {
+            "a": "Asc",
+            "b": "Pholus",
+            "aspect": 90,
+            "orb": 0.006409371516610918,
+            "impact": -0.7948725027867113,
+            "direction": "outToInAsp"
+          },
+          {
+            "a": "Desc",
+            "b": "Pholus",
+            "aspect": 90,
+            "orb": 0.0064093715166393395,
+            "impact": -0.7948725027866885,
+            "direction": "outToInAsp"
+          },
+          {
+            "a": "Venus",
+            "b": "Pallas",
+            "aspect": 90,
+            "orb": 0.1448682974073563,
+            "impact": -0.684105362074115,
+            "direction": "outToInAsp"
+          },
+          {
+            "a": "Asc",
+            "b": "Jupiter",
+            "aspect": 60,
+            "orb": 0.999390063681119,
+            "impact": 0.6000000000000001,
+            "direction": "outToInAsp"
+          },
+          {
+            "a": "Mercury",
+            "b": "Pholus",
+            "aspect": 60,
+            "orb": 0.13196455732156664,
+            "impact": 0.5208212656070601,
+            "direction": "outToInAsp"
+          },
+          {
+            "a": "Juno",
+            "b": "Vesta",
+            "aspect": 90,
+            "orb": 0.096927556606488,
+            "impact": -0.36122897735740483,
+            "direction": "outToInAsp"
+          },
+          {
+            "a": "Jupiter",
+            "b": "Intp_Perg",
+            "aspect": 120,
+            "orb": 0.11460755545047618,
+            "impact": 0.35415697781980954,
+            "direction": "outToInAsp"
+          },
+          {
+            "a": "Ceres",
+            "b": "Desc",
+            "aspect": 120,
+            "orb": 0.5575906417357146,
+            "impact": 0.35392748661142837,
+            "direction": "outToInAsp"
+          },
+          {
+            "a": "Ceres",
+            "b": "Asc",
+            "aspect": 60,
+            "orb": 0.5575906417356578,
+            "impact": 0.2654456149586054,
+            "direction": "outToInAsp"
+          },
+          {
+            "a": "Moon",
+            "b": "Pars Fortuna",
+            "aspect": 180,
+            "orb": 0.4938523662528951,
+            "impact": -0.25307381687355246,
+            "direction": "outToInAsp"
+          },
+          {
+            "a": "Moon",
+            "b": "Purple Clouds",
+            "aspect": 90,
+            "orb": 0.3880683376731895,
+            "impact": -0.24477266493072422,
+            "direction": "outToInAsp"
+          },
+          {
+            "a": "Pars Fortuna",
+            "b": "Neptune",
+            "aspect": 90,
+            "orb": 0.0486212292454411,
+            "impact": -0.22833090498109412,
+            "direction": "outToInAsp"
+          },
+          {
+            "a": "Pluto",
+            "b": "Dark Moon",
+            "aspect": 120,
+            "orb": 0.08860260849615997,
+            "impact": 0.2187353739609216,
+            "direction": "outToInAsp"
+          },
+          {
+            "a": "South Node",
+            "b": "Pluto",
+            "aspect": 120,
+            "orb": 0.7887047618782788,
+            "impact": 0.2028434285968524,
+            "direction": "outToInAsp"
+          },
+          {
+            "a": "Juno",
+            "b": "Pallas",
+            "aspect": 120,
+            "orb": 0.5442521492674928,
+            "impact": 0.1822991402930029,
+            "direction": "outToInAsp"
+          },
+          {
+            "a": "Venus",
+            "b": "Vesta",
+            "aspect": 120,
+            "orb": 0.7860480032813371,
+            "impact": 0.17116159737493036,
+            "direction": "outToInAsp"
+          },
+          {
+            "a": "Saturn",
+            "b": "Pallas",
+            "aspect": 90,
+            "orb": 0.8605844245516892,
+            "impact": -0.16000000000000003,
+            "direction": "outToInAsp"
+          },
+          {
+            "a": "North Node",
+            "b": "Pluto",
+            "aspect": 60,
+            "orb": 0.7887047618782788,
+            "impact": 0.15213257144763928,
+            "direction": "outToInAsp"
+          },
+          {
+            "a": "Juno",
+            "b": "JupiterVenus",
+            "aspect": 60,
+            "orb": 0.1909254074122373,
+            "impact": 0.12136118888816443,
+            "direction": "outToInAsp"
+          },
+          {
+            "a": "Pholus",
+            "b": "Intp_Apog",
+            "aspect": 0,
+            "orb": 0.2678559912944962,
+            "impact": 0.08785728104466047,
+            "direction": "outToInAsp"
+          },
+          {
+            "a": "Venus",
+            "b": "JupiterVenus",
+            "aspect": 90,
+            "orb": 0.8800458540870295,
+            "impact": -0.08000000000000002,
+            "direction": "outToInAsp"
+          },
+          {
+            "a": "Pars Fortuna",
+            "b": "North Node",
+            "aspect": 0,
+            "orb": 0.6991094587980502,
+            "impact": 0.07221372988846797,
+            "direction": "outToInAsp"
+          },
+          {
+            "a": "Ceres",
+            "b": "MoonSun",
+            "aspect": 90,
+            "orb": 0.10117393518925155,
+            "impact": -0.07190608518485989,
+            "direction": "outToInAsp"
+          },
+          {
+            "a": "Pars Fortuna",
+            "b": "South Node",
+            "aspect": 180,
+            "orb": 0.6991094587980626,
+            "impact": -0.06017810824038748,
+            "direction": "outToInAsp"
+          },
+          {
+            "a": "Sun",
+            "b": "Intp_Perg",
+            "aspect": 60,
+            "orb": 0.8466637764921074,
+            "impact": 0.06000000000000001,
+            "direction": "outToInAsp"
+          },
+          {
+            "a": "Pholus",
+            "b": "Purple Clouds",
+            "aspect": 90,
+            "orb": 0.4158804033617969,
+            "impact": -0.04672956773105626,
+            "direction": "outToInAsp"
+          },
+          {
+            "a": "JupiterVenus",
+            "b": "Intp_Apog",
+            "aspect": 120,
+            "orb": 0.15915991486285463,
+            "impact": 0.033633603405485824,
+            "direction": "outToInAsp"
+          },
+          {
+            "a": "Vesta",
+            "b": "Syzygy",
+            "aspect": 90,
+            "orb": 0.6354816998013462,
+            "impact": -0.029161464015892313,
+            "direction": "outToInAsp"
+          },
+          {
+            "a": "Intp_Perg",
+            "b": "Chiron",
+            "aspect": 60,
+            "orb": 0.6791781829820138,
+            "impact": 0.019249309021079176,
+            "direction": "outToInAsp"
+          },
+          {
+            "a": "Syzygy",
+            "b": "Ceres",
+            "aspect": 120,
+            "orb": 0.7686071731837387,
+            "impact": 0.018511426145300904,
+            "direction": "outToInAsp"
+          },
+          {
+            "a": "Pallas",
+            "b": "Purple Clouds",
+            "aspect": 120,
+            "orb": 0.8099468871285751,
+            "impact": 0.016000000000000004,
+            "direction": "outToInAsp"
+          },
+          {
+            "a": "Purple Clouds",
+            "b": "Purple Clouds",
+            "aspect": 60,
+            "orb": 0.5488648504526594,
+            "impact": 0.01353405448642022,
+            "direction": "outToInAsp"
+          }
+        ],
+        "highlights": [
+          {
+            "a": "Asc",
+            "b": "IC",
+            "aspect": 120,
+            "orb": 0.25554278336642255,
+            "impact": 2.97782886653431,
+            "direction": "outToInAsp"
+          },
+          {
+            "a": "Desc",
+            "b": "MC",
+            "aspect": 120,
+            "orb": 0.25554278336642255,
+            "impact": 2.97782886653431,
+            "direction": "outToInAsp"
+          },
+          {
+            "a": "Asc",
+            "b": "MC",
+            "aspect": 60,
+            "orb": 0.25554278336642255,
+            "impact": 2.2333716499007323,
+            "direction": "outToInAsp"
+          },
+          {
+            "a": "Desc",
+            "b": "IC",
+            "aspect": 60,
+            "orb": 0.25554278336642255,
+            "impact": 2.2333716499007323,
+            "direction": "outToInAsp"
+          },
+          {
+            "a": "Asc",
+            "b": "Sun",
+            "aspect": 120,
+            "orb": 0.5208164516723457,
+            "impact": 1.9167341933106172,
+            "direction": "outToInAsp"
+          },
+          {
+            "a": "Desc",
+            "b": "Uranus",
+            "aspect": 120,
+            "orb": 0.26930054074364307,
+            "impact": 1.7536787022152567,
+            "direction": "outToInAsp"
+          },
+          {
+            "a": "Desc",
+            "b": "Sun",
+            "aspect": 60,
+            "orb": 0.5208164516723457,
+            "impact": 1.437550644982963,
+            "direction": "outToInAsp"
+          },
+          {
+            "a": "Asc",
+            "b": "Uranus",
+            "aspect": 60,
+            "orb": 0.26930054074364307,
+            "impact": 1.3152590266614423,
+            "direction": "outToInAsp"
+          },
+          {
+            "a": "Vesta",
+            "b": "Desc",
+            "aspect": 0,
+            "orb": 0.05597152529844607,
+            "impact": 1.132834169641865,
+            "direction": "outToInAsp"
+          },
+          {
+            "a": "North Node",
+            "b": "Neptune",
+            "aspect": 0,
+            "orb": 0.3300453321951409,
+            "impact": 0.9647347216389971,
+            "direction": "outToInAsp"
+          },
+          {
+            "a": "Desc",
+            "b": "Jupiter",
+            "aspect": 120,
+            "orb": 0.9993900636811048,
+            "impact": 0.8,
+            "direction": "outToInAsp"
+          },
+          {
+            "a": "Asc",
+            "b": "Jupiter",
+            "aspect": 60,
+            "orb": 0.999390063681119,
+            "impact": 0.6000000000000001,
+            "direction": "outToInAsp"
+          },
+          {
+            "a": "Mercury",
+            "b": "Pholus",
+            "aspect": 60,
+            "orb": 0.13196455732156664,
+            "impact": 0.5208212656070601,
+            "direction": "outToInAsp"
+          },
+          {
+            "a": "Jupiter",
+            "b": "Intp_Perg",
+            "aspect": 120,
+            "orb": 0.11460755545047618,
+            "impact": 0.35415697781980954,
+            "direction": "outToInAsp"
+          },
+          {
+            "a": "Ceres",
+            "b": "Desc",
+            "aspect": 120,
+            "orb": 0.5575906417357146,
+            "impact": 0.35392748661142837,
+            "direction": "outToInAsp"
+          },
+          {
+            "a": "Ceres",
+            "b": "Asc",
+            "aspect": 60,
+            "orb": 0.5575906417356578,
+            "impact": 0.2654456149586054,
+            "direction": "outToInAsp"
+          },
+          {
+            "a": "Pluto",
+            "b": "Dark Moon",
+            "aspect": 120,
+            "orb": 0.08860260849615997,
+            "impact": 0.2187353739609216,
+            "direction": "outToInAsp"
+          },
+          {
+            "a": "South Node",
+            "b": "Pluto",
+            "aspect": 120,
+            "orb": 0.7887047618782788,
+            "impact": 0.2028434285968524,
+            "direction": "outToInAsp"
+          },
+          {
+            "a": "Juno",
+            "b": "Pallas",
+            "aspect": 120,
+            "orb": 0.5442521492674928,
+            "impact": 0.1822991402930029,
+            "direction": "outToInAsp"
+          },
+          {
+            "a": "Venus",
+            "b": "Vesta",
+            "aspect": 120,
+            "orb": 0.7860480032813371,
+            "impact": 0.17116159737493036,
+            "direction": "outToInAsp"
+          }
+        ],
+        "challenges": [
+          {
+            "a": "Mercury",
+            "b": "MC",
+            "aspect": 90,
+            "orb": 0.11716885452818815,
+            "impact": -3.5313245818872474,
+            "direction": "outToInAsp"
+          },
+          {
+            "a": "Mercury",
+            "b": "IC",
+            "aspect": 90,
+            "orb": 0.11716885452818815,
+            "impact": -3.5313245818872474,
+            "direction": "outToInAsp"
+          },
+          {
+            "a": "Mercury",
+            "b": "Uranus",
+            "aspect": 90,
+            "orb": 0.13092661190540866,
+            "impact": -2.085776131427019,
+            "direction": "outToInAsp"
+          },
+          {
+            "a": "Uranus",
+            "b": "Mars",
+            "aspect": 180,
+            "orb": 0.40379463901533086,
+            "impact": -1.7886160829540074,
+            "direction": "outToInAsp"
+          },
+          {
+            "a": "Mercury",
+            "b": "Sun",
+            "aspect": 90,
+            "orb": 0.6591903805106085,
+            "impact": -1.363238477957566,
+            "direction": "outToInAsp"
+          },
+          {
+            "a": "Vesta",
+            "b": "Asc",
+            "aspect": 180,
+            "orb": 0.05597152529850291,
+            "impact": -0.9440284747014971,
+            "direction": "outToInAsp"
+          },
+          {
+            "a": "South Node",
+            "b": "Neptune",
+            "aspect": 180,
+            "orb": 0.3300453321951409,
+            "impact": -0.8039456013658309,
+            "direction": "outToInAsp"
+          },
+          {
+            "a": "Asc",
+            "b": "Pholus",
+            "aspect": 90,
+            "orb": 0.006409371516610918,
+            "impact": -0.7948725027867113,
+            "direction": "outToInAsp"
+          },
+          {
+            "a": "Desc",
+            "b": "Pholus",
+            "aspect": 90,
+            "orb": 0.0064093715166393395,
+            "impact": -0.7948725027866885,
+            "direction": "outToInAsp"
+          },
+          {
+            "a": "Venus",
+            "b": "Pallas",
+            "aspect": 90,
+            "orb": 0.1448682974073563,
+            "impact": -0.684105362074115,
+            "direction": "outToInAsp"
+          },
+          {
+            "a": "Juno",
+            "b": "Vesta",
+            "aspect": 90,
+            "orb": 0.096927556606488,
+            "impact": -0.36122897735740483,
+            "direction": "outToInAsp"
+          },
+          {
+            "a": "Moon",
+            "b": "Pars Fortuna",
+            "aspect": 180,
+            "orb": 0.4938523662528951,
+            "impact": -0.25307381687355246,
+            "direction": "outToInAsp"
+          },
+          {
+            "a": "Moon",
+            "b": "Purple Clouds",
+            "aspect": 90,
+            "orb": 0.3880683376731895,
+            "impact": -0.24477266493072422,
+            "direction": "outToInAsp"
+          },
+          {
+            "a": "Pars Fortuna",
+            "b": "Neptune",
+            "aspect": 90,
+            "orb": 0.0486212292454411,
+            "impact": -0.22833090498109412,
+            "direction": "outToInAsp"
+          },
+          {
+            "a": "Saturn",
+            "b": "Pallas",
+            "aspect": 90,
+            "orb": 0.8605844245516892,
+            "impact": -0.16000000000000003,
+            "direction": "outToInAsp"
+          },
+          {
+            "a": "Venus",
+            "b": "JupiterVenus",
+            "aspect": 90,
+            "orb": 0.8800458540870295,
+            "impact": -0.08000000000000002,
+            "direction": "outToInAsp"
+          },
+          {
+            "a": "Ceres",
+            "b": "MoonSun",
+            "aspect": 90,
+            "orb": 0.10117393518925155,
+            "impact": -0.07190608518485989,
+            "direction": "outToInAsp"
+          },
+          {
+            "a": "Pars Fortuna",
+            "b": "South Node",
+            "aspect": 180,
+            "orb": 0.6991094587980626,
+            "impact": -0.06017810824038748,
+            "direction": "outToInAsp"
+          },
+          {
+            "a": "Pholus",
+            "b": "Purple Clouds",
+            "aspect": 90,
+            "orb": 0.4158804033617969,
+            "impact": -0.04672956773105626,
+            "direction": "outToInAsp"
+          },
+          {
+            "a": "Vesta",
+            "b": "Syzygy",
+            "aspect": 90,
+            "orb": 0.6354816998013462,
+            "impact": -0.029161464015892313,
+            "direction": "outToInAsp"
+          }
+        ]
+      }
+    },
+    {
+      "id": "old-pair-2",
+      "source": {
+        "group": "pairs",
+        "index": 2
+      },
+      "expected": {
+        "score": 61.5,
+        "aspects": [
+          {
+            "a": "Mars",
+            "b": "Moon",
+            "aspect": 120,
+            "orb": 0.18981384562509618,
+            "impact": 3.2407446174996153,
+            "direction": "outToInAsp"
+          },
+          {
+            "a": "Desc",
+            "b": "Moon",
+            "aspect": 120,
+            "orb": 0.3844567427231027,
+            "impact": 2.462173029107589,
+            "direction": "outToInAsp"
+          },
+          {
+            "a": "Asc",
+            "b": "Moon",
+            "aspect": 60,
+            "orb": 0.3844567427231027,
+            "impact": 1.8466297718306919,
+            "direction": "outToInAsp"
+          },
+          {
+            "a": "Neptune",
+            "b": "Venus",
+            "aspect": 90,
+            "orb": 0.32622439621616195,
+            "impact": -1.6170614490812112,
+            "direction": "outToInAsp"
+          },
+          {
+            "a": "Pluto",
+            "b": "Juno",
+            "aspect": 0,
+            "orb": 0.2616821156033211,
+            "impact": 1.3289721919140218,
+            "direction": "outToInAsp"
+          },
+          {
+            "a": "South Node",
+            "b": "Saturn",
+            "aspect": 120,
+            "orb": 0.37503914255862014,
+            "impact": 0.9999373719062078,
+            "direction": "outToInAsp"
+          },
+          {
+            "a": "Uranus",
+            "b": "Juno",
+            "aspect": 120,
+            "orb": 0.2734930015364796,
+            "impact": 0.8718083981562245,
+            "direction": "outToInAsp"
+          },
+          {
+            "a": "North Node",
+            "b": "Saturn",
+            "aspect": 60,
+            "orb": 0.37503914255864856,
+            "impact": 0.7499530289296218,
+            "direction": "outToInAsp"
+          },
+          {
+            "a": "Neptune",
+            "b": "Juno",
+            "aspect": 60,
+            "orb": 0.375252038335816,
+            "impact": 0.5622731654977655,
+            "direction": "outToInAsp"
+          },
+          {
+            "a": "North Node",
+            "b": "Jupiter",
+            "aspect": 120,
+            "orb": 0.6671861940512542,
+            "impact": 0.5325020895179933,
+            "direction": "outToInAsp"
+          },
+          {
+            "a": "Jupiter",
+            "b": "Juno",
+            "aspect": 180,
+            "orb": 0.8959470375216938,
+            "impact": -0.5,
+            "direction": "outToInAsp"
+          },
+          {
+            "a": "South Node",
+            "b": "Jupiter",
+            "aspect": 60,
+            "orb": 0.6671861940512542,
+            "impact": 0.39937656713849495,
+            "direction": "outToInAsp"
+          },
+          {
+            "a": "Pholus",
+            "b": "Sun",
+            "aspect": 0,
+            "orb": 0.6694861212670844,
+            "impact": 0.3966166544794988,
+            "direction": "outToInAsp"
+          },
+          {
+            "a": "Pholus",
+            "b": "IC",
+            "aspect": 0,
+            "orb": 0.754867882699159,
+            "impact": 0.29415854076100917,
+            "direction": "outToInAsp"
+          },
+          {
+            "a": "Jupiter",
+            "b": "JupiterVenus",
+            "aspect": 120,
+            "orb": 0.33366594406436434,
+            "impact": 0.26653362237425426,
+            "direction": "outToInAsp"
+          },
+          {
+            "a": "Pholus",
+            "b": "MC",
+            "aspect": 180,
+            "orb": 0.754867882699159,
+            "impact": -0.24513211730084095,
+            "direction": "outToInAsp"
+          },
+          {
+            "a": "Mars",
+            "b": "Purple Clouds",
+            "aspect": 90,
+            "orb": 0.47962463694996416,
+            "impact": -0.20815014522001435,
+            "direction": "outToInAsp"
+          },
+          {
+            "a": "North Node",
+            "b": "Syzygy",
+            "aspect": 120,
+            "orb": 0.047021436951297346,
+            "impact": 0.15247657008779245,
+            "direction": "outToInAsp"
+          },
+          {
+            "a": "Moon",
+            "b": "Purple Clouds",
+            "aspect": 0,
+            "orb": 0.9981635232848305,
+            "impact": 0.12000000000000002,
+            "direction": "outToInAsp"
+          },
+          {
+            "a": "South Node",
+            "b": "Syzygy",
+            "aspect": 60,
+            "orb": 0.047021436951297346,
+            "impact": 0.11435742756584434,
+            "direction": "outToInAsp"
+          },
+          {
+            "a": "Intp_Perg",
+            "b": "Asc",
+            "aspect": 90,
+            "orb": 0.9616466695390216,
+            "impact": -0.08000000000000002,
+            "direction": "outToInAsp"
+          },
+          {
+            "a": "Intp_Perg",
+            "b": "Desc",
+            "aspect": 90,
+            "orb": 0.9616466695390216,
+            "impact": -0.08000000000000002,
+            "direction": "outToInAsp"
+          },
+          {
+            "a": "JupiterVenus",
+            "b": "Ceres",
+            "aspect": 180,
+            "orb": 0.31280216719466125,
+            "impact": -0.0687197832805339,
+            "direction": "outToInAsp"
+          },
+          {
+            "a": "Uranus",
+            "b": "JupiterVenus",
+            "aspect": 180,
+            "orb": 0.9561199800495785,
+            "impact": -0.06,
+            "direction": "outToInAsp"
+          },
+          {
+            "a": "Pallas",
+            "b": "Ceres",
+            "aspect": 60,
+            "orb": 0.5885022822602082,
+            "impact": 0.04937972612877503,
+            "direction": "outToInAsp"
+          },
+          {
+            "a": "Neptune",
+            "b": "JupiterVenus",
+            "aspect": 120,
+            "orb": 0.8543609432502421,
+            "impact": 0.048,
+            "direction": "outToInAsp"
+          },
+          {
+            "a": "Intp_Perg",
+            "b": "Uranus",
+            "aspect": 90,
+            "orb": 0.8105753792497126,
+            "impact": -0.048,
+            "direction": "outToInAsp"
+          },
+          {
+            "a": "Pluto",
+            "b": "JupiterVenus",
+            "aspect": 60,
+            "orb": 0.967930865982737,
+            "impact": 0.036,
+            "direction": "outToInAsp"
+          },
+          {
+            "a": "Ceres",
+            "b": "Ceres",
+            "aspect": 120,
+            "orb": 0.9727363948646541,
+            "impact": 0.03200000000000001,
+            "direction": "outToInAsp"
+          },
+          {
+            "a": "Syzygy",
+            "b": "Intp_Perg",
+            "aspect": 180,
+            "orb": 0.3672094102879555,
+            "impact": -0.03163952948560223,
+            "direction": "outToInAsp"
+          },
+          {
+            "a": "Pars Fortuna",
+            "b": "Syzygy",
+            "aspect": 90,
+            "orb": 0.2152135279324625,
+            "impact": -0.031391458882701506,
+            "direction": "outToInAsp"
+          },
+          {
+            "a": "Intp_Perg",
+            "b": "SaturnMars",
+            "aspect": 90,
+            "orb": 0.6862874489645208,
+            "impact": -0.012548502041419171,
+            "direction": "outToInAsp"
+          },
+          {
+            "a": "Chiron",
+            "b": "Syzygy",
+            "aspect": 60,
+            "orb": 0.9924008070324675,
+            "impact": 0.012000000000000004,
+            "direction": "outToInAsp"
+          }
+        ],
+        "highlights": [
+          {
+            "a": "Mars",
+            "b": "Moon",
+            "aspect": 120,
+            "orb": 0.18981384562509618,
+            "impact": 3.2407446174996153,
+            "direction": "outToInAsp"
+          },
+          {
+            "a": "Desc",
+            "b": "Moon",
+            "aspect": 120,
+            "orb": 0.3844567427231027,
+            "impact": 2.462173029107589,
+            "direction": "outToInAsp"
+          },
+          {
+            "a": "Asc",
+            "b": "Moon",
+            "aspect": 60,
+            "orb": 0.3844567427231027,
+            "impact": 1.8466297718306919,
+            "direction": "outToInAsp"
+          },
+          {
+            "a": "Pluto",
+            "b": "Juno",
+            "aspect": 0,
+            "orb": 0.2616821156033211,
+            "impact": 1.3289721919140218,
+            "direction": "outToInAsp"
+          },
+          {
+            "a": "South Node",
+            "b": "Saturn",
+            "aspect": 120,
+            "orb": 0.37503914255862014,
+            "impact": 0.9999373719062078,
+            "direction": "outToInAsp"
+          },
+          {
+            "a": "Uranus",
+            "b": "Juno",
+            "aspect": 120,
+            "orb": 0.2734930015364796,
+            "impact": 0.8718083981562245,
+            "direction": "outToInAsp"
+          },
+          {
+            "a": "North Node",
+            "b": "Saturn",
+            "aspect": 60,
+            "orb": 0.37503914255864856,
+            "impact": 0.7499530289296218,
+            "direction": "outToInAsp"
+          },
+          {
+            "a": "Neptune",
+            "b": "Juno",
+            "aspect": 60,
+            "orb": 0.375252038335816,
+            "impact": 0.5622731654977655,
+            "direction": "outToInAsp"
+          },
+          {
+            "a": "North Node",
+            "b": "Jupiter",
+            "aspect": 120,
+            "orb": 0.6671861940512542,
+            "impact": 0.5325020895179933,
+            "direction": "outToInAsp"
+          },
+          {
+            "a": "South Node",
+            "b": "Jupiter",
+            "aspect": 60,
+            "orb": 0.6671861940512542,
+            "impact": 0.39937656713849495,
+            "direction": "outToInAsp"
+          },
+          {
+            "a": "Pholus",
+            "b": "Sun",
+            "aspect": 0,
+            "orb": 0.6694861212670844,
+            "impact": 0.3966166544794988,
+            "direction": "outToInAsp"
+          },
+          {
+            "a": "Pholus",
+            "b": "IC",
+            "aspect": 0,
+            "orb": 0.754867882699159,
+            "impact": 0.29415854076100917,
+            "direction": "outToInAsp"
+          },
+          {
+            "a": "Jupiter",
+            "b": "JupiterVenus",
+            "aspect": 120,
+            "orb": 0.33366594406436434,
+            "impact": 0.26653362237425426,
+            "direction": "outToInAsp"
+          },
+          {
+            "a": "North Node",
+            "b": "Syzygy",
+            "aspect": 120,
+            "orb": 0.047021436951297346,
+            "impact": 0.15247657008779245,
+            "direction": "outToInAsp"
+          },
+          {
+            "a": "Moon",
+            "b": "Purple Clouds",
+            "aspect": 0,
+            "orb": 0.9981635232848305,
+            "impact": 0.12000000000000002,
+            "direction": "outToInAsp"
+          },
+          {
+            "a": "South Node",
+            "b": "Syzygy",
+            "aspect": 60,
+            "orb": 0.047021436951297346,
+            "impact": 0.11435742756584434,
+            "direction": "outToInAsp"
+          },
+          {
+            "a": "Pallas",
+            "b": "Ceres",
+            "aspect": 60,
+            "orb": 0.5885022822602082,
+            "impact": 0.04937972612877503,
+            "direction": "outToInAsp"
+          },
+          {
+            "a": "Neptune",
+            "b": "JupiterVenus",
+            "aspect": 120,
+            "orb": 0.8543609432502421,
+            "impact": 0.048,
+            "direction": "outToInAsp"
+          },
+          {
+            "a": "Pluto",
+            "b": "JupiterVenus",
+            "aspect": 60,
+            "orb": 0.967930865982737,
+            "impact": 0.036,
+            "direction": "outToInAsp"
+          },
+          {
+            "a": "Ceres",
+            "b": "Ceres",
+            "aspect": 120,
+            "orb": 0.9727363948646541,
+            "impact": 0.03200000000000001,
+            "direction": "outToInAsp"
+          }
+        ],
+        "challenges": [
+          {
+            "a": "Neptune",
+            "b": "Venus",
+            "aspect": 90,
+            "orb": 0.32622439621616195,
+            "impact": -1.6170614490812112,
+            "direction": "outToInAsp"
+          },
+          {
+            "a": "Jupiter",
+            "b": "Juno",
+            "aspect": 180,
+            "orb": 0.8959470375216938,
+            "impact": -0.5,
+            "direction": "outToInAsp"
+          },
+          {
+            "a": "Pholus",
+            "b": "MC",
+            "aspect": 180,
+            "orb": 0.754867882699159,
+            "impact": -0.24513211730084095,
+            "direction": "outToInAsp"
+          },
+          {
+            "a": "Mars",
+            "b": "Purple Clouds",
+            "aspect": 90,
+            "orb": 0.47962463694996416,
+            "impact": -0.20815014522001435,
+            "direction": "outToInAsp"
+          },
+          {
+            "a": "Intp_Perg",
+            "b": "Asc",
+            "aspect": 90,
+            "orb": 0.9616466695390216,
+            "impact": -0.08000000000000002,
+            "direction": "outToInAsp"
+          },
+          {
+            "a": "Intp_Perg",
+            "b": "Desc",
+            "aspect": 90,
+            "orb": 0.9616466695390216,
+            "impact": -0.08000000000000002,
+            "direction": "outToInAsp"
+          },
+          {
+            "a": "JupiterVenus",
+            "b": "Ceres",
+            "aspect": 180,
+            "orb": 0.31280216719466125,
+            "impact": -0.0687197832805339,
+            "direction": "outToInAsp"
+          },
+          {
+            "a": "Uranus",
+            "b": "JupiterVenus",
+            "aspect": 180,
+            "orb": 0.9561199800495785,
+            "impact": -0.06,
+            "direction": "outToInAsp"
+          },
+          {
+            "a": "Intp_Perg",
+            "b": "Uranus",
+            "aspect": 90,
+            "orb": 0.8105753792497126,
+            "impact": -0.048,
+            "direction": "outToInAsp"
+          },
+          {
+            "a": "Syzygy",
+            "b": "Intp_Perg",
+            "aspect": 180,
+            "orb": 0.3672094102879555,
+            "impact": -0.03163952948560223,
+            "direction": "outToInAsp"
+          },
+          {
+            "a": "Pars Fortuna",
+            "b": "Syzygy",
+            "aspect": 90,
+            "orb": 0.2152135279324625,
+            "impact": -0.031391458882701506,
+            "direction": "outToInAsp"
+          },
+          {
+            "a": "Intp_Perg",
+            "b": "SaturnMars",
+            "aspect": 90,
+            "orb": 0.6862874489645208,
+            "impact": -0.012548502041419171,
+            "direction": "outToInAsp"
+          }
+        ]
+      }
+    },
+    {
+      "id": "mirror-and-reversed-people",
+      "comp": {
+        "outToInAsp": [
+          {
+            "id": "Sun",
+            "objects": [
+              {
+                "id": "Moon",
+                "aspect": 0,
+                "orb": 0.5
+              },
+              {
+                "id": "Moon",
+                "aspect": 0,
+                "orb": 0.1
+              },
+              {
+                "id": "Moon",
+                "aspect": 90,
+                "delta": 0.9
+              }
+            ]
+          },
+          {
+            "id": "Moon",
+            "objects": [
+              {
+                "id": "Sun",
+                "aspect": 0,
+                "orb": 0.25
+              }
+            ]
+          }
+        ],
+        "inToOutAsp": [
+          {
+            "id": "Moon",
+            "objects": [
+              {
+                "id": "Sun",
+                "aspect": 0,
+                "orb": 0.5
+              },
+              {
+                "id": "Sun",
+                "aspect": 90,
+                "delta": 0.9
+              }
+            ]
+          },
+          {
+            "id": "Sun",
+            "objects": [
+              {
+                "id": "Moon",
+                "aspect": 0,
+                "orb": 0.25
+              }
+            ]
+          },
+          {
+            "id": "Venus",
+            "objects": [
+              {
+                "id": "Mars",
+                "aspect": 120,
+                "orb": 0
+              }
+            ]
+          }
+        ]
+      },
+      "expected": {
+        "score": 60.7,
+        "aspects": [
+          {
+            "a": "Moon",
+            "b": "Sun",
+            "aspect": 0,
+            "orb": 0.25,
+            "impact": 4.5,
+            "direction": "outToInAsp"
+          },
+          {
+            "a": "Venus",
+            "b": "Mars",
+            "aspect": 120,
+            "orb": 0.0,
+            "impact": 4.0,
+            "direction": "inToOutAsp"
+          },
+          {
+            "a": "Sun",
+            "b": "Moon",
+            "aspect": 0,
+            "orb": 0.5,
+            "impact": 3.0,
+            "direction": "outToInAsp"
+          },
+          {
+            "a": "Sun",
+            "b": "Moon",
+            "aspect": 90,
+            "orb": 0.9,
+            "impact": -0.8,
+            "direction": "outToInAsp"
+          }
+        ],
+        "highlights": [
+          {
+            "a": "Moon",
+            "b": "Sun",
+            "aspect": 0,
+            "orb": 0.25,
+            "impact": 4.5,
+            "direction": "outToInAsp"
+          },
+          {
+            "a": "Venus",
+            "b": "Mars",
+            "aspect": 120,
+            "orb": 0.0,
+            "impact": 4.0,
+            "direction": "inToOutAsp"
+          },
+          {
+            "a": "Sun",
+            "b": "Moon",
+            "aspect": 0,
+            "orb": 0.5,
+            "impact": 3.0,
+            "direction": "outToInAsp"
+          }
+        ],
+        "challenges": [
+          {
+            "a": "Sun",
+            "b": "Moon",
+            "aspect": 90,
+            "orb": 0.9,
+            "impact": -0.8,
+            "direction": "outToInAsp"
+          }
+        ]
+      }
+    },
+    {
+      "id": "one-sided-and-weight-floor",
+      "bodyWeight": {
+        "Sun": 0.5
+      },
+      "comp": {
+        "outToInAsp": [],
+        "inToOutAsp": [
+          {
+            "id": "Sun",
+            "objects": [
+              {
+                "idB": "Moon",
+                "aspect": 0,
+                "orb": 0
+              },
+              {
+                "obj": "Venus",
+                "aspect": 90,
+                "orb": 0.8
+              },
+              {
+                "id": "Mars",
+                "aspect": 180,
+                "delta": 1.2
+              }
+            ]
+          }
+        ]
+      },
+      "expected": {
+        "score": 50.2,
+        "aspects": [
+          {
+            "a": "Sun",
+            "b": "Moon",
+            "aspect": 0,
+            "orb": 0.0,
+            "impact": 0.30000000000000004,
+            "direction": "inToOutAsp"
+          },
+          {
+            "a": "Sun",
+            "b": "Mars",
+            "aspect": 180,
+            "orb": 1.2,
+            "impact": -0.05,
+            "direction": "inToOutAsp"
+          },
+          {
+            "a": "Sun",
+            "b": "Venus",
+            "aspect": 90,
+            "orb": 0.8,
+            "impact": -0.04000000000000001,
+            "direction": "inToOutAsp"
+          }
+        ],
+        "highlights": [
+          {
+            "a": "Sun",
+            "b": "Moon",
+            "aspect": 0,
+            "orb": 0.0,
+            "impact": 0.30000000000000004,
+            "direction": "inToOutAsp"
+          }
+        ],
+        "challenges": [
+          {
+            "a": "Sun",
+            "b": "Mars",
+            "aspect": 180,
+            "orb": 1.2,
+            "impact": -0.05,
+            "direction": "inToOutAsp"
+          },
+          {
+            "a": "Sun",
+            "b": "Venus",
+            "aspect": 90,
+            "orb": 0.8,
+            "impact": -0.04000000000000001,
+            "direction": "inToOutAsp"
+          }
+        ]
+      }
+    }
+  ]
+}

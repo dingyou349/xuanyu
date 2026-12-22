@@ -65,7 +65,6 @@ web/src-tauri/test-data/generated/**/*.json
 # Newly generated Golden JSON stays local. Frozen already-tracked source
 # fixture inputs are not silently deleted (they are used by Rust include_str!).
 /web/src-tauri/test-data/*.json
-/web/tests/fixtures/*.json
 # Source normalization metadata is required by the shadcn compatibility tests.
 !/web/tests/fixtures/shadcn-source-overrides.json
 # Reversible UI-only source adaptations are required by source parity tests.

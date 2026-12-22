@@ -1,0 +1,204 @@
+{
+  "schema": 1,
+  "files": {
+    "web/src/renderers/help/DongyaHelpDoc.tsx": {
+      "source": "components/help/DongyaHelpDoc.js",
+      "originalSha256": "47eded3648816b4994bfe506b90cf4c5dd23036b92139718a956b6843a9a04ea",
+      "portedSha256": "0d3c5c568d3fb130383bd930d5098fc4b330c5261909e1e1dfc14aacd222217f",
+      "operations": [
+        {
+          "from": "from './helpDocStyle'",
+          "to": "from './helpBookParts'",
+          "count": 1
+        },
+        {
+          "from": "export function dongyaCurrentTab(ctx)",
+          "to": "export function dongyaCurrentTab(ctx:any)",
+          "count": 1
+        },
+        {
+          "from": ".map((t)=>t.key)",
+          "to": ".map((t:any)=>t.key)",
+          "count": 1
+        },
+        {
+          "from": "resolveActive: (ctx)=>",
+          "to": "resolveActive: (ctx:any)=>",
+          "count": 1
+        },
+        {
+          "from": "extends Component{",
+          "to": "extends Component<{ctx?:any;compact?:boolean}>{",
+          "count": 1
+        },
+        {
+          "from": "import { EAST_ASIA_TABS, EAST_ASIA_PAGE_SETTINGS } from '../../utils/eastAsiaSnapshot';",
+          "to": "import { EAST_ASIA_TABS } from '../../platform/eastasia/model';\nimport { eastAsiaSettingsStore as EAST_ASIA_PAGE_SETTINGS } from '../../platform/eastasia/settings';",
+          "count": 1
+        },
+        {
+          "from": "EAST_ASIA_PAGE_SETTINGS.load()",
+          "to": "EAST_ASIA_PAGE_SETTINGS.read()",
+          "count": 1
+        },
+        {
+          "from": "全部按出生资料在本机算出,不需要联网。",
+          "to": "按出生资料在本机计算。易卦星盘读取同一出生资料的真实本命星位,需要本机排盘服务。",
+          "count": 1
+        },
+        {
+          "from": "本命盘还没算出时,该页提示先在「占星」页排出本命盘(同一份出生资料)。",
+          "to": "本命盘还没算出时会显示计算状态;失败后可点「重试本命」,其余五门仍可读取。",
+          "count": 1
+        },
+        {
+          "from": "流年按今年取。",
+          "to": "流年按当前案例的临时选择取,未指定时按今年取。",
+          "count": 3
+        },
+        {
+          "from": "改了即写回当前命盘并全页重算",
+          "to": "修改后点「确定」写回当前命盘并全页重算",
+          "count": 1
+        },
+        {
+          "from": "都提示先在「占星」页排出本命盘",
+          "to": "显示本命未算出的状态,可点「重试本命」",
+          "count": 1
+        },
+        {
+          "from": "可单独改档,缺省跟本页左栏",
+          "to": "与本页左栏共用口径设置",
+          "count": 2
+        },
+        {
+          "from": "挂载齿轮",
+          "to": "挂载设置",
+          "count": 4
+        },
+        {
+          "from": "缺省就是本页左栏记下的值",
+          "to": "与本页左栏共用保存的值",
+          "count": 1
+        },
+        {
+          "from": "两项;",
+          "to": "两项及临时流年;",
+          "count": 1
+        },
+        {
+          "from": "不跨会话记住",
+          "to": "仅当前会话与案例使用",
+          "count": 1
+        },
+        {
+          "from": "「选项」(可折叠)",
+          "to": "设置区",
+          "count": 1
+        },
+        {
+          "from": "(不可折叠)",
+          "to": "(修改后点确定)",
+          "count": 1
+        },
+        {
+          "from": "金色",
+          "to": "强调色",
+          "count": 3
+        },
+        {
+          "from": "描金",
+          "to": "强调描边",
+          "count": 7
+        },
+        {
+          "from": "金底",
+          "to": "强调底色",
+          "count": 2
+        }
+      ]
+    },
+    "web/src/renderers/help/ZhufangHelpDoc.tsx": {
+      "source": "components/help/ZhufangHelpDoc.js",
+      "originalSha256": "6116cb5e44496e89767e8ac0cfa1037211f6c5a70da996ea3d740c9f65fa8dbb",
+      "portedSha256": "8ca4b1c2f65ab6f2005fcae9b8f58fa4f3a55511f6d3352244d1e49d909a2367",
+      "operations": [
+        {
+          "from": "from './helpDocStyle'",
+          "to": "from './helpBookParts'",
+          "count": 1
+        },
+        {
+          "from": "export function zhufangCurrentTab(ctx)",
+          "to": "export function zhufangCurrentTab(ctx:any)",
+          "count": 1
+        },
+        {
+          "from": ".map((t)=>t.key)",
+          "to": ".map((t:any)=>t.key)",
+          "count": 1
+        },
+        {
+          "from": "resolveActive: (ctx)=>",
+          "to": "resolveActive: (ctx:any)=>",
+          "count": 1
+        },
+        {
+          "from": "extends Component{",
+          "to": "extends Component<{ctx?:any;compact?:boolean}>{",
+          "count": 1
+        },
+        {
+          "from": "import { ZHUFANG_TABS, ZHUFANG_PAGE_SETTINGS } from '../../utils/zhufangArts';",
+          "to": "import { ZHUFANG_TABS } from '../../platform/zhufang/model';\nimport { zhufangSettingsStore as ZHUFANG_PAGE_SETTINGS } from '../../platform/eastasia/settings';",
+          "count": 1
+        },
+        {
+          "from": "ZHUFANG_PAGE_SETTINGS.load()",
+          "to": "ZHUFANG_PAGE_SETTINGS.read()",
+          "count": 1
+        },
+        {
+          "from": "约 8 秒后自动重试",
+          "to": "可点「重算诸方」手动重试",
+          "count": 1
+        },
+        {
+          "from": "改了即写回当前命盘并全页重算",
+          "to": "修改后点「确定」写回当前命盘并全页重算",
+          "count": 1
+        },
+        {
+          "from": "挂载齿轮",
+          "to": "挂载设置",
+          "count": 4
+        },
+        {
+          "from": "缺省就是本页左栏记下的值",
+          "to": "与本页左栏共用保存的值",
+          "count": 1
+        },
+        {
+          "from": "金色",
+          "to": "强调色",
+          "count": 3
+        },
+        {
+          "from": "描金",
+          "to": "强调描边",
+          "count": 2
+        },
+        {
+          "from": "金圈",
+          "to": "强调圆环",
+          "count": 2
+        },
+        {
+          "from": "红色",
+          "to": "朱色",
+          "count": 2
+        }
+      ]
+    }
+  }
+}

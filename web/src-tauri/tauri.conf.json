@@ -26,7 +26,7 @@
       }
     ],
     "security": {
-      "csp": "default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-ZUZwSOj0eS5yFsh+XkAYtxpegRyhAJ9BMRMSso7TzDc=' 'sha256-jcM+uvy9VC2gRa9DFEQ7kCVzjj+CeP86ZuaWobUdDLA=' https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://avatars.githubusercontent.com https://*.googleusercontent.com https://cdn.discordapp.com https://q.qlogo.cn https://qzapp.qlogo.cn https://thirdqq.qlogo.cn https://linux.do https://*.linux.do; font-src 'self' data:; media-src 'self' blob: data:; worker-src 'self' blob:; frame-src 'self' blob: https://challenges.cloudflare.com; connect-src 'self' https: http://127.0.0.1:* http://localhost:*; object-src 'none'; base-uri 'self'; frame-ancestors 'none'; form-action 'self' https://*.alipay.com https://*.alipaydev.com https://ai6666.com https://pay.ai6666.com"
+      "csp": "default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-ZUZwSOj0eS5yFsh+XkAYtxpegRyhAJ9BMRMSso7TzDc=' 'sha256-jcM+uvy9VC2gRa9DFEQ7kCVzjj+CeP86ZuaWobUdDLA=' https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://avatars.githubusercontent.com https://*.googleusercontent.com https://cdn.discordapp.com https://q.qlogo.cn https://qzapp.qlogo.cn https://thirdqq.qlogo.cn https://linux.do https://*.linux.do; font-src 'self' data:; media-src 'self' blob: data:; worker-src 'self' blob:; frame-src 'self' blob: https://challenges.cloudflare.com; connect-src 'self' https: http://127.0.0.1:* http://localhost:*; object-src 'none'; base-uri 'self'; frame-ancestors 'none'; form-action 'self'"
     }
   },
   "bundle": {

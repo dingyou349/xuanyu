@@ -106,6 +106,9 @@ const EXCLUDED_EXACT = new Set([
   "web/src/ai/subscriptionPlanModels.ts",
   "web/tests/ai-connectivity-and-subscription.test.tsx",
   "web/tests/app.test.tsx",
+  "web/tests/mental-model-spaces-upgrade.test.tsx",
+  "web/tests/tanstack-form-valibot.test.tsx",
+  "web/tests/tanstack-query-auth-mutations.test.tsx",
   "web/tests/v316-verify-kernel.test.ts",
 ]);
 
@@ -139,6 +142,56 @@ const OSS_STUB_FILES = {
 }
 `,
   "web/src/pages/community/ShareToCommunityButton.tsx": `export function ShareToCommunityButton(_props?: Record<string, unknown>) {
+  return null;
+}
+`,
+  "web/src/pages/community/communityApi.ts": `export interface PendingChartDraft {
+  technique: string;
+  title: string;
+  body: string;
+  chartSnapshot: Record<string, unknown>;
+}
+
+export function validateCommunityText(_parts: string[]): string | null {
+  return null;
+}
+
+export function savePendingChartDraft(_draft: PendingChartDraft): void {}
+
+export function consumePendingChartDraft(): PendingChartDraft | null {
+  return null;
+}
+`,
+  "web/src/ai/AiSubscriptionExtras.tsx": `export function AiSubscriptionCompareSection(_props?: { defaultOpen?: boolean }) {
+  return null;
+}
+
+export function AiSubscriptionFaqSection() {
+  return null;
+}
+`,
+  "web/src/ai/AiSubscriptionPassAndTools.tsx": `export function AiSubscriptionQuotaCard(_props?: Record<string, unknown>) {
+  return null;
+}
+
+export function AiSubscriptionModelWeights(_props?: { models: readonly unknown[] }) {
+  return null;
+}
+
+export function AiSubscriptionRedeemCard(_props?: Record<string, unknown>) {
+  return null;
+}
+`,
+  "web/src/settings/SettingsMembershipCard.tsx": `import type { Session } from "../types";
+
+export interface SettingsMembershipCardProps {
+  session: Session | null;
+  onOpenSubscription?: () => void;
+  onNavigate?: (page: string) => void;
+  onClose?: () => void;
+}
+
+export function SettingsMembershipCard(_props: SettingsMembershipCardProps) {
   return null;
 }
 `,
@@ -257,7 +310,7 @@ function sanitizeGitattributes(raw) {
 function sanitizeGitignore(raw) {
   return raw
     .split(/\r?\n/)
-    .filter((line) => !line.includes(".alipay-sandbox.json"))
+    .filter((line) => !line.includes(".alipay-sandbox.json") && line.trim() !== "/web/tests/fixtures/*.json")
     .join("\n");
 }
 
@@ -320,7 +373,12 @@ function sanitizeAndroidNavigationPolicyTest(raw) {
 }
 
 function sanitizeTauriConf(raw) {
-  return raw.replace(/\s+https:\/\/\*\.16688\.com\.cn/g, "");
+  return raw
+    .replace(/\s+https:\/\/\*\.alipay\.com/g, "")
+    .replace(/\s+https:\/\/\*\.alipaydev\.com/g, "")
+    .replace(/\s+https:\/\/ai6666\.com/g, "")
+    .replace(/\s+https:\/\/pay\.ai6666\.com/g, "")
+    .replace(/\s+https:\/\/\*\.16688\.com\.cn/g, "");
 }
 
 function processGitBlobsInBatches(entries, onBlob) {
@@ -447,7 +505,8 @@ function main() {
   };
 
   let skippedParityTests = 0;
-  const PARITY_TEST_IMPORT_RE = /(?:\.\.\/)+rust\/[^/]+\/test-data\/|(?:\.\.\/)+docs\/parity\/|helpers\/qimenReference/;
+  const PARITY_TEST_IMPORT_RE =
+    /(?:\.\.\/)+rust\/[^/]+\/test-data\/|(?:\.\.\/)+docs\/parity\/|helpers\/qimenReference|pages\/community\/(?!CommunityPage|ShareToCommunityButton|communityApi)|\/membership\/(?!AlipayReturnPage)|subscriptionPlanModels/;
 
   const handleEntry = (entry, rawContent) => {
     if (Object.prototype.hasOwnProperty.call(OSS_STUB_FILES, entry.path)) return;

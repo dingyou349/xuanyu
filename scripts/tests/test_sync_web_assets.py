@@ -259,5 +259,41 @@ class AssetTests(unittest.TestCase):
                             module.verify_native_packages(root, source, platform, [package], version)
                     (source / 'engine.wasm').write_bytes(base_files['engine.wasm'])
 
+    def test_oss_edition_offline_cloud_api_fallback_and_commercial_strictness(self):
+        script = Path(__file__).parents[1] / 'sync-web-assets.py'
+        module = load_script_module('sync_oss_api', script)
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp).resolve()
+            env_file = root / 'web/.env.production'
+            env_file.parent.mkdir(parents=True)
+
+            # Commercial/non-OSS without VITE_CLOUD_API_BASE_URL must still fail strictly.
+            env_file.write_text('VITE_COMMERCIAL_ENABLED=true\n', encoding='utf-8')
+            with patch.dict(module.os.environ, {}, clear=False):
+                module.os.environ.pop('VITE_XUANYU_EDITION', None)
+                with self.assertRaisesRegex(ValueError, 'one cloud API address'):
+                    module.production_cloud_api(root)
+
+            # OSS edition .env.production without VITE_CLOUD_API_BASE_URL falls back cleanly.
+            env_file.write_text('VITE_XUANYU_EDITION=oss\nVITE_COMMERCIAL_ENABLED=false\n', encoding='utf-8')
+            with patch.dict(module.os.environ, {}, clear=False):
+                module.os.environ.pop('VITE_XUANYU_EDITION', None)
+                self.assertEqual(module.production_cloud_api(root), module.OSS_OFFLINE_API_PLACEHOLDER)
+
+            # Duplicate VITE_CLOUD_API_BASE_URL lines remain rejected even in OSS mode.
+            env_file.write_text(
+                'VITE_XUANYU_EDITION=oss\n'
+                'VITE_CLOUD_API_BASE_URL=https://a.example.test\n'
+                'VITE_CLOUD_API_BASE_URL=https://b.example.test\n',
+                encoding='utf-8',
+            )
+            with self.assertRaisesRegex(ValueError, 'one cloud API address'):
+                module.production_cloud_api(root)
+
+            # Explicit environment override VITE_XUANYU_EDITION=oss also works when .env.production omits the URL.
+            env_file.write_text('', encoding='utf-8')
+            with patch.dict(module.os.environ, {'VITE_XUANYU_EDITION': 'oss'}, clear=False):
+                self.assertEqual(module.production_cloud_api(root), module.OSS_OFFLINE_API_PLACEHOLDER)
+
 if __name__ == '__main__':
     unittest.main()

@@ -6,6 +6,7 @@ import hashlib
 import shutil
 import json
 import ipaddress
+import os
 from os import fstat
 from stat import S_IFMT, S_IFREG, S_ISREG
 import re
@@ -23,6 +24,7 @@ PACKAGED_WEB_ROOTS = {'android': 'assets/web/', 'harmony': 'resources/rawfile/we
 NATIVE_CONFIG_SCRIPT = '<script src="./native-config.js"></script>'
 NATIVE_ONLY_FILES = {'native-config.js', 'native-build.json'}
 OFFLINE_BUNDLE_MANIFEST = 'offline-bundle-manifest.json'
+OSS_OFFLINE_API_PLACEHOLDER = 'https://xuanyu.app'
 FORBIDDEN_OFFLINE_DUPLICATES = {
     'data/xuanshi/bin/celestial.xybin',
     'data/xuanshi/bin/events.xybin',
@@ -117,13 +119,25 @@ def configure_api(target, api_base, version, release=False, *, offline_bundle=Fa
         (target / name).write_bytes(content)
 
 
+def is_oss_edition(workspace):
+    if os.environ.get('VITE_XUANYU_EDITION', '').strip().lower() == 'oss':
+        return True
+    env_file = Path(workspace) / 'web/.env.production'
+    if not env_file.is_file():
+        return False
+    text = env_file.read_text(encoding='utf-8').replace('\r\n', '\n')
+    return bool(re.search(r'^VITE_XUANYU_EDITION=oss\s*$', text, re.MULTILINE))
+
+
 def production_cloud_api(workspace):
     env_file = Path(workspace) / 'web/.env.production'
-    text = env_file.read_text(encoding='utf-8').replace('\r\n', '\n')
+    text = env_file.read_text(encoding='utf-8').replace('\r\n', '\n') if env_file.is_file() else ''
     values = re.findall(r'^VITE_CLOUD_API_BASE_URL=(\S+)$', text, re.MULTILINE)
-    if len(values) != 1:
-        raise ValueError('web/.env.production must declare one cloud API address')
-    return values[0]
+    if len(values) == 1:
+        return values[0]
+    if len(values) == 0 and is_oss_edition(workspace):
+        return OSS_OFFLINE_API_PLACEHOLDER
+    raise ValueError('web/.env.production must declare one cloud API address')
 
 
 def validate_offline_bundle_files(files):
