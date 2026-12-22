@@ -1,0 +1,831 @@
+/* 玄语官网电影级视觉层：暗室天文台 × 东方精密仪轨（零 !important，完整覆盖 松墨 / 宣纸 / 素白 三主题与全尺寸断点） */
+@layer components {
+  /* =========================================================
+     1. Frosted Observatory Header Enhancements
+     ========================================================= */
+
+  .nav {
+    background: color-mix(in oklab, var(--xy-bg-deep) 92%, var(--xy-bg));
+    -webkit-backdrop-filter: blur(20px) saturate(165%);
+    backdrop-filter: blur(20px) saturate(165%);
+    transition:
+      background-color 240ms var(--m-ease),
+      border-color 240ms var(--m-ease),
+      box-shadow 240ms var(--m-ease);
+  }
+
+  .nav.is-scrolled {
+    background: color-mix(in oklab, var(--xy-bg-deep) 97%, var(--xy-bg));
+    border-bottom-color: var(--lux-border-outer);
+    box-shadow: 0 12px 32px color-mix(in oklab, var(--xy-bg-deep) 52%, transparent);
+  }
+
+  :root[data-theme="paper"] .nav {
+    background: color-mix(in oklab, var(--xy-bg) 94%, var(--xy-surface));
+  }
+
+  :root[data-theme="paper"] .nav.is-scrolled {
+    background: color-mix(in oklab, var(--xy-bg) 98%, var(--xy-surface));
+    box-shadow: 0 10px 28px color-mix(in oklab, var(--xy-text) 8%, transparent);
+  }
+
+  .nav__menu {
+    background: color-mix(in oklab, var(--xy-surface) 95%, var(--xy-bg-deep));
+    -webkit-backdrop-filter: blur(22px) saturate(165%);
+    backdrop-filter: blur(22px) saturate(165%);
+    box-shadow: 0 28px 64px color-mix(in oklab, var(--xy-bg-deep) 56%, transparent);
+  }
+
+  /* =========================================================
+     2. Act 0: Darkroom Observatory Hero (100svh)
+     ========================================================= */
+
+  .hero--observatory {
+    position: relative;
+    overflow: clip;
+    background:
+      radial-gradient(64% 58% at 72% 46%, color-mix(in oklab, var(--xy-accent) 16%, transparent) 0%, transparent 68%),
+      radial-gradient(46% 42% at 18% 24%, color-mix(in oklab, var(--xy-seal) 8%, transparent) 0%, transparent 72%),
+      radial-gradient(50% 44% at 82% 84%, color-mix(in oklab, var(--xy-success) 7%, transparent) 0%, transparent 74%),
+      linear-gradient(180deg, var(--xy-bg-deep) 0%, var(--xy-bg) 100%);
+  }
+
+  :root[data-theme="paper"] .hero--observatory {
+    background:
+      radial-gradient(60% 56% at 72% 46%, color-mix(in oklab, var(--xy-accent) 11%, transparent) 0%, transparent 68%),
+      radial-gradient(44% 40% at 16% 24%, color-mix(in oklab, var(--xy-seal) 6%, transparent) 0%, transparent 72%),
+      var(--xy-bg);
+  }
+
+  .hero--observatory .xy-celestial-canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .hero--observatory .xy-celestial-toggle {
+    position: absolute;
+    right: var(--gut);
+    top: calc(var(--nav) + 14px);
+    z-index: 5;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 34px;
+    padding: 0 13px;
+    border: 1px solid var(--lux-border-outer);
+    border-radius: 999px;
+    background: color-mix(in oklab, var(--xy-surface-raised) 72%, transparent);
+    -webkit-backdrop-filter: blur(16px) saturate(160%);
+    backdrop-filter: blur(16px) saturate(160%);
+    color: var(--xy-text-secondary);
+    font-family: var(--font-text);
+    font-size: 12.5px;
+    font-weight: 500;
+  }
+
+  .xy-cinema-armillary {
+    position: absolute;
+    right: -60px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: min(74vw, 840px);
+    aspect-ratio: 1;
+    display: grid;
+    place-items: center;
+    pointer-events: none;
+    z-index: 0;
+    opacity: 0.42;
+  }
+
+  :root[data-theme="paper"] .xy-cinema-armillary {
+    opacity: 0.26;
+  }
+
+  .xy-cinema-armillary .xy-plate {
+    width: 100%;
+    height: 100%;
+  }
+
+  .xy-cinema-armillary .xy-plate svg {
+    filter: drop-shadow(0 0 26px color-mix(in oklab, var(--xy-accent) 20%, transparent));
+  }
+
+  :root[data-theme="paper"] .xy-cinema-armillary .xy-plate svg {
+    filter: none;
+  }
+
+  .hero--observatory[data-celestial-paused="true"] .xy-plate__spin--cw,
+  .hero--observatory[data-celestial-paused="true"] .xy-plate__spin--ccw {
+    animation-play-state: paused;
+  }
+
+  .xy-cinema-vignette {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+    background:
+      linear-gradient(180deg, transparent 74%, var(--xy-bg) 100%),
+      radial-gradient(88% 72% at 50% 48%, transparent 55%, color-mix(in oklab, var(--xy-bg-deep) 44%, transparent) 100%);
+  }
+
+  :root[data-theme="paper"] .xy-cinema-vignette {
+    background: linear-gradient(180deg, transparent 80%, var(--xy-bg) 100%);
+  }
+
+  .xy-observatory-grid {
+    align-items: center;
+    row-gap: var(--s-5);
+  }
+
+  .xy-observatory-copy {
+    display: grid;
+    gap: clamp(14px, 1.8vh, 22px);
+    align-content: center;
+    z-index: 2;
+  }
+
+  .xy-observatory-telemetry {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px 14px;
+  }
+
+  .xy-observatory-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 5px 12px;
+    border: 1px solid color-mix(in oklab, var(--xy-accent) 34%, var(--lux-border-outer));
+    border-radius: 999px;
+    background: color-mix(in oklab, var(--xy-accent) 10%, var(--xy-surface));
+    color: var(--xy-accent);
+    font-family: var(--font-mono);
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    white-space: nowrap;
+  }
+
+  .xy-observatory-badge__dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 999px;
+    background: var(--xy-success);
+    box-shadow: 0 0 0 3px color-mix(in oklab, var(--xy-success) 24%, transparent);
+  }
+
+  .xy-moment {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 4px 11px;
+    border: 1px solid var(--lux-border-outer);
+    border-radius: 999px;
+    background: color-mix(in oklab, var(--xy-surface) 74%, transparent);
+    color: var(--xy-text-secondary);
+    font-family: var(--font-mono);
+    font-size: 12px;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  .xy-moment__label {
+    color: var(--xy-text-muted);
+    font-family: var(--font-text);
+    font-weight: 600;
+  }
+
+  .xy-moment__clock {
+    color: var(--xy-text);
+    font-weight: 600;
+  }
+
+  .xy-moment__branch {
+    color: var(--xy-accent);
+  }
+
+  .hero--observatory .xy-observatory-copy h1 {
+    font-family: var(--font-display);
+    font-size: clamp(2.15rem, 1.35rem + 2.35vw, 3.55rem);
+    font-weight: 700;
+    line-height: 1.12;
+    letter-spacing: -0.025em;
+    max-width: 15ch;
+  }
+
+  .site--en .hero--observatory .xy-observatory-copy h1 {
+    font-size: clamp(1.95rem, 1.2rem + 1.85vw, 2.95rem);
+    line-height: 1.08;
+    letter-spacing: -0.032em;
+    max-width: 19ch;
+  }
+
+  .hero--observatory .hero__lead {
+    font-size: clamp(0.98rem, 0.92rem + 0.28vw, 1.12rem);
+    line-height: 1.62;
+    color: var(--xy-text-secondary);
+    max-width: 42ch;
+  }
+
+  .hero--observatory .xy-observatory-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-start;
+    align-items: center;
+    gap: 12px;
+    margin-top: 4px;
+  }
+
+  .hero--observatory .xy-observatory-actions .btn {
+    height: 48px;
+    padding-inline: 22px;
+    font-size: 15px;
+  }
+
+  .hero--observatory .xy-observatory-actions .btn--primary {
+    box-shadow:
+      inset 0 1px 0 color-mix(in oklab, var(--xy-text) 24%, transparent),
+      0 14px 32px color-mix(in oklab, var(--xy-accent) 26%, transparent);
+  }
+
+  .hero--observatory .xy-observatory-actions .btn--secondary {
+    border: 1px solid var(--lux-border-outer);
+    background: color-mix(in oklab, var(--xy-surface-raised) 72%, transparent);
+    -webkit-backdrop-filter: blur(12px);
+    backdrop-filter: blur(12px);
+  }
+
+  .xy-observatory-stage {
+    min-height: 440px;
+    height: clamp(450px, 60vh, 536px);
+    align-self: center;
+    z-index: 2;
+  }
+
+  .hero--observatory .ly-collage.is-cycling > .ly-collage__set {
+    transition: opacity 220ms var(--m-ease) 0ms;
+  }
+
+  .hero--observatory .ly-collage.is-cycling > .ly-collage__set.is-on {
+    transition: opacity 380ms var(--m-ease) 200ms;
+  }
+
+  .hero--observatory .ly-collage__set > .ly-piece.xy-cinema-bar {
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 54px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    padding: 0 16px;
+    border-radius: var(--r-md);
+  }
+
+  .xy-cinema-bar__meta {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+  }
+
+  .xy-cinema-bar__eyebrow {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    color: var(--xy-accent);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .xy-cinema-bar__title {
+    font-family: var(--font-display);
+    font-size: 13.5px;
+    font-weight: 600;
+    line-height: 1.2;
+    color: var(--xy-text);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .xy-cinema-bar__pills {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex: 0 0 auto;
+  }
+
+  .xy-cinema-bar__pills .xy-pc-pill {
+    padding: 3px 10px;
+    font-size: 11.5px;
+    white-space: nowrap;
+  }
+
+  .hero--observatory .ly-collage__set > .ly-piece.xy-cinema-frame {
+    left: 0;
+    top: 66px;
+    width: 100%;
+    height: calc(100% - 66px);
+  }
+
+  .hero--observatory .ly-collage__set > .ly-piece.xy-cinema-frame > img {
+    object-fit: cover;
+    object-position: center top;
+  }
+
+  .hero--observatory .loop-pause {
+    right: 14px;
+    bottom: 14px;
+    background: color-mix(in oklab, var(--xy-bg-deep) 84%, transparent);
+    -webkit-backdrop-filter: blur(12px);
+    backdrop-filter: blur(12px);
+  }
+
+  .xy-cinema-frame {
+    border: 1px solid color-mix(in oklab, var(--xy-accent) 20%, var(--lux-border-outer));
+    box-shadow:
+      inset 0 1px 0 var(--lux-specular-top),
+      0 26px 68px color-mix(in oklab, var(--xy-bg-deep) 64%, transparent),
+      0 2px 8px color-mix(in oklab, var(--xy-bg-deep) 30%, transparent);
+  }
+
+  :root[data-theme="paper"] .xy-cinema-frame {
+    border-color: var(--lux-border-outer);
+    box-shadow: var(--lux-elevation-vitrine);
+  }
+
+  .xy-cinema-hud {
+    background: color-mix(in oklab, var(--xy-surface-raised) 88%, var(--xy-bg-deep));
+    -webkit-backdrop-filter: blur(18px) saturate(160%);
+    backdrop-filter: blur(18px) saturate(160%);
+    border: 1px solid color-mix(in oklab, var(--xy-accent) 24%, var(--lux-border-outer));
+    box-shadow:
+      inset 0 1px 0 var(--lux-specular-top),
+      0 14px 32px color-mix(in oklab, var(--xy-bg-deep) 44%, transparent);
+  }
+
+  :root[data-theme="paper"] .xy-cinema-hud {
+    background: color-mix(in oklab, var(--xy-surface-raised) 94%, transparent);
+    border-color: var(--lux-border-outer);
+    box-shadow: var(--lux-elevation-card);
+  }
+
+  /* Override old 1024-1279 triptych 3-column rule for our 5+7 observatory hero */
+  @media (min-width: 1024px) and (max-width: 1279px) {
+    .hero--observatory .xy-observatory-grid {
+      grid-template-rows: minmax(0, 1fr);
+      align-items: center;
+    }
+
+    .hero--observatory .xy-observatory-copy {
+      grid-column: 1 / span 5;
+      grid-row: 1;
+      align-self: center;
+    }
+
+    .hero--observatory .xy-observatory-stage {
+      grid-column: 6 / span 7;
+      grid-row: 1;
+      height: clamp(390px, 56vh, 472px);
+      min-height: 360px;
+    }
+  }
+
+  @media (max-width: 1023px) {
+    .hero--observatory .xy-celestial-toggle {
+      display: none;
+    }
+
+    .xy-cinema-armillary {
+      right: -20%;
+      width: 110vw;
+      opacity: 0.24;
+    }
+
+    .hero--observatory .xy-observatory-actions {
+      justify-content: flex-start;
+    }
+
+    .hero--observatory .xy-observatory-actions .btn {
+      width: auto;
+    }
+  }
+
+  @media (min-width: 640px) and (max-width: 1023px) {
+    .hero--observatory .xy-observatory-grid {
+      justify-content: center;
+      gap: 28px;
+    }
+
+    .hero--observatory .xy-observatory-stage {
+      flex: 0 0 auto;
+      height: clamp(430px, 46svh, 528px);
+      min-height: 410px;
+    }
+  }
+
+  @media (max-width: 639px) {
+    .hero--observatory .xy-observatory-copy h1 {
+      max-width: none;
+    }
+
+    .xy-observatory-telemetry {
+      gap: 8px;
+    }
+
+    .hero--observatory .xy-observatory-actions {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      width: 100%;
+    }
+
+    .hero--observatory .xy-observatory-actions .btn {
+      width: 100%;
+      height: 48px;
+    }
+
+    .hero--observatory .xy-observatory-stage {
+      flex: 0 0 auto;
+      height: 280px;
+      min-height: 270px;
+    }
+
+    .hero--observatory .ly-collage__set > .ly-piece.xy-cinema-bar {
+      left: 0;
+      top: 0;
+      bottom: auto;
+      width: 100%;
+      height: 44px;
+      padding: 0 12px;
+    }
+
+    .xy-cinema-bar__pills {
+      display: none;
+    }
+
+    .hero--observatory .ly-collage__set > .ly-piece.xy-cinema-frame {
+      left: 0;
+      top: 54px;
+      width: 100%;
+      height: calc(100% - 54px);
+    }
+
+    .xy-showcase__tab,
+    .xy-index__filter,
+    .release-meta__link,
+    .download-history__links a,
+    .text-link {
+      min-height: 44px;
+      display: inline-flex;
+      align-items: center;
+    }
+  }
+
+  /* =========================================================
+     3. Cinematic Act Headers, Optical Cards & Stage Framing
+     ========================================================= */
+
+  .xy-act-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--xy-accent);
+    font-family: var(--font-mono);
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .xy-cinema-kicker {
+    display: inline-flex;
+    align-items: center;
+    width: fit-content;
+    padding: 4px 12px;
+    border: 1px solid color-mix(in oklab, var(--xy-accent) 32%, var(--lux-border-outer));
+    border-radius: 999px;
+    background: color-mix(in oklab, var(--xy-accent) 10%, transparent);
+    color: var(--xy-accent);
+    font-family: var(--font-mono);
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+  }
+
+  .xy-act-stage {
+    background:
+      radial-gradient(58% 42% at 50% 0%, color-mix(in oklab, var(--xy-accent) 8%, transparent) 0%, transparent 72%),
+      var(--surface);
+  }
+
+  .xy-act-stage .section-head {
+    margin-bottom: 14px;
+  }
+
+  .xy-act-stage .xy-showcase.xy-showcase--compact {
+    gap: 12px;
+  }
+
+  .xy-act-stage .xy-showcase.xy-showcase--compact .xy-showcase__tabs-wrap {
+    width: min(100%, 960px);
+    margin-inline: auto;
+    align-self: center;
+  }
+
+  .xy-act-stage .xy-showcase.xy-showcase--compact .xy-showcase__window {
+    width: min(100%, 960px);
+    margin-inline: auto;
+  }
+
+  .xy-act-stage .xy-showcase.xy-showcase--compact .xy-showcase__viewport {
+    background: var(--xy-bg-deep);
+  }
+
+  :root[data-theme="paper"] .xy-act-stage .xy-showcase.xy-showcase--compact .xy-showcase__viewport {
+    background: var(--xy-surface);
+  }
+
+  .xy-act-stage .xy-showcase.xy-showcase--compact .xy-showcase__viewport img {
+    object-fit: contain;
+    object-position: center top;
+  }
+
+  .xy-act-matrix .xy-tech-panel {
+    border-color: var(--lux-border-outer);
+    background: linear-gradient(180deg, color-mix(in oklab, var(--xy-surface-raised) 88%, transparent) 0%, var(--xy-surface) 100%);
+    box-shadow:
+      inset 0 1px 0 var(--lux-specular-top),
+      0 18px 42px color-mix(in oklab, var(--xy-bg-deep) 28%, transparent);
+  }
+
+  :root[data-theme="paper"] .xy-act-matrix .xy-tech-panel {
+    background: var(--xy-surface-raised);
+    box-shadow: var(--lux-elevation-card);
+  }
+
+  .xy-act-matrix .xy-tech-panel__ratio {
+    color: var(--xy-accent);
+  }
+
+  .xy-chart-track {
+    fill: color-mix(in oklab, var(--xy-surface-sunken) 88%, var(--xy-bg-deep));
+    stroke: var(--lux-border-outer);
+    stroke-width: 0.75;
+  }
+
+  .xy-chart-stop-jade-a {
+    stop-color: color-mix(in oklab, var(--xy-success) 76%, var(--xy-bg-deep));
+  }
+
+  .xy-chart-stop-jade-b {
+    stop-color: color-mix(in oklab, var(--xy-success) 78%, var(--xy-accent));
+  }
+
+  .xy-chart-stop-gold-a {
+    stop-color: color-mix(in oklab, var(--xy-accent) 72%, var(--xy-seal));
+  }
+
+  .xy-chart-stop-gold-b {
+    stop-color: var(--xy-accent);
+  }
+
+  .xy-act-proof .xy-cinema-stats > div {
+    padding: 18px 20px;
+    border: 1px solid var(--lux-border-outer);
+    border-radius: var(--r-md);
+    background: linear-gradient(180deg, color-mix(in oklab, var(--xy-surface-raised) 86%, transparent), var(--xy-surface));
+    box-shadow: inset 0 1px 0 var(--lux-specular-top);
+  }
+
+  .xy-act-proof .xy-cinema-stats dd {
+    color: var(--xy-accent);
+  }
+
+  .xy-cinema-tile {
+    border-color: var(--lux-border-outer);
+    background: linear-gradient(180deg, var(--xy-surface-raised) 0%, var(--xy-surface) 100%);
+    box-shadow:
+      inset 0 1px 0 var(--lux-specular-top),
+      0 18px 40px color-mix(in oklab, var(--xy-bg-deep) 24%, transparent);
+  }
+
+  :root[data-theme="paper"] .xy-cinema-tile {
+    background: var(--xy-surface-raised);
+    box-shadow: var(--lux-elevation-card);
+  }
+
+  .xy-cinema-panel {
+    background: linear-gradient(155deg, var(--xy-bg-deep) 0%, var(--xy-surface) 100%);
+  }
+
+  :root[data-theme="paper"] .xy-cinema-panel {
+    background: var(--xy-surface-sunken);
+  }
+
+  .xy-cinema-card {
+    border-color: var(--lux-border-outer);
+    background: linear-gradient(180deg, color-mix(in oklab, var(--xy-surface-raised) 88%, transparent) 0%, var(--xy-surface) 100%);
+    box-shadow:
+      inset 0 1px 0 var(--lux-specular-top),
+      0 18px 42px color-mix(in oklab, var(--xy-bg-deep) 28%, transparent);
+  }
+
+  :root[data-theme="paper"] .xy-cinema-card {
+    background: var(--xy-surface-raised);
+    box-shadow: var(--lux-elevation-card);
+  }
+
+  .xy-boundary-card__top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+
+  .xy-cinema-chip {
+    padding: 3px 10px;
+    border-radius: 999px;
+    border: 1px solid color-mix(in oklab, var(--xy-accent) 34%, transparent);
+    background: color-mix(in oklab, var(--xy-accent) 12%, transparent);
+    color: var(--xy-accent);
+    font-family: var(--font-mono);
+    font-size: 12px;
+    font-weight: 600;
+  }
+
+  .xy-cinema-chip--emerald {
+    border-color: color-mix(in oklab, var(--xy-success) 34%, transparent);
+    background: color-mix(in oklab, var(--xy-success) 12%, transparent);
+    color: var(--xy-success);
+  }
+
+  .xy-act-mcp {
+    background:
+      radial-gradient(50% 42% at 15% 18%, color-mix(in oklab, var(--xy-accent) 8%, transparent) 0%, transparent 70%),
+      radial-gradient(44% 38% at 88% 78%, color-mix(in oklab, var(--xy-success) 7%, transparent) 0%, transparent 72%),
+      var(--bg);
+  }
+
+  .xy-act-mcp .xy-act-label {
+    margin-bottom: 10px;
+  }
+
+  .xy-act-mcp .mo-lt__type {
+    line-height: 1.22;
+  }
+
+  .site--en .xy-act-mcp .mo-lt__type {
+    line-height: 1.08;
+  }
+
+  .xy-act-mcp .xy-ask-steps {
+    border-top: 1px solid var(--lux-border-outer);
+    padding-top: var(--s-5);
+  }
+
+  .xy-act-verify .xy-verify-strip > div {
+    border-color: var(--lux-border-outer);
+    background: linear-gradient(180deg, var(--xy-surface-raised) 0%, var(--xy-surface) 100%);
+    box-shadow: inset 0 1px 0 var(--lux-specular-top);
+  }
+
+  .xy-act-verify .xy-verify-strip strong {
+    color: var(--xy-accent);
+  }
+
+  /* =========================================================
+     4. Closing Epilogue Dual CTA & Subpage Optical Polish
+     ========================================================= */
+
+  .closing__actions {
+    display: grid;
+    grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.85fr);
+    gap: var(--s-4);
+    align-items: stretch;
+  }
+
+  .closing__secondary-btn {
+    width: 100%;
+    height: auto;
+    min-height: clamp(64px, 2.8vw + 40px, 84px);
+    justify-content: space-between;
+    padding-inline: var(--s-6);
+    border: 1px solid var(--lux-border-outer);
+    background: color-mix(in oklab, var(--xy-surface-raised) 74%, transparent);
+    font-size: clamp(18px, 0.7vw + 14px, 24px);
+  }
+
+  @media (max-width: 900px) {
+    .closing__actions {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .closing__secondary-btn {
+      min-height: 52px;
+      font-size: 16px;
+    }
+  }
+
+  /* Download page quad grid & Docker snippet */
+  .platform-list--quad {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  @media (max-width: 960px) {
+    .platform-list--quad {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  .release-meta__date {
+    font-family: var(--site-font-mono);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .release-meta__link {
+    font-family: var(--site-font-mono);
+    font-size: 13px;
+  }
+
+  .release-banner--published {
+    align-items: center;
+    justify-content: space-between;
+    border-color: color-mix(in oklab, var(--xy-accent) 30%, var(--xy-border));
+    background: linear-gradient(135deg, color-mix(in oklab, var(--xy-accent) 10%, var(--xy-surface-raised)) 0%, var(--xy-surface) 100%);
+  }
+
+  .release-banner__action {
+    flex: 0 0 auto;
+    white-space: nowrap;
+  }
+
+  @media (max-width: 780px) {
+    .release-banner--published {
+      flex-direction: column;
+      align-items: flex-start;
+    }
+  }
+
+  .download-docker-box {
+    display: grid;
+    gap: 8px;
+    margin-top: 22px;
+    padding: 14px 16px;
+    border: 1px solid var(--xy-border);
+    border-radius: var(--xy-radius-lg, 14px);
+    background: var(--xy-surface-sunken);
+  }
+
+  .download-docker-box__label {
+    color: var(--xy-text-muted);
+    font-size: 12px;
+    font-weight: 600;
+  }
+
+  .download-docker-box code {
+    color: var(--xy-accent);
+    font-size: 13px;
+  }
+
+  .download-history__links {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 14px;
+    border-style: solid;
+    border-color: var(--xy-border);
+  }
+
+  .download-history__actions,
+  .about-status__links,
+  .upstream-panel__links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px 24px;
+    margin-top: 8px;
+  }
+
+  .about-status__links .text-link,
+  .upstream-panel__links .text-link {
+    margin-top: 0;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .nav,
+    .xy-plate__spin--cw,
+    .xy-plate__spin--ccw {
+      animation: none;
+      transition: none;
+    }
+  }
+}

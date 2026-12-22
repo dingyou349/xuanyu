@@ -1,35 +1,35 @@
 {
-  "currentVersion": "0.4.0",
-  "releaseState": "unpublished",
+  "currentVersion": "0.3.0",
+  "releaseState": "published",
   "entries": [
     {
-      "version": "0.4.0",
-      "date": "2026-12-05",
-      "dateLabelZh": "网页版上线",
-      "dateLabelEn": "web edition live",
+      "version": "0.3.0",
+      "date": "2026-12-22",
+      "dateLabelZh": "免费开源全离线版发布",
+      "dateLabelEn": "Free open-source offline release",
       "state": "published",
-      "titleZh": "网页版正式上线：离线排盘、186 部古籍书房、命题统计验证与全新界面",
-      "titleEn": "Web edition live: offline charting, 186-text Classical Library, statistical verification & refreshed UI",
-      "summaryZh": "玄语网页版于 xuanyu.app/app/ 正式上线，带来 29 门中西技法、66 项推演入口、186 部古籍书库与设备本地离线排盘，在清雅明暗三色主题下打开即用。",
-      "summaryEn": "The Xuanyu web edition is live at xuanyu.app/app/, bringing 29 traditions, 66 study views, 186 classical texts and fast local offline charting together in a refreshed tri-tone interface.",
+      "titleZh": "玄语 v0.3.0 正式开源发布：全功能免费离线、Windows/Android/MCP 直装与电影级官网",
+      "titleEn": "Xuanyu v0.3.0 Open-Source Release: 100% Free & Offline, Windows/Android/MCP Installers & Cinematic Site",
+      "summaryZh": "玄语正式以 AGPL-3.0-only 在 GitHub 公开源码，全部 29 门中西技法、186 部传世典籍、中国玄学史与本地 AI MCP 能力彻底免费并全量离线化，同步发布 Windows、Android 与独立 MCP 官方包。",
+      "summaryEn": "Xuanyu is now publicly open-source under AGPL-3.0-only on GitHub. All 29 arts, 186 classical works, Chinese Metaphysics History and 19 local AI MCP tools are 100% free and offline, shipping with official Windows, Android and standalone MCP packages.",
       "sections": [
         {
           "kind": "added",
           "titleZh": "新增",
           "titleEn": "Added",
           "itemsZh": [
-            "网页版现已支持设备本地离线排盘，内置完整天文星历资源，断网亦可顺畅起盘。",
-            "新增「典籍书房」：内置 186 部、1,694 卷、662 万字术数与星学原典，支持离线全文检索、简繁互搜、底本对照与三栏阅读。",
-            "新增「命题验证」工作台：支持先锁定待检断语再统计核验，并结合高精度假设检验与事盘回访客观评估准确率。",
-            "账号体验升级：支持纯用户名直接注册（无需填写邮箱）、登录后按需绑定邮箱、邮箱验证码登录，以及 GitHub / Google / Discord / LINUX DO 快捷登录。",
-            "云端「问策 · 灵枢」AI 解盘正式上线，支持关联盘面问答、发送前要点核对、多轮追问与典藏命书海报导出。"
+            "Windows（570.95 MB）、Android（316.17 MB）与独立 MCP（211.90 MB）全离线正式安装包公开上线，星历、186 部古籍、中国玄学史与 59,199 份名人星盘一次随包内置，装完即可彻底断网使用。",
+            "本地 AI 工具接入（xuanyu-mcp）：原生内置 19 项离线 MCP 工具，并在桌面端「设置 → AI 工具接入」提供针对 Claude Code、Claude Desktop、Codex 与 Antigravity 的一键配置、状态体检与安全卸载。",
+            "「典籍」与「中国玄学史」拆分为两大独立专馆：典籍支持 186 部原典离线后台同步与精装书函阅读；玄学史汇聚 7,921 条史料、27,196 条天象、3,469 位人物列传与一键历史起盘。",
+            "客户端增量更新机制：接入经 Minisign（Ed25519）签名验证的 Zstd 差分更新与完整 SHA-256 校验，后续升级无需重复下载整包。",
+            "支持 Docker 单容器全离线自托管部署，并开放 GitHub 社区源码仓库（dingyou349/xuanyu）。"
           ],
           "itemsEn": [
-            "Local offline charting in your browser with built-in ephemeris data, so charts work smoothly even without an internet connection.",
-            "Classical Library: 186 works, 1,694 volumes and 6.62M characters built in for offline full-text search, Simplified/Traditional cross-search and three-pane reading.",
-            "Statistical Verification studio: lock hypotheses ahead of time, run high-precision significance tests and review retrospective event-chart outcomes.",
-            "Upgraded accounts: username-only registration (no email required), optional email linking, email verification codes, and GitHub / Google / Discord / LINUX DO sign-in.",
-            "Cloud LingShu AI reading service is now live, supporting chart selection, highlight previews before sending, follow-up threads and collectible folio poster export."
+            "Official full-offline installers for Windows (570.95 MB), Android (316.17 MB) and standalone MCP (211.90 MB) with ephemerides, 186 classics, XuanShi history and 59,199 celebrity charts bundled inside.",
+            "Local AI integration (xuanyu-mcp): 19 native offline MCP tools with one-click setup, health checks and clean uninstall for Claude Code, Claude Desktop, Codex and Antigravity.",
+            "Dedicated Classical Codex & Chinese Metaphysics History studios: 186 offline books with folio shelving alongside 7,921 chronicles, 27,196 celestial logs, 3,469 master biographies and one-click historical casting.",
+            "Minisign (Ed25519) verified Zstd delta updates and SHA-256 verification so future client upgrades patch incrementally without re-downloading full bundles.",
+            "Self-hosted Docker offline deployment and public GitHub repository at github.com/dingyou349/xuanyu."
           ]
         },
         {
@@ -37,10 +37,14 @@
           "titleZh": "改进",
           "titleEn": "Improved",
           "itemsZh": [
-            "全新「宣纸 / 银灰 / 松墨」三色护眼界面，整合「星台 / 排盘 / 历典 / 档案」导航与 ⌘K 灵枢快捷命令面板。"
+            "移除收费与订阅门槛，全部主题、外观装扮、高级推演、典籍书库与命题验证永久免费向个人与研究者开放。",
+            "深度打磨 iOS 27 风格交互动效与打断手势，全面适配直板手机、折叠屏、阔折叠、三折叠与桌面宽屏。",
+            "以「暗室天文台 × 东方精密仪轨」重塑玄语官方网站，新增实时天球星轨、四重浑天仪与最新全模块实景舞台。"
           ],
           "itemsEn": [
-            "Refreshed Rice Paper / Silver Grey / Pine Ink tri-tone interface with unified Observatory / Chart / Almanac / Archive navigation and the ⌘K command palette."
+            "Archived commercial subscriptions: every theme, technique, classical book and verification workflow is free for personal and scholarly use.",
+            "Refined interruptible spring physics and adaptive layouts across phones, foldables, wide foldables, tri-folds and widescreen desktops.",
+            "Reimagined the Xuanyu website as a Darkroom Observatory with live starfields, a four-ring armillary dial and updated real-UI cinema previews."
           ]
         },
         {
@@ -48,83 +52,70 @@
           "titleZh": "当前边界",
           "titleEn": "Current boundaries",
           "itemsZh": [
-            "网页版已在 xuanyu.app/app/ 公开运行；Windows、Android 与 HarmonyOS 官方客户端正在完成签名与测试，暂未开放下载。",
-            "少数标记为「需联网服务」或「部分可用」的进阶推演仍在持续完善中，可在功能总览页逐项查看。"
+            "HarmonyOS NEXT 原生安装包仍在真机验证阶段，期间可在浏览器直接体验完整网页版。",
+            "网页版与客户端均优先本机离线运行；仅在你主动配置自己的 AI 模型或开启可选同步时才会发起网络请求。"
           ],
           "itemsEn": [
-            "The web edition is live at xuanyu.app/app/; official Windows, Android and HarmonyOS installers are still in signing and testing.",
-            "A small number of advanced views marked Online service or Partly available are still being expanded and are labelled per item on the Features page."
-          ]
-        }
-      ]
-    },
-    {
-      "version": "0.3.0",
-      "date": "2026-10-03",
-      "dateLabelZh": "内测阶段",
-      "dateLabelEn": "internal preview",
-      "state": "unpublished",
-      "titleZh": "免登录排盘、本地档案与离线回看",
-      "titleEn": "Sign-in-free charts, local archives and offline review",
-      "summaryZh": "确立「先排盘、再决定是否保存」的轻量路径，并完善本地档案管理与备份导入导出。",
-      "summaryEn": "Established a calculate-first workflow before saving and completed local archive management with portable backups.",
-      "sections": [
-        {
-          "kind": "added",
-          "titleZh": "新增",
-          "titleEn": "Added",
-          "itemsZh": [
-            "无需登录即可使用已开放的排盘功能；结果在手动保存前仅作临时查看。",
-            "支持保存到当前设备、离线回看、撰写笔记、快速搜索、回收站恢复以及导出备份文件与导入恢复。",
-            "Android 与 HarmonyOS 适配系统文件选择器，方便安全地导出与恢复个人档案备份。",
-            "登录或退出账号不会自动上传或删除你保存在本机的档案。"
-          ],
-          "itemsEn": [
-            "Open charting tools are usable without signing in; results stay temporary until you choose to save them.",
-            "Save to your device, review offline, add notes, search, restore from trash and export or import backup files.",
-            "Android and HarmonyOS use the system file picker for safe archive backup export and restore.",
-            "Signing in or out never automatically uploads or deletes your local archives."
-          ]
-        },
-        {
-          "kind": "improved",
-          "titleZh": "改进",
-          "titleEn": "Improved",
-          "itemsZh": [
-            "本地保存与云端同步状态分开提示，登录账号不再默认触发自动上传。",
-            "完成移动端页面恢复、返回键交互顺序及大容量备份文件的稳定性测试。"
-          ],
-          "itemsEn": [
-            "Local saves and cloud copies report separately, so signing in never implies automatic sync.",
-            "Completed stability checks for mobile resume, back navigation order and large backup files."
+            "HarmonyOS NEXT native installer is still under device verification; use the live web edition in the meantime.",
+            "Both web and native editions run offline by default; network calls occur only when you configure your own AI model or opt into sync."
           ]
         }
       ]
     },
     {
       "version": "0.2.0",
-      "date": null,
-      "dateLabelZh": "早期版本",
-      "dateLabelEn": "early milestone",
-      "state": "unpublished",
-      "titleZh": "核心排盘模块与云端 AI 读盘雏形",
-      "titleEn": "Core charting modules and early cloud AI workflow",
-      "summaryZh": "接入多门核心术数的结构化排盘结果，并建立先核对盘面要点再请求 AI 解读的流程。",
-      "summaryEn": "Connected structured results across core charting modules and established an AI workflow that previews confirmed chart highlights first.",
+      "date": "2026-12-05",
+      "dateLabelZh": "网页版与典籍验证上线",
+      "dateLabelEn": "Web observatory & verification",
+      "state": "published",
+      "titleZh": "网页版正式上线：浏览器离线排盘、186 部古籍书房与统计命题验证",
+      "titleEn": "Web observatory live: browser offline charting, 186-work Codex & statistical verification",
+      "summaryZh": "玄语网页版于 xuanyu.app/app/ 正式运转，带来 29 门中西技法、66 项细分推演视角、186 部古籍书房与先锁题后检验的统计验证工作台。",
+      "summaryEn": "The web observatory launched at xuanyu.app/app/ with 29 arts, 66 study views, 186 offline classics and pre-registered statistical claim verification.",
       "sections": [
         {
           "kind": "added",
           "titleZh": "新增",
           "titleEn": "Added",
           "itemsZh": [
-            "多门核心术数模块的结构化排盘结果与个人档案保存。",
-            "云端 AI 读盘支持发送前要点预览、历史对话、多轮追问与随时取消。",
-            "完成核心排盘计算结果一致性校验与真实档案对照核验。"
+            "浏览器本地离线计算引擎（WebAssembly + 完整星历资源），加载完成后断网照常排盘与查古籍。",
+            "186 部、1,694 卷、662 万字「典籍书房」，支持简繁互搜、底本对照与三栏精读。",
+            "「命题验证」工作台：依托 59,199 份名人星盘样本与个人事盘回访记录，先锁题再行精确统计检验。",
+            "「问策 · 灵枢」AI 解盘支持关联当前盘面、发送前要点核对与典藏命书导出。"
           ],
           "itemsEn": [
-            "Structured charting results and personal archive saving across core modules.",
-            "Cloud AI reading with highlight previews before sending, history, follow-ups and cancellation.",
-            "Verified calculation consistency across core charting versions and real archive cases."
+            "Browser-local offline WebAssembly engine with bundled ephemerides for uninterrupted offline charting.",
+            "186-work, 1,694-volume, 6.62M-character Classical Codex with cross-script search and edition comparison.",
+            "Statistical Verification studio backed by 59,199 Astro-Databank charts and retrospective event-chart logs.",
+            "LingShu AI reading workflow with direct chart attachment, pre-send preview and collectible folio export."
+          ]
+        }
+      ]
+    },
+    {
+      "version": "0.1.0",
+      "date": "2026-10-03",
+      "dateLabelZh": "底层引擎与本地档案确立",
+      "dateLabelEn": "Core engine & local archives",
+      "state": "published",
+      "titleZh": "Rust 多技法核心引擎、免登录排盘与本机档案备份体系",
+      "titleEn": "Rust multi-technique core, sign-in-free charting and portable local archives",
+      "summaryZh": "确立「先排盘、再留存、本机优先」的核心范式，完成多门中西术数算法的 Rust 重构与精度核验。",
+      "summaryEn": "Established the calculate-first, local-first foundation with Rust parity engines and portable local backup archives.",
+      "sections": [
+        {
+          "kind": "added",
+          "titleZh": "新增",
+          "titleEn": "Added",
+          "itemsZh": [
+            "免登录即用：排盘结果先于临时态展示，唯经你主动保存才写入设备本地档案。",
+            "本地生辰档案库支持检索、批注、回收站恢复以及完整备份导出与迁移。",
+            "对齐星阙参考标准完成核心占星、八字、紫微与三式算法的逐项精度对照。"
+          ],
+          "itemsEn": [
+            "Zero sign-up required: computed charts stay transient until you explicitly save them locally.",
+            "Local birth archive library with search, notes, recycle bin and portable backup export/import.",
+            "Parity-verified Rust engines across Western astrology, Four Pillars, Zi Wei and Three Styles."
           ]
         }
       ]

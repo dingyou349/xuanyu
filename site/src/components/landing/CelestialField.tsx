@@ -6,12 +6,13 @@ interface Star {
   radiusRatio: number;
   size: number;
   alpha: number;
-  tint: "gold" | "white" | "emerald";
+  phase: number;
+  tint: "gold" | "ivory" | "seal" | "emerald";
 }
 
 function buildStars(count: number): Star[] {
   const stars: Star[] = [];
-  let seed = 1337;
+  let seed = 202612;
   const next = () => {
     seed = (seed * 16807) % 2147483647;
     return (seed - 1) / 2147483646;
@@ -20,36 +21,38 @@ function buildStars(count: number): Star[] {
     const roll = next();
     stars.push({
       angle: next() * Math.PI * 2,
-      radiusRatio: 0.16 + Math.sqrt(next()) * 0.84,
-      size: 0.55 + Math.pow(next(), 2.8) * 1.35,
-      alpha: 0.16 + next() * 0.52,
-      tint: roll > 0.42 ? "gold" : roll > 0.12 ? "white" : "emerald",
+      radiusRatio: 0.14 + Math.sqrt(next()) * 0.88,
+      size: 0.55 + Math.pow(next(), 2.6) * 1.45,
+      alpha: 0.18 + next() * 0.58,
+      phase: next() * Math.PI * 2,
+      tint: roll > 0.45 ? "gold" : roll > 0.14 ? "ivory" : roll > 0.05 ? "emerald" : "seal",
     });
   }
   return stars;
 }
 
-const STARS = buildStars(64);
+const STARS = buildStars(88);
 
 interface Props {
   pauseLabel: string;
   resumeLabel: string;
+  targetSelector?: string;
 }
 
 /**
- * 克制的天球星轨背景画布：响应 prefers-reduced-motion 并保留显式暂停/续转按钮（WCAG 2.2.2）。
+ * 暗室天文台星轨画布：60fps 轻量 Canvas 2D，含微光黄道星弧与显式 WCAG 2.2.2 暂停键。
  */
-export function CelestialField({ pauseLabel, resumeLabel }: Props) {
+export function CelestialField({ pauseLabel, resumeLabel, targetSelector = ".hero" }: Props) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const { resolved } = useThemeMode();
   const [paused, setPaused] = useState(false);
 
   useEffect(() => {
-    const hero = canvasRef.current?.closest(".xy-hero");
-    if (!hero) return;
-    hero.setAttribute("data-celestial-paused", paused ? "true" : "false");
-    return () => hero.removeAttribute("data-celestial-paused");
-  }, [paused]);
+    const host = canvasRef.current?.closest(targetSelector);
+    if (!host) return;
+    host.setAttribute("data-celestial-paused", paused ? "true" : "false");
+    return () => host.removeAttribute("data-celestial-paused");
+  }, [paused, targetSelector]);
 
   useEffect(() => {
     const media = typeof window.matchMedia === "function" ? window.matchMedia("(prefers-reduced-motion: reduce)") : null;
@@ -71,6 +74,7 @@ export function CelestialField({ pauseLabel, resumeLabel }: Props) {
     let width = 0;
     let height = 0;
     let rotation = 0;
+    let elapsed = 0;
     let lastTs = performance.now();
 
     const resize = () => {
@@ -83,37 +87,55 @@ export function CelestialField({ pauseLabel, resumeLabel }: Props) {
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     };
 
-    const drawFrame = (rot: number) => {
+    const drawFrame = (rot: number, timeSec: number) => {
       ctx.clearRect(0, 0, width, height);
-      const cx = width * 0.5;
-      const cy = height * 0.42;
-      const maxR = Math.hypot(width * 0.52, height * 0.55);
+      const cx = width * 0.68;
+      const cy = height * 0.48;
+      const maxR = Math.hypot(width * 0.65, height * 0.65);
       const isDark = resolved === "ink";
+
+      // Subtle ecliptic concentric hairlines
+      ctx.save();
+      ctx.strokeStyle = isDark ? "rgba(226, 185, 110, 0.065)" : "rgba(139, 101, 40, 0.065)";
+      ctx.lineWidth = 0.75;
+      for (const frac of [0.28, 0.48, 0.7]) {
+        ctx.beginPath();
+        ctx.arc(cx, cy, maxR * frac, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+      ctx.restore();
 
       for (const star of STARS) {
         const theta = star.angle + rot;
         const r = star.radiusRatio * maxR;
         const x = cx + Math.cos(theta) * r;
         const y = cy + Math.sin(theta) * r;
-        if (x < -8 || x > width + 8 || y < -8 || y > height + 8) continue;
+        if (x < -10 || x > width + 10 || y < -10 || y > height + 10) continue;
 
-        const alpha = isDark ? star.alpha * 0.58 : star.alpha * 0.24;
+        const twinkle = paused ? 1 : 0.76 + 0.24 * Math.sin(timeSec * 0.9 + star.phase);
+        const alpha = (isDark ? star.alpha * 0.68 : star.alpha * 0.24) * twinkle;
+
+        // Micro orbital trail
         ctx.beginPath();
         ctx.strokeStyle = isDark
-          ? `rgba(245, 245, 247, ${(alpha * 0.16).toFixed(3)})`
-          : `rgba(29, 29, 31, ${(alpha * 0.14).toFixed(3)})`;
-        ctx.lineWidth = Math.max(0.5, star.size * 0.45);
-        ctx.arc(cx, cy, r, theta - 0.022, theta);
+          ? `rgba(226, 185, 110, ${(alpha * 0.16).toFixed(3)})`
+          : `rgba(92, 68, 36, ${(alpha * 0.12).toFixed(3)})`;
+        ctx.lineWidth = Math.max(0.5, star.size * 0.42);
+        ctx.arc(cx, cy, r, theta - 0.026, theta);
         ctx.stroke();
 
+        // Star core
         ctx.beginPath();
         if (isDark) {
+          if (star.tint === "gold") ctx.fillStyle = `rgba(226, 185, 110, ${(alpha * 0.95).toFixed(3)})`;
+          else if (star.tint === "seal") ctx.fillStyle = `rgba(224, 104, 78, ${(alpha * 0.8).toFixed(3)})`;
+          else if (star.tint === "emerald") ctx.fillStyle = `rgba(116, 198, 157, ${(alpha * 0.72).toFixed(3)})`;
+          else ctx.fillStyle = `rgba(246, 241, 231, ${(alpha * 0.85).toFixed(3)})`;
+        } else {
           ctx.fillStyle =
             star.tint === "gold"
-              ? `rgba(217, 195, 148, ${(alpha * 0.85).toFixed(3)})`
-              : `rgba(245, 245, 247, ${(alpha * 0.78).toFixed(3)})`;
-        } else {
-          ctx.fillStyle = `rgba(29, 29, 31, ${alpha.toFixed(3)})`;
+              ? `rgba(148, 104, 38, ${alpha.toFixed(3)})`
+              : `rgba(34, 31, 28, ${(alpha * 0.85).toFixed(3)})`;
         }
         ctx.arc(x, y, star.size, 0, Math.PI * 2);
         ctx.fill();
@@ -121,20 +143,27 @@ export function CelestialField({ pauseLabel, resumeLabel }: Props) {
     };
 
     resize();
-    drawFrame(rotation);
+    drawFrame(rotation, elapsed);
 
     const onResize = () => {
       resize();
-      drawFrame(rotation);
+      drawFrame(rotation, elapsed);
+    };
+    const onVisibility = () => {
+      if (!document.hidden) lastTs = performance.now();
     };
     window.addEventListener("resize", onResize, { passive: true });
+    document.addEventListener("visibilitychange", onVisibility);
 
     const tick = (now: number) => {
       const dt = Math.min(80, now - lastTs);
       lastTs = now;
+      if (!paused && !document.hidden) {
+        rotation += dt * 0.000012;
+        elapsed += dt * 0.001;
+        drawFrame(rotation, elapsed);
+      }
       if (!paused) {
-        rotation += dt * 0.000014;
-        drawFrame(rotation);
         raf = window.requestAnimationFrame(tick);
       }
     };
@@ -145,6 +174,7 @@ export function CelestialField({ pauseLabel, resumeLabel }: Props) {
 
     return () => {
       window.removeEventListener("resize", onResize);
+      document.removeEventListener("visibilitychange", onVisibility);
       if (raf) window.cancelAnimationFrame(raf);
     };
   }, [paused, resolved]);

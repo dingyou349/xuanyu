@@ -1,9 +1,12 @@
 import type { CSSProperties } from "react";
-import { APP_PATH } from "../config";
+import { APP_PATH, XUANYU_REPO } from "../config";
 import type { Locale, SiteCopy } from "../content/types";
 import { useTasteMotion } from "../lib/tasteMotion";
 import { pathFor } from "../routes";
 import { useThemeMode } from "../theme";
+import { CelestialField } from "../components/landing/CelestialField";
+import { HeroPlate } from "../components/landing/HeroPlate";
+import { MomentClock } from "../components/landing/MomentClock";
 import { TechniqueIndex } from "../components/landing/TechniqueIndex";
 import { WorkbenchShowcase } from "../components/landing/WorkbenchShowcase";
 
@@ -38,21 +41,27 @@ export function Home({ locale, copy }: Props) {
   const appHref = `${APP_PATH}?theme=${mode}`;
   const isZh = locale === "zh";
 
-  const primaryLabel = isZh ? "打开玄语网页版" : "Open Xuanyu Web";
   const heroTitle = home.hero.title.join(" ");
   const dualShot = (ink: string, paper: string) => (resolved === "ink" ? ink : paper);
+  const srcSetFor = (src: string) => `${src.replace(/\.webp$/, "-sm.webp")} 720w, ${src} 1440w`;
+  const heroShot1 = dualShot("/screens/techniques-ink.webp", "/screens/techniques.webp");
+  const heroShot2 = dualShot("/screens/ziwei-ink.webp", "/screens/ziwei.webp");
+  const heroShot3 = dualShot("/screens/xuanshi-ink.webp", "/screens/xuanshi.webp");
+  const tileAlmanac = dualShot("/screens/almanac-ink.webp", "/screens/almanac-card.webp");
+  const tileDianji = dualShot("/screens/dianji-ink.webp", "/screens/dianji.webp");
+  const verifyShot = dualShot("/screens/verify-ink.webp", "/screens/verify.webp");
 
   const proofItems = isZh
     ? [
         { value: "29", label: "门中西技法" },
-        { value: "66", label: "项细分推演视角" },
         { value: "186", label: "部离线传世古籍" },
+        { value: "7,921", label: "条中国玄学史料" },
         { value: "59,199", label: "份名人案例样本" },
       ]
     : [
         { value: "29", label: "Eastern & Western arts" },
-        { value: "66", label: "Dedicated study views" },
         { value: "186", label: "Offline classical works" },
+        { value: "7,921", label: "Historical chronicles" },
         { value: "59,199", label: "Notable birth records" },
       ];
 
@@ -60,156 +69,144 @@ export function Home({ locale, copy }: Props) {
 
   return (
     <>
-      {/* Screen 1: Dealt Hero (triptych) + quiet gradient-mesh + data-enter */}
-      <section className="hero hero--triptych" data-enter aria-labelledby="xy-hero-title">
+      {/* Act 0 / Screen 1: Darkroom Observatory Hero with live starfield, armillary dial & triptych lens */}
+      <section className="hero hero--triptych hero--observatory" data-enter aria-labelledby="xy-hero-title">
+        <CelestialField
+          pauseLabel={home.hero.pauseSky}
+          resumeLabel={home.hero.resumeSky}
+          targetSelector=".hero--observatory"
+        />
+        <div className="xy-cinema-armillary" aria-hidden="true">
+          <HeroPlate />
+        </div>
+        <div className="xy-cinema-vignette" aria-hidden="true" />
+
         <div className="wrap">
-          <div className="hero-text grid hero__grid">
-            <div className="span-3 hero__copy">
-              <h1 id="xy-hero-title">{heroTitle}</h1>
+          <div className="hero-text grid hero__grid xy-observatory-grid">
+            <div className="span-5 hero__copy xy-observatory-copy">
+              <div className="xy-observatory-telemetry">
+                <span className="xy-observatory-badge">
+                  <span className="xy-observatory-badge__dot" aria-hidden="true" />
+                  <span>{isZh ? "v0.3.0 · 免费开源 · 全离线" : "v0.3.0 · Free OSS · Offline"}</span>
+                </span>
+                <MomentClock
+                  label={home.hero.momentLabel}
+                  hint={home.hero.momentHint}
+                  locale={locale}
+                />
+              </div>
+
+              <h1 id="xy-hero-title" className="xy-gold-display">
+                {heroTitle}
+              </h1>
               <p className="hero__lead">{home.hero.lead}</p>
+
+              <div className="hero__cta xy-observatory-actions">
+                <a className="btn btn--primary" href={appHref}>
+                  <span>{home.hero.primaryCta}</span>
+                  <ArrowMark />
+                </a>
+                <a className="btn btn--secondary" href={pathFor("download", locale)}>
+                  <span>{home.hero.secondaryCta}</span>
+                  <ArrowMark />
+                </a>
+              </div>
             </div>
 
             <div
-              className="ly-collage span-6 start-4"
+              className="ly-collage span-7 start-6 xy-observatory-stage"
               data-m-loop
               role="img"
               aria-label={
                 isZh
-                  ? "玄语星台、29 门技法排盘与 186 部古籍书房的实时工作台画幅"
-                  : "Xuanyu Observatory, 29-art charting studio and 186-work Classical Codex captures"
+                  ? "玄语西洋占星专业研盘、紫微斗数四化飞星盘与中国玄学史三千年图谱实机画幅"
+                  : "Xuanyu Western astrology wheel, Zi Wei Dou Shu board and 3,000-year Chinese Metaphysics History captures"
               }
             >
-              {/* Set 1: Observatory + Local Ephemeris Engine */}
+              {/* Frame 1: Western Astrology Wheel + Single-Row Top Optical Telemetry Bar */}
               <div className="ly-collage__set is-on">
-                <div
-                  className="ly-piece"
-                  style={{ "--px-l": "36%", "--px-t": "34%", "--px-w": "60%", "--px-h": "62%" } as CSSProperties}
-                >
+                <div className="ly-piece xy-cinema-frame">
                   <img
-                    src={dualShot("/screens/observation-ink.webp", "/screens/observation.webp")}
+                    src={heroShot1}
+                    srcSet={srcSetFor(heroShot1)}
+                    sizes="(max-width: 1023px) 92vw, 56vw"
                     alt=""
-                    width={1360}
-                    height={860}
+                    width={1440}
+                    height={900}
                     fetchPriority="high"
                     decoding="async"
                   />
                 </div>
-                <div
-                  className="ly-piece xy-pc-card"
-                  style={{ "--px-l": "4%", "--px-t": "5%", "--px-w": "50%" } as CSSProperties}
-                >
-                  <span className="xy-pc-card__eyebrow">{isZh ? "本地星历 · 实时真太阳时" : "Local ephemeris · True solar"}</span>
-                  <strong className="xy-pc-card__title">{isZh ? "一次建档，全技法同标对照" : "One profile across 29 arts"}</strong>
-                  <div className="xy-pc-row">
-                    <span>{isZh ? "西洋占星" : "Western Natal"}</span>
-                    <strong>Swiss Ephemeris</strong>
+                <div className="ly-piece xy-cinema-bar xy-cinema-hud">
+                  <div className="xy-cinema-bar__meta">
+                    <span className="xy-cinema-bar__eyebrow">
+                      {isZh ? "瑞士星历 · 24 Rust Crates" : "Swiss Ephemeris · 24 Crates"}
+                    </span>
+                    <strong className="xy-cinema-bar__title">
+                      {isZh ? "西洋占星专业研盘 · 全本机真太阳时" : "Western Astrology Studio · True solar"}
+                    </strong>
                   </div>
-                  <div className="xy-pc-row">
-                    <span>{isZh ? "四柱 / 紫微" : "Bazi / Zi Wei"}</span>
-                    <strong>{isZh ? "真太阳时校准" : "Solar corrected"}</strong>
-                  </div>
-                  <div className="xy-pc-row">
-                    <span>{isZh ? "隐私边界" : "Data flow"}</span>
-                    <strong>{isZh ? "0 上传" : "0 uploads"}</strong>
-                  </div>
-                </div>
-                <div
-                  className="ly-piece xy-pc-card"
-                  style={{ "--px-l": "56%", "--px-t": "6%", "--px-w": "40%" } as CSSProperties}
-                >
-                  <span className="xy-pc-card__eyebrow">{isZh ? "离线就绪" : "Offline ready"}</span>
-                  <div className="xy-pc-pill-row">
+                  <div className="xy-cinema-bar__pills">
                     <span className="xy-pc-pill">{isZh ? "29 门技法" : "29 arts"}</span>
-                    <span className="xy-pc-pill">{isZh ? "186 部古籍" : "186 texts"}</span>
-                    <span className="xy-pc-pill">{isZh ? "免注册" : "No sign-up"}</span>
+                    <span className="xy-pc-pill">{isZh ? "0 追踪离线" : "100% offline"}</span>
                   </div>
                 </div>
               </div>
 
-              {/* Set 2: 29-Art Studio */}
+              {/* Frame 2: Zi Wei Dou Shu Board */}
               <div className="ly-collage__set" aria-hidden="true">
-                <div
-                  className="ly-piece"
-                  style={{ "--px-l": "38%", "--px-t": "36%", "--px-w": "58%", "--px-h": "60%" } as CSSProperties}
-                >
+                <div className="ly-piece xy-cinema-frame">
                   <img
-                    src={dualShot("/screens/techniques-ink.webp", "/screens/techniques.webp")}
+                    src={heroShot2}
+                    srcSet={srcSetFor(heroShot2)}
+                    sizes="(max-width: 1023px) 92vw, 56vw"
                     alt=""
-                    width={1360}
-                    height={860}
-                    loading="lazy"
+                    width={1440}
+                    height={900}
                     decoding="async"
                   />
                 </div>
-                <div
-                  className="ly-piece xy-pc-card"
-                  style={{ "--px-l": "4%", "--px-t": "6%", "--px-w": "52%" } as CSSProperties}
-                >
-                  <span className="xy-pc-card__eyebrow">{isZh ? "择象启盘 · 六大场景" : "Six guided workflows"}</span>
-                  <strong className="xy-pc-card__title">{isZh ? "命理、合盘、占问与历典直达" : "Natal, synastry, divination & almanac"}</strong>
-                  <div className="xy-pc-row">
-                    <span>{isZh ? "命" : "Natal"}</span>
-                    <strong>10</strong>
+                <div className="ly-piece xy-cinema-bar xy-cinema-hud">
+                  <div className="xy-cinema-bar__meta">
+                    <span className="xy-cinema-bar__eyebrow">
+                      {isZh ? "紫微斗数 · 三方四正" : "Zi Wei Dou Shu · Flying stars"}
+                    </span>
+                    <strong className="xy-cinema-bar__title">
+                      {isZh ? "十大传本流派 · 五层运限联动" : "10 classical schools · 5 cycle layers"}
+                    </strong>
                   </div>
-                  <div className="xy-pc-row">
-                    <span>{isZh ? "卜" : "Divination"}</span>
-                    <strong>9</strong>
-                  </div>
-                  <div className="xy-pc-row">
-                    <span>{isZh ? "工具" : "Tools"}</span>
-                    <strong>10</strong>
-                  </div>
-                </div>
-                <div
-                  className="ly-piece xy-pc-card"
-                  style={{ "--px-l": "58%", "--px-t": "6%", "--px-w": "38%" } as CSSProperties}
-                >
-                  <span className="xy-pc-card__eyebrow">{isZh ? "快速检索" : "Quick jump"}</span>
-                  <div className="xy-pc-pill-row">
+                  <div className="xy-cinema-bar__pills">
+                    <span className="xy-pc-pill">{isZh ? "66 项视角" : "66 views"}</span>
                     <span className="xy-pc-pill">⌘K</span>
-                    <span className="xy-pc-pill">{isZh ? "66 视角" : "66 views"}</span>
                   </div>
                 </div>
               </div>
 
-              {/* Set 3: Classical Codex + Verification */}
+              {/* Frame 3: 3,000-Year Chinese Metaphysics History */}
               <div className="ly-collage__set" aria-hidden="true">
-                <div
-                  className="ly-piece"
-                  style={{ "--px-l": "36%", "--px-t": "36%", "--px-w": "60%", "--px-h": "60%" } as CSSProperties}
-                >
+                <div className="ly-piece xy-cinema-frame">
                   <img
-                    src={dualShot("/screens/dianji-ink.webp", "/screens/dianji.webp")}
+                    src={heroShot3}
+                    srcSet={srcSetFor(heroShot3)}
+                    sizes="(max-width: 1023px) 92vw, 56vw"
                     alt=""
-                    width={1360}
-                    height={860}
-                    loading="lazy"
+                    width={1440}
+                    height={900}
                     decoding="async"
                   />
                 </div>
-                <div
-                  className="ly-piece xy-pc-card"
-                  style={{ "--px-l": "4%", "--px-t": "6%", "--px-w": "52%" } as CSSProperties}
-                >
-                  <span className="xy-pc-card__eyebrow">{isZh ? "离线典籍书房" : "Offline Classical Codex"}</span>
-                  <strong className="xy-pc-card__title">{isZh ? "186 部古籍 · 662 万字" : "186 works · 6.62M chars"}</strong>
-                  <div className="xy-pc-row">
-                    <span>{isZh ? "卷目" : "Volumes"}</span>
-                    <strong>1,694</strong>
+                <div className="ly-piece xy-cinema-bar xy-cinema-hud">
+                  <div className="xy-cinema-bar__meta">
+                    <span className="xy-cinema-bar__eyebrow">
+                      {isZh ? "中国玄学史 · 典籍双专馆" : "XuanShi History & Codex"}
+                    </span>
+                    <strong className="xy-cinema-bar__title">
+                      {isZh ? "7,921 条史料 · 186 部传世原典" : "7,921 chronicles · 186 works"}
+                    </strong>
                   </div>
-                  <div className="xy-pc-row">
-                    <span>{isZh ? "验证样本" : "Cases"}</span>
-                    <strong>59,199</strong>
-                  </div>
-                </div>
-                <div
-                  className="ly-piece xy-pc-card"
-                  style={{ "--px-l": "58%", "--px-t": "6%", "--px-w": "38%" } as CSSProperties}
-                >
-                  <span className="xy-pc-card__eyebrow">{isZh ? "底本对照" : "Editions"}</span>
-                  <div className="xy-pc-pill-row">
-                    <span className="xy-pc-pill">{isZh ? "简繁互搜" : "Cross-script"}</span>
-                    <span className="xy-pc-pill">{isZh ? "批注留档" : "Notes"}</span>
+                  <div className="xy-cinema-bar__pills">
+                    <span className="xy-pc-pill">{isZh ? "662 万字" : "6.62M chars"}</span>
+                    <span className="xy-pc-pill">{isZh ? "27,196 天象" : "27,196 logs"}</span>
                   </div>
                 </div>
               </div>
@@ -218,34 +215,28 @@ export function Home({ locale, copy }: Props) {
                 type="button"
                 className="loop-pause"
                 aria-pressed="false"
-                data-pause-label={isZh ? "Pause 暂停预览轮播" : "Pause preview gallery"}
-                data-play-label={isZh ? "Play 继续预览轮播" : "Play preview gallery"}
-                aria-label={isZh ? "Pause 暂停预览轮播" : "Pause preview gallery"}
+                data-pause-label={isZh ? "Pause 暂停画面轮播" : "Pause frame preview"}
+                data-play-label={isZh ? "Play 继续画面轮播" : "Play frame preview"}
+                aria-label={isZh ? "Pause 暂停画面轮播" : "Pause frame preview"}
               >
                 <PauseIcon />
               </button>
-            </div>
-
-            <div className="span-3 start-10 hero__cta">
-              <a className="btn btn--primary" href={appHref}>
-                <span>{primaryLabel}</span>
-                <ArrowMark />
-              </a>
             </div>
           </div>
         </div>
       </section>
 
-      {/* Screen 2: Streamlined Interactive Workbench Preview (Zero Captions) */}
-      <section id="showcase" className="section ground-surface" aria-labelledby="xy-showcase-h">
+      {/* Act I / Screen 2: Widescreen Interactive Workbench Cinema Stage */}
+      <section id="showcase" className="section ground-surface xy-act-stage" aria-labelledby="xy-showcase-h">
         <div className="wrap">
           <div className="section-head section-head--row">
             <div>
-              <h2 id="xy-showcase-h">{isZh ? "实时工作台预览" : "Live workbench preview"}</h2>
+              <span className="xy-act-label">01 · {isZh ? "宽银幕工作台" : "Widescreen Studio"}</span>
+              <h2 id="xy-showcase-h">{isZh ? "实时工作台剧场" : "Interactive workbench cinema"}</h2>
               <p>
                 {isZh
-                  ? "切换排盘、星台、典籍、历典与验证界面，或点击画面直接进入原地实时体验。"
-                  : "Switch across Chart, Observatory, Codex, Almanac and Verification, or launch the live workspace inline."}
+                  ? "切换西洋占星、紫微斗数、186 部古籍、中国玄学史、实算历典与本地 AI 接入实景，或点击画面直接进入原地实时操作。"
+                  : "Inspect Western Astrology, Zi Wei, 186 Classics, XuanShi History, Almanac and Local AI MCP, or launch the live workbench inline."}
               </p>
             </div>
             <a className="link" href={pathFor("guide", locale)}>
@@ -263,18 +254,19 @@ export function Home({ locale, copy }: Props) {
         </div>
       </section>
 
-      {/* Screen 3: Proof (counter-rolls) + 3 Linked Visual Tiles */}
+      {/* Act II / Screen 3: Proof (counter-rolls) + 3 Cinematic Showcase Tiles */}
       <section
         id="highlights"
-        className="section ground-base"
+        className="section ground-base xy-act-proof"
         style={{ "--hm": 2 } as CSSProperties}
         aria-labelledby="xy-highlights-h"
       >
         <div className="wrap">
           <div className="section-head section-head--row">
             <div>
+              <span className="xy-act-label">02 · {isZh ? "一体引擎" : "Unified Core"}</span>
               <h2 id="xy-highlights-h">
-                {isZh ? "一套本机星历，贯通排盘、典籍与私密计算" : "One local engine across charts, texts and privacy"}
+                {isZh ? "一套本机星历，贯通排盘、典籍与史脉" : "One local ephemeris uniting charts, texts, history and privacy"}
               </h2>
             </div>
             <a className="link" href={pathFor("features", locale)}>
@@ -282,7 +274,7 @@ export function Home({ locale, copy }: Props) {
             </a>
           </div>
 
-          <dl className="stats" data-moment="counter-rolls">
+          <dl className="stats xy-cinema-stats" data-moment="counter-rolls">
             {proofItems.map((item) => (
               <div key={item.label}>
                 <dt>{item.label}</dt>
@@ -294,96 +286,101 @@ export function Home({ locale, copy }: Props) {
           </dl>
 
           <div className="grid xy-tiles-row">
-            <a className="tile span-4" href={pathFor("features", locale)}>
+            <a className="tile xy-cinema-tile span-4" href={pathFor("features", locale)}>
               <div className="tile__media">
                 <img
-                  src={dualShot("/screens/almanac-ink.webp", "/screens/almanac-card.webp")}
+                  src={tileAlmanac}
+                  srcSet={srcSetFor(tileAlmanac)}
+                  sizes="(max-width: 639px) 92vw, (max-width: 1023px) 46vw, 410px"
                   alt={isZh ? "玄语东方天文历典与实算通书界面" : "Xuanyu live ephemeris almanac interface"}
-                  width={1360}
-                  height={860}
+                  width={1440}
+                  height={900}
                   loading="lazy"
                   decoding="async"
                 />
               </div>
               <div className="tile__head">
-                <h3>{isZh ? "排盘与实算历典" : "Charting & live almanac"}</h3>
+                <h3>{isZh ? "东西方排盘与实算历典" : "Charting & live almanac"}</h3>
                 <span className="tile__meta">29 / 66</span>
               </div>
               <p>
                 {isZh
-                  ? "一次录入生辰与出生地，在东西方 29 门技法、二十八宿与择日通书间同标对照。"
-                  : "Enter birth details once to compare 29 arts, 28 lunar mansions and electional dates on one solar reference."}
+                  ? "一次录入生辰与出生地，在东西方 29 门技法、七十二候与择日通书间同标对照。"
+                  : "Enter birth details once to compare 29 arts, 72 solar pentads and electional scans on one solar clock."}
               </p>
             </a>
 
-            <a className="tile span-4" href={`${pathFor("guide", locale)}#codex`}>
+            <a className="tile xy-cinema-tile span-4" href={`${pathFor("guide", locale)}#xuanshi`}>
               <div className="tile__media">
                 <img
-                  src={dualShot("/screens/dianji-ink.webp", "/screens/dianji.webp")}
-                  alt={isZh ? "玄语典籍书房三栏精读界面" : "Xuanyu three-pane Classical Codex reader"}
-                  width={1360}
-                  height={860}
+                  src={tileDianji}
+                  srcSet={srcSetFor(tileDianji)}
+                  sizes="(max-width: 639px) 92vw, (max-width: 1023px) 46vw, 410px"
+                  alt={isZh ? "玄语典籍书房 186 部古籍线装书架界面" : "Xuanyu 186-work Classical Codex bookshelf"}
+                  width={1440}
+                  height={900}
                   loading="lazy"
                   decoding="async"
                 />
               </div>
               <div className="tile__head">
-                <h3>{isZh ? "186 部离线典籍书房" : "186-work offline Codex"}</h3>
+                <h3>{isZh ? "186 部古籍 × 三千年玄学史" : "186 classics × 3,000-year history"}</h3>
                 <span className="tile__meta">{isZh ? "662 万字" : "6.62M"}</span>
               </div>
               <p>
                 {isZh
-                  ? "内置 1,694 卷术数原典，断网也能简繁互搜、对照底本并留存逐段批注。"
-                  : "1,694 classical volumes built in offline with cross-script search, edition comparison and notes."}
+                  ? "双专馆全离线随包内置，支持简繁互搜、底本对照与 27,196 条历代天象一键起盘。"
+                  : "Dedicated offline studios with cross-script search, source editions and 27,196 ancient sky dates."}
               </p>
             </a>
 
-            <a className="tile span-4" href={`${pathFor("legal", locale)}#privacy`}>
+            <a className="tile xy-cinema-tile span-4" href={`${pathFor("legal", locale)}#privacy`}>
               <div className="tile__media" aria-hidden="true">
-                <div className="tile__ui-panel">
+                <div className="tile__ui-panel xy-cinema-panel">
                   <div className="tile__ui-row">
-                    <span>{isZh ? "排盘引擎与星历" : "Charting engine"}</span>
-                    <strong>{isZh ? "本机运行" : "Local"}</strong>
+                    <span>{isZh ? "开源许可" : "Licence"}</span>
+                    <strong>AGPL-3.0 · {isZh ? "全免费" : "Free"}</strong>
                   </div>
                   <div className="tile__ui-row">
-                    <span>{isZh ? "生辰档案库" : "Birth profiles"}</span>
-                    <strong>{isZh ? "0 自动上传" : "0 uploads"}</strong>
+                    <span>{isZh ? "排盘与典籍" : "Core & Corpora"}</span>
+                    <strong>{isZh ? "100% 本机离线" : "100% Offline"}</strong>
                   </div>
                   <div className="tile__ui-row">
-                    <span>{isZh ? "备份迁移" : "Backup export"}</span>
-                    <strong>{isZh ? "随时导出" : "Portable"}</strong>
+                    <span>{isZh ? "客户端升级" : "Delta Updates"}</span>
+                    <strong>Minisign + Zstd</strong>
                   </div>
                 </div>
               </div>
               <div className="tile__head">
-                <h3>{isZh ? "本地离线私算" : "Private local computing"}</h3>
+                <h3>{isZh ? "免费开源与零追踪私算" : "Free, open-source & private"}</h3>
                 <span className="tile__meta">100%</span>
               </div>
               <p>
                 {isZh
-                  ? "免注册打开即用，首次加载后断网照常排盘查古籍；个人生辰记录始终留在本机。"
-                  : "Use immediately with no sign-up. Charts and classics work offline after first load while archives stay local."}
+                  ? "无会员订阅墙、无广告追踪，断网照常排盘查古籍；个人档案随时导出完整备份。"
+                  : "Zero paywalls and zero trackers. Everything runs offline while your archives stay portable."}
               </p>
             </a>
           </div>
         </div>
       </section>
 
-      {/* Screen 4: 29-Technique Live Specification Explorer */}
+      {/* Act III / Screen 4: 29-Technique Precision Instrument Explorer */}
       <section
         id="techniques"
-        className="section ground-surface"
+        className="section ground-surface xy-act-matrix"
         style={{ "--hm": 2 } as CSSProperties}
         aria-labelledby="xy-techniques-h"
       >
         <div className="wrap">
           <div className="section-head section-head--row">
             <div>
+              <span className="xy-act-label">03 · {isZh ? "技法仪轨" : "Discipline Matrix"}</span>
               <h2 id="xy-techniques-h">{home.techniques.title}</h2>
               <p>
                 {isZh
-                  ? "按命理、占卜与工具筛选查看每门技法的实测支持状态。"
-                  : "Filter Natal, Divination and Tools to inspect live verified status."}
+                  ? "按命理、占卜与工具筛选查看每门技法的实测离线支持状态。"
+                  : "Filter Natal, Divination and Tools to inspect live verified offline coverage."}
               </p>
             </div>
             <a className="link" href={pathFor("features", locale)}>
@@ -394,20 +391,24 @@ export function Home({ locale, copy }: Props) {
         </div>
       </section>
 
-      {/* Screen 5: Dealt Moment #2 (liquid-type) + AI Privacy Boundary */}
-      <section id="ask" className="section section--statement ground-base" aria-labelledby="xy-ask-h">
+      {/* Act IV / Screen 5: Dealt Moment #2 (liquid-type) + Local AI MCP & Privacy Boundary */}
+      <section id="ask" className="section section--statement ground-base xy-act-mcp" aria-labelledby="xy-ask-h">
         <div className="wrap">
+          <span className="xy-act-label">04 · {isZh ? "本地 AI · MCP 协议" : "Local AI · MCP"}</span>
           <div className="mo-lt" data-moment="liquid-type">
             <h2 id="xy-ask-h" className="mo-lt__type">
-              {isZh ? "问策只发摘要，底盘留在本机" : "Only confirmed highlights leave your device."}
+              {isZh ? "排盘留在本机，AI 经你核准直连" : "Charting stays local. AI connects on your terms."}
             </h2>
           </div>
 
           <p className="xy-ask-lead">{home.ask.lead}</p>
 
           <div className="grid">
-            <article className="xy-boundary-card xy-boundary-card--send span-6">
-              <h3>{home.ask.sendTitle}</h3>
+            <article className="xy-boundary-card xy-boundary-card--send xy-cinema-card span-6">
+              <div className="xy-boundary-card__top">
+                <h3>{home.ask.sendTitle}</h3>
+                <span className="xy-cinema-chip">xuanyu-mcp</span>
+              </div>
               <ul className="xy-boundary-list">
                 {home.ask.sendItems.map((item) => (
                   <li key={item}>{item}</li>
@@ -415,8 +416,13 @@ export function Home({ locale, copy }: Props) {
               </ul>
             </article>
 
-            <article className="xy-boundary-card xy-boundary-card--hold span-6">
-              <h3>{home.ask.holdTitle}</h3>
+            <article className="xy-boundary-card xy-boundary-card--hold xy-cinema-card span-6">
+              <div className="xy-boundary-card__top">
+                <h3>{home.ask.holdTitle}</h3>
+                <span className="xy-cinema-chip xy-cinema-chip--emerald">
+                  {isZh ? "零静默上传" : "Zero uploads"}
+                </span>
+              </div>
               <ul className="xy-boundary-list">
                 {home.ask.holdItems.map((item) => (
                   <li key={item}>{item}</li>
@@ -429,7 +435,7 @@ export function Home({ locale, copy }: Props) {
             {home.ask.steps.map((step, index) => (
               <li key={step.title}>
                 <strong>
-                  {index + 1}. {step.title}
+                  0{index + 1} · {step.title}
                 </strong>
                 <span>{step.text}</span>
               </li>
@@ -438,16 +444,17 @@ export function Home({ locale, copy }: Props) {
         </div>
       </section>
 
-      {/* Screen 6: Statistical Verification Split (SR-8: top-aligned, text left, visual right) */}
+      {/* Act V / Screen 6: Statistical Verification Split (SR-8: top-aligned, text left, visual right) */}
       <section
         id="verify"
-        className="section ground-surface"
+        className="section ground-surface xy-act-verify"
         style={{ "--hm": 2 } as CSSProperties}
         aria-labelledby="xy-verify-h"
       >
         <div className="wrap">
           <div className="grid xy-split-grid">
             <div className="span-5 xy-split-copy">
+              <span className="xy-act-label">05 · {isZh ? "命题实证" : "Exact Verification"}</span>
               <h2 id="xy-verify-h">{home.verify.title}</h2>
               <p>{home.verify.lead}</p>
               <dl className="xy-verify-points">
@@ -466,12 +473,14 @@ export function Home({ locale, copy }: Props) {
             </div>
 
             <div className="span-7 xy-split-visual">
-              <div className="xy-split-frame">
+              <div className="xy-split-frame xy-cinema-frame">
                 <img
-                  src={dualShot("/screens/verify-ink.webp", "/screens/verify.webp")}
+                  src={verifyShot}
+                  srcSet={srcSetFor(verifyShot)}
+                  sizes="(max-width: 1023px) 92vw, 730px"
                   alt={home.verify.figureAlt}
-                  width={1360}
-                  height={860}
+                  width={1440}
+                  height={900}
                   loading="lazy"
                   decoding="async"
                 />
@@ -487,7 +496,7 @@ export function Home({ locale, copy }: Props) {
                 </div>
                 <div>
                   <strong>100%</strong>
-                  <span>{isZh ? "锁定与修订如实留档" : "Locked audit trail"}</span>
+                  <span>{isZh ? "锁定与修订留档" : "Locked audit trail"}</span>
                 </div>
               </div>
             </div>
@@ -495,10 +504,10 @@ export function Home({ locale, copy }: Props) {
         </div>
       </section>
 
-      {/* Screen 7: Platforms & Always-Open FAQ (ST-47) */}
+      {/* Act VI / Screen 7: v0.3.0 Full-Offline Downloads & Always-Open FAQ */}
       <section
         id="faq"
-        className="section ground-base"
+        className="section ground-base xy-act-downloads"
         style={{ "--hm": 2 } as CSSProperties}
         aria-labelledby="xy-faq-h"
       >
@@ -506,39 +515,44 @@ export function Home({ locale, copy }: Props) {
           <div className="grid">
             <div className="span-5">
               <div className="section-head">
+                <span className="xy-act-label">06 · {isZh ? "全端发行" : "v0.3.0 Release"}</span>
                 <h2 id="xy-faq-h">{home.faqTitle}</h2>
                 <p>{home.faqLead}</p>
               </div>
-              <div className="xy-platform-card" data-ui="status">
+              <div className="xy-platform-card xy-cinema-card" data-ui="status">
                 <div className="xy-platform-card__head">
                   <svg className="xy-platform-icon" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true">
                     <rect x="3" y="4" width="18" height="12" rx="2.5" fill="none" stroke="currentColor" strokeWidth="1.6" />
                     <path d="M8 20h8M12 16v4" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
                   </svg>
-                  <span className="t-label">{isZh ? "多端运行状态" : "Platform availability"}</span>
+                  <span className="t-label">{isZh ? "v0.3.0 全端免费发行" : "v0.3.0 Free Offline Releases"}</span>
                 </div>
                 <div className="xy-platform-card__row">
                   <div>
-                    <strong>{isZh ? "网页版工作台" : "Web Observatory"}</strong>
-                    <span>{isZh ? "浏览器免安装 · 离线计算" : "Browser · Offline engine"}</span>
+                    <strong>{isZh ? "网页版观象台" : "Web Observatory"}</strong>
+                    <span>{isZh ? "浏览器免安装 · 本地离线计算" : "Zero install · Local WASM"}</span>
                   </div>
-                  <span className="xy-platform-state is-live">{isZh ? "已上线" : "Live"}</span>
-                </div>
-                <div className="xy-platform-card__row">
-                  <div>
-                    <strong>Windows / Android / {isZh ? "鸿蒙" : "HarmonyOS"}</strong>
-                    <span>{isZh ? "安全签名与校验筹备中" : "Signed builds in preparation"}</span>
-                  </div>
-                  <a className="link" href={pathFor("download", locale)}>
-                    {isZh ? "查看进度" : "Status"}
+                  <a className="link" href={appHref}>
+                    {isZh ? "立即打开" : "Launch"}
                   </a>
                 </div>
                 <div className="xy-platform-card__row">
                   <div>
-                    <strong>{isZh ? "命令行与外部 AI" : "CLI & External AI"}</strong>
-                    <span>{isZh ? "本机批量排盘与古籍检索" : "Local batch & search"}</span>
+                    <strong>Windows 64-bit / Android APK</strong>
+                    <span>{isZh ? "570.95 MB / 316.17 MB · 随包全离线" : "570.95 MB / 316.17 MB · Full offline"}</span>
                   </div>
-                  <span className="xy-platform-state">{isZh ? "本机工具" : "Local"}</span>
+                  <a className="link" href={pathFor("download", locale)}>
+                    {isZh ? "下载 v0.3.0" : "Download"}
+                  </a>
+                </div>
+                <div className="xy-platform-card__row">
+                  <div>
+                    <strong>{isZh ? "独立 MCP 包 / Docker / 源码" : "Standalone MCP / Docker / Source"}</strong>
+                    <span>{isZh ? "211.90 MB · AGPL-3.0 GitHub 公开" : "211.90 MB · AGPL-3.0 on GitHub"}</span>
+                  </div>
+                  <a className="link" href={XUANYU_REPO} target="_blank" rel="noopener noreferrer">
+                    GitHub
+                  </a>
                 </div>
               </div>
             </div>

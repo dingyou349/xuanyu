@@ -1,4 +1,4 @@
-import { UPSTREAM_REPO } from "../config";
+import { UPSTREAM_REPO, XUANYU_REPO } from "../config";
 import type { Locale, SiteCopy } from "../content/types";
 import { ExternalIcon } from "../components/Icons";
 import { Astrolabe, Seal } from "../components/Ornaments";
@@ -11,8 +11,9 @@ interface Props {
   copy: SiteCopy;
 }
 
-export function About({ copy }: Props) {
+export function About({ locale, copy }: Props) {
   const about = copy.about;
+  const isZh = locale === "zh";
   return (
     <div className="page page--about">
       <PageHero eyebrow={about.eyebrow} title={about.title} lead={about.lead} />
@@ -95,10 +96,16 @@ export function About({ copy }: Props) {
         </div>
         <div className="about-status__upstream">
           <p>{about.upstreamNote}</p>
-          <a className="text-link" href={UPSTREAM_REPO} target="_blank" rel="noopener noreferrer">
-            {copy.legal.upstreamLinkLabel}
-            <ExternalIcon width={15} height={15} />
-          </a>
+          <div className="about-status__links">
+            <a className="text-link" href={XUANYU_REPO} target="_blank" rel="noopener noreferrer">
+              {isZh ? "访问玄语 GitHub 开源仓库" : "Visit Xuanyu GitHub Repository"}
+              <ExternalIcon width={15} height={15} />
+            </a>
+            <a className="text-link" href={UPSTREAM_REPO} target="_blank" rel="noopener noreferrer">
+              {copy.legal.upstreamLinkLabel}
+              <ExternalIcon width={15} height={15} />
+            </a>
+          </div>
         </div>
       </section>
     </div>

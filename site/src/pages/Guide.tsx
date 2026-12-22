@@ -77,33 +77,30 @@ export function Guide({ locale, copy }: Props) {
                 </div>
 
                 {section.figure ? (
-                  <figure className="guide-figure">
-                    <div className="guide-figure__frame">
-                      <span className="xy-dual-shot">
-                        <img
-                          src={section.figure.srcInk}
-                          alt={section.figure.alt}
-                          width={section.figure.width}
-                          height={section.figure.height}
-                          hidden={!showInk}
-                          loading={index === 0 ? undefined : "lazy"}
-                          fetchPriority={index === 0 ? "high" : "low"}
-                          decoding="async"
-                        />
-                        <img
-                          src={section.figure.srcPaper}
-                          alt={section.figure.alt}
-                          width={section.figure.width}
-                          height={section.figure.height}
-                          hidden={showInk}
-                          loading="lazy"
-                          fetchPriority="low"
-                          decoding="async"
-                        />
-                      </span>
-                    </div>
-                    <figcaption>{section.figure.caption}</figcaption>
-                  </figure>
+                  (() => {
+                    const figSrc = showInk ? section.figure.srcInk : section.figure.srcPaper;
+                    const figSm = figSrc.replace(/\.webp$/, "-sm.webp");
+                    return (
+                      <figure className="guide-figure">
+                        <div className="guide-figure__frame">
+                          <span className="xy-dual-shot">
+                            <img
+                              src={figSrc}
+                              srcSet={`${figSm} 720w, ${figSrc} 1440w`}
+                              sizes="(max-width: 1023px) 92vw, 760px"
+                              alt={section.figure.alt}
+                              width={section.figure.width}
+                              height={section.figure.height}
+                              loading={index === 0 ? undefined : "lazy"}
+                              fetchPriority={index === 0 ? "high" : "low"}
+                              decoding="async"
+                            />
+                          </span>
+                        </div>
+                        <figcaption>{section.figure.caption}</figcaption>
+                      </figure>
+                    );
+                  })()
                 ) : null}
               </div>
             </section>

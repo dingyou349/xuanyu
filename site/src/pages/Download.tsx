@@ -1,7 +1,7 @@
-import { APP_PATH } from "../config";
+import { APP_PATH, XUANYU_CHECKSUMS_URL, XUANYU_RELEASES_URL, XUANYU_REPO } from "../config";
 import { DOWNLOADS } from "../content/data";
 import type { Locale, SiteCopy } from "../content/types";
-import { ArrowIcon, CheckIcon, DownloadIcon, ShieldIcon } from "../components/Icons";
+import { ArrowIcon, CheckIcon, DownloadIcon, ExternalIcon, ShieldIcon } from "../components/Icons";
 import { RuleMark } from "../components/Ornaments";
 import { PageHero } from "../components/PageHero";
 import { PlatformCard } from "../components/PlatformCard";
@@ -15,6 +15,7 @@ interface Props {
 export function Download({ locale, copy }: Props) {
   const data = DOWNLOADS;
   const unpublished = data.releaseState !== "published";
+  const isZh = locale === "zh";
 
   return (
     <div className="page page--download">
@@ -31,8 +32,44 @@ export function Download({ locale, copy }: Props) {
             <span className="status-badge__dot" aria-hidden="true" />
             <span>{unpublished ? copy.download.unpublishedLabel : copy.download.publishedLabel}</span>
           </span>
+          {data.publishedAt ? (
+            <span className="release-meta__date">
+              {copy.download.releaseDateLabel}: <time dateTime={data.publishedAt}>{data.publishedAt}</time>
+            </span>
+          ) : null}
+          <a className="text-link release-meta__link" href={XUANYU_CHECKSUMS_URL} target="_blank" rel="noopener noreferrer">
+            <span>SHA256SUMS.txt</span>
+            <ExternalIcon width={13} height={13} />
+          </a>
         </div>
       </PageHero>
+
+      <section className="download-notice" aria-labelledby="release-banner-title">
+        <div className="release-banner release-banner--published">
+          <div className="release-banner__mark" aria-hidden="true">
+            <DownloadIcon width={20} height={20} />
+          </div>
+          <div className="release-banner__copy">
+            <h2 id="release-banner-title">{copy.download.statusBannerTitle}</h2>
+            <p>{copy.download.statusBannerText}</p>
+          </div>
+          <a
+            className="button button--quiet release-banner__action"
+            href={XUANYU_RELEASES_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            <span>{isZh ? "GitHub 发行页" : "GitHub Releases"}</span>
+            <ExternalIcon width={14} height={14} />
+          </a>
+        </div>
+      </section>
+
+      <section className="platform-list platform-list--quad" aria-label={copy.nav.download}>
+        {data.platforms.map((platform, index) => (
+          <PlatformCard key={platform.id} platform={platform} index={index + 1} locale={locale} copy={copy} />
+        ))}
+      </section>
 
       <section className="download-spotlight" aria-labelledby="online-workbench-title">
         <div className="online-download-card">
@@ -61,24 +98,6 @@ export function Download({ locale, copy }: Props) {
         </div>
       </section>
 
-      <section className="download-notice" aria-labelledby="release-banner-title">
-        <div className="release-banner">
-          <div className="release-banner__mark" aria-hidden="true">
-            <DownloadIcon width={20} height={20} />
-          </div>
-          <div className="release-banner__copy">
-            <h2 id="release-banner-title">{copy.download.statusBannerTitle}</h2>
-            <p>{copy.download.statusBannerText}</p>
-          </div>
-        </div>
-      </section>
-
-      <section className="platform-list" aria-label={copy.nav.download}>
-        {data.platforms.map((platform, index) => (
-          <PlatformCard key={platform.id} platform={platform} index={index + 1} locale={locale} copy={copy} />
-        ))}
-      </section>
-
       <section className="download-verification">
         <div className="download-verification__intro">
           <span className="download-verification__icon" aria-hidden="true">
@@ -86,6 +105,12 @@ export function Download({ locale, copy }: Props) {
           </span>
           <h2>{copy.download.verifyTitle}</h2>
           <p>{copy.download.verifyText}</p>
+          <div className="download-docker-box">
+            <span className="download-docker-box__label">
+              {isZh ? "Docker 单容器离线自托管" : "Single-container offline Docker"}
+            </span>
+            <code>docker build -t xuanyu . &amp;&amp; docker run -p 8091:8091 xuanyu</code>
+          </div>
           <RuleMark />
         </div>
         <div className="download-verification__rules">
@@ -103,16 +128,24 @@ export function Download({ locale, copy }: Props) {
           <h2 id="download-history-title">{copy.download.historyTitle}</h2>
           <p>{copy.download.historyUnsafeNote}</p>
         </div>
-        <div className="download-history__empty">
-          <span aria-hidden="true">—</span>
+        <div className="download-history__empty download-history__links">
           <p>{copy.download.historyEmpty}</p>
+          <div className="download-history__actions">
+            <a className="text-link" href={XUANYU_CHECKSUMS_URL} target="_blank" rel="noopener noreferrer">
+              <span>{isZh ? "查看 SHA256SUMS.txt" : "View SHA256SUMS.txt"}</span>
+              <ExternalIcon width={14} height={14} />
+            </a>
+            <a className="text-link" href={XUANYU_REPO} target="_blank" rel="noopener noreferrer">
+              <span>{isZh ? "浏览 GitHub 仓库" : "Browse GitHub Repo"}</span>
+              <ExternalIcon width={14} height={14} />
+            </a>
+          </div>
         </div>
       </section>
 
       <section className="download-notes" aria-labelledby="download-notes-title">
         <h2 id="download-notes-title">{copy.download.notesTitle}</h2>
         <p>{locale === "zh" ? data.notesZh : data.notesEn}</p>
-        <p className="download-notes__secondary">{copy.download.verifyText}</p>
       </section>
     </div>
   );

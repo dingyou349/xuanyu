@@ -22,6 +22,7 @@ export function SiteFooter({ pathname, locale, copy, isHome = false }: Props) {
   const { mode } = useThemeMode();
   const appHref = `${APP_PATH}?theme=${mode}`;
   const primaryLabel = locale === "zh" ? "打开玄语网页版" : "Open Xuanyu Web";
+  const secondaryLabel = copy.home.closingSecondary;
 
   return (
     <footer
@@ -32,16 +33,28 @@ export function SiteFooter({ pathname, locale, copy, isHome = false }: Props) {
         {isHome ? (
           <div className="closing__cta close--type">
             <div className="section-head">
+              <span className="xy-cinema-kicker">
+                {locale === "zh" ? `v${DOWNLOADS.version} · AGPL-3.0 免费开源` : `v${DOWNLOADS.version} · AGPL-3.0 Free & Open Source`}
+              </span>
               <h2 id="xy-close-h">{copy.home.closingTitle}</h2>
               <p>{copy.home.closingText}</p>
             </div>
-            <a className="btn btn--primary btn--xl btn--wide" href={appHref}>
-              <span>{primaryLabel}</span>
-              <svg className="m-arrow" viewBox="0 0 12 12" aria-hidden="true">
-                <path className="m-arrow__stem" d="M1 6h8" />
-                <path className="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5" />
-              </svg>
-            </a>
+            <div className="closing__actions">
+              <a className="btn btn--primary btn--xl btn--wide" href={appHref}>
+                <span>{primaryLabel}</span>
+                <svg className="m-arrow" viewBox="0 0 12 12" aria-hidden="true">
+                  <path className="m-arrow__stem" d="M1 6h8" />
+                  <path className="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5" />
+                </svg>
+              </a>
+              <SiteLink className="btn btn--secondary btn--xl closing__secondary-btn" href={pathFor("download", locale)}>
+                <span>{secondaryLabel}</span>
+                <svg className="m-arrow" viewBox="0 0 12 12" aria-hidden="true">
+                  <path className="m-arrow__stem" d="M1 6h8" />
+                  <path className="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5" />
+                </svg>
+              </SiteLink>
+            </div>
           </div>
         ) : null}
 
@@ -80,6 +93,8 @@ export function SiteFooter({ pathname, locale, copy, isHome = false }: Props) {
                         <span>{link.label}</span>
                         <ExternalIcon width={12} height={12} />
                       </a>
+                    ) : link.href === APP_PATH ? (
+                      <a href={APP_PATH}>{link.label}</a>
                     ) : (
                       <SiteLink href={link.href}>{link.label}</SiteLink>
                     )}

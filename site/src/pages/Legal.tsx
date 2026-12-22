@@ -1,4 +1,4 @@
-import { SITE_LAST_UPDATED, UPSTREAM_REPO } from "../config";
+import { SITE_LAST_UPDATED, UPSTREAM_REPO, XUANYU_REPO } from "../config";
 import type { Locale, SiteCopy } from "../content/types";
 import { ExternalIcon } from "../components/Icons";
 import { PageHero } from "../components/PageHero";
@@ -10,8 +10,9 @@ interface Props {
   copy: SiteCopy;
 }
 
-export function Legal({ copy }: Props) {
+export function Legal({ locale, copy }: Props) {
   const page = copy.legal;
+  const isZh = locale === "zh";
   return (
     <div className="page page--legal">
       <PageHero eyebrow={page.eyebrow} title={page.title} lead={page.lead}>
@@ -57,10 +58,16 @@ export function Legal({ copy }: Props) {
           <aside className="upstream-panel">
             <h2>{page.upstreamTitle}</h2>
             <p>{page.upstreamText}</p>
-            <a className="text-link" href={UPSTREAM_REPO} target="_blank" rel="noopener noreferrer">
-              {page.upstreamLinkLabel}
-              <ExternalIcon width={15} height={15} />
-            </a>
+            <div className="upstream-panel__links">
+              <a className="text-link" href={XUANYU_REPO} target="_blank" rel="noopener noreferrer">
+                {isZh ? "玄语开源仓库（dingyou349/xuanyu）" : "Xuanyu Open-Source Repo (dingyou349/xuanyu)"}
+                <ExternalIcon width={15} height={15} />
+              </a>
+              <a className="text-link" href={UPSTREAM_REPO} target="_blank" rel="noopener noreferrer">
+                {page.upstreamLinkLabel}
+                <ExternalIcon width={15} height={15} />
+              </a>
+            </div>
           </aside>
         </article>
       </div>

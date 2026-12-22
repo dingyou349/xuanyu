@@ -18,8 +18,10 @@ function formatBytes(value: number, locale: Locale): string {
     amount /= 1024;
     unit += 1;
   }
+  const fractionDigits = unit >= 2 ? 2 : unit === 1 ? 1 : 0;
   return `${new Intl.NumberFormat(locale === "zh" ? "zh-CN" : "en-US", {
-    maximumFractionDigits: unit === 0 ? 0 : 1,
+    minimumFractionDigits: unit >= 2 ? 2 : 0,
+    maximumFractionDigits: fractionDigits,
   }).format(amount)} ${units[unit]}`;
 }
 

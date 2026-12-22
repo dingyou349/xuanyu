@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useId, useMemo, useState } from "react";
 import { FEATURES } from "../../content/data";
 import type { FeatureStatus, Locale, SiteCopy } from "../../content/types";
 import { SiteGroupGlyph } from "../SiteGlyph";
@@ -26,6 +26,9 @@ export function TechniqueIndex({
   compact?: boolean;
 }) {
   const [group, setGroup] = useState<string>(compact ? "命" : "all");
+  const gradUid = useId().replace(/[^a-zA-Z0-9_-]/g, "");
+  const readyGradId = `xy-gauge-ready-${gradUid}`;
+  const partialGradId = `xy-gauge-partial-${gradUid}`;
   const items = useMemo(
     () => FEATURES.items.filter((item) => (group === "all" ? true : item.group === group)),
     [group],
@@ -41,7 +44,7 @@ export function TechniqueIndex({
         const groupItems = FEATURES.items.filter((item) => item.group === grp.id);
         const readyCount = groupItems.filter((item) => item.status === "ready").length;
         const partialCount = groupItems.length - readyCount;
-        const totalWidth = 420;
+        const totalWidth = 540;
         const readyWidth = Math.round((readyCount / Math.max(1, grp.menuCount)) * totalWidth);
         const partialWidth = Math.max(0, totalWidth - readyWidth);
         return {
@@ -120,10 +123,20 @@ export function TechniqueIndex({
 
             <svg
               className="xy-tech-panel__chart"
-              viewBox="0 0 540 190"
+              viewBox="0 0 540 184"
               role="img"
               aria-label={isZh ? "命 10 门、卜 9 门、工具 10 门技法实测分布图" : "Coverage across Natal (10), Divination (9), and Tools (10)"}
             >
+              <defs>
+                <linearGradient id={readyGradId} x1="0%" y1="0%" x2="100%" y2="0%">
+                  <stop offset="0%" className="xy-chart-stop-jade-a" />
+                  <stop offset="100%" className="xy-chart-stop-jade-b" />
+                </linearGradient>
+                <linearGradient id={partialGradId} x1="0%" y1="0%" x2="100%" y2="0%">
+                  <stop offset="0%" className="xy-chart-stop-gold-a" />
+                  <stop offset="100%" className="xy-chart-stop-gold-b" />
+                </linearGradient>
+              </defs>
               {groupBars.map((bar) => (
                 <g key={bar.id}>
                   <text x="0" y={bar.y} className="xy-chart-label">
@@ -132,23 +145,23 @@ export function TechniqueIndex({
                   <text x="540" y={bar.y} textAnchor="end" className="xy-chart-sub">
                     {isZh ? `已可用 ${bar.readyCount} · 部分可用 ${bar.partialCount}` : `${bar.readyCount} ready · ${bar.partialCount} partial`}
                   </text>
-                  <rect x="0" y={bar.y + 10} width="540" height="14" rx="7" className="xy-chart-track" />
+                  <rect x="0.5" y={bar.y + 12} width="539" height="8" rx="4" className="xy-chart-track" />
                   <rect
                     x="0"
-                    y={bar.y + 10}
-                    width={Math.round((bar.readyCount / Math.max(1, bar.menuCount)) * 540)}
-                    height="14"
-                    rx="7"
-                    className="xy-chart-ready"
+                    y={bar.y + 12}
+                    width={bar.readyWidth}
+                    height="8"
+                    rx="4"
+                    fill={`url(#${readyGradId})`}
                   />
                   {bar.partialCount > 0 ? (
                     <rect
-                      x={Math.round((bar.readyCount / Math.max(1, bar.menuCount)) * 540) + 4}
-                      y={bar.y + 10}
-                      width={Math.max(10, 540 - Math.round((bar.readyCount / Math.max(1, bar.menuCount)) * 540) - 4)}
-                      height="14"
-                      rx="7"
-                      className="xy-chart-partial"
+                      x={bar.readyWidth + 4}
+                      y={bar.y + 12}
+                      width={Math.max(10, bar.partialWidth - 4)}
+                      height="8"
+                      rx="4"
+                      fill={`url(#${partialGradId})`}
                     />
                   ) : null}
                 </g>

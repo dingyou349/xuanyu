@@ -13,6 +13,7 @@ import "./components/landing/LandingHero.css";
 import "./components/landing/LandingShowcase.css";
 import "./components/landing/LandingClosing.css";
 import "./styles/taste-system.css";
+import "./styles/cinema.css";
 import "./pages/About.css";
 import "./pages/Changelog.css";
 import "./pages/Download.css";

@@ -42,54 +42,54 @@ function getMegaColumns(locale: Locale): Array<{ title: string; links: MegaLink[
   if (locale === "en") {
     return [
       {
-        title: "Natal",
+        title: "Natal & Charts",
         links: [
-          { label: "Western Astrology", desc: "Swiss Ephemeris natal & houses", href: `${featuresBase}#feature-astrochart` },
-          { label: "Four Pillars", desc: "Zi Ping stems, luck cycles & years", href: `${featuresBase}#feature-bazi` },
-          { label: "Zi Wei Dou Shu", desc: "Twelve palaces & transformations", href: `${featuresBase}#feature-ziwei` },
+          { label: "Western Astrology", desc: "Swiss Ephemeris natal wheel & dignities", href: `${featuresBase}#feature-astrochart` },
+          { label: "Zi Wei Dou Shu", desc: "Twelve palaces & flying transformations", href: `${featuresBase}#feature-ziwei` },
+          { label: "Four Pillars", desc: "Zi Ping stems, luck cycles & annuals", href: `${featuresBase}#feature-bazi` },
         ],
       },
       {
         title: "Divination",
         links: [
           { label: "Da Liu Ren", desc: "Four lessons & three transmissions", href: `${featuresBase}#feature-liureng` },
-          { label: "Qi Men Dun Jia", desc: "Hour-based turning plate", href: `${featuresBase}#feature-dunjia` },
-          { label: "Six Lines", desc: "Coin casting & hexagram changes", href: `${featuresBase}#feature-guazhan` },
+          { label: "Qi Men Dun Jia", desc: "Hour-based turning plate & patterns", href: `${featuresBase}#feature-dunjia` },
+          { label: "Six Lines", desc: "Coin casting & moving hexagrams", href: `${featuresBase}#feature-guazhan` },
         ],
       },
       {
-        title: "Tools",
+        title: "Corpora & Local AI",
         links: [
-          { label: "Classical Codex", desc: "186 offline works in three panes", href: `${guideBase}#codex` },
-          { label: "Verification", desc: "Locked claims & exact math", href: `${guideBase}#verify` },
-          { label: "LingShu AI", desc: "Preview every line before sending", href: `${guideBase}#ai` },
+          { label: "186 Classical Texts", desc: "6.62M chars offline folio bookshelf", href: `${guideBase}#codex` },
+          { label: "Chinese Metaphysics History", desc: "7,921 chronicles & 27,196 celestial logs", href: `${guideBase}#xuanshi` },
+          { label: "Local AI MCP", desc: "One-click setup for Claude, Codex & Antigravity", href: `${guideBase}#ai` },
         ],
       },
     ];
   }
   return [
     {
-      title: "命理",
+      title: "命理排盘",
       links: [
-        { label: "西洋占星", desc: "瑞士星历本命盘、宫位与相位", href: `${featuresBase}#feature-astrochart` },
-        { label: "四柱八字", desc: "四柱十神、大运与流年流时", href: `${featuresBase}#feature-bazi` },
-        { label: "紫微斗数", desc: "十二宫安星、四化与大限", href: `${featuresBase}#feature-ziwei` },
+        { label: "西洋占星", desc: "瑞士星历本命盘、相位与古典格局", href: `${featuresBase}#feature-astrochart` },
+        { label: "紫微斗数", desc: "十二宫四化飞星与三方四正联动", href: `${featuresBase}#feature-ziwei` },
+        { label: "四柱八字", desc: "四柱十神、大运流年与流月流日", href: `${featuresBase}#feature-bazi` },
       ],
     },
     {
-      title: "占卜",
+      title: "三式占卜",
       links: [
-        { label: "大六壬", desc: "天地盘、四课三传与神将", href: `${featuresBase}#feature-liureng` },
-        { label: "奇门遁甲", desc: "时家转盘、九星八门与格局", href: `${featuresBase}#feature-dunjia` },
+        { label: "大六壬", desc: "天地盘、四课三传与十二神将", href: `${featuresBase}#feature-liureng` },
+        { label: "奇门遁甲", desc: "时家转盘、置闰拆补与九星八门", href: `${featuresBase}#feature-dunjia` },
         { label: "周易六爻", desc: "手动摇卦、装卦与世应动爻", href: `${featuresBase}#feature-guazhan` },
       ],
     },
     {
-      title: "典籍与工具",
+      title: "典藏与本地 AI",
       links: [
-        { label: "典籍书房", desc: "186 部传世古籍离线三栏精读", href: `${guideBase}#codex` },
-        { label: "统计验证", desc: "先锁题再用精确统计检验断语", href: `${guideBase}#verify` },
-        { label: "灵枢问策", desc: "发送前先看清单再提交对话", href: `${guideBase}#ai` },
+        { label: "186 部离线典籍", desc: "662 万字原典书架、简繁互搜与底本对照", href: `${guideBase}#codex` },
+        { label: "三千年中国玄学史", desc: "7,921 条史料、27,196 条天象与一键排盘", href: `${guideBase}#xuanshi` },
+        { label: "本地 AI 工具接入", desc: "一键配置 Claude、Codex 与 Antigravity", href: `${guideBase}#ai` },
       ],
     },
   ];
@@ -98,11 +98,19 @@ function getMegaColumns(locale: Locale): Array<{ title: string; links: MegaLink[
 export function SiteHeader({ pathname, locale, copy }: Props) {
   const [open, setOpen] = useState(false);
   const [megaExpanded, setMegaExpanded] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
   const { mode, resolved } = useThemeMode();
   const route = resolveRoute(pathname);
   const appHref = `${APP_PATH}?theme=${mode}`;
   const megaCols = getMegaColumns(locale);
   const primaryLabel = locale === "zh" ? "打开玄语网页版" : "Open Xuanyu Web";
+
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 18);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
 
   useEffect(() => {
     document.documentElement.classList.toggle("site-menu-open", open);
@@ -125,7 +133,7 @@ export function SiteHeader({ pathname, locale, copy }: Props) {
   ];
 
   return (
-    <header className={`nav${open ? " is-open" : ""}`}>
+    <header className={`nav${open ? " is-open" : ""}${scrolled ? " is-scrolled" : ""}`}>
       <div className="wrap nav__bar">
         <SiteLink className="nav__logo" href={pathFor("home", locale)} aria-label={copy.meta.siteName}>
           <BrandMark />
@@ -170,16 +178,26 @@ export function SiteHeader({ pathname, locale, copy }: Props) {
                 <a className="menu-card span-3" href={appHref} onClick={() => setOpen(false)}>
                   <span className="menu-card__media">
                     <img
-                      src={resolved === "ink" ? "/screens/almanac-ink.webp" : "/screens/almanac-card.webp"}
+                      src={resolved === "ink" ? "/screens/xuanshi-ink.webp" : "/screens/xuanshi.webp"}
+                      srcSet={
+                        resolved === "ink"
+                          ? "/screens/xuanshi-ink-sm.webp 720w, /screens/xuanshi-ink.webp 1440w"
+                          : "/screens/xuanshi-sm.webp 720w, /screens/xuanshi.webp 1440w"
+                      }
+                      sizes="320px"
                       alt=""
-                      width={1360}
-                      height={860}
+                      width={1440}
+                      height={900}
                       loading="lazy"
                       decoding="async"
                     />
                   </span>
-                  <strong>{locale === "zh" ? "在线工作台" : "Web Workbench"}</strong>
-                  <p>{locale === "zh" ? "29 门技法与 186 部古籍，浏览器打开即离线运行。" : "29 arts and 186 classics running offline in your browser."}</p>
+                  <strong>{locale === "zh" ? "在线离线观象台" : "Offline Web Observatory"}</strong>
+                  <p>
+                    {locale === "zh"
+                      ? "免费开源，29 门技法、186 部古籍与三千年玄学史打开即算。"
+                      : "Free & open-source: 29 arts, 186 classics and XuanShi history in your browser."}
+                  </p>
                 </a>
               </div>
             </div>

@@ -464,36 +464,26 @@ export function WorkbenchShowcase({
           </div>
 
           <div className={`xy-showcase__viewport${isLive ? " is-live" : ""}`}>
-            {slides.map((slide, index) => {
-              const isSelected = slide.id === active.id;
-              const showStatic = isSelected && (!isLive || isLoading || unavailable);
-              const inkVisible = showStatic && previewTone === "ink";
-              const paperVisible = showStatic && previewTone === "paper";
-              return (
-                <span key={slide.id} className="xy-dual-shot" hidden={!showStatic}>
-                  <img
-                    src={slide.srcInk}
-                    alt={slide.alt}
-                    width={slide.width}
-                    height={slide.height}
-                    hidden={!inkVisible}
-                    loading={index === 0 ? undefined : "lazy"}
-                    fetchPriority={index === 0 ? "high" : "low"}
-                    decoding="async"
-                  />
-                  <img
-                    src={slide.srcPaper}
-                    alt={slide.alt}
-                    width={slide.width}
-                    height={slide.height}
-                    hidden={!paperVisible}
-                    loading="lazy"
-                    fetchPriority="low"
-                    decoding="async"
-                  />
-                </span>
-              );
-            })}
+            {!isLive || isLoading || unavailable ? (
+              (() => {
+                const activeSrc = previewTone === "ink" ? active.srcInk : active.srcPaper;
+                const activeSm = activeSrc.replace(/\.webp$/, "-sm.webp");
+                return (
+                  <span className="xy-dual-shot">
+                    <img
+                      src={activeSrc}
+                      srcSet={`${activeSm} 720w, ${activeSrc} 1440w`}
+                      sizes="(max-width: 1023px) 94vw, 960px"
+                      alt={active.alt}
+                      width={active.width}
+                      height={active.height}
+                      loading="lazy"
+                      decoding="async"
+                    />
+                  </span>
+                );
+              })()
+            ) : null}
 
             {!isLive ? (
               <button
