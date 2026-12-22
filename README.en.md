@@ -4,9 +4,9 @@
 
 <div align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/readme/hero-en-dark.webp" />
-    <source media="(prefers-color-scheme: light)" srcset="docs/assets/readme/hero-en-light.webp" />
-    <img src="docs/assets/readme/hero-en-light.webp" width="100%" alt="Xuanyu — Open-Source Offline Astrology, Classical Codex & Local AI Workstation" />
+    <source media="(prefers-color-scheme: dark)" srcset="https://rawcdn.githack.com/dingyou349/xuanyu/v0.3.0/docs/assets/readme/hero-en-dark.webp" />
+    <source media="(prefers-color-scheme: light)" srcset="https://rawcdn.githack.com/dingyou349/xuanyu/v0.3.0/docs/assets/readme/hero-en-light.webp" />
+    <img src="https://rawcdn.githack.com/dingyou349/xuanyu/v0.3.0/docs/assets/readme/hero-en-light.webp" width="100%" alt="Xuanyu — Open-Source Offline Astrology, Classical Codex & Local AI Workstation" />
   </picture>
 
   <p>
@@ -30,9 +30,9 @@
 
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/readme/showcase-en-dark.webp" />
-    <source media="(prefers-color-scheme: light)" srcset="docs/assets/readme/showcase-en-light.webp" />
-    <img src="docs/assets/readme/showcase-en-light.webp" width="100%" alt="Xuanyu multi-form real UI showcase: Zi Wei Dou Shu 12-palace SiHua chart, Western natal astrology chart, 186 offline classical texts, 3,000-year Chinese metaphysics history, in-app 1-click MCP setup, foldable and mobile layouts" />
+    <source media="(prefers-color-scheme: dark)" srcset="https://rawcdn.githack.com/dingyou349/xuanyu/v0.3.0/docs/assets/readme/showcase-en-dark.webp" />
+    <source media="(prefers-color-scheme: light)" srcset="https://rawcdn.githack.com/dingyou349/xuanyu/v0.3.0/docs/assets/readme/showcase-en-light.webp" />
+    <img src="https://rawcdn.githack.com/dingyou349/xuanyu/v0.3.0/docs/assets/readme/showcase-en-light.webp" width="100%" alt="Xuanyu multi-form real UI showcase: Zi Wei Dou Shu 12-palace SiHua chart, Western natal astrology chart, 186 offline classical texts, 3,000-year Chinese metaphysics history, in-app 1-click MCP setup, foldable and mobile layouts" />
   </picture>
 </p>
 
@@ -41,9 +41,9 @@ Xuanyu is a **100% local-first, offline cross-platform workstation for astronomi
 <a id="screenshots"></a>
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/readme/svg/section-01-en-dark.svg" />
-    <source media="(prefers-color-scheme: light)" srcset="docs/assets/readme/svg/section-01-en-light.svg" />
-    <img src="docs/assets/readme/svg/section-01-en-light.svg" width="100%" alt="01 Interface & Live Captures: Desktop Light/Dark, Eastern & Western Charts, Library, Foldables & Mobile" />
+    <source media="(prefers-color-scheme: dark)" srcset="https://rawcdn.githack.com/dingyou349/xuanyu/v0.3.0/docs/assets/readme/svg/section-01-en-dark.svg" />
+    <source media="(prefers-color-scheme: light)" srcset="https://rawcdn.githack.com/dingyou349/xuanyu/v0.3.0/docs/assets/readme/svg/section-01-en-light.svg" />
+    <img src="https://rawcdn.githack.com/dingyou349/xuanyu/v0.3.0/docs/assets/readme/svg/section-01-en-light.svg" width="100%" alt="01 Interface & Live Captures: Desktop Light/Dark, Eastern & Western Charts, Library, Foldables & Mobile" />
   </picture>
 </p>
 
@@ -52,11 +52,11 @@ Xuanyu is a **100% local-first, offline cross-platform workstation for astronomi
 <table>
   <tr>
     <td width="50%" align="center">
-      <a href="docs/assets/readme/desktop-home-light.webp"><img src="docs/assets/readme/desktop-home-light.webp" alt="Desktop Light Mode Liquid Glass Workspace" /></a><br />
+      <a href="https://github.com/dingyou349/xuanyu/blob/main/docs/assets/readme/desktop-home-light.webp"><img src="https://rawcdn.githack.com/dingyou349/xuanyu/v0.3.0/docs/assets/readme/desktop-home-light.webp" alt="Desktop Light Mode Liquid Glass Workspace" /></a><br />
       <sub><strong>Light Mode</strong> — Floating translucent sidebar, terracotta accent &amp; AI hub</sub>
     </td>
     <td width="50%" align="center">
-      <a href="docs/assets/readme/desktop-home-dark.webp"><img src="docs/assets/readme/desktop-home-dark.webp" alt="Desktop Dark Mode Studio Workspace" /></a><br />
+      <a href="https://github.com/dingyou349/xuanyu/blob/main/docs/assets/readme/desktop-home-dark.webp"><img src="https://rawcdn.githack.com/dingyou349/xuanyu/v0.3.0/docs/assets/readme/desktop-home-dark.webp" alt="Desktop Dark Mode Studio Workspace" /></a><br />
       <sub><strong>Dark Mode</strong> — Warm obsidian canvas with adjustable glass frost</sub>
     </td>
   </tr>
@@ -67,11 +67,11 @@ Xuanyu is a **100% local-first, offline cross-platform workstation for astronomi
 <table>
   <tr>
     <td width="50%" align="center">
-      <a href="docs/assets/readme/desktop-chart-ziwei.webp"><img src="docs/assets/readme/desktop-chart-ziwei.webp" alt="Zi Wei Dou Shu 12-Palace SiHua Chart" /></a><br />
+      <a href="https://github.com/dingyou349/xuanyu/blob/main/docs/assets/readme/desktop-chart-ziwei.webp"><img src="https://rawcdn.githack.com/dingyou349/xuanyu/v0.3.0/docs/assets/readme/desktop-chart-ziwei.webp" alt="Zi Wei Dou Shu 12-Palace SiHua Chart" /></a><br />
       <sub><strong>Zi Wei Dou Shu</strong> — 12 palaces, flying SiHua aspect lines &amp; 5-layer transits</sub>
     </td>
     <td width="50%" align="center">
-      <a href="docs/assets/readme/desktop-chart-astrology.webp"><img src="docs/assets/readme/desktop-chart-astrology.webp" alt="Western Natal Astrology Chart & Classical Dignities" /></a><br />
+      <a href="https://github.com/dingyou349/xuanyu/blob/main/docs/assets/readme/desktop-chart-astrology.webp"><img src="https://rawcdn.githack.com/dingyou349/xuanyu/v0.3.0/docs/assets/readme/desktop-chart-astrology.webp" alt="Western Natal Astrology Chart & Classical Dignities" /></a><br />
       <sub><strong>Western Astrology</strong> — Natal wheel, classical dignities &amp; live time scrubber</sub>
     </td>
   </tr>
@@ -82,11 +82,11 @@ Xuanyu is a **100% local-first, offline cross-platform workstation for astronomi
 <table>
   <tr>
     <td width="50%" align="center">
-      <a href="docs/assets/readme/desktop-dianji.webp"><img src="docs/assets/readme/desktop-dianji.webp" alt="Classical Library with 186 Offline Texts" /></a><br />
+      <a href="https://github.com/dingyou349/xuanyu/blob/main/docs/assets/readme/desktop-dianji.webp"><img src="https://rawcdn.githack.com/dingyou349/xuanyu/v0.3.0/docs/assets/readme/desktop-dianji.webp" alt="Classical Library with 186 Offline Texts" /></a><br />
       <sub><strong>Classical Library</strong> — 186 offline works, edition comparison &amp; FTS5 search</sub>
     </td>
     <td width="50%" align="center">
-      <a href="docs/assets/readme/desktop-xuanshi.webp"><img src="docs/assets/readme/desktop-xuanshi.webp" alt="Chinese Metaphysics History Overview & Dynastic Timeline" /></a><br />
+      <a href="https://github.com/dingyou349/xuanyu/blob/main/docs/assets/readme/desktop-xuanshi.webp"><img src="https://rawcdn.githack.com/dingyou349/xuanyu/v0.3.0/docs/assets/readme/desktop-xuanshi.webp" alt="Chinese Metaphysics History Overview & Dynastic Timeline" /></a><br />
       <sub><strong>Metaphysics History</strong> — 7,921 records, 27,196 celestial logs &amp; 1-click cast</sub>
     </td>
   </tr>
@@ -98,15 +98,15 @@ Xuanyu is a **100% local-first, offline cross-platform workstation for astronomi
 <table>
   <tr>
     <td width="46%" align="center">
-      <a href="docs/assets/readme/foldable-dianji.webp"><img src="docs/assets/readme/foldable-dianji.webp" alt="Foldable Expanded Layout" /></a><br />
+      <a href="https://github.com/dingyou349/xuanyu/blob/main/docs/assets/readme/foldable-dianji.webp"><img src="https://rawcdn.githack.com/dingyou349/xuanyu/v0.3.0/docs/assets/readme/foldable-dianji.webp" alt="Foldable Expanded Layout" /></a><br />
       <sub><strong>Foldable Expanded</strong><br />Dual / wide / tri-fold adaptive layout</sub>
     </td>
     <td width="27%" align="center">
-      <a href="docs/assets/readme/mobile-home-light.webp"><img src="docs/assets/readme/mobile-home-light.webp" alt="Mobile Light Home View" /></a><br />
+      <a href="https://github.com/dingyou349/xuanyu/blob/main/docs/assets/readme/mobile-home-light.webp"><img src="https://rawcdn.githack.com/dingyou349/xuanyu/v0.3.0/docs/assets/readme/mobile-home-light.webp" alt="Mobile Light Home View" /></a><br />
       <sub><strong>Mobile · Light</strong><br />Minimal top chrome &amp; floating composer</sub>
     </td>
     <td width="27%" align="center">
-      <a href="docs/assets/readme/mobile-xuanshi-dark.webp"><img src="docs/assets/readme/mobile-xuanshi-dark.webp" alt="Mobile Dark Liquid Glass Dock" /></a><br />
+      <a href="https://github.com/dingyou349/xuanyu/blob/main/docs/assets/readme/mobile-xuanshi-dark.webp"><img src="https://rawcdn.githack.com/dingyou349/xuanyu/v0.3.0/docs/assets/readme/mobile-xuanshi-dark.webp" alt="Mobile Dark Liquid Glass Dock" /></a><br />
       <sub><strong>Mobile · Dark</strong><br />Floating Liquid Glass dock &amp; reader</sub>
     </td>
   </tr>
@@ -117,9 +117,9 @@ Xuanyu is a **100% local-first, offline cross-platform workstation for astronomi
 <a id="quick-start"></a>
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/readme/svg/section-02-en-dark.svg" />
-    <source media="(prefers-color-scheme: light)" srcset="docs/assets/readme/svg/section-02-en-light.svg" />
-    <img src="docs/assets/readme/svg/section-02-en-light.svg" width="100%" alt="02 Quick Start in 30 Seconds: Offline Windows & Android Installers, Instant Web Demo & Docker Self-Hosting" />
+    <source media="(prefers-color-scheme: dark)" srcset="https://rawcdn.githack.com/dingyou349/xuanyu/v0.3.0/docs/assets/readme/svg/section-02-en-dark.svg" />
+    <source media="(prefers-color-scheme: light)" srcset="https://rawcdn.githack.com/dingyou349/xuanyu/v0.3.0/docs/assets/readme/svg/section-02-en-light.svg" />
+    <img src="https://rawcdn.githack.com/dingyou349/xuanyu/v0.3.0/docs/assets/readme/svg/section-02-en-light.svg" width="100%" alt="02 Quick Start in 30 Seconds: Offline Windows & Android Installers, Instant Web Demo & Docker Self-Hosting" />
   </picture>
 </p>
 
@@ -157,9 +157,9 @@ Open `http://localhost:8080/app/` (workspace) or `http://localhost:8080/` (site)
 <a id="mcp-integration"></a>
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/readme/svg/section-03-en-dark.svg" />
-    <source media="(prefers-color-scheme: light)" srcset="docs/assets/readme/svg/section-03-en-light.svg" />
-    <img src="docs/assets/readme/svg/section-03-en-light.svg" width="100%" alt="03 Connect Local AI Clients (MCP): Empower Claude Code, Claude Desktop, Codex & Antigravity with Verified Ephemeris" />
+    <source media="(prefers-color-scheme: dark)" srcset="https://rawcdn.githack.com/dingyou349/xuanyu/v0.3.0/docs/assets/readme/svg/section-03-en-dark.svg" />
+    <source media="(prefers-color-scheme: light)" srcset="https://rawcdn.githack.com/dingyou349/xuanyu/v0.3.0/docs/assets/readme/svg/section-03-en-light.svg" />
+    <img src="https://rawcdn.githack.com/dingyou349/xuanyu/v0.3.0/docs/assets/readme/svg/section-03-en-light.svg" width="100%" alt="03 Connect Local AI Clients (MCP): Empower Claude Code, Claude Desktop, Codex & Antigravity with Verified Ephemeris" />
   </picture>
 </p>
 
@@ -167,9 +167,9 @@ LLMs routinely hallucinate planetary longitudes, solar terms, Four Pillars stems
 
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/readme/svg/mcp-flow-en-dark.svg" />
-    <source media="(prefers-color-scheme: light)" srcset="docs/assets/readme/svg/mcp-flow-en-light.svg" />
-    <img src="docs/assets/readme/svg/mcp-flow-en-light.svg" width="100%" alt="Local AI Clients to xuanyu-mcp offline topology: Claude Code, Claude Desktop, Codex, Antigravity connected over local stdio to 19 tools, 4 resources and 5 prompts" />
+    <source media="(prefers-color-scheme: dark)" srcset="https://rawcdn.githack.com/dingyou349/xuanyu/v0.3.0/docs/assets/readme/svg/mcp-flow-en-dark.svg" />
+    <source media="(prefers-color-scheme: light)" srcset="https://rawcdn.githack.com/dingyou349/xuanyu/v0.3.0/docs/assets/readme/svg/mcp-flow-en-light.svg" />
+    <img src="https://rawcdn.githack.com/dingyou349/xuanyu/v0.3.0/docs/assets/readme/svg/mcp-flow-en-light.svg" width="100%" alt="Local AI Clients to xuanyu-mcp offline topology: Claude Code, Claude Desktop, Codex, Antigravity connected over local stdio to 19 tools, 4 resources and 5 prompts" />
   </picture>
 </p>
 
@@ -178,7 +178,7 @@ LLMs routinely hallucinate planetary longitudes, solar terms, Four Pillars stems
 Open Xuanyu on Windows → **Settings → AI Tools** to install, sync, health-check, or cleanly uninstall integrations with automatic `.bak` config backups, optional `--read-only` archive protection, and one-click JSON/TOML snippets for Cursor, Windsurf, Cline, and Cherry Studio:
 
 <p align="center">
-  <a href="docs/assets/readme/desktop-settings-mcp.webp"><img src="docs/assets/readme/desktop-settings-mcp.webp" width="88%" alt="Desktop Settings AI Tools panel with one-click MCP setup for Claude Code, Claude Desktop, Codex and Antigravity" /></a>
+  <a href="https://github.com/dingyou349/xuanyu/blob/main/docs/assets/readme/desktop-settings-mcp.webp"><img src="https://rawcdn.githack.com/dingyou349/xuanyu/v0.3.0/docs/assets/readme/desktop-settings-mcp.webp" width="88%" alt="Desktop Settings AI Tools panel with one-click MCP setup for Claude Code, Claude Desktop, Codex and Antigravity" /></a>
 </p>
 
 ### CLI Install & Diagnostics
@@ -236,9 +236,9 @@ xuanyu-mcp uninstall --target all
 <a id="capabilities"></a>
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/readme/svg/section-04-en-dark.svg" />
-    <source media="(prefers-color-scheme: light)" srcset="docs/assets/readme/svg/section-04-en-light.svg" />
-    <img src="docs/assets/readme/svg/section-04-en-light.svg" width="100%" alt="04 Five Core Capabilities: 29 Systems, 186 Offline Classics, 3,000-Year History, Astro-Databank & AI Hub" />
+    <source media="(prefers-color-scheme: dark)" srcset="https://rawcdn.githack.com/dingyou349/xuanyu/v0.3.0/docs/assets/readme/svg/section-04-en-dark.svg" />
+    <source media="(prefers-color-scheme: light)" srcset="https://rawcdn.githack.com/dingyou349/xuanyu/v0.3.0/docs/assets/readme/svg/section-04-en-light.svg" />
+    <img src="https://rawcdn.githack.com/dingyou349/xuanyu/v0.3.0/docs/assets/readme/svg/section-04-en-light.svg" width="100%" alt="04 Five Core Capabilities: 29 Systems, 186 Offline Classics, 3,000-Year History, Astro-Databank & AI Hub" />
   </picture>
 </p>
 
@@ -266,17 +266,17 @@ xuanyu-mcp uninstall --target all
 <a id="architecture"></a>
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/readme/svg/section-05-en-dark.svg" />
-    <source media="(prefers-color-scheme: light)" srcset="docs/assets/readme/svg/section-05-en-light.svg" />
-    <img src="docs/assets/readme/svg/section-05-en-light.svg" width="100%" alt="05 Architecture, Build & Credits: 24 Unified Rust Crates, Offline Dataset Fetch, Signed Delta Updates & Licensing" />
+    <source media="(prefers-color-scheme: dark)" srcset="https://rawcdn.githack.com/dingyou349/xuanyu/v0.3.0/docs/assets/readme/svg/section-05-en-dark.svg" />
+    <source media="(prefers-color-scheme: light)" srcset="https://rawcdn.githack.com/dingyou349/xuanyu/v0.3.0/docs/assets/readme/svg/section-05-en-light.svg" />
+    <img src="https://rawcdn.githack.com/dingyou349/xuanyu/v0.3.0/docs/assets/readme/svg/section-05-en-light.svg" width="100%" alt="05 Architecture, Build & Credits: 24 Unified Rust Crates, Offline Dataset Fetch, Signed Delta Updates & Licensing" />
   </picture>
 </p>
 
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/readme/svg/architecture-en-dark.svg" />
-    <source media="(prefers-color-scheme: light)" srcset="docs/assets/readme/svg/architecture-en-light.svg" />
-    <img src="docs/assets/readme/svg/architecture-en-light.svg" width="100%" alt="Xuanyu local-first cross-platform architecture: Web, Windows Desktop, Android Client, and Standalone MCP sharing 24 Rust crates and offline SQLite stores" />
+    <source media="(prefers-color-scheme: dark)" srcset="https://rawcdn.githack.com/dingyou349/xuanyu/v0.3.0/docs/assets/readme/svg/architecture-en-dark.svg" />
+    <source media="(prefers-color-scheme: light)" srcset="https://rawcdn.githack.com/dingyou349/xuanyu/v0.3.0/docs/assets/readme/svg/architecture-en-light.svg" />
+    <img src="https://rawcdn.githack.com/dingyou349/xuanyu/v0.3.0/docs/assets/readme/svg/architecture-en-light.svg" width="100%" alt="Xuanyu local-first cross-platform architecture: Web, Windows Desktop, Android Client, and Standalone MCP sharing 24 Rust crates and offline SQLite stores" />
   </picture>
 </p>
 

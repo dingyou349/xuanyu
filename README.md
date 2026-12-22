@@ -4,9 +4,9 @@
 
 <div align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/readme/hero-zh-dark.webp" />
-    <source media="(prefers-color-scheme: light)" srcset="docs/assets/readme/hero-zh-light.webp" />
-    <img src="docs/assets/readme/hero-zh-light.webp" width="100%" alt="玄语 Xuanyu — 开源跨平台离线观象排盘、传世古籍与本地 AI 问策工作台" />
+    <source media="(prefers-color-scheme: dark)" srcset="https://rawcdn.githack.com/dingyou349/xuanyu/v0.3.0/docs/assets/readme/hero-zh-dark.webp" />
+    <source media="(prefers-color-scheme: light)" srcset="https://rawcdn.githack.com/dingyou349/xuanyu/v0.3.0/docs/assets/readme/hero-zh-light.webp" />
+    <img src="https://rawcdn.githack.com/dingyou349/xuanyu/v0.3.0/docs/assets/readme/hero-zh-light.webp" width="100%" alt="玄语 Xuanyu — 开源跨平台离线观象排盘、传世古籍与本地 AI 问策工作台" />
   </picture>
 
   <p>
@@ -30,9 +30,9 @@
 
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/readme/showcase-zh-dark.webp" />
-    <source media="(prefers-color-scheme: light)" srcset="docs/assets/readme/showcase-zh-light.webp" />
-    <img src="docs/assets/readme/showcase-zh-light.webp" width="100%" alt="玄语全形态实机总览：紫微斗数四化飞星盘、西洋占星本命盘、186 部离线古籍书架、三千年中国玄学史、设置页 AI 工具 MCP 一键接入、折叠屏与移动端界面" />
+    <source media="(prefers-color-scheme: dark)" srcset="https://rawcdn.githack.com/dingyou349/xuanyu/v0.3.0/docs/assets/readme/showcase-zh-dark.webp" />
+    <source media="(prefers-color-scheme: light)" srcset="https://rawcdn.githack.com/dingyou349/xuanyu/v0.3.0/docs/assets/readme/showcase-zh-light.webp" />
+    <img src="https://rawcdn.githack.com/dingyou349/xuanyu/v0.3.0/docs/assets/readme/showcase-zh-light.webp" width="100%" alt="玄语全形态实机总览：紫微斗数四化飞星盘、西洋占星本命盘、186 部离线古籍书架、三千年中国玄学史、设置页 AI 工具 MCP 一键接入、折叠屏与移动端界面" />
   </picture>
 </p>
 
@@ -41,9 +41,9 @@
 <a id="screenshots"></a>
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/readme/svg/section-01-zh-dark.svg" />
-    <source media="(prefers-color-scheme: light)" srcset="docs/assets/readme/svg/section-01-zh-light.svg" />
-    <img src="docs/assets/readme/svg/section-01-zh-light.svg" width="100%" alt="01 界面实机细节：桌面双主题、东西方专业研盘、典籍与玄学史、折叠屏与移动端" />
+    <source media="(prefers-color-scheme: dark)" srcset="https://rawcdn.githack.com/dingyou349/xuanyu/v0.3.0/docs/assets/readme/svg/section-01-zh-dark.svg" />
+    <source media="(prefers-color-scheme: light)" srcset="https://rawcdn.githack.com/dingyou349/xuanyu/v0.3.0/docs/assets/readme/svg/section-01-zh-light.svg" />
+    <img src="https://rawcdn.githack.com/dingyou349/xuanyu/v0.3.0/docs/assets/readme/svg/section-01-zh-light.svg" width="100%" alt="01 界面实机细节：桌面双主题、东西方专业研盘、典籍与玄学史、折叠屏与移动端" />
   </picture>
 </p>
 
@@ -52,11 +52,11 @@
 <table>
   <tr>
     <td width="50%" align="center">
-      <a href="docs/assets/readme/desktop-home-light.webp"><img src="docs/assets/readme/desktop-home-light.webp" alt="玄语桌面端浅色液态玻璃工作台与灵枢问策" /></a><br />
+      <a href="https://github.com/dingyou349/xuanyu/blob/main/docs/assets/readme/desktop-home-light.webp"><img src="https://rawcdn.githack.com/dingyou349/xuanyu/v0.3.0/docs/assets/readme/desktop-home-light.webp" alt="玄语桌面端浅色液态玻璃工作台与灵枢问策" /></a><br />
       <sub><strong>浅色模式</strong> — 悬浮磨砂侧栏、暖陶赤主题色与灵枢问策中枢</sub>
     </td>
     <td width="50%" align="center">
-      <a href="docs/assets/readme/desktop-home-dark.webp"><img src="docs/assets/readme/desktop-home-dark.webp" alt="玄语桌面端深色暗房模式工作台" /></a><br />
+      <a href="https://github.com/dingyou349/xuanyu/blob/main/docs/assets/readme/desktop-home-dark.webp"><img src="https://rawcdn.githack.com/dingyou349/xuanyu/v0.3.0/docs/assets/readme/desktop-home-dark.webp" alt="玄语桌面端深色暗房模式工作台" /></a><br />
       <sub><strong>深色模式</strong> — 暖黑暗房材质与可调背景毛玻璃强度</sub>
     </td>
   </tr>
@@ -67,11 +67,11 @@
 <table>
   <tr>
     <td width="50%" align="center">
-      <a href="docs/assets/readme/desktop-chart-ziwei.webp"><img src="docs/assets/readme/desktop-chart-ziwei.webp" alt="紫微斗数十二宫四化盘、三方四正飞星连线与大限流年联动" /></a><br />
+      <a href="https://github.com/dingyou349/xuanyu/blob/main/docs/assets/readme/desktop-chart-ziwei.webp"><img src="https://rawcdn.githack.com/dingyou349/xuanyu/v0.3.0/docs/assets/readme/desktop-chart-ziwei.webp" alt="紫微斗数十二宫四化盘、三方四正飞星连线与大限流年联动" /></a><br />
       <sub><strong>紫微斗数</strong> — 十二宫三方四正飞星四化与五层运限联动</sub>
     </td>
     <td width="50%" align="center">
-      <a href="docs/assets/readme/desktop-chart-astrology.webp"><img src="docs/assets/readme/desktop-chart-astrology.webp" alt="西洋占星本命盘、相位连线、古典尊贵格局与实时时间游标" /></a><br />
+      <a href="https://github.com/dingyou349/xuanyu/blob/main/docs/assets/readme/desktop-chart-astrology.webp"><img src="https://rawcdn.githack.com/dingyou349/xuanyu/v0.3.0/docs/assets/readme/desktop-chart-astrology.webp" alt="西洋占星本命盘、相位连线、古典尊贵格局与实时时间游标" /></a><br />
       <sub><strong>西洋占星</strong> — 本命盘相位隔离、古典尊贵格局与实时时间游标</sub>
     </td>
   </tr>
@@ -82,11 +82,11 @@
 <table>
   <tr>
     <td width="50%" align="center">
-      <a href="docs/assets/readme/desktop-dianji.webp"><img src="docs/assets/readme/desktop-dianji.webp" alt="术数典籍馆 186 部古籍线装书架与底本对照" /></a><br />
+      <a href="https://github.com/dingyou349/xuanyu/blob/main/docs/assets/readme/desktop-dianji.webp"><img src="https://rawcdn.githack.com/dingyou349/xuanyu/v0.3.0/docs/assets/readme/desktop-dianji.webp" alt="术数典籍馆 186 部古籍线装书架与底本对照" /></a><br />
       <sub><strong>典籍馆</strong> — 186 部传世原典、简繁/底本切换与 FTS5 全文检索</sub>
     </td>
     <td width="50%" align="center">
-      <a href="docs/assets/readme/desktop-xuanshi.webp"><img src="docs/assets/readme/desktop-xuanshi.webp" alt="中国玄学史总览、三千年朝代时间轴与先贤列传" /></a><br />
+      <a href="https://github.com/dingyou349/xuanyu/blob/main/docs/assets/readme/desktop-xuanshi.webp"><img src="https://rawcdn.githack.com/dingyou349/xuanyu/v0.3.0/docs/assets/readme/desktop-xuanshi.webp" alt="中国玄学史总览、三千年朝代时间轴与先贤列传" /></a><br />
       <sub><strong>中国玄学史</strong> — 7,921 条实录、27,196 条天象与一键载入历史排盘</sub>
     </td>
   </tr>
@@ -98,15 +98,15 @@
 <table>
   <tr>
     <td width="46%" align="center">
-      <a href="docs/assets/readme/foldable-dianji.webp"><img src="docs/assets/readme/foldable-dianji.webp" alt="折叠屏展开态自适应导航轨与多栏典籍书架" /></a><br />
+      <a href="https://github.com/dingyou349/xuanyu/blob/main/docs/assets/readme/foldable-dianji.webp"><img src="https://rawcdn.githack.com/dingyou349/xuanyu/v0.3.0/docs/assets/readme/foldable-dianji.webp" alt="折叠屏展开态自适应导航轨与多栏典籍书架" /></a><br />
       <sub><strong>折叠屏展开态</strong><br />双折 / 阔折 / 三折屏自适应多栏</sub>
     </td>
     <td width="27%" align="center">
-      <a href="docs/assets/readme/mobile-home-light.webp"><img src="docs/assets/readme/mobile-home-light.webp" alt="移动端浅色问策首页" /></a><br />
+      <a href="https://github.com/dingyou349/xuanyu/blob/main/docs/assets/readme/mobile-home-light.webp"><img src="https://rawcdn.githack.com/dingyou349/xuanyu/v0.3.0/docs/assets/readme/mobile-home-light.webp" alt="移动端浅色问策首页" /></a><br />
       <sub><strong>移动端 · 浅色</strong><br />极简顶栏与悬浮问策输入舱</sub>
     </td>
     <td width="27%" align="center">
-      <a href="docs/assets/readme/mobile-xuanshi-dark.webp"><img src="docs/assets/readme/mobile-xuanshi-dark.webp" alt="移动端深色玄学史与悬浮液态玻璃底栏" /></a><br />
+      <a href="https://github.com/dingyou349/xuanyu/blob/main/docs/assets/readme/mobile-xuanshi-dark.webp"><img src="https://rawcdn.githack.com/dingyou349/xuanyu/v0.3.0/docs/assets/readme/mobile-xuanshi-dark.webp" alt="移动端深色玄学史与悬浮液态玻璃底栏" /></a><br />
       <sub><strong>移动端 · 深色</strong><br />悬浮液态玻璃底栏与卡片阅读</sub>
     </td>
   </tr>
@@ -117,9 +117,9 @@
 <a id="quick-start"></a>
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/readme/svg/section-02-zh-dark.svg" />
-    <source media="(prefers-color-scheme: light)" srcset="docs/assets/readme/svg/section-02-zh-light.svg" />
-    <img src="docs/assets/readme/svg/section-02-zh-light.svg" width="100%" alt="02 三十秒离线上手：Windows 与 Android 全离线安装包、在线体验与 Docker 一键自托管" />
+    <source media="(prefers-color-scheme: dark)" srcset="https://rawcdn.githack.com/dingyou349/xuanyu/v0.3.0/docs/assets/readme/svg/section-02-zh-dark.svg" />
+    <source media="(prefers-color-scheme: light)" srcset="https://rawcdn.githack.com/dingyou349/xuanyu/v0.3.0/docs/assets/readme/svg/section-02-zh-light.svg" />
+    <img src="https://rawcdn.githack.com/dingyou349/xuanyu/v0.3.0/docs/assets/readme/svg/section-02-zh-light.svg" width="100%" alt="02 三十秒离线上手：Windows 与 Android 全离线安装包、在线体验与 Docker 一键自托管" />
   </picture>
 </p>
 
@@ -157,9 +157,9 @@ docker compose up --build -d
 <a id="mcp-integration"></a>
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/readme/svg/section-03-zh-dark.svg" />
-    <source media="(prefers-color-scheme: light)" srcset="docs/assets/readme/svg/section-03-zh-light.svg" />
-    <img src="docs/assets/readme/svg/section-03-zh-light.svg" width="100%" alt="03 直连本地 AI 客户端（MCP）：让 Claude Code、Claude Desktop、Codex 与 Antigravity 调用真实星历与原典" />
+    <source media="(prefers-color-scheme: dark)" srcset="https://rawcdn.githack.com/dingyou349/xuanyu/v0.3.0/docs/assets/readme/svg/section-03-zh-dark.svg" />
+    <source media="(prefers-color-scheme: light)" srcset="https://rawcdn.githack.com/dingyou349/xuanyu/v0.3.0/docs/assets/readme/svg/section-03-zh-light.svg" />
+    <img src="https://rawcdn.githack.com/dingyou349/xuanyu/v0.3.0/docs/assets/readme/svg/section-03-zh-light.svg" width="100%" alt="03 直连本地 AI 客户端（MCP）：让 Claude Code、Claude Desktop、Codex 与 Antigravity 调用真实星历与原典" />
   </picture>
 </p>
 
@@ -167,9 +167,9 @@ docker compose up --build -d
 
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/readme/svg/mcp-flow-zh-dark.svg" />
-    <source media="(prefers-color-scheme: light)" srcset="docs/assets/readme/svg/mcp-flow-zh-light.svg" />
-    <img src="docs/assets/readme/svg/mcp-flow-zh-light.svg" width="100%" alt="本地 AI 客户端与 xuanyu-mcp 离线拓扑：Claude Code、Claude Desktop、Codex、Antigravity 经本地 Stdio 连接 19 个工具、4 项资源与 5 套 Prompts" />
+    <source media="(prefers-color-scheme: dark)" srcset="https://rawcdn.githack.com/dingyou349/xuanyu/v0.3.0/docs/assets/readme/svg/mcp-flow-zh-dark.svg" />
+    <source media="(prefers-color-scheme: light)" srcset="https://rawcdn.githack.com/dingyou349/xuanyu/v0.3.0/docs/assets/readme/svg/mcp-flow-zh-light.svg" />
+    <img src="https://rawcdn.githack.com/dingyou349/xuanyu/v0.3.0/docs/assets/readme/svg/mcp-flow-zh-light.svg" width="100%" alt="本地 AI 客户端与 xuanyu-mcp 离线拓扑：Claude Code、Claude Desktop、Codex、Antigravity 经本地 Stdio 连接 19 个工具、4 项资源与 5 套 Prompts" />
   </picture>
 </p>
 
@@ -178,7 +178,7 @@ docker compose up --build -d
 打开玄语 Windows 客户端 → **设置 → AI 工具接入**，支持一键安装、同步更新、配置体检与精准卸载（写入前自动 `.bak` 备份，支持 `--read-only` 只读保护与 Cursor / Windsurf / Cline / Cherry Studio 配置片段一键复制）：
 
 <p align="center">
-  <a href="docs/assets/readme/desktop-settings-mcp.webp"><img src="docs/assets/readme/desktop-settings-mcp.webp" width="88%" alt="玄语桌面端设置页 AI 工具接入面板，支持一键配置 Claude Code、Claude Desktop、Codex 与 Antigravity" /></a>
+  <a href="https://github.com/dingyou349/xuanyu/blob/main/docs/assets/readme/desktop-settings-mcp.webp"><img src="https://rawcdn.githack.com/dingyou349/xuanyu/v0.3.0/docs/assets/readme/desktop-settings-mcp.webp" width="88%" alt="玄语桌面端设置页 AI 工具接入面板，支持一键配置 Claude Code、Claude Desktop、Codex 与 Antigravity" /></a>
 </p>
 
 ### 命令行一键接入与体检
@@ -236,9 +236,9 @@ xuanyu-mcp uninstall --target all
 <a id="capabilities"></a>
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/readme/svg/section-04-zh-dark.svg" />
-    <source media="(prefers-color-scheme: light)" srcset="docs/assets/readme/svg/section-04-zh-light.svg" />
-    <img src="docs/assets/readme/svg/section-04-zh-light.svg" width="100%" alt="04 五大核心能力全景：29 门中西体系、186 部离线古籍、三千年玄学史、名人库与灵枢 AI" />
+    <source media="(prefers-color-scheme: dark)" srcset="https://rawcdn.githack.com/dingyou349/xuanyu/v0.3.0/docs/assets/readme/svg/section-04-zh-dark.svg" />
+    <source media="(prefers-color-scheme: light)" srcset="https://rawcdn.githack.com/dingyou349/xuanyu/v0.3.0/docs/assets/readme/svg/section-04-zh-light.svg" />
+    <img src="https://rawcdn.githack.com/dingyou349/xuanyu/v0.3.0/docs/assets/readme/svg/section-04-zh-light.svg" width="100%" alt="04 五大核心能力全景：29 门中西体系、186 部离线古籍、三千年玄学史、名人库与灵枢 AI" />
   </picture>
 </p>
 
@@ -266,17 +266,17 @@ xuanyu-mcp uninstall --target all
 <a id="architecture"></a>
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/readme/svg/section-05-zh-dark.svg" />
-    <source media="(prefers-color-scheme: light)" srcset="docs/assets/readme/svg/section-05-zh-light.svg" />
-    <img src="docs/assets/readme/svg/section-05-zh-light.svg" width="100%" alt="05 全端离线架构与源码构建：24 个 Rust Crates 统一内核、离线资源拉取、发版链路与开源致谢" />
+    <source media="(prefers-color-scheme: dark)" srcset="https://rawcdn.githack.com/dingyou349/xuanyu/v0.3.0/docs/assets/readme/svg/section-05-zh-dark.svg" />
+    <source media="(prefers-color-scheme: light)" srcset="https://rawcdn.githack.com/dingyou349/xuanyu/v0.3.0/docs/assets/readme/svg/section-05-zh-light.svg" />
+    <img src="https://rawcdn.githack.com/dingyou349/xuanyu/v0.3.0/docs/assets/readme/svg/section-05-zh-light.svg" width="100%" alt="05 全端离线架构与源码构建：24 个 Rust Crates 统一内核、离线资源拉取、发版链路与开源致谢" />
   </picture>
 </p>
 
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/readme/svg/architecture-zh-dark.svg" />
-    <source media="(prefers-color-scheme: light)" srcset="docs/assets/readme/svg/architecture-zh-light.svg" />
-    <img src="docs/assets/readme/svg/architecture-zh-light.svg" width="100%" alt="玄语全端本地优先离线架构图：Web、Windows 桌面端、Android 客户端与独立 MCP 共享 24 个 Rust Crate 与本地 SQLite 资料库" />
+    <source media="(prefers-color-scheme: dark)" srcset="https://rawcdn.githack.com/dingyou349/xuanyu/v0.3.0/docs/assets/readme/svg/architecture-zh-dark.svg" />
+    <source media="(prefers-color-scheme: light)" srcset="https://rawcdn.githack.com/dingyou349/xuanyu/v0.3.0/docs/assets/readme/svg/architecture-zh-light.svg" />
+    <img src="https://rawcdn.githack.com/dingyou349/xuanyu/v0.3.0/docs/assets/readme/svg/architecture-zh-light.svg" width="100%" alt="玄语全端本地优先离线架构图：Web、Windows 桌面端、Android 客户端与独立 MCP 共享 24 个 Rust Crate 与本地 SQLite 资料库" />
   </picture>
 </p>
 
