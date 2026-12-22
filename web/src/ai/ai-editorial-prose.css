@@ -205,7 +205,7 @@
   font-size: 0.82rem;
 }
 
-@media (hover: hover) {
+@media (hover: hover) and (pointer: fine) {
   .xy-editorial-prose tbody tr:hover td {
     background: color-mix(in oklab, var(--xy-accent-soft) 35%, transparent);
   }
@@ -311,7 +311,7 @@
   text-decoration-color: var(--xy-entity-color);
 }
 
-@media (hover: hover) {
+@media (hover: hover) and (pointer: fine) {
   .xy-editorial-prose .xy-celestial-chip:hover {
     background: var(--xy-entity-soft);
     text-decoration-style: solid;

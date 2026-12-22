@@ -128,7 +128,7 @@
       background-color 150ms var(--xy-ease);
   }
 
-  @media (hover: hover) {
+  @media (hover: hover) and (pointer: fine) {
     .xy-upd-skin-btn:hover {
       border-color: var(--xy-hairline-strong);
     }

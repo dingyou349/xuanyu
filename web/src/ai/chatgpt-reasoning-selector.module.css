@@ -24,7 +24,7 @@
       transform 120ms ease;
   }
 
-  @media (hover: hover) {
+  @media (hover: hover) and (pointer: fine) {
     .triggerPill:hover:not(:disabled) {
       background: var(--xy-surface-sunken);
       color: var(--xy-text);
@@ -57,7 +57,7 @@
     color: var(--xy-accent);
   }
 
-  @media (hover: hover) {
+  @media (hover: hover) and (pointer: fine) {
     .triggerPillActive:hover:not(:disabled) {
       background: color-mix(in oklab, var(--xy-accent-soft) 84%, var(--xy-accent) 16%);
       color: var(--xy-accent);
@@ -139,7 +139,7 @@
       transform 100ms ease;
   }
 
-  @media (hover: hover) {
+  @media (hover: hover) and (pointer: fine) {
     .radioRow:hover:not(:disabled) {
       background: var(--xy-surface-sunken);
     }
@@ -265,7 +265,7 @@
       box-shadow 140ms ease;
   }
 
-  @media (hover: hover) {
+  @media (hover: hover) and (pointer: fine) {
     .inlineSegmentBtn:hover:not(:disabled) {
       color: var(--xy-text);
       background: var(--xy-surface-raised);
@@ -292,7 +292,7 @@
     font-weight: 600;
   }
 
-  @media (hover: hover) {
+  @media (hover: hover) and (pointer: fine) {
     .inlineSegmentBtnActive:hover:not(:disabled) {
       background: var(--xy-surface-raised);
       color: var(--xy-text);

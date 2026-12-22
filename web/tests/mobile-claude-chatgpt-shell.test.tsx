@@ -73,8 +73,8 @@ describe("Claude & ChatGPT-style Mobile Shell", () => {
     expect(within(drawer).getByText("今天")).toBeInTheDocument();
     expect(within(drawer).getByText("今年事业流年怎么走")).toBeInTheDocument();
 
-    fireEvent.click(within(drawer).getByRole("button", { name: "切换松墨主题" }));
-    expect(onSelectAppearance).toHaveBeenCalledWith("ink");
+    fireEvent.click(within(drawer).getByRole("button", { name: "切换深色主题" }));
+    expect(onSelectAppearance).toHaveBeenCalledWith("dark");
 
     fireEvent.click(within(drawer).getByRole("button", { name: "排盘" }));
     expect(onNavigate).toHaveBeenCalledWith("techniques");

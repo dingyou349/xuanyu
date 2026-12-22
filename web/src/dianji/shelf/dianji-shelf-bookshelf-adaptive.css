@@ -166,14 +166,17 @@
     }
   }
 
+  .xy-dj-book-folio:focus-within .xy-dj-codex-fav {
+    opacity: 1;
+  }
+
   /* 桌面精准悬停：实体书抬升 + 织锦舒展 + 星标与详情柔显 */
   @media (hover: hover) and (pointer: fine) {
     .xy-dj-codex-fav:not(.is-fav) {
       opacity: 0;
     }
 
-    .xy-dj-book-folio:hover .xy-dj-codex-fav,
-    .xy-dj-book-folio:focus-within .xy-dj-codex-fav {
+    .xy-dj-book-folio:hover .xy-dj-codex-fav {
       opacity: 1;
     }
 

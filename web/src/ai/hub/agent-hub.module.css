@@ -1139,13 +1139,16 @@
   gap: var(--xy-space-3);
 }
 
+.userBubbleWrap:focus-within .userMetaRow {
+  opacity: 1;
+}
+
 @media (hover: hover) and (pointer: fine) {
   .userMetaRow {
     opacity: 0;
   }
 
-  .userBubbleWrap:hover .userMetaRow,
-  .userBubbleWrap:focus-within .userMetaRow {
+  .userBubbleWrap:hover .userMetaRow {
     opacity: 1;
   }
 

@@ -58,7 +58,7 @@
       background-color 150ms var(--xy-ease);
   }
 
-  @media (hover: hover) {
+  @media (hover: hover) and (pointer: fine) {
     .xy-mcp-client-card:hover {
       border-color: var(--xy-hairline-strong);
     }
